@@ -1744,18 +1744,6 @@
     "filename": "Filename",
     "updatedAt": "Recently updated"
   },
-  "editorial": {
-    "masthead": {
-      "edition": "Morning Edition",
-      "price": "Price: Included",
-      "subtitle": "“All the music that deserves to be printed.” — Your daily selection, made for you."
-    },
-    "lead": {
-      "caption": "Fig. 1 — From “{{album}}” by {{artist}}.",
-      "captionArtistOnly": "Fig. 1 — A creation of {{artist}}.",
-      "captionFallback": "Fig. 1 — Today's selection."
-    }
-  },
   "settings": {
     "title": "Settings",
     "sections": {
@@ -2139,10 +2127,6 @@
         "studio": {
           "label": "Studio",
           "description": "Dense interface, soft shadows, clean sans-serif type."
-        },
-        "editorial": {
-          "label": "Editorial",
-          "description": "Broadsheet — cream paper and ink, a Playfair masthead, ruled columns, halftone covers, the progress as a printer's ruler."
         },
         "lounge": {
           "label": "Lounge",

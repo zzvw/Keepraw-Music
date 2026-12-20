@@ -394,15 +394,6 @@ section.settings-group > .settings-group-heading {
   transform: none;
 }
 
-/* Editorial is ruled paper: its cards have square corners, and so do
-   the choices and their drawings. */
-:root[data-skin="editorial"] .settings-choice,
-:root[data-skin="editorial"] .settings-choice-preview,
-:root[data-skin="editorial"] .settings-nav-item,
-:root[data-skin="editorial"] .settings-row-icon {
-  border-radius: 0;
-}
-
 /* ── The drawings (`settingsPreviews.tsx`) ───────────────────── */
 .sp-line {
   display: block;

@@ -4,11 +4,8 @@
    active skin is a dark-only skin (Lounge / Pulse) so the existing
    `dark:bg-X` / `dark:text-Y` utilities every component ships with
    light up automatically — no per-skin manual bg/text overrides
-   needed. Studio stays theme-mode-driven (light or dark theme decides);
-   Editorial is paper in both themes and folds the `dark:` utilities
-   back onto its inks itself (`editorial.css`). The `data-skin`
-   attribute is on documentElement
-   so `[data-skin="lounge"] *` covers every element in the document. */
+   needed. Studio stays theme-mode-driven (light or dark theme decides).
+   The `data-skin` attribute is on documentElement, so `[data-skin="lounge"] *` covers every element in the document. */
 @custom-variant dark (&:where(.dark, .dark *, :root[data-skin="lounge"] *, :root[data-skin="pulse"] *, :root[data-skin="fluid"] *));
 
 /* ============================================================
@@ -311,13 +308,10 @@
   --track-row-hover: var(--fe-tone-1);
 }
 
-/* Pulse and Editorial sit on the fluid layout: same specificity as the
-   rule above, so they have to come after it to win. */
+/* Pulse sits on the fluid layout: same specificity as the
+   rule above, so it has to come after it to win. */
 :root[data-skin="pulse"] {
   --track-row-hover: color-mix(in srgb, var(--fe-accent) 8%, transparent);
-}
-:root[data-skin="editorial"] {
-  --track-row-hover: var(--fe-tone-2);
 }
 
 /* Override substring-based surface rules only for unselected, idle rows.
@@ -489,11 +483,10 @@ input[inputmode="decimal"] {
    specificity / substring-collision dance that made earlier
    iterations fragile. */
 @import "./styles/skins/fluid.css";
-/* Liquid, Pulse, Editorial and Lounge paint their material over the
+/* Liquid, Pulse and Lounge paint their material over the
    fluid layout, so they come after it. */
 @import "./styles/skins/liquid.css";
 @import "./styles/skins/pulse.css";
-@import "./styles/skins/editorial.css";
 @import "./styles/skins/lounge.css";
 /* Studio, the classic layout's material (Studio Refined). Flat by
    rule: it is the skin recovery lands on, so nothing in it may cost a

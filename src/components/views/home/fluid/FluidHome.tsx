@@ -11,7 +11,6 @@ import type { ViewId } from "../../../../types";
 import { useProfile } from "../../../../hooks/useProfile";
 import { useLibrary } from "../../../../hooks/useLibrary";
 import { usePlayer } from "../../../../hooks/usePlayer";
-import { useSkin } from "../../../../hooks/useSkin";
 import { useProfileStats } from "../../../../hooks/useProfileStats";
 import {
   listAlbums,
@@ -26,7 +25,6 @@ import {
 } from "../../../../lib/tauri/player";
 import { recentPlayToTrack } from "../recentPlayToTrack";
 import { FirstStepsCard } from "../../../discovery/FirstStepsCard";
-import { EditorialMasthead } from "../EditorialMasthead";
 import { ListeningCanvas, type StripAlbum } from "./ListeningCanvas";
 import { RecentlyAdded } from "./RecentlyAdded";
 import { ListeningHistory } from "./ListeningHistory";
@@ -51,7 +49,6 @@ export function FluidHome({
   onNavigateToArtist,
 }: FluidHomeProps) {
   const { t } = useTranslation();
-  const { skin } = useSkin();
   const { activeProfile } = useProfile();
   const { libraries } = useLibrary();
   const {
@@ -195,19 +192,12 @@ export function FluidHome({
     t("home.fluid.liked", { count: likedCount }),
   ];
 
-  // The broadsheet masthead over the canvas: a piece of the preset, not
-  // of a skin id — the date moves up into its strip and the canvas
-  // cover gets its "Fig." caption.
-  const masthead = skin.fluid?.greeting === "masthead";
-
   return (
     <div className="mx-auto max-w-[1680px] space-y-14 pb-10 animate-fade-in">
       <div className="fe-rise" style={rise(0)}>
-        {masthead && <EditorialMasthead />}
         <ListeningCanvas
           profileName={activeProfile?.name ?? ""}
           statsLine={statsLine}
-          masthead={masthead}
           track={canvasTrack}
           isCurrent={isCurrent}
           isPlaying={isPlaying}

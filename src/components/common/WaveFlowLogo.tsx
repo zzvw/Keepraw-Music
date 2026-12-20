@@ -45,7 +45,7 @@ const LAG = 1.05; // radians between one extremum and the next
 const SETTLE_MS = 120;
 // 30 frames a second is plenty for a 28 px breath, and halves the work.
 const FRAME_MS = 33;
-// A skin that wants the mark still (Editorial's engraving) says so with
+// A skin that wants the mark still says so with
 // `--wf-mark-motion: none` on the svg; read about once a second.
 const SKIN_CHECK_MS = 1000;
 

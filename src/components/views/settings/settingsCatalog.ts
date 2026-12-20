@@ -87,8 +87,6 @@ export const SETTINGS_CATEGORIES = [
           "settings.appearance.skins.fluid.description",
           "settings.appearance.skins.studio.label",
           "settings.appearance.skins.studio.description",
-          "settings.appearance.skins.editorial.label",
-          "settings.appearance.skins.editorial.description",
           "settings.appearance.skins.lounge.label",
           "settings.appearance.skins.lounge.description",
           "settings.appearance.skins.pulse.label",

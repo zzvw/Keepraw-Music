@@ -25,7 +25,7 @@
  */
 
 export type SkinId =
-  "studio" | "editorial" | "lounge" | "pulse" | "liquid" | "fluid";
+  "studio" | "lounge" | "pulse" | "liquid" | "fluid";
 
 /**
  * The interface a skin paints. `classic` is the layout the app shipped
@@ -51,8 +51,6 @@ export interface SkinPreset {
    * edge and its Mood Radio is one tempo band; Liquid's light line sits
    * on the player plate and its moods are five glass capsules; Pulse
    * keeps Fluid's two shapes and paints them as neon (`pulse.css`);
-   * Editorial takes the inline row for its ruler, the band as an
-   * engraving, and opens the Home with its masthead (`editorial.css`);
    * Lounge draws the progress as a line of light that fills the player
    * bar from below (`horizon`), its Mood Radio as a receiver's tuning
    * dial (`tuner`), and lights the whole window with the record
@@ -75,14 +73,6 @@ export interface SkinPreset {
      */
     moodRadio: "spectrum" | "capsules" | "tuner";
     /**
-     * What opens the Home above the listening canvas: the greeting line
-     * alone (`line`, the default), or the broadsheet masthead
-     * (`EditorialMasthead`) over it, with the date moved up there and a
-     * "Fig." caption under the canvas cover. `FluidHome` reads this,
-     * never the skin id.
-     */
-    greeting?: "line" | "masthead";
-    /**
      * What lights the window behind everything: the layout's two pools
      * of the cover's colour (`pools`, the default, `body::before` in
      * `fluid.css`), or the playing record itself, blurred to a colour
@@ -91,7 +81,7 @@ export interface SkinPreset {
      */
     atmosphere?: "pools" | "room";
   };
-  /** i18n key suffix, e.g. `appearance.skins.editorial.label`. */
+  /** i18n key suffix, e.g. `appearance.skins.fluid.label`. */
   labelKey: string;
   /**
    * One-sentence i18n description shown under the radio in the
@@ -105,7 +95,7 @@ export interface SkinPreset {
    * unitless and multiply Tailwind's default 0.25-rem scale
    * inside the `@theme inline` block.
    *
-   * Convention: `1.0` = current Studio density. Editorial sits
+   * Convention: `1.0` = current Studio density. Fluid sits
    * around `1.35-1.5` for a magazine-style airier feel.
    */
   density: {
@@ -130,7 +120,7 @@ export interface SkinPreset {
     pill: string;
   };
   /**
-   * Surface material tokens. Editorial reads as ink-on-paper
+   * Surface material tokens. Each skin can set its own material
    * (no shadows, no blur, optional grain). Studio is the
    * Apple-Music-ish soft-shadow baseline. Future Pulse / Lounge
    * skins will pile on the heavier-handed materials (neon
@@ -143,19 +133,18 @@ export interface SkinPreset {
     shadowElevated: string;
     /** Backdrop-filter value for glass panels (`none` for non-blur). */
     backdrop: string;
-    /** Hairline divider color override — Editorial overrides to a
+    /** Hairline divider color override — a skin can choose a
      *  warm sepia ink line, Studio keeps the zinc-200 default. */
     divider: string;
     /**
      * Subtle texture overlay (e.g. paper grain). Empty string
-     * disables. Editorial sets a low-opacity SVG noise; Studio
-     * leaves it blank for flat surfaces.
+     * disables. Studio leaves it blank for flat surfaces.
      */
     grain: string;
   };
   /**
    * Typography tokens. The hero swap most users will feel.
-   * Editorial swaps the entire display family to a serif so
+   * A skin can swap the display family so
    * sidebar / topbar headings carry a magazine feel; Studio
    * sticks with the system sans baseline.
    */
@@ -164,9 +153,9 @@ export interface SkinPreset {
     display: string;
     /** Font-family stack used by body / interactive elements. */
     body: string;
-    /** Heading font-weight (Editorial leans light, Studio semibold). */
+    /** Heading font-weight (Studio uses semibold). */
     headingWeight: number;
-    /** Display letter-spacing — Editorial likes a touch more air. */
+    /** Display letter-spacing — tighter or looser spacing. */
     displayTracking: string;
   };
   /**
@@ -203,7 +192,7 @@ export const SKIN_PRESETS: SkinPreset[] = [
     labelKey: "settings.appearance.skins.fluid.label",
     descriptionKey: "settings.appearance.skins.fluid.description",
     density: {
-      // Editorial breathing room around the music, ordinary density
+      // More room around the music, ordinary density
       // where the user navigates: lists stay close to Studio.
       navRow: 1.05,
       topBar: 1.0,
@@ -292,76 +281,6 @@ export const SKIN_PRESETS: SkinPreset[] = [
       springStiffness: 320,
       springDamping: 28,
       ease: "cubic-bezier(0.16, 1, 0.3, 1)",
-    },
-  },
-  {
-    id: "editorial",
-    // The 2.0 interface, printed: the progress as a ruler on the inline
-    // row, the mood band as an engraving, the masthead over the Home.
-    // `editorial.css` is the material over `fluid.css`; the direction is
-    // written in `docs/design/editorial-broadsheet.md`.
-    layout: "fluid",
-    fluid: { progress: "inline", moodRadio: "spectrum", greeting: "masthead" },
-    labelKey: "settings.appearance.skins.editorial.label",
-    descriptionKey: "settings.appearance.skins.editorial.description",
-    density: {
-      navRow: 1.4,
-      topBar: 1.5,
-      listRow: 1.35,
-      cardPad: 1.5,
-    },
-    radius: {
-      // Magazine / book chrome — paper has no rounded corners,
-      // just deliberate hairlines.
-      card: "0.125rem",
-      button: "0.25rem",
-      input: "0.125rem",
-      pill: "0.125rem",
-    },
-    surface: {
-      // No shadows — paper sits flat on the desk.
-      shadowCard: "none",
-      shadowElevated: "none",
-      backdrop: "none",
-      // Sepia-warm hairline that reads as printed-ink rather
-      // than mechanical UI divider.
-      divider: "rgb(168 162 158)", // stone-400
-      // A subtle SVG noise overlay paints "paper grain" under
-      // every surface that uses `bg-paper`. Generated inline
-      // so we don't have to ship an asset — cheap on GPU
-      // because the SVG noise is tiled at 200×200.
-      grain:
-        "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.36 0 0 0 0.08 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>\")",
-    },
-    typography: {
-      // Playfair Display: a high-contrast didone with theatrical
-      // serifs — the canonical broadsheet masthead face. Lora as
-      // the body face: a robust serif with strong italic stroke
-      // for pull-quotes and figure captions. Both are bundled
-      // via `@fontsource/*` imports in `src/main.tsx` (the woff2
-      // files ship inside the Tauri bundle, so the skin works
-      // offline) — `editorial.css` does NOT pull them from the
-      // network, and v1's `@import url(google fonts)` was
-      // removed because it broke the offline-first contract.
-      // `editorial.css` points the layout's `--fe-font` at Lora and
-      // its editorial slot (`--fe-font-editorial`) at Playfair.
-      display:
-        '"Playfair Display", "Source Serif Pro", Georgia, "Times New Roman", serif',
-      body: '"Lora", Georgia, "Times New Roman", serif',
-      // Editorial mastheads carry weight in the GLYPH design,
-      // not in the font-weight token. Playfair at 900 reads as
-      // a thick wood-type poster headline, which is the look we
-      // want for "WAVEFLOW GAZETTE".
-      headingWeight: 900,
-      displayTracking: "-0.02em",
-    },
-    motion: {
-      // Paper is slow. Reading is unhurried. A 300 ms ease-out
-      // makes the UI feel like turning a page.
-      duration: 0.32,
-      springStiffness: 180,
-      springDamping: 26,
-      ease: "cubic-bezier(0.4, 0, 0.2, 1)",
     },
   },
   {

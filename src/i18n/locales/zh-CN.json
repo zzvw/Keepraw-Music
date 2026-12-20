@@ -1743,18 +1743,6 @@
     "menuTitle": "排序方式",
     "updatedAt": "最近更新"
   },
-  "editorial": {
-    "masthead": {
-      "edition": "晨刊",
-      "price": "价格：已包含",
-      "subtitle": "“值得印刷的所有音乐。”——你每日的专属精选。"
-    },
-    "lead": {
-      "caption": "图 1——摘自《{{album}}》，{{artist}}。",
-      "captionArtistOnly": "图 1——{{artist}} 的作品。",
-      "captionFallback": "图 1——今日精选。"
-    }
-  },
   "settings": {
     "title": "设置",
     "sections": {
@@ -2063,10 +2051,6 @@
         "studio": {
           "label": "Studio",
           "description": "紧凑的界面、柔和的阴影、简洁的无衬线字体。"
-        },
-        "editorial": {
-          "label": "Editorial",
-          "description": "对开大报——米色纸张与油墨，Playfair 报头，带线的栏目，网点封面，排版尺显示进度。"
         },
         "lounge": {
           "label": "Lounge",

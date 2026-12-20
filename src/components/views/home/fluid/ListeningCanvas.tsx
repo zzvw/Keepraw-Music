@@ -63,12 +63,6 @@ interface ListeningCanvasProps {
   onPlayQueueItem: (index: number) => void;
   strip: StripAlbum[];
   onPlayStrip: (playIndex: number) => void;
-  /**
-   * A masthead sits above the canvas (`fluid.greeting: "masthead"`): the
-   * date is in its strip, so the counters line drops it, and the cover
-   * takes a figure caption under it.
-   */
-  masthead?: boolean;
 }
 
 /**
@@ -93,22 +87,10 @@ export function ListeningCanvas({
   onPlayQueueItem,
   strip,
   onPlayStrip,
-  masthead = false,
 }: ListeningCanvasProps) {
   const { t, i18n } = useTranslation();
   const blurSrc = track ? blurSourceUrl(track) : null;
   const showPause = isCurrent && isPlaying;
-  const caption = !masthead
-    ? null
-    : track?.album_title && track?.artist_name
-      ? t("editorial.lead.caption", {
-          album: track.album_title,
-          artist: track.artist_name,
-        })
-      : track?.artist_name
-        ? t("editorial.lead.captionArtistOnly", { artist: track.artist_name })
-        : t("editorial.lead.captionFallback");
-
   return (
     <section className="fe-canvas pt-1" aria-labelledby="fe-canvas-title">
       {/* The cover's own light, spread behind the title and the queue.
@@ -143,12 +125,10 @@ export function ListeningCanvas({
           )}
         </p>
         <p className="fe-ink-3 fe-mono mt-3 flex flex-wrap gap-x-2 text-[0.8125rem] tracking-[0.01em]">
-          {!masthead && <span>{longDate(i18n.language)}</span>}
-          {statsLine.map((item, i) => (
+          <span>{longDate(i18n.language)}</span>
+          {statsLine.map((item) => (
             <span key={item} className="whitespace-nowrap">
-              {(i > 0 || !masthead) && (
-                <span className="me-2 opacity-50">·</span>
-              )}
+              <span className="me-2 opacity-50">·</span>
               {item}
             </span>
           ))}
@@ -323,10 +303,6 @@ export function ListeningCanvas({
             </ul>
           )}
         </figure>
-        {/* The "Fig." caption, under the strip rather than inside the
-            figure: the strip is anchored to the figure's foot and would
-            follow a caption placed there. */}
-        {caption && <p className="fe-canvas__caption">{caption}</p>}
       </div>
     </section>
   );

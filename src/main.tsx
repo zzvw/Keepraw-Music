@@ -7,21 +7,8 @@ import "./app.css";
 import "./lib/inputModality";
 // Its listener keeps the webview's own menu out of everything but text fields.
 import "./lib/nativeContextMenu";
-// Self-hosted fonts for the Editorial skin (Playfair Display + Lora).
-// Imported here so the @font-face declarations land at the top of the
-// bundled CSS — they need to precede any rules that consume them, and
-// importing from inside `editorial.css` would leave them stranded
-// mid-bundle (illegal per spec, and PostCSS warns). Each fontsource
-// CSS embeds latin + latin-ext + cyrillic + vietnamese subsets with
-// `unicode-range`, so the browser only downloads the woff2 actually
-// needed for the current locale. Files are bundled into the app —
-// zero network at runtime, works offline.
+// Playfair Display is used for the greeting in Fluid and Lounge.
 import "@fontsource/playfair-display/400-italic.css";
-import "@fontsource/playfair-display/900.css";
-import "@fontsource/lora/400.css";
-import "@fontsource/lora/400-italic.css";
-import "@fontsource/lora/500.css";
-import "@fontsource/lora/700.css";
 // Pulse skin — Space Grotesk for display + body, Space Mono for
 // the tech-track utility chrome (eyebrows, nav pills, time codes,
 // the `///` section markers). Loaded eagerly so the skin doesn't

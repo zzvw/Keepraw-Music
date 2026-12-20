@@ -4,7 +4,7 @@
 
    The base works in every skin from Tailwind utilities on the
    markup; the fluid layout recomposes it with its tokens below,
-   and the materials over it (Liquid, Pulse, Editorial, Lounge)
+   and the materials over it (Liquid, Pulse, Lounge)
    repaint those tokens without a rule of their own.
 
    Motion is transform and opacity only, never a blur, and it
