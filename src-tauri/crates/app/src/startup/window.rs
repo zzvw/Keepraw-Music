@@ -78,8 +78,10 @@ pub(super) fn show_main_window(app: &AppHandle) {
         return;
     }
     if let Some(window) = app.get_webview_window("main") {
-        let _ = window.show();
         let _ = window.unminimize();
+        let _ = window.show();
+        #[cfg(windows)]
+        super::tray::suspend_rendering(&window, false);
         let _ = window.set_focus();
         webview_memory::sync(&window);
     }

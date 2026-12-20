@@ -9,6 +9,8 @@ mod fatal;
 mod preflight;
 pub(crate) mod resume_point;
 mod setup;
+#[cfg(windows)]
+pub(crate) mod tray;
 mod window;
 
 pub(crate) use events::{on_run_event, on_second_instance, on_window_event};

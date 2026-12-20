@@ -31,6 +31,9 @@ pub(crate) fn emit_track_changed(
     let payload = queue_track_to_payload_with_paths(paths, track.clone(), profile_id);
     let _ = app.emit("player:track-changed", payload.clone());
 
+    #[cfg(windows)]
+    crate::startup::tray::set_track(app, &track.title, track.artist_name.as_deref());
+
     // Push the new track to the OS media overlay (SMTC / MPRIS /
     // MediaRemote). Optional — `init` returns None on platforms
     // where souvlaki failed to start.

@@ -293,6 +293,11 @@ pub(crate) fn setup(
         app.manage(buttons);
     }
 
+    #[cfg(windows)]
+    if let Err(err) = super::tray::init(app.handle()) {
+        tracing::warn!(%err, "could not initialize notification-area controls");
+    }
+
     // System-wide shortcuts, none bound until the user sets one.
     // Registers from a task: the native backend runs each
     // registration on this thread, free once `setup` returns.

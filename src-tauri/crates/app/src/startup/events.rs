@@ -40,6 +40,8 @@ pub(crate) fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
         }
         WindowEvent::Resized(_) | WindowEvent::Focused(_) if window.label() == "main" => {
             if let Some(webview) = window.app_handle().get_webview_window(window.label()) {
+                #[cfg(windows)]
+                super::tray::hide_if_minimized(&webview);
                 webview_memory::sync(&webview);
             }
         }
