@@ -570,6 +570,16 @@ pub async fn open_caption_system_menu(window: tauri::WebviewWindow) -> AppResult
     Ok(())
 }
 
+#[tauri::command]
+pub fn remember_main_navigation(window: tauri::WebviewWindow, route: serde_json::Value) {
+    #[cfg(windows)]
+    if window.label() == "main" {
+        crate::startup::tray::remember_navigation(route);
+    }
+    #[cfg(not(windows))]
+    let _ = (window, route);
+}
+
 /// Put the choice on the window, then persist it — in that order, so a
 /// frame that refused to change is never recorded as the one in use. The
 /// frontend has nothing to apply itself, which on macOS it could not do

@@ -2,6 +2,10 @@ import { invoke } from "./invoke";
 
 import { announceSettingWrite } from "../settingWrites";
 
+export function rememberMainNavigation(route: object): Promise<void> {
+  return invoke<void>("remember_main_navigation", { route });
+}
+
 export function getAutoStart(): Promise<boolean> {
   return invoke<boolean>("get_auto_start");
 }

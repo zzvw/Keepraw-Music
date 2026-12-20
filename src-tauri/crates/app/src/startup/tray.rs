@@ -21,6 +21,16 @@ const APP: &str = "Keepraw Music";
 static PARKED: Mutex<Option<Placement>> = Mutex::new(None);
 static RESTORING: AtomicBool = AtomicBool::new(false);
 static RESTORE_PENDING: AtomicBool = AtomicBool::new(false);
+static MAIN_NAVIGATION: Mutex<Option<serde_json::Value>> = Mutex::new(None);
+
+pub(crate) fn remember_navigation(route: serde_json::Value) {
+    *MAIN_NAVIGATION.lock().unwrap() = Some(route);
+}
+
+fn navigation_script(route: &serde_json::Value) -> String {
+    let json = serde_json::to_string(&route.to_string()).expect("JSON string is serializable");
+    format!("window.__keeprawTrayNavigation = JSON.parse({json});")
+}
 
 #[derive(Clone, Copy)]
 struct Placement(Option<WINDOWPLACEMENT>);
@@ -195,7 +205,11 @@ async fn rebuild(app: &AppHandle, placement: Placement) -> crate::error::AppResu
         .iter()
         .find(|window| window.label == "main")
         .ok_or_else(|| AppError::Other("missing main window configuration".into()))?;
-    let window = tauri::WebviewWindowBuilder::from_config(app, config)?.build()?;
+    let mut builder = tauri::WebviewWindowBuilder::from_config(app, config)?;
+    if let Some(route) = MAIN_NAVIGATION.lock().unwrap().as_ref() {
+        builder = builder.initialization_script(navigation_script(route));
+    }
+    let window = builder.build()?;
     super::window::apply_saved_chrome(app).await;
 
     let (tx, rx) = tokio::sync::oneshot::channel();
@@ -256,4 +270,25 @@ fn only_the_tray_close_keeps_the_windowless_app_alive() {
     assert!(keep_running(None, true));
     assert!(!keep_running(None, false));
     assert!(!keep_running(Some(0), true));
+}
+
+#[cfg(test)]
+#[test]
+fn restored_navigation_is_passed_to_the_webview_as_json_data() {
+    let route = serde_json::json!({
+        "profileId": 7,
+        "history": [{ "id": "home" }, { "id": "tag-workshop", "path": "C:\\音乐\\\"quote.mp3" }],
+        "index": 1
+    });
+    let script = navigation_script(&route);
+    let argument = script
+        .strip_prefix("window.__keeprawTrayNavigation = JSON.parse(")
+        .unwrap()
+        .strip_suffix(");")
+        .unwrap();
+    let json: String = serde_json::from_str(argument).unwrap();
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&json).unwrap(),
+        route
+    );
 }

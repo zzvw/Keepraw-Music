@@ -321,6 +321,7 @@ pub fn run() {
             commands::preferences::get_main_window_bounds,
             commands::preferences::set_main_window_bounds,
             commands::preferences::clear_main_window_bounds,
+            commands::preferences::remember_main_navigation,
             commands::taskbar::set_taskbar_labels,
             commands::lyrics::get_lyrics,
             commands::lyrics::fetch_lyrics,

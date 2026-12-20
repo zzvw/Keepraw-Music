@@ -11,6 +11,7 @@ import { useLibrary } from "../../hooks/useLibrary";
 import { useProfile } from "../../hooks/useProfile";
 import { usePlayer } from "../../hooks/usePlayer";
 import { getProfileSetting, setProfileSetting } from "../../lib/tauri/profile";
+import { rememberMainNavigation } from "../../lib/tauri/preferences";
 import { Sidebar } from "./Sidebar";
 import { SkinMotionWrapper } from "./SkinMotionWrapper";
 import { useDragDropImport } from "../../hooks/useDragDropImport";
@@ -154,6 +155,16 @@ type HistoryEntry =
   | { id: "year-detail"; year: number | null };
 
 type NavState = { history: HistoryEntry[]; index: number };
+type TrayNavigation = {
+  profileId: number;
+  navState: NavState;
+  lastLibraryTab: LibraryTab;
+};
+
+const initialNavigation: NavState = { history: [{ id: "home" }], index: 0 };
+const trayNavigation = (
+  window as Window & { __keeprawTrayNavigation?: TrayNavigation }
+).__keeprawTrayNavigation;
 
 /**
  * Where the page lands when another profile becomes active. Every id an
@@ -218,17 +229,16 @@ export function AppLayout() {
   // would let rapid back-to-back navigations queue setters that all read
   // the same stale index, losing entries and leaving `index` past
   // `history.length - 1`.
-  const [navState, setNavState] = useState<NavState>({
-    history: [{ id: "home" }],
-    index: 0,
-  });
-  const viewHistory = navState.history;
-  const historyIndex = navState.index;
+  const [navState, setNavState] = useState(
+    trayNavigation?.navState ?? initialNavigation,
+  );
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   // What a library entry WITHOUT a tab falls back to: the last one the
   // user picked. The rendered tab is derived below — the entry wins
   // whenever it names one.
-  const [lastLibraryTab, setLastLibraryTab] = useState<LibraryTab>("tracks");
+  const [lastLibraryTab, setLastLibraryTab] = useState<LibraryTab>(
+    trayNavigation?.lastLibraryTab ?? "tracks",
+  );
 
   // Sidebar width (#167): full, icons only, or hidden, cycled in that
   // order by the top bar's one button. Persisted in localStorage rather
@@ -315,9 +325,11 @@ export function AppLayout() {
   // `profileSwitches` counts the switches; the views and the top bar are
   // keyed on it, so a switch mounts them afresh and the boot does not.
   const profileId = activeProfile?.id ?? null;
-  const [navProfileId, setNavProfileId] = useState(profileId);
+  const [navProfileId, setNavProfileId] = useState(
+    trayNavigation?.profileId ?? profileId,
+  );
   const [profileSwitches, setProfileSwitches] = useState(0);
-  if (navProfileId !== profileId) {
+  if (!isProfileLoading && navProfileId !== profileId) {
     setNavProfileId(profileId);
     if (navProfileId !== null) {
       setProfileSwitches((n) => n + 1);
@@ -327,6 +339,18 @@ export function AppLayout() {
       }));
     }
   }
+  const visibleNavigation =
+    navProfileId === profileId ? navState : initialNavigation;
+  const viewHistory = visibleNavigation.history;
+  const historyIndex = visibleNavigation.index;
+  useLayoutEffect(() => {
+    if (isProfileLoading || profileId === null || profileId !== navProfileId)
+      return;
+    const route: TrayNavigation = { profileId, navState, lastLibraryTab };
+    void rememberMainNavigation(route).catch((err) =>
+      console.error("[AppLayout] remember navigation failed", err),
+    );
+  }, [profileId, navProfileId, navState, lastLibraryTab, isProfileLoading]);
   const [showOnboarding, setShowOnboarding] = useState(false);
   // Opened from Settings rather than by the first-run gate.
   const [onboardingReplay, setOnboardingReplay] = useState(false);
