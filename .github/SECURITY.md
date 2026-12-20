@@ -61,8 +61,6 @@ The most sensitive WaveFlow surfaces are:
 - WebDAV and SMB shares read as library folders, and their stored credentials;
 - podcast feeds, enclosures, chapters and transcripts, which are read as
   hostile input, and the download folder and its quota;
-- the plugin host: WebAssembly plugins run in a wasmtime sandbox, the plugin
-  store and its registry (blake3-pinned), plugin options and credentials;
 - Tauri commands exposed to the frontend, and the webview's Content Security
   Policy;
 - local SQLite databases, profiles, backups and profile export archives;

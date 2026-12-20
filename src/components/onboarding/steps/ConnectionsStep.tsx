@@ -36,14 +36,12 @@ import { backendErrorText } from "../../../lib/backendError";
 export function ConnectionsStep({
   onTouch,
   onLeave,
-  storeUnreachable,
 }: {
   onTouch: () => void;
   /** The server link ends the journey to open its setting. */
   onLeave: () => void;
   /** The plugin store could not be reached earlier in the journey: the
    *  network is probably down, and the cards that need it only present. */
-  storeUnreachable: boolean;
 }) {
   const { t } = useTranslation();
 
@@ -86,7 +84,6 @@ export function ConnectionsStep({
           <LastfmCard onTouch={onTouch} />
           <EnrichmentCard
             onTouch={onTouch}
-            storeUnreachable={storeUnreachable}
           />
         </div>
         <div className="grid min-w-0 grid-cols-1 gap-3">
@@ -134,10 +131,8 @@ export function ConnectionsStep({
  */
 function EnrichmentCard({
   onTouch,
-  storeUnreachable,
 }: {
   onTouch: () => void;
-  storeUnreachable: boolean;
 }) {
   const { t } = useTranslation();
   const engine = useEnrichmentSwitch();
@@ -156,7 +151,7 @@ function EnrichmentCard({
 
   const title = t("settings.enrichment.title");
   const benefit = t("settings.enrichment.subtitle");
-  if ((offlineMode || storeUnreachable) && !engine.enabled) {
+  if (offlineMode && !engine.enabled) {
     return (
       <FeatureCard art="enrichment" title={title} benefit={benefit}>
         <p className="mt-3 flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">

@@ -18,10 +18,8 @@ export type FeatureArtKind =
   | "replaygain"
   | "analysis"
   | "lyrics"
-  | "lyricsSources"
   | "canvas"
   | "motionArtwork"
-  | "plugins"
   | "lastfm"
   | "discord"
   | "server"
@@ -205,48 +203,6 @@ const SCENES: Record<FeatureArtKind, ReactNode> = {
     </>
   ),
   // Sources plugging into the lyrics.
-  lyricsSources: (
-    <>
-      <rect
-        x="86"
-        y="24"
-        width="50"
-        height="6"
-        rx="3"
-        fill="currentColor"
-        opacity="0.3"
-      />
-      <rect
-        x="86"
-        y="42"
-        width="50"
-        height="8"
-        rx="4"
-        fill="var(--disc-accent)"
-      />
-      <rect
-        x="86"
-        y="62"
-        width="36"
-        height="6"
-        rx="3"
-        fill="currentColor"
-        opacity="0.3"
-      />
-      {[0, 1, 2].map((i) => (
-        <circle
-          key={i}
-          className="fa-feed"
-          style={{ animationDelay: `${i * 0.6}s` }}
-          cx="30"
-          cy={26 + i * 20}
-          r="5"
-          fill="currentColor"
-          opacity="0.6"
-        />
-      ))}
-    </>
-  ),
   // A cover whose picture moves inside its frame.
   canvas: (
     <>
@@ -295,29 +251,6 @@ const SCENES: Record<FeatureArtKind, ReactNode> = {
         height="60"
         fill="currentColor"
         opacity="0.35"
-      />
-    </>
-  ),
-  // Blocks snapping into place.
-  plugins: (
-    <>
-      <rect
-        x="40"
-        y="25"
-        width="34"
-        height="40"
-        rx="6"
-        fill="currentColor"
-        opacity="0.3"
-      />
-      <rect
-        className="fa-snap"
-        x="80"
-        y="25"
-        width="34"
-        height="40"
-        rx="6"
-        fill="var(--disc-accent)"
       />
     </>
   ),

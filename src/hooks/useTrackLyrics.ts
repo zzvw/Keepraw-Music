@@ -24,7 +24,6 @@ import {
   type LyricsLine,
   type LyricsPayload,
   type LyricsProvider,
-  type PluginLyricsProvider,
 } from "../lib/tauri/lyrics";
 
 /**
@@ -101,7 +100,7 @@ export interface TrackLyrics {
   importLyrics: () => Promise<void>;
   /** Re-query lyrics (full waterfall when `provider` omitted, else that
    *  source only). */
-  refetch: (provider?: LyricsProvider | PluginLyricsProvider) => Promise<void>;
+  refetch: (provider?: LyricsProvider) => Promise<void>;
   /** Drop the cached lyrics row for the current track. */
   clear: () => Promise<void>;
   /** Seek playback to a synced line's timestamp. */
@@ -359,7 +358,7 @@ export function useTrackLyrics(
   }, [trackId, t]);
 
   const refetch = useCallback(
-    async (provider?: LyricsProvider | PluginLyricsProvider) => {
+    async (provider?: LyricsProvider) => {
       if (trackId == null) return;
       // Capture the requested track so we can detect a mid-flight switch
       // by comparing against the live `trackIdRef` when the await

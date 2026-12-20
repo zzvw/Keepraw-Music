@@ -121,39 +121,7 @@
     "lyrics": {
       "title": "Şarkı sözlerin",
       "lede": "WaveFlow senkronize şarkı sözlerini çevrimiçi bulur, istersen kendin de yazabilirsin. Nerede saklanacaklarını seç ve kaynak ekle.",
-      "destination": "Nereye kaydedilsin",
-      "sources": "Şarkı sözü kaynakları"
-    },
-    "plugins": {
-      "title": "Eklentilerin",
-      "lede": "Tek tıkla yüklenen resmî bir seçki. Kataloğun geri kalanı Eklentiler bölümünde seni bekliyor.",
-      "loading": "Katalog okunuyor…",
-      "unavailable": "Kataloğa şu an ulaşılamıyor. Sunduklarına buradan göz atabilirsin: hepsini Eklentiler bölümünde bulacaksın.",
-      "inExtensions": "Eklentiler bölümünde",
-      "wordSynced": "Kelime kelime",
-      "installed": "Yüklü",
-      "install": "Yükle",
-      "installing": "Yükleniyor…",
-      "installAria": "{{name}} eklentisini yükle",
-      "failed": "Yükleme başarısız oldu. Eklentiler bölümünden yeniden dene.",
-      "usage": {
-        "lyrics": {
-          "title": "Kelime kelime şarkı sözleri",
-          "benefit": "Kelime kelime parlayan şarkı sözleri; kaynağa göre çeviri ve romanizasyonla birlikte."
-        },
-        "canvas": {
-          "title": "Canvas",
-          "benefit": "Sürükleyici görünümde, çalan parçanın arkasında döngüyle oynayan kısa bir video."
-        },
-        "artwork": {
-          "title": "Hareketli kapaklar",
-          "benefit": "Albümlerin için hareket eden kapaklar ve yüksek çözünürlüklü görseller."
-        },
-        "radio": {
-          "title": "Web Radyo",
-          "benefit": "Dünyanın dört bir yanından binlerce istasyon, kütüphanenin hemen yanında."
-        }
-      }
+      "destination": "Nereye kaydedilsin"
     },
     "connections": {
       "title": "Bağlantıların",
@@ -207,7 +175,6 @@
   "sidebar": {
     "nav": {
       "home": "Ana sayfa",
-      "webRadio": "Web Radyo",
       "releaseRadar": "Release Radar"
     },
     "sections": {
@@ -2173,64 +2140,8 @@
       "appearance": "Görünüm",
       "storage": "Depolama ve veriler",
       "data": "Veriler",
-      "plugins": "Eklentiler",
       "shortcuts": "Klavye kısayolları",
       "diagnostics": "Tanılama"
-    },
-    "plugins": {
-      "title": "Yüklü eklentiler",
-      "subtitle": "WaveFlow'a kaynak, üst veri veya görünüm ekleyen eklentileri yönet.",
-      "loading": "Yükleniyor…",
-      "emptyTitle": "Yüklü eklenti yok",
-      "emptyHint": "Yukarıdaki mağazadan bir tane yükle veya eklenti klasörüne bir klasör bırak.",
-      "openFolder": "Klasörü aç",
-      "byAuthor": "Geliştiren: {{author}}",
-      "enabled": "Etkin",
-      "disabled": "Devre dışı",
-      "broken": {
-        "badge": "Çalışmıyor",
-        "notAComponent": "Bu eklenti beklenen biçimde değil, bu yüzden WaveFlow onu yükleyemiyor. Geliştiricisinin yeniden yayımlaması gerekiyor.",
-        "unreadable": "Bu eklentinin dosyası bulunamıyor veya okunamıyor. Eklentiyi yeniden kur.",
-        "tooLarge": "Bu eklentinin dosyası izin verilen boyutu aşıyor.",
-        "manifest": "Bu eklentinin tanımı geçersiz veya klasörüyle uyuşmuyor.",
-        "loadFailed": "WaveFlow bu eklentiyi başlatamadı."
-      },
-      "toggleAria": "{{name}} eklentisini etkinleştir veya devre dışı bırak",
-      "uninstall": "Kaldır",
-      "uninstallAria": "{{name}} eklentisini kaldır",
-      "confirmUninstall": "{{name}} eklentisinin kaldırılmasını onayla",
-      "confirmYes": "Onayla",
-      "confirmNo": "İptal",
-      "worlds": {
-        "source": "Kaynak",
-        "metadata": "Üst veri",
-        "ui": "Arayüz",
-        "canvas": "Canvas"
-      },
-      "permissions": {
-        "http": "HTTP ({{count}})",
-        "storageState": "Kullanıcı deposu",
-        "storageRead": "Depolama okuma",
-        "assets": "Varlıklar ({{count}})",
-        "none": "İstenen izin yok",
-        "libraryReadArtists": "Sanatçılarını okur",
-        "summary": "İzinler"
-      },
-      "bundled": "Yerleşik",
-      "bundledHint": "WaveFlow ile birlikte gelir — gizlemek için devre dışı bırak.",
-      "optionsAria": "{{name}} seçenekleri",
-      "options": {
-        "saved": "Kaydedildi",
-        "secretStored": "Değiştirmek için yapıştır",
-        "secretClear": "Temizle"
-      },
-      "attention": {
-        "authRequired": {
-          "title": "{{name}}: oturum reddedildi",
-          "body": "Kaydedilen çerez veya belirtecin süresi doldu ya da iptal edildi. Eklentiler sayfasına yenisini yapıştır."
-        },
-        "dismiss": "Kapat"
-      }
     },
     "shortcuts": {
       "subtitle": "Bir kısayola tıkla ve ardından istediğin tuş kombinasyonuna bas. Silmek için Backspace, iptal için Esc.",
@@ -2900,26 +2811,6 @@
       "theaudiodbHint": "Birden çok dilde topluluk biyografileri. Anahtar gerekmez.",
       "languageLabel": "Biyografi dili"
     },
-    "radioCatalogue": {
-      "title": "Çevrimdışı istasyon kataloğu",
-      "subtitle": "İstasyonları bağlantı olmadan taramak ve aramak için radio-browser dizinini indir.",
-      "stored_one": "{{count}} istasyon · {{date}} tarihinde güncellendi",
-      "stored_other": "{{count}} istasyon · {{date}} tarihinde güncellendi",
-      "download": "İndir",
-      "refresh": "Güncelle",
-      "downloading": "İndiriliyor…",
-      "downloadingPct": "İçe aktarılıyor… %{{pct}}",
-      "clear": "Kataloğu sil",
-      "neverSynced": "hiçbir zaman",
-      "localFirst": "Yerel kataloğu tercih et",
-      "localFirstHint": "Çevrimiçiyken bile yerel katalogda ara ve göz at (anında ve ağ bağlantısı gerekmeden).",
-      "offlineHint": "Kataloğu indirmek için çevrimdışı modu kapat.",
-      "errors": {
-        "loadFailed": "Katalog durumu yüklenemedi.",
-        "downloadFailed": "Katalog indirilemedi.",
-        "clearFailed": "Katalog silinemedi."
-      }
-    },
     "dsdPrecision": {
       "title": "DSD hassasiyeti",
       "subtitle": "DSD → PCM dönüştürme filtresinin keskinliği. Yalnızca DSD dosyalarını (.dsf / .dff) etkiler; daha fazla katsayı = daha yüksek CPU maliyetiyle daha keskin geçiş bandı.",
@@ -2972,37 +2863,6 @@
       "title": "Albüm ve çalma listelerinde Puan sütunu",
       "subtitle": "Bir albümün veya çalma listesinin parçalarında sanatçı ile süre arasına yıldızları ekler; böylece sağ tık menüsüne gerek kalmadan parça puanlanır."
     },
-    "pluginStore": {
-      "title": "Eklenti mağazası",
-      "subtitle": "WaveFlow eklenti dizinindeki yalıtılmış eklentilere göz at ve yükle.",
-      "loading": "Mağaza yükleniyor…",
-      "emptyTitle": "Henüz eklenti yok",
-      "emptyHint": "Eklenti dizini şimdilik boş — yakında tekrar bak.",
-      "refresh": "Mağazayı yenile",
-      "retry": "Yeniden dene",
-      "install": "Yükle",
-      "installing": "Yükleniyor…",
-      "update": "Güncelle",
-      "installed": "Yüklendi",
-      "incompatible": "Güncelleme gerekli",
-      "incompatibleHint": "Daha yeni bir WaveFlow sürümü gerektirir",
-      "official": "Resmî",
-      "canReach": "Erişebileceği adresler:",
-      "installAria": "{{name}} eklentisini yükle",
-      "updateAria": "{{name}} eklentisini güncelle",
-      "allInstalled": "Mağazadaki her şey zaten yüklü.",
-      "search": "Eklenti ara",
-      "clearSearch": "Aramayı temizle",
-      "noMatch": "“{{query}}” ile eşleşen eklenti yok."
-    },
-    "motionArtwork": {
-      "title": "Animasyonlu kapaklar",
-      "subtitle": "Üst veri eklentilerinden (ör. Apple Motion Artwork) gelen animasyonlu kapaklar, Şimdi Çalıyor görünümünün arkasında oynatılır.",
-      "cacheLabel": "Animasyonlu kapakları yerel olarak kaydet",
-      "usage": "{{size}} kullanıldı · önbellekte {{files}} kapak",
-      "clear": "Önbelleği temizle",
-      "clearConfirm": "Onaylıyor musun?"
-    },
     "windowBounds": {
       "title": "Pencere konumu",
       "subtitle": "Kaydedilen pencere boyutunu ve konumunu unut. Sonraki açılışta varsayılan değerlerle açılır.",
@@ -3032,13 +2892,6 @@
         }
       },
       "needsXwayland": "Bu Wayland oturumunda pencere çerçevesini her zaman birleştirici (compositor) çizer; bu yüzden WaveFlow onu kendi çubuğuyla değiştiremez. Bu seçeneği kullanmak için XWayland'i açın."
-    },
-    "canvasCache": {
-      "cacheLabel": "Canvas videolarını yerel olarak kaydet",
-      "subtitle": "Her parçanın Canvas'ını Canvas eklentilerinden indirir; çevrimdışı ve yeniden akış olmadan oynatılır.",
-      "usage": "{{size}} kullanıldı · {{files}} Canvas önbellekte",
-      "clear": "Önbelleği temizle",
-      "clearConfirm": "Onaylıyor musun?"
     },
     "dsdDop": {
       "title": "Doğrudan DSD (DoP)",
@@ -3119,7 +2972,6 @@
         "appearance": "Görünüm",
         "media": "Şarkı sözleri",
         "integrations": "Bağlantılar",
-        "plugins": "Eklentiler",
         "shortcuts": "Klavye kısayolları",
         "data": "Depolama ve yedekleme",
         "diagnostics": "Bakım"
@@ -3131,7 +2983,6 @@
         "appearance": "Arayüz stili, tema, okunabilirlik ve pencereler.",
         "media": "Şarkı sözlerinin kaynağı, görünümü ve masaüstünde gösterimi.",
         "integrations": "Hizmetlerini, sunucunu ve ağ cihazlarını bağla.",
-        "plugins": "Eklentileri keşfet ve ayarlarını yönet.",
         "shortcuts": "Günlük işlemler için klavye kısayolları seç.",
         "data": "Kayıtlı profilleri, klasörleri ve önbellekteki medyayı yönet.",
         "diagnostics": "Güncellemeler, sorun giderme ve uygulamayı sıfırlama."
@@ -3142,7 +2993,6 @@
         "startup": "Başlangıç ve bildirimler",
         "scanning": "İçe aktarma ve tarama",
         "analysis": "Müzik analizi",
-        "radio": "Radyo kataloğu",
         "transitions": "Parça geçişleri",
         "listening": "Oynatma davranışı",
         "volume": "Ses düzeyi",
@@ -3159,7 +3009,6 @@
         "services": "Bağlı hizmetler",
         "remote": "Uzak sunucu",
         "network": "Ağ paylaşımı",
-        "extensions": "Eklentiler",
         "keyboard": "Klavye kısayolları",
         "backups": "Profil yedekleri",
         "storage": "Klasörler ve önbellekler",
@@ -3215,7 +3064,6 @@
         "analysis": "Her parçanın BPM, ses yüksekliği ve tepe değeri",
         "artwork": "Eksik albüm kapakları ve sanatçı fotoğrafları",
         "biographies": "Sanatçı metinlerinin kaynağı",
-        "radio": "İstasyon kataloğu, çevrimdışı",
         "connectivity": "Tüm internet erişimini kes",
         "services": "Last.fm, ListenBrainz ve Discord",
         "remote": "WaveFlow sunucun ve kütüphanesi",
@@ -3394,10 +3242,6 @@
         "logs": {
           "label": "Günlükler",
           "description": "Son birkaç günün tanılama günlükleri."
-        },
-        "plugins": {
-          "label": "Eklentiler",
-          "description": "Yüklü eklentiler ve verileri."
         },
         "podcastDownloads": {
           "label": "İndirilen podcast bölümleri",
@@ -3623,7 +3467,6 @@
     "live": "CANLI",
     "nowPlaying": "Şimdi çalıyor",
     "unavailableTitle": "Web Radyo devre dışı",
-    "unavailableHint": "30.000'den fazla istasyona göz atmak için Eklentiler sayfasından Web Radyo eklentisini etkinleştir.",
     "favorites": "Favoriler",
     "favoritesEmpty": "Henüz favori istasyon yok. Kaydetmek için bir istasyonun yıldızına tıkla.",
     "addFavorite": "Favorilere ekle",
@@ -3686,14 +3529,6 @@
       "tab": "Parça listesi",
       "position": "Parça {{current}} / {{total}}"
     }
-  },
-  "pluginView": {
-    "refresh": "Yenile",
-    "error": "Bu görünüm yüklenemedi",
-    "retry": "Yeniden dene",
-    "empty": "Gösterilecek bir şey yok",
-    "rateLimited": "Bu eklentinin kullandığı hizmet istekleri sınırlıyor veya hizmete erişilemiyor (çevrimdışı mod açık olabilir). Birazdan yeniden dene.",
-    "statusError": "Eklenti bir hatayla karşılaştı. {{detail}}"
   },
   "remote": {
     "common": {
@@ -4291,11 +4126,6 @@
       "compilation": "Derleme",
       "remix": "Remiks",
       "soundtrack": "Film müziği"
-    },
-    "pluginNotice": {
-      "title": "Release Radar artık yerleşik",
-      "body": "Bu sayfa artık gerekmeyen Release Radar eklentisinin yerini alıyor: eklentiyi Eklentiler sayfasından kaldırabilirsin.",
-      "openExtensions": "Eklentiler'i aç"
     }
   },
   "tagWorkshop": {
@@ -4473,20 +4303,11 @@
       "wrapped": {
         "title": "Wrapped",
         "hint": "Dinleme yılın, birkaç kartta."
-      },
-      "plugin": {
-        "title": "Bir eklenti yükle",
-        "hint": "Şarkı sözleri, Canvas, hareketli kapaklar…"
       }
     }
   },
   "tips": {
     "dismiss": "İpucunu kapat",
-    "lyricsSources": {
-      "title": "Daha fazla şarkı sözü kaynağı",
-      "body": "Eklentiler kelime kelime senkronize şarkı sözleri ekler; özellikle Asya müziği için çok kapsamlıdır.",
-      "action": "Kaynakları Eklentiler'de gör"
-    },
     "tagWorkshop": {
       "title": "Daha ileri gitmek için: etiket atölyesi",
       "body": "Bul ve değiştir, numaralandırma, MusicBrainz eşleştirme ve geri alma; tüm seçim üzerinde.",
@@ -4918,14 +4739,11 @@
   },
   "errors": {
     "offline": "Çevrimdışı mod açık.",
-    "offline_plugin_store": "Çevrimdışı mod açık: eklenti mağazası kullanılamıyor.",
-    "offline_plugin_install": "Çevrimdışı mod açık: eklenti yüklenemiyor.",
     "offline_enrichment": "Çevrimdışı mod açık: bir eşleşmeyi uygulamak için kapatın.",
     "offline_tag_fetch": "Çevrimdışı mod açık: etiketleri almak için kapatın.",
     "offline_musicbrainz": "Çevrimdışı mod açık: MusicBrainz ile eşleştirmek için kapatın.",
     "offline_lastfm": "Çevrimdışı mod açık: Last.fm'e giriş yapmak için kapatın.",
     "offline_listenbrainz": "Çevrimdışı mod açık: ListenBrainz'i bağlamak için kapatın.",
-    "offline_radio_catalogue": "Çevrimdışı mod açık: istasyon kataloğunu indirmek için kapatın.",
     "offline_server_sign_in": "Çevrimdışı mod açık: sunucuya giriş yapmak için kapatın.",
     "offline_server": "Çevrimdışı mod açık: sunucuya ulaşmak için kapatın.",
     "listenbrainz_token_empty": "ListenBrainz belirtecinizi girin.",

@@ -6,7 +6,7 @@ import type {
   QueueSource,
   ShuffleMode,
 } from "../lib/tauri/player";
-import type { PluginFavorite } from "../lib/tauri/plugins";
+import type { RadioStation } from "../lib/tauri/player";
 
 export type RepeatMode = "off" | "all" | "one";
 
@@ -97,7 +97,7 @@ interface PlayerContextValue {
    *  now-playing song so the PlayerBar / mini-player "favorite station"
    *  star can save the station even after an ICY title overwrote the
    *  track line. `null` when the current source isn't Web Radio. */
-  currentRadioStation: PluginFavorite | null;
+  currentRadioStation: RadioStation | null;
   durationMs: number;
 
   // Volume: UI-owned slider (0-100) debounced into the backend.

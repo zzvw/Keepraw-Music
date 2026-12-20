@@ -6,8 +6,6 @@ import {
   setLyricsDefaultDestination,
   type LyricsDestination,
 } from "../../../lib/tauri/lyrics";
-import { usageOf, usePluginCatalogue } from "../usePluginCatalogue";
-import { PluginUsageCard } from "./PluginUsageCard";
 import { StepHeading, StepSection } from "./StepHeading";
 
 const DESTINATIONS = [
@@ -23,10 +21,8 @@ const DESTINATIONS = [
  */
 export function LyricsStep({
   onTouch,
-  plugins,
 }: {
   onTouch: () => void;
-  plugins: ReturnType<typeof usePluginCatalogue>;
 }) {
   const { t } = useTranslation();
   const [destination, setDestination] = useState<LyricsDestination | null>(
@@ -66,9 +62,6 @@ export function LyricsStep({
       setBusy(false);
     }
   };
-
-  const { catalogue, installs, install } = plugins;
-  const available = catalogue.status === "ready";
 
   return (
     <div>
@@ -122,24 +115,6 @@ export function LyricsStep({
             );
           })}
         </div>
-      </StepSection>
-      <StepSection label={t("onboarding.lyrics.sources")}>
-        {catalogue.status !== "loading" && (
-          <PluginUsageCard
-            usage="lyrics"
-            available={available}
-            entries={
-              available
-                ? catalogue.entries.filter((e) => usageOf(e) === "lyrics")
-                : []
-            }
-            installs={installs}
-            onInstall={(id) => {
-              onTouch();
-              void install(id);
-            }}
-          />
-        )}
       </StepSection>
     </div>
   );

@@ -24,7 +24,6 @@ const ART: Record<DiscoveryId, FeatureArtKind> = {
   enrichment: "enrichment",
   tagWorkshop: "tagWorkshop",
   wrapped: "wrapped",
-  plugin: "plugins",
 };
 
 /**
@@ -90,9 +89,6 @@ export function FirstStepsCard() {
         }
         case "wrapped":
           openView({ view: "wrapped" });
-          return;
-        case "plugin":
-          openView({ view: "extensions" });
           return;
       }
     } catch (err) {

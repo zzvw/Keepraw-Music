@@ -329,7 +329,7 @@ mod tests {
     #[test]
     fn a_stored_picture_is_named_by_its_hash_and_replaced_whole() {
         let root = tempfile::tempdir().unwrap();
-        let paths = AppPaths::from_root(root.path().to_path_buf(), None);
+        let paths = AppPaths::from_root(root.path().to_path_buf());
         std::fs::create_dir_all(paths.profile_dir(7)).unwrap();
 
         let first = store_picture(&paths, 7, b"first").unwrap();
@@ -351,7 +351,7 @@ mod tests {
     #[test]
     fn a_staged_picture_leaves_the_current_one_in_place() {
         let root = tempfile::tempdir().unwrap();
-        let paths = AppPaths::from_root(root.path().to_path_buf(), None);
+        let paths = AppPaths::from_root(root.path().to_path_buf());
         std::fs::create_dir_all(paths.profile_dir(3)).unwrap();
         std::fs::write(paths.profile_avatar(3), b"current").unwrap();
 
@@ -372,7 +372,7 @@ mod tests {
     #[tokio::test]
     async fn a_stopped_run_is_put_back_in_step_at_launch() {
         let root = tempfile::tempdir().unwrap();
-        let paths = AppPaths::from_root(root.path().to_path_buf(), None);
+        let paths = AppPaths::from_root(root.path().to_path_buf());
         let app_db = sqlx::sqlite::SqlitePoolOptions::new()
             .max_connections(1)
             .connect_with(

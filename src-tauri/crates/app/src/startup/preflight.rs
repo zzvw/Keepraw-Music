@@ -237,7 +237,7 @@ pub(crate) fn preflight_schema_guard(identifier: &str) {
         }
     };
 
-    let paths = paths::AppPaths::from_root(root, None);
+    let paths = paths::AppPaths::from_root(root);
     match tauri::async_runtime::block_on(db::schema_guard::preflight(
         &paths,
         &backup_prompt::ask_at_launch,

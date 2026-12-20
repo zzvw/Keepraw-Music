@@ -19,7 +19,6 @@ import {
 import { usePlayer } from "../../hooks/usePlayer";
 import { useTrackLyrics } from "../../hooks/useTrackLyrics";
 import { useLyricsLocalization } from "../../hooks/useLyricsLocalization";
-import { useLyricsPlugins, usePluginNames } from "../../hooks/usePluginNames";
 import {
   availableLocalizations,
   cycleLocalizationMode,
@@ -30,8 +29,6 @@ import {
   type LyricsLine,
   type LyricsPayload,
   type LyricsProvider,
-  PLUGIN_PROVIDER_PREFIX,
-  type PluginLyricsProvider,
   wordSeparators,
 } from "../../lib/tauri/lyrics";
 import { LyricsEditorModal } from "../common/LyricsEditorModal";
@@ -49,11 +46,8 @@ import { LyricsResumeButton } from "../player/LyricsResumeButton";
 import { useLyricsFollow } from "../../hooks/useLyricsFollow";
 import { useLyricsExpressiveMotion } from "../../hooks/useLyricsExpressiveMotion";
 import { useReducedFollowMotion } from "../../hooks/usePrefersReducedMotion";
-import { ContextTip } from "../discovery/ContextTip";
-import { useTip } from "../discovery/useTip";
 import {
   OPEN_LYRICS_EDITOR_EVENT,
-  openView,
   takeLyricsEditorRequest,
 } from "../../lib/discovery";
 import type { Translator } from "../../lib/translator";
@@ -114,14 +108,6 @@ export function LyricsPanel({
   // A track with no lyrics at all: once per profile, say that the store
   // has more sources. Not for an excluded genre, where none was looked
   // for, nor for a radio, which no source covers.
-  const noLyrics =
-    currentTrack != null &&
-    !isFetching &&
-    !error &&
-    !isRadio &&
-    !excludedGenre &&
-    (!payload || payload.content.trim() === "");
-  const sourcesTip = useTip("lyricsSources", noLyrics);
 
   // Which extra reading rides under each line. Per-profile, so it
   // follows the reader rather than the track — resolved against what
@@ -134,11 +120,6 @@ export function LyricsPanel({
     localizations,
   );
 
-  // Installed plugin ids → the display name their manifest declares,
-  // so a plugin-sourced badge reads as a name rather than as the
-  // filesystem-safe id.
-  const pluginNames = usePluginNames();
-  const lyricsPlugins = useLyricsPlugins();
 
   const [isEditing, setIsEditing] = useState(false);
   // The excerpt picker, opened on the line playing.
@@ -217,7 +198,7 @@ export function LyricsPanel({
 
   // Provider picker closes itself, then the shared refetch runs.
   const handleRefetch = async (
-    provider?: LyricsProvider | PluginLyricsProvider,
+    provider?: LyricsProvider,
   ) => {
     setPickerOpen(false);
     await refetch(provider);
@@ -411,17 +392,6 @@ export function LyricsPanel({
                     : t("lyrics.notFound")
                 }
               />
-              {sourcesTip.visible && (
-                <ContextTip
-                  title={t("tips.lyricsSources.title")}
-                  body={t("tips.lyricsSources.body")}
-                  action={{
-                    label: t("tips.lyricsSources.action"),
-                    onClick: () => openView({ view: "extensions" }),
-                  }}
-                  onDismiss={sourcesTip.dismiss}
-                />
-              )}
             </>
           ) : isSynced ? (
             <ul className="space-y-3 py-32">
@@ -626,7 +596,7 @@ export function LyricsPanel({
                   library row, so the user can pop the provider picker and
                   ask one source about it — whatever answered before, if
                   anything did: embedded or sidecar lyrics may be worse
-                  than what a plugin has, and a miss is exactly when one
+                  than what another source has, and a miss is exactly when one
                   wants to try another source. Radio and remote streams
                   have no row to cache against, so their label is text. */}
             <span ref={pickerRef} className="relative inline-flex">
@@ -642,14 +612,14 @@ export function LyricsPanel({
                 >
                   <span className="truncate">
                     {payload
-                      ? sourceLabel(payload, t, pluginNames)
+                      ? sourceLabel(payload, t)
                       : t("lyrics.source.pickerHint")}
                   </span>
                   <ChevronDown size={11} className="shrink-0" />
                 </button>
               ) : (
                 <span className="truncate">
-                  {payload ? sourceLabel(payload, t, pluginNames) : ""}
+                  {payload ? sourceLabel(payload, t) : ""}
                 </span>
               )}
               {pickerOpen && !noLibraryRow && (
@@ -671,40 +641,18 @@ export function LyricsPanel({
                   }}
                   className="absolute start-0 bottom-full mb-1 z-20 min-w-44 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg p-1"
                 >
-                  {[
-                    ...LYRICS_PROVIDERS.map((p) => ({
-                      value: p as LyricsProvider | PluginLyricsProvider,
-                      label: t(`lyrics.provider.${p}`),
-                      plugin: false,
-                    })),
-                    // The enabled lyrics plugins, after the built-in
-                    // providers: picked here, one is asked about this
-                    // track alone, which is also how to tell whether it
-                    // answers at all.
-                    ...lyricsPlugins.map((plugin) => ({
-                      value:
-                        `${PLUGIN_PROVIDER_PREFIX}${plugin.id}` as PluginLyricsProvider,
-                      label: plugin.name,
-                      plugin: true,
-                    })),
-                  ].map((option, index, all) => {
-                    const isActive = payload?.provider === option.value;
-                    const firstPlugin =
-                      option.plugin && !all[index - 1]?.plugin;
+                  {LYRICS_PROVIDERS.map((provider) => {
+                    const isActive = payload?.provider === provider;
                     return (
                       <button
-                        key={option.value}
+                        key={provider}
                         type="button"
                         role="menuitemradio"
                         aria-checked={isActive}
-                        onClick={() => handleRefetch(option.value)}
-                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-zinc-700 dark:text-zinc-200 ${
-                          firstPlugin
-                            ? "mt-1 border-t border-zinc-200 dark:border-zinc-700 rounded-t-none"
-                            : ""
-                        }`}
+                        onClick={() => handleRefetch(provider)}
+                        className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-zinc-700 dark:text-zinc-200"
                       >
-                        <span>{option.label}</span>
+                        <span>{t(`lyrics.provider.${provider}`)}</span>
                         {isActive && (
                           <Check
                             size={12}
@@ -829,7 +777,6 @@ function EmptyState({ icon, text }: { icon?: React.ReactNode; text: string }) {
 function sourceLabel(
   payload: LyricsPayload,
   t: Translator,
-  pluginNames: Record<string, string>,
 ): string {
   switch (payload.source) {
     case "embedded":
@@ -842,22 +789,8 @@ function sourceLabel(
       // empty-miss rows still leave `provider` null — fall back to
       // the generic "Online source" label so the badge stays
       // informative without lying about which provider ran.
-      if (!payload.provider) return t("lyrics.source.api");
-      // A plugin id is not one of the five built-in providers and has no
-      // translation key — `lyrics.provider.plugin:apple-lyrics` exists in
-      // none of the 17 locales, and i18next renders a missing key as the
-      // key itself, so the badge would read as that literal string.
-      //
-      // The name comes from the plugin's own manifest instead, which is
-      // where a plugin says what to call it, and is already what
-      // Settings → Plugins shows. The id is the fallback and not a good
-      // one: it is constrained to `[a-z0-9-]+` because it doubles as a
-      // directory name, a log scope and a storage key, so it is written
-      // for the filesystem rather than for a reader. It still beats an
-      // empty badge while the listing is in flight.
-      if (payload.provider.startsWith(PLUGIN_PROVIDER_PREFIX)) {
-        const id = payload.provider.slice(PLUGIN_PROVIDER_PREFIX.length);
-        return pluginNames[id] ?? id;
+      if (!payload.provider || !LYRICS_PROVIDERS.includes(payload.provider)) {
+        return t("lyrics.source.api");
       }
       return t(`lyrics.provider.${payload.provider}`);
     case "manual":

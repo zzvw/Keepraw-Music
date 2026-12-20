@@ -3,9 +3,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   fetchAlbumMotionArtwork,
   type MotionArtwork,
-} from "../lib/tauri/plugins";
+} from "../lib/tauri/motionArtwork";
 import { useMotionCovers } from "./useMotionCovers";
-import { PLUGIN_AVAILABILITY_EVENT } from "./usePluginAvailability";
 
 /**
  * Process-wide dedupe for motion-artwork lookups.
@@ -100,15 +99,6 @@ export function invalidateAllMotionArtwork(): void {
   bumpGeneration();
 }
 
-// Installing, enabling, disabling or removing a plugin changes who can
-// answer, so every remembered answer — above all the `null`s — is stale.
-// This is the same bus the sidebar and the Web Radio view already refresh
-// from, so all four paths are covered without a second mechanism.
-if (typeof window !== "undefined") {
-  window.addEventListener(PLUGIN_AVAILABILITY_EVENT, () => {
-    invalidateAllMotionArtwork();
-  });
-}
 
 function rememberResolved(key: string, value: MotionArtwork | null): void {
   // Re-insert to refresh insertion order, then evict from the front.
@@ -140,7 +130,7 @@ function lookup(
   // that costs a re-fetch in the rare case, and a per-key counter would
   // buy nothing but bookkeeping.
   const startedAt = generation;
-  const request = fetchAlbumMotionArtwork(artist, album, albumId ?? null)
+  const request = (albumId == null ? Promise.resolve(null) : fetchAlbumMotionArtwork(albumId))
     .then((motion) => {
       if (generation === startedAt) rememberResolved(key, motion);
       return motion;

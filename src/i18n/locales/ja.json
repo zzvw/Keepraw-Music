@@ -121,39 +121,7 @@
     "lyrics": {
       "title": "歌詞",
       "lede": "WaveFlow では、オンラインで同期歌詞を検索したり、自分で歌詞を書いたりできます。保存先を選び、歌詞のソースを追加しましょう。",
-      "destination": "保存先",
-      "sources": "歌詞のソース"
-    },
-    "plugins": {
-      "title": "拡張機能",
-      "lede": "公式のおすすめをワンクリックでインストール。カタログのほかの拡張機能は「拡張機能」で見つかります。",
-      "loading": "カタログを読み込み中…",
-      "unavailable": "現在カタログに接続できません。掲載内容はこちらです。「拡張機能」からも確認できます。",
-      "inExtensions": "「拡張機能」から入手できます",
-      "wordSynced": "単語単位",
-      "installed": "インストール済み",
-      "install": "インストール",
-      "installing": "インストール中…",
-      "installAria": "{{name}} をインストール",
-      "failed": "インストールに失敗しました。「拡張機能」からもう一度お試しください。",
-      "usage": {
-        "lyrics": {
-          "title": "単語単位の歌詞",
-          "benefit": "単語ごとに光る歌詞。ソースによっては翻訳やローマ字表記も付きます。"
-        },
-        "canvas": {
-          "title": "Canvas",
-          "benefit": "没入ビューで、再生中の曲の背景に短いループ動画を流します。"
-        },
-        "artwork": {
-          "title": "モーションカバー",
-          "benefit": "動くジャケットと、アルバムの高解像度アートワーク。"
-        },
-        "radio": {
-          "title": "ウェブラジオ",
-          "benefit": "世界中の何千ものラジオ局を、ライブラリのすぐそばで。"
-        }
-      }
+      "destination": "保存先"
     },
     "connections": {
       "title": "接続",
@@ -207,7 +175,6 @@
   "sidebar": {
     "nav": {
       "home": "ホーム",
-      "webRadio": "ウェブラジオ",
       "releaseRadar": "Release Radar"
     },
     "sections": {
@@ -2170,64 +2137,8 @@
       "appearance": "外観",
       "storage": "ストレージとデータ",
       "data": "データ",
-      "plugins": "プラグイン",
       "diagnostics": "診断",
       "shortcuts": "キーボードショートカット"
-    },
-    "plugins": {
-      "title": "インストール済みプラグイン",
-      "subtitle": "WaveFlow にソース、メタデータ、ビューを追加する拡張機能を管理します。",
-      "loading": "読み込み中…",
-      "emptyTitle": "プラグインがインストールされていません",
-      "emptyHint": "上のストアからインストールするか、プラグインフォルダにフォルダを配置してください。",
-      "openFolder": "フォルダを開く",
-      "byAuthor": "作者：{{author}}",
-      "enabled": "有効",
-      "disabled": "無効",
-      "broken": {
-        "badge": "動作していません",
-        "notAComponent": "このプラグインは想定された形式ではないため、WaveFlow は読み込めません。作者による再公開が必要です。",
-        "unreadable": "このプラグインのファイルが見つからないか、読み取れません。インストールし直してください。",
-        "tooLarge": "このプラグインのファイルは許容サイズを超えています。",
-        "manifest": "このプラグインの説明が不正か、フォルダと一致していません。",
-        "loadFailed": "WaveFlow はこのプラグインを起動できませんでした。"
-      },
-      "toggleAria": "{{name}} を有効または無効にする",
-      "uninstall": "アンインストール",
-      "uninstallAria": "{{name}} をアンインストール",
-      "confirmUninstall": "{{name}} をアンインストールしますか？",
-      "confirmYes": "アンインストール",
-      "confirmNo": "キャンセル",
-      "worlds": {
-        "source": "ソース",
-        "metadata": "メタデータ",
-        "ui": "UI",
-        "canvas": "Canvas"
-      },
-      "permissions": {
-        "http": "HTTP（{{count}}）",
-        "storageState": "ユーザーストレージ",
-        "storageRead": "ストレージ読み取り",
-        "assets": "アセット（{{count}}）",
-        "none": "要求された権限はありません",
-        "libraryReadArtists": "アーティスト情報を読み取り",
-        "summary": "権限"
-      },
-      "bundled": "組み込み",
-      "bundledHint": "WaveFlow に同梱されています — 非表示にするには無効にしてください。",
-      "optionsAria": "{{name}} のオプション",
-      "options": {
-        "saved": "保存しました",
-        "secretStored": "貼り付けて置き換え",
-        "secretClear": "消去"
-      },
-      "attention": {
-        "authRequired": {
-          "title": "{{name}}: ログインが拒否されました",
-          "body": "保存されている Cookie またはトークンの有効期限が切れたか、取り消されました。「拡張機能」ページで新しいものを貼り付けてください。"
-        },
-        "dismiss": "閉じる"
-      }
     },
     "integrations": {
       "lastfm": {
@@ -2897,26 +2808,6 @@
       "theaudiodbHint": "複数言語のコミュニティによるバイオグラフィー。キー不要。",
       "languageLabel": "バイオグラフィーの言語"
     },
-    "radioCatalogue": {
-      "title": "ラジオ局のオフラインカタログ",
-      "subtitle": "接続なしで局を閲覧・検索するには、radio-browser のディレクトリをダウンロードします。",
-      "stored_one": "{{count}}局 · {{date}}に更新",
-      "stored_other": "{{count}}局 · {{date}}に更新",
-      "download": "ダウンロード",
-      "refresh": "更新",
-      "downloading": "ダウンロード中…",
-      "downloadingPct": "インポート中… {{pct}}%",
-      "clear": "カタログを削除",
-      "neverSynced": "未更新",
-      "localFirst": "ローカルカタログを優先",
-      "localFirstHint": "オンライン中でもローカルで検索・閲覧します（すぐに利用でき、ネットワーク通信も不要です）。",
-      "offlineHint": "カタログをダウンロードするにはオフラインモードを無効にしてください。",
-      "errors": {
-        "loadFailed": "カタログの状態を読み込めませんでした。",
-        "downloadFailed": "カタログをダウンロードできませんでした。",
-        "clearFailed": "カタログを削除できませんでした。"
-      }
-    },
     "dsdPrecision": {
       "title": "DSD 精度",
       "subtitle": "DSD → PCM 変換フィルターの鋭さ。DSD ファイル（.dsf / .dff）のみに影響します。タップ数が多いほど遷移帯域は鋭くなりますが、CPU 負荷が高くなります。",
@@ -2969,37 +2860,6 @@
       "title": "アルバムとプレイリストの評価列",
       "subtitle": "アルバムやプレイリストの曲一覧で、アーティストと再生時間の間に星を表示します。右クリックメニューを使わずに曲を評価できます。"
     },
-    "pluginStore": {
-      "title": "プラグインストア",
-      "subtitle": "WaveFlow レジストリからサンドボックス化されたプラグインを閲覧・インストールできます。",
-      "loading": "ストアを読み込み中…",
-      "emptyTitle": "利用可能なプラグインはまだありません",
-      "emptyHint": "レジストリは現在空です。しばらくしてからご確認ください。",
-      "refresh": "ストアを更新",
-      "retry": "再試行",
-      "install": "インストール",
-      "installing": "インストール中…",
-      "update": "更新",
-      "installed": "インストール済み",
-      "incompatible": "更新が必要",
-      "incompatibleHint": "より新しいバージョンの WaveFlow が必要です",
-      "official": "公式",
-      "canReach": "アクセス先：",
-      "installAria": "{{name}} をインストール",
-      "updateAria": "{{name}} を更新",
-      "allInstalled": "ストアのすべてがインストール済みです。",
-      "search": "プラグインを検索",
-      "clearSearch": "検索をクリア",
-      "noMatch": "「{{query}}」に一致するプラグインはありません。"
-    },
-    "motionArtwork": {
-      "title": "モーションカバー",
-      "subtitle": "メタデータプラグイン（例：Apple Motion Artwork）のモーションカバーが再生画面の背景に表示されます。",
-      "cacheLabel": "モーションカバーをローカルに保存",
-      "usage": "{{size}} 使用中 · {{files}}件のカバーをキャッシュ",
-      "clear": "キャッシュを消去",
-      "clearConfirm": "もう一度クリックして消去"
-    },
     "windowBounds": {
       "title": "ウィンドウの位置",
       "subtitle": "保存されたウィンドウのサイズと位置を破棄します。次回起動時は既定値で開きます。",
@@ -3029,13 +2889,6 @@
         }
       },
       "needsXwayland": "この Wayland セッションでは、ウィンドウの枠は常にコンポジターが描画するため、WaveFlow が独自のバーに置き換えることはできません。この選択肢を使うには XWayland を有効にしてください。"
-    },
-    "canvasCache": {
-      "cacheLabel": "Canvas 動画をローカルに保存",
-      "subtitle": "各曲の Canvas を Canvas プラグインからダウンロードし、オフラインでも再生できるようにします。毎回ストリーミングする必要もありません。",
-      "usage": "{{size}} 使用中 · {{files}}件の Canvas をキャッシュ",
-      "clear": "キャッシュを消去",
-      "clearConfirm": "もう一度クリックして消去"
     },
     "dsdDop": {
       "title": "ネイティブ DSD（DoP）",
@@ -3116,7 +2969,6 @@
         "appearance": "外観",
         "media": "歌詞",
         "integrations": "接続",
-        "plugins": "拡張機能",
         "shortcuts": "キーボードショートカット",
         "data": "ストレージとバックアップ",
         "diagnostics": "メンテナンス"
@@ -3128,7 +2980,6 @@
         "appearance": "スキン、テーマ、読みやすさ、ウィンドウを設定します。",
         "media": "歌詞の取得元、表示方法、デスクトップ表示を設定します。",
         "integrations": "サービス、サーバー、ネットワーク機器に接続します。",
-        "plugins": "拡張機能を探して設定を管理します。",
         "shortcuts": "日常の操作に使うキーボードショートカットを選びます。",
         "data": "保存したプロフィール、フォルダ、メディアキャッシュを管理します。",
         "diagnostics": "更新、トラブルシューティング、アプリのリセットを行います。"
@@ -3139,7 +2990,6 @@
         "startup": "起動と通知",
         "scanning": "インポートとスキャン",
         "analysis": "音楽の解析",
-        "radio": "ラジオカタログ",
         "transitions": "曲のつなぎ",
         "listening": "再生時の動作",
         "volume": "音量",
@@ -3156,7 +3006,6 @@
         "services": "接続済みサービス",
         "remote": "リモートサーバー",
         "network": "ネットワーク共有",
-        "extensions": "拡張機能",
         "keyboard": "キーボードショートカット",
         "backups": "プロフィールのバックアップ",
         "storage": "フォルダとキャッシュ",
@@ -3212,7 +3061,6 @@
         "analysis": "各曲の BPM、ラウドネス、ピーク",
         "artwork": "不足しているアルバムジャケットとアーティスト写真",
         "biographies": "アーティスト紹介文の取得元",
-        "radio": "ラジオ局のカタログ（オフライン）",
         "connectivity": "インターネットへのアクセスをすべて遮断",
         "services": "Last.fm、ListenBrainz、Discord",
         "remote": "WaveFlow サーバーとそのライブラリ",
@@ -3391,10 +3239,6 @@
         "logs": {
           "label": "ログ",
           "description": "直近数日の診断ログ。"
-        },
-        "plugins": {
-          "label": "プラグイン",
-          "description": "インストール済みのプラグインとそのデータ。"
         },
         "podcastDownloads": {
           "label": "ダウンロードしたポッドキャストのエピソード",
@@ -3620,7 +3464,6 @@
     "live": "ライブ",
     "nowPlaying": "再生中",
     "unavailableTitle": "ウェブラジオは無効です",
-    "unavailableHint": "30,000 以上の放送局を閲覧するには、「拡張機能」ページで Web Radio プラグインを有効にしてください。",
     "favorites": "お気に入り",
     "favoritesEmpty": "お気に入りの局はまだありません。局の星をクリックして保存できます。",
     "addFavorite": "お気に入りに追加",
@@ -3683,14 +3526,6 @@
       "tab": "トラックリスト",
       "position": "{{total}} 曲中 {{current}} 曲目"
     }
-  },
-  "pluginView": {
-    "refresh": "更新",
-    "error": "このビューを読み込めませんでした",
-    "retry": "再試行",
-    "empty": "表示できるものがありません",
-    "rateLimited": "この拡張機能が使うサービスがリクエストを制限しているか、接続できません（オフラインモードが有効になっている可能性があります）。しばらくしてからもう一度お試しください。",
-    "statusError": "拡張機能でエラーが発生しました。{{detail}}"
   },
   "remote": {
     "common": {
@@ -4288,11 +4123,6 @@
       "compilation": "コンピレーション",
       "remix": "リミックス",
       "soundtrack": "サウンドトラック"
-    },
-    "pluginNotice": {
-      "title": "Release Radar が標準機能になりました",
-      "body": "このページは Release Radar 拡張機能に代わるものです。拡張機能は不要になったため、「拡張機能」ページからアンインストールできます。",
-      "openExtensions": "拡張機能を開く"
     }
   },
   "tagWorkshop": {
@@ -4470,20 +4300,11 @@
       "wrapped": {
         "title": "Wrapped",
         "hint": "1 年間のリスニングを数枚のカードで。"
-      },
-      "plugin": {
-        "title": "拡張機能をインストール",
-        "hint": "歌詞、Canvas、モーションカバー…"
       }
     }
   },
   "tips": {
     "dismiss": "ヒントを閉じる",
-    "lyricsSources": {
-      "title": "ほかの歌詞ソース",
-      "body": "拡張機能を入れると、単語単位で同期する歌詞が加わります。特にアジアの音楽が充実しています。",
-      "action": "「拡張機能」でソースを見る"
-    },
     "tagWorkshop": {
       "title": "さらに使いこなす：タグ工房",
       "body": "検索と置換、番号付け、MusicBrainz との照合、元に戻す。選択した曲すべてにまとめて使えます。",
@@ -4912,14 +4733,11 @@
   },
   "errors": {
     "offline": "オフラインモードが有効です。",
-    "offline_plugin_store": "オフラインモードが有効です。プラグインストアは利用できません。",
-    "offline_plugin_install": "オフラインモードが有効です。プラグインをインストールできません。",
     "offline_enrichment": "オフラインモードが有効です。一致を適用するにはオフにしてください。",
     "offline_tag_fetch": "オフラインモードが有効です。タグを取得するにはオフにしてください。",
     "offline_musicbrainz": "オフラインモードが有効です。MusicBrainz と照合するにはオフにしてください。",
     "offline_lastfm": "オフラインモードが有効です。Last.fm にログインするにはオフにしてください。",
     "offline_listenbrainz": "オフラインモードが有効です。ListenBrainz に接続するにはオフにしてください。",
-    "offline_radio_catalogue": "オフラインモードが有効です。ラジオ局カタログをダウンロードするにはオフにしてください。",
     "offline_server_sign_in": "オフラインモードが有効です。サーバーにログインするにはオフにしてください。",
     "offline_server": "オフラインモードが有効です。サーバーに接続するにはオフにしてください。",
     "listenbrainz_token_empty": "ListenBrainz のトークンを入力してください。",

@@ -16,7 +16,7 @@ import type {
  * The flags are per profile (`profile_setting`), one row per feature
  * (`discovery.done.<id>`), so two features used at the same moment never
  * race over a shared document. They are state the app keeps, not
- * preferences: like `release_radar.plugin_notice_seen` they stay out of
+ * preferences: they stay out of
  * the settings registry, or Settings would count them as "modified" and
  * offer to reset them.
  */
@@ -28,7 +28,6 @@ export const DISCOVERIES = [
   "enrichment",
   "tagWorkshop",
   "wrapped",
-  "plugin",
 ] as const;
 
 export type DiscoveryId = (typeof DISCOVERIES)[number];
@@ -88,7 +87,7 @@ export function discoveryOnSuccess(id: DiscoveryId): () => void {
  * soon as it is drawn (as the Release Radar notice does), so a tip that is
  * never closed does not come back every visit.
  */
-export const TIPS = ["lyricsSources", "tagWorkshop"] as const;
+export const TIPS = ["tagWorkshop"] as const;
 export type TipId = (typeof TIPS)[number];
 
 export function tipKey(id: TipId): string {

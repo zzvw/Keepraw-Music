@@ -121,39 +121,7 @@
     "lyrics": {
       "title": "가사",
       "lede": "WaveFlow는 온라인에서 동기화된 가사를 찾아 줍니다. 직접 가사를 작성할 수도 있습니다. 저장 위치를 선택하고 가사 소스를 추가하세요.",
-      "destination": "저장 위치",
-      "sources": "가사 소스"
-    },
-    "plugins": {
-      "title": "확장 기능",
-      "lede": "엄선한 공식 확장 기능을 클릭 한 번으로 설치하세요. 다른 확장 기능은 확장 기능 페이지에서 확인할 수 있습니다.",
-      "loading": "카탈로그 불러오는 중…",
-      "unavailable": "지금은 카탈로그에 연결할 수 없습니다. 제공되는 항목은 다음과 같으며, 확장 기능에서도 찾을 수 있습니다.",
-      "inExtensions": "확장 기능에서 찾을 수 있습니다",
-      "wordSynced": "단어 단위",
-      "installed": "설치됨",
-      "install": "설치",
-      "installing": "설치 중…",
-      "installAria": "{{name}} 설치",
-      "failed": "설치에 실패했습니다. 확장 기능에서 다시 시도하세요.",
-      "usage": {
-        "lyrics": {
-          "title": "단어 단위 가사",
-          "benefit": "단어마다 차례로 빛나는 가사. 소스에 따라 번역과 로마자 표기도 제공됩니다."
-        },
-        "canvas": {
-          "title": "Canvas",
-          "benefit": "몰입형 보기에서 재생 중인 곡 뒤로 짧은 반복 영상이 흐릅니다."
-        },
-        "artwork": {
-          "title": "모션 커버",
-          "benefit": "움직이는 커버와 앨범용 고해상도 아트워크."
-        },
-        "radio": {
-          "title": "웹 라디오",
-          "benefit": "전 세계 수천 개의 방송국을 라이브러리 바로 옆에서."
-        }
-      }
+      "destination": "저장 위치"
     },
     "connections": {
       "title": "연결",
@@ -207,7 +175,6 @@
   "sidebar": {
     "nav": {
       "home": "홈",
-      "webRadio": "웹 라디오",
       "releaseRadar": "Release Radar"
     },
     "sections": {
@@ -2170,64 +2137,8 @@
       "appearance": "외관",
       "storage": "저장소 및 데이터",
       "data": "데이터",
-      "plugins": "플러그인",
       "diagnostics": "진단",
       "shortcuts": "키보드 단축키"
-    },
-    "plugins": {
-      "title": "설치된 플러그인",
-      "subtitle": "WaveFlow에 소스, 메타데이터 또는 뷰를 추가하는 확장 기능을 관리합니다.",
-      "loading": "불러오는 중…",
-      "emptyTitle": "설치된 플러그인이 없습니다",
-      "emptyHint": "위 스토어에서 설치하거나 플러그인 폴더에 폴더를 넣으세요.",
-      "openFolder": "폴더 열기",
-      "byAuthor": "{{author}} 제작",
-      "enabled": "활성화됨",
-      "disabled": "비활성화됨",
-      "broken": {
-        "badge": "작동하지 않음",
-        "notAComponent": "이 플러그인은 예상한 형식이 아니어서 WaveFlow가 불러올 수 없습니다. 제작자가 다시 배포해야 합니다.",
-        "unreadable": "이 플러그인의 파일을 찾을 수 없거나 읽을 수 없습니다. 다시 설치하세요.",
-        "tooLarge": "이 플러그인의 파일이 허용된 크기를 넘습니다.",
-        "manifest": "이 플러그인의 정보가 올바르지 않거나 폴더와 일치하지 않습니다.",
-        "loadFailed": "WaveFlow가 이 플러그인을 시작하지 못했습니다."
-      },
-      "toggleAria": "{{name}} 활성화 또는 비활성화",
-      "uninstall": "제거",
-      "uninstallAria": "{{name}} 제거",
-      "confirmUninstall": "{{name}} 제거 확인",
-      "confirmYes": "확인",
-      "confirmNo": "취소",
-      "worlds": {
-        "source": "소스",
-        "metadata": "메타데이터",
-        "ui": "UI",
-        "canvas": "Canvas"
-      },
-      "permissions": {
-        "http": "HTTP({{count}})",
-        "storageState": "사용자 저장소",
-        "storageRead": "저장소 읽기",
-        "assets": "리소스({{count}})",
-        "none": "요청된 권한 없음",
-        "libraryReadArtists": "아티스트 목록 읽기",
-        "summary": "권한"
-      },
-      "bundled": "내장",
-      "bundledHint": "WaveFlow에 포함되어 있습니다 — 숨기려면 비활성화하세요.",
-      "optionsAria": "{{name}} 옵션",
-      "options": {
-        "saved": "저장됨",
-        "secretStored": "붙여 넣어 교체",
-        "secretClear": "지우기"
-      },
-      "attention": {
-        "authRequired": {
-          "title": "{{name}}: 로그인이 거부됨",
-          "body": "저장된 쿠키 또는 토큰이 만료되었거나 취소되었습니다. 확장 기능 페이지에서 새 값을 붙여 넣으세요."
-        },
-        "dismiss": "닫기"
-      }
     },
     "shortcuts": {
       "subtitle": "단축키를 클릭한 후 원하는 키 조합을 누르세요. 지우려면 Backspace, 취소하려면 Escape를 누르세요.",
@@ -2897,26 +2808,6 @@
       "theaudiodbHint": "커뮤니티가 여러 언어로 작성한 소개를 제공합니다. 키는 필요하지 않습니다.",
       "languageLabel": "소개 언어"
     },
-    "radioCatalogue": {
-      "title": "오프라인 방송국 카탈로그",
-      "subtitle": "radio-browser.info 카탈로그를 다운로드하면 인터넷 연결 없이 방송국을 탐색하고 검색할 수 있습니다.",
-      "stored_one": "방송국 {{count}}개 · {{date}} 업데이트됨",
-      "stored_other": "방송국 {{count}}개 · {{date}} 업데이트됨",
-      "download": "다운로드",
-      "refresh": "업데이트",
-      "downloading": "다운로드 중…",
-      "downloadingPct": "가져오는 중… {{pct}}%",
-      "clear": "카탈로그 삭제",
-      "neverSynced": "업데이트한 적 없음",
-      "localFirst": "로컬 카탈로그 우선",
-      "localFirstHint": "온라인 상태에서도 다운로드한 카탈로그를 로컬에서 검색하고 탐색합니다(즉시, 네트워크 요청 없음).",
-      "offlineHint": "카탈로그를 다운로드하려면 오프라인 모드를 끄세요.",
-      "errors": {
-        "loadFailed": "카탈로그 상태를 불러오지 못했습니다.",
-        "downloadFailed": "카탈로그를 다운로드하지 못했습니다.",
-        "clearFailed": "카탈로그를 삭제하지 못했습니다."
-      }
-    },
     "dsdPrecision": {
       "title": "DSD 정밀도",
       "subtitle": "DSD → PCM 변환 필터의 선명도. DSD 파일(.dsf / .dff)에만 적용됩니다. 탭이 많을수록 전이 대역이 선명해지지만 CPU 부하가 커집니다.",
@@ -2969,37 +2860,6 @@
       "title": "앨범 및 플레이리스트의 평점 열",
       "subtitle": "앨범이나 플레이리스트의 곡 목록에서 아티스트와 재생 시간 사이에 별을 표시하여, 오른쪽 클릭 메뉴 없이 곡을 평가할 수 있습니다."
     },
-    "pluginStore": {
-      "title": "플러그인 스토어",
-      "subtitle": "WaveFlow 레지스트리에서 샌드박스 환경으로 실행되는 플러그인을 둘러보고 설치하세요.",
-      "loading": "스토어 불러오는 중…",
-      "emptyTitle": "아직 사용할 수 있는 플러그인이 없습니다",
-      "emptyHint": "레지스트리가 아직 비어 있습니다 — 나중에 다시 확인하세요.",
-      "refresh": "스토어 새로고침",
-      "retry": "다시 시도",
-      "install": "설치",
-      "installing": "설치 중…",
-      "update": "업데이트",
-      "installed": "설치됨",
-      "incompatible": "업데이트 필요",
-      "incompatibleHint": "더 최신 버전의 WaveFlow가 필요합니다",
-      "official": "공식",
-      "canReach": "접근 가능:",
-      "installAria": "{{name}} 설치",
-      "updateAria": "{{name}} 업데이트",
-      "allInstalled": "스토어의 모든 항목이 이미 설치되어 있습니다.",
-      "search": "플러그인 검색",
-      "clearSearch": "검색 지우기",
-      "noMatch": "“{{query}}”와(과) 일치하는 플러그인이 없습니다."
-    },
-    "motionArtwork": {
-      "title": "모션 커버",
-      "subtitle": "메타데이터 플러그인(예: Apple Motion Artwork)의 모션 커버가 ‘지금 재생 중’ 화면의 배경에서 재생됩니다.",
-      "cacheLabel": "모션 커버를 로컬에 저장",
-      "usage": "{{size}} 사용 중 · 커버 {{files}}개 캐시됨",
-      "clear": "캐시 지우기",
-      "clearConfirm": "지우시겠습니까?"
-    },
     "windowBounds": {
       "title": "창 위치",
       "subtitle": "저장된 창 크기와 위치를 지웁니다. 다음 실행 시 기본값으로 열립니다.",
@@ -3029,13 +2889,6 @@
         }
       },
       "needsXwayland": "이 Wayland 세션에서는 컴포지터가 항상 창 프레임을 그리므로 WaveFlow가 자체 막대로 대체할 수 없습니다. 이 선택을 사용하려면 XWayland를 켜세요."
-    },
-    "canvasCache": {
-      "cacheLabel": "Canvas 동영상을 로컬에 저장",
-      "subtitle": "Canvas 플러그인에서 각 곡의 Canvas를 내려받아 오프라인에서도 재생하고 다시 스트리밍하지 않도록 합니다.",
-      "usage": "{{size}} 사용 · {{files}}개 Canvas 캐시됨",
-      "clear": "캐시 지우기",
-      "clearConfirm": "지우시겠습니까?"
     },
     "dsdDop": {
       "title": "네이티브 DSD(DoP)",
@@ -3116,7 +2969,6 @@
         "appearance": "외관",
         "media": "가사",
         "integrations": "연결",
-        "plugins": "확장 기능",
         "shortcuts": "키보드 단축키",
         "data": "저장 공간 및 백업",
         "diagnostics": "유지 관리"
@@ -3128,7 +2980,6 @@
         "appearance": "스킨, 테마, 가독성 및 창을 설정합니다.",
         "media": "가사를 가져올 곳, 표시 방식, 데스크톱 표시를 설정합니다.",
         "integrations": "서비스, 서버 및 네트워크 기기를 연결합니다.",
-        "plugins": "확장 기능을 찾고 설정을 관리합니다.",
         "shortcuts": "자주 사용하는 작업의 키보드 단축키를 선택합니다.",
         "data": "저장된 프로필, 폴더 및 미디어 캐시를 관리합니다.",
         "diagnostics": "업데이트, 문제 해결 및 앱 초기화를 수행합니다."
@@ -3139,7 +2990,6 @@
         "startup": "시작 및 알림",
         "scanning": "가져오기 및 스캔",
         "analysis": "음악 분석",
-        "radio": "라디오 카탈로그",
         "transitions": "곡 전환",
         "listening": "재생 동작",
         "volume": "음량",
@@ -3156,7 +3006,6 @@
         "services": "연결된 서비스",
         "remote": "원격 서버",
         "network": "네트워크 공유",
-        "extensions": "확장 기능",
         "keyboard": "키보드 단축키",
         "backups": "프로필 백업",
         "storage": "폴더 및 캐시",
@@ -3212,7 +3061,6 @@
         "analysis": "곡별 BPM, 라우드니스 및 피크",
         "artwork": "빠진 앨범 커버와 아티스트 사진",
         "biographies": "아티스트 소개 글의 출처",
-        "radio": "방송국 카탈로그, 오프라인",
         "connectivity": "모든 인터넷 연결 차단",
         "services": "Last.fm, ListenBrainz 및 Discord",
         "remote": "내 WaveFlow 서버와 라이브러리",
@@ -3391,10 +3239,6 @@
         "logs": {
           "label": "로그",
           "description": "최근 며칠간의 진단 로그."
-        },
-        "plugins": {
-          "label": "플러그인",
-          "description": "설치된 플러그인과 그 데이터."
         },
         "podcastDownloads": {
           "label": "다운로드한 팟캐스트 에피소드",
@@ -3620,7 +3464,6 @@
     "live": "라이브",
     "nowPlaying": "재생 중",
     "unavailableTitle": "웹 라디오가 비활성화됨",
-    "unavailableHint": "30,000개 이상의 방송국을 탐색하려면 확장 기능 페이지에서 웹 라디오 플러그인을 활성화하세요.",
     "favorites": "즐겨찾기",
     "favoritesEmpty": "즐겨찾는 방송국이 아직 없습니다. 방송국의 별을 눌러 저장하세요.",
     "addFavorite": "즐겨찾기에 추가",
@@ -3683,14 +3526,6 @@
       "tab": "트랙 목록",
       "position": "{{total}}곡 중 {{current}}번째"
     }
-  },
-  "pluginView": {
-    "refresh": "새로고침",
-    "error": "이 화면을 불러올 수 없습니다",
-    "retry": "다시 시도",
-    "empty": "표시할 항목이 없습니다",
-    "rateLimited": "이 확장 기능이 사용하는 서비스가 요청을 제한하고 있거나 연결할 수 없습니다(오프라인 모드가 켜져 있을 수 있습니다). 잠시 후 다시 시도하세요.",
-    "statusError": "확장 기능에서 오류가 발생했습니다. {{detail}}"
   },
   "remote": {
     "common": {
@@ -4288,11 +4123,6 @@
       "compilation": "컴필레이션",
       "remix": "리믹스",
       "soundtrack": "사운드트랙"
-    },
-    "pluginNotice": {
-      "title": "Release Radar가 이제 기본 기능입니다",
-      "body": "이 페이지가 Release Radar 확장 기능을 대신합니다. 더 이상 필요 없으니 확장 기능 페이지에서 제거할 수 있습니다.",
-      "openExtensions": "확장 기능 열기"
     }
   },
   "tagWorkshop": {
@@ -4470,20 +4300,11 @@
       "wrapped": {
         "title": "Wrapped",
         "hint": "한 해의 감상 기록을 몇 장의 카드로."
-      },
-      "plugin": {
-        "title": "확장 기능 설치",
-        "hint": "가사, Canvas, 모션 커버…"
       }
     }
   },
   "tips": {
     "dismiss": "팁 닫기",
-    "lyricsSources": {
-      "title": "더 많은 가사 소스",
-      "body": "확장 기능으로 단어 단위 동기화 가사를 추가할 수 있습니다. 특히 아시아 음악이 풍부합니다.",
-      "action": "확장 기능에서 소스 보기"
-    },
     "tagWorkshop": {
       "title": "더 나아가기: 태그 작업실",
       "body": "찾아 바꾸기, 번호 매기기, MusicBrainz 매칭, 실행 취소를 선택한 항목 전체에 적용할 수 있습니다.",
@@ -4912,14 +4733,11 @@
   },
   "errors": {
     "offline": "오프라인 모드가 켜져 있습니다.",
-    "offline_plugin_store": "오프라인 모드가 켜져 있습니다. 플러그인 스토어를 사용할 수 없습니다.",
-    "offline_plugin_install": "오프라인 모드가 켜져 있습니다. 플러그인을 설치할 수 없습니다.",
     "offline_enrichment": "오프라인 모드가 켜져 있습니다. 일치 항목을 적용하려면 오프라인 모드를 끄세요.",
     "offline_tag_fetch": "오프라인 모드가 켜져 있습니다. 태그를 가져오려면 오프라인 모드를 끄세요.",
     "offline_musicbrainz": "오프라인 모드가 켜져 있습니다. MusicBrainz와 대조하려면 오프라인 모드를 끄세요.",
     "offline_lastfm": "오프라인 모드가 켜져 있습니다. Last.fm에 로그인하려면 오프라인 모드를 끄세요.",
     "offline_listenbrainz": "오프라인 모드가 켜져 있습니다. ListenBrainz를 연결하려면 오프라인 모드를 끄세요.",
-    "offline_radio_catalogue": "오프라인 모드가 켜져 있습니다. 방송국 카탈로그를 다운로드하려면 오프라인 모드를 끄세요.",
     "offline_server_sign_in": "오프라인 모드가 켜져 있습니다. 서버에 로그인하려면 오프라인 모드를 끄세요.",
     "offline_server": "오프라인 모드가 켜져 있습니다. 서버에 연결하려면 오프라인 모드를 끄세요.",
     "listenbrainz_token_empty": "ListenBrainz 토큰을 입력하세요.",

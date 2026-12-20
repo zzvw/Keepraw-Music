@@ -11,7 +11,6 @@ import {
 import { getProfileSetting, setProfileSetting } from "../../lib/tauri/profile";
 import { listPlaylists, smartPlaylistKind } from "../../lib/tauri/playlist";
 import { listLibraries } from "../../lib/tauri/library";
-import { listInstalledPlugins } from "../../lib/tauri/plugins";
 import { getEnrichmentStatus } from "../../lib/tauri/enrichment";
 import { getDesktopLyricsStatus } from "../../lib/tauri/desktopLyrics";
 
@@ -42,9 +41,6 @@ async function alreadyUsed(): Promise<DiscoveryId[]> {
       if (playlists.some((p) => smartPlaylistKind(p)?.kind === "custom")) {
         used.push("smartPlaylist");
       }
-    }),
-    listInstalledPlugins().then((plugins) => {
-      if (plugins.some((p) => !p.bundled)) used.push("plugin");
     }),
     getEnrichmentStatus().then(({ stats }) => {
       const decided =

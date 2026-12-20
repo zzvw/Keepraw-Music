@@ -4,7 +4,6 @@ import type { Library } from "../../../../lib/tauri/library";
 import { useTranslation } from "react-i18next";
 import { ArtistBioSourceCard } from "../ArtistBioSourceCard";
 import { EnrichmentCard } from "../EnrichmentCard";
-import { RadioCatalogueCard } from "../RadioCatalogueCard";
 import { SettingsCategoryHeader } from "../SettingsCategoryHeader";
 import { SettingsGroup } from "../SettingsGroup";
 import { PodcastsCard } from "../PodcastsCard";
@@ -83,7 +82,7 @@ export function LibrarySection({
   setIsDuplicatesOpen,
   targetGroup,
 }: LibrarySectionProps) {
-  const { i18n, t } = useTranslation();
+  const { t } = useTranslation();
   return (
     <section
       aria-labelledby="settings-heading-library"
@@ -451,9 +450,6 @@ export function LibrarySection({
       </SettingsGroup>
       <SettingsGroup id="biographies" reveal={targetGroup === "biographies"}>
         <ArtistBioSourceCard />
-      </SettingsGroup>
-      <SettingsGroup id="radio" reveal={targetGroup === "radio"}>
-        <RadioCatalogueCard language={i18n.resolvedLanguage ?? i18n.language} />
       </SettingsGroup>
     </section>
   );

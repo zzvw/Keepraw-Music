@@ -121,39 +121,7 @@
     "lyrics": {
       "title": "Tus letras",
       "lede": "WaveFlow encuentra letras sincronizadas en internet y te deja escribir las tuyas. Elige dónde guardarlas y añade más fuentes.",
-      "destination": "Dónde guardarlas",
-      "sources": "Fuentes de letras"
-    },
-    "plugins": {
-      "title": "Tus extensiones",
-      "lede": "Una selección oficial, instalable con un clic. El resto del catálogo te espera en Extensiones.",
-      "loading": "Leyendo el catálogo…",
-      "unavailable": "No se puede acceder al catálogo ahora mismo. Esto es lo que ofrece: lo encontrarás en Extensiones.",
-      "inExtensions": "Disponible en Extensiones",
-      "wordSynced": "Palabra por palabra",
-      "installed": "Instalada",
-      "install": "Instalar",
-      "installing": "Instalando…",
-      "installAria": "Instalar {{name}}",
-      "failed": "La instalación ha fallado. Vuelve a intentarlo desde Extensiones.",
-      "usage": {
-        "lyrics": {
-          "title": "Letras palabra por palabra",
-          "benefit": "Letras que se iluminan palabra a palabra, con traducciones y romanizaciones según la fuente."
-        },
-        "canvas": {
-          "title": "Canvas",
-          "benefit": "Un breve vídeo en bucle detrás de la pista que suena, en la vista inmersiva."
-        },
-        "artwork": {
-          "title": "Portadas animadas",
-          "benefit": "Portadas en movimiento e imágenes en alta definición para tus álbumes."
-        },
-        "radio": {
-          "title": "Radio Web",
-          "benefit": "Miles de emisoras de todo el mundo, junto a tu biblioteca."
-        }
-      }
+      "destination": "Dónde guardarlas"
     },
     "connections": {
       "title": "Tus conexiones",
@@ -207,7 +175,6 @@
   "sidebar": {
     "nav": {
       "home": "Inicio",
-      "webRadio": "Radio Web",
       "releaseRadar": "Release Radar"
     },
     "sections": {
@@ -2236,64 +2203,8 @@
       "appearance": "Apariencia",
       "storage": "Almacenamiento y datos",
       "data": "Datos",
-      "plugins": "Extensiones",
       "shortcuts": "Atajos de teclado",
       "diagnostics": "Diagnóstico"
-    },
-    "plugins": {
-      "title": "Extensiones instaladas",
-      "subtitle": "Gestiona las extensiones que añaden fuentes, metadatos o vistas a WaveFlow.",
-      "loading": "Cargando…",
-      "emptyTitle": "No hay extensiones instaladas",
-      "emptyHint": "Instala una desde la tienda de arriba o coloca una carpeta en la carpeta de extensiones.",
-      "openFolder": "Abrir carpeta",
-      "byAuthor": "Por {{author}}",
-      "enabled": "Activado",
-      "disabled": "Desactivado",
-      "broken": {
-        "badge": "No funciona",
-        "notAComponent": "Esta extensión no tiene el formato esperado, así que WaveFlow no puede cargarla. Su autor debe volver a publicarla.",
-        "unreadable": "No se encuentra el archivo de esta extensión o no se puede leer. Vuelve a instalarla.",
-        "tooLarge": "El archivo de esta extensión supera el tamaño permitido.",
-        "manifest": "La descripción de esta extensión no es válida o no coincide con su carpeta.",
-        "loadFailed": "WaveFlow no ha podido iniciar esta extensión."
-      },
-      "toggleAria": "Activar o desactivar {{name}}",
-      "uninstall": "Desinstalar",
-      "uninstallAria": "Desinstalar {{name}}",
-      "confirmUninstall": "Confirmar la desinstalación de {{name}}",
-      "confirmYes": "Confirmar",
-      "confirmNo": "Cancelar",
-      "worlds": {
-        "source": "Fuente",
-        "metadata": "Metadatos",
-        "ui": "Interfaz",
-        "canvas": "Canvas"
-      },
-      "permissions": {
-        "http": "HTTP ({{count}})",
-        "storageState": "Almacenamiento del usuario",
-        "storageRead": "Lectura de almacenamiento",
-        "assets": "Recursos ({{count}})",
-        "none": "Sin permisos solicitados",
-        "libraryReadArtists": "Lee tus artistas",
-        "summary": "Permisos"
-      },
-      "bundled": "Integrado",
-      "bundledHint": "Incluido con WaveFlow — desactívalo para ocultarlo.",
-      "optionsAria": "Opciones de {{name}}",
-      "options": {
-        "saved": "Guardado",
-        "secretStored": "Pega para reemplazar",
-        "secretClear": "Borrar"
-      },
-      "attention": {
-        "authRequired": {
-          "title": "{{name}}: acceso rechazado",
-          "body": "La cookie o el token guardado ha caducado o ha sido revocado. Pega uno nuevo en la página Extensiones."
-        },
-        "dismiss": "Cerrar"
-      }
     },
     "shortcuts": {
       "subtitle": "Haz clic en un atajo y pulsa la combinación de teclas que quieras. Retroceso para borrar, Esc para cancelar.",
@@ -2966,27 +2877,6 @@
       "theaudiodbHint": "Biografías comunitarias en varios idiomas. No requiere clave.",
       "languageLabel": "Idioma de la biografía"
     },
-    "radioCatalogue": {
-      "title": "Catálogo de emisoras sin conexión",
-      "subtitle": "Descarga el directorio de radio-browser para explorar y buscar emisoras sin conexión.",
-      "stored_one": "{{count}} emisora · actualizada el {{date}}",
-      "stored_other": "{{count}} emisoras · actualizadas el {{date}}",
-      "stored_many": "{{count}} emisoras · actualizadas el {{date}}",
-      "download": "Descargar",
-      "refresh": "Actualizar",
-      "downloading": "Descargando…",
-      "downloadingPct": "Importando… {{pct}} %",
-      "clear": "Eliminar catálogo",
-      "neverSynced": "nunca",
-      "localFirst": "Preferir catálogo local",
-      "localFirstHint": "Busca y explora localmente incluso con conexión (instantáneo, sin red).",
-      "offlineHint": "Desactiva el modo sin conexión para descargar el catálogo.",
-      "errors": {
-        "loadFailed": "Error al cargar el estado del catálogo.",
-        "downloadFailed": "Error al descargar el catálogo.",
-        "clearFailed": "Error al eliminar el catálogo."
-      }
-    },
     "dsdPrecision": {
       "title": "Precisión DSD",
       "subtitle": "Nitidez del filtro de conversión DSD → PCM. Solo afecta a los archivos DSD (.dsf / .dff); más coeficientes = banda de transición más nítida con mayor coste de CPU.",
@@ -3039,37 +2929,6 @@
       "title": "Columna Valoración en álbumes y listas",
       "subtitle": "Añade las estrellas entre el artista y la duración en las canciones de un álbum o de una lista, para valorar una canción sin el menú del clic derecho."
     },
-    "pluginStore": {
-      "title": "Tienda de extensiones",
-      "subtitle": "Explora e instala extensiones aisladas desde el registro de WaveFlow.",
-      "loading": "Cargando la tienda…",
-      "emptyTitle": "Aún no hay extensiones disponibles",
-      "emptyHint": "El registro está vacío por ahora, vuelve pronto.",
-      "refresh": "Actualizar la tienda",
-      "retry": "Reintentar",
-      "install": "Instalar",
-      "installing": "Instalando…",
-      "update": "Actualizar",
-      "installed": "Instalado",
-      "incompatible": "Actualización necesaria",
-      "incompatibleHint": "Requiere una versión más reciente de WaveFlow",
-      "official": "Oficial",
-      "canReach": "Puede acceder a:",
-      "installAria": "Instalar {{name}}",
-      "updateAria": "Actualizar {{name}}",
-      "allInstalled": "Todo lo que hay en la tienda ya está instalado.",
-      "search": "Buscar extensiones",
-      "clearSearch": "Borrar la búsqueda",
-      "noMatch": "Ninguna extensión coincide con «{{query}}»."
-    },
-    "motionArtwork": {
-      "title": "Portadas animadas",
-      "subtitle": "Las portadas animadas de las extensiones de metadatos (p. ej. Apple Motion Artwork) se muestran detrás de la reproducción actual.",
-      "cacheLabel": "Guardar las portadas animadas localmente",
-      "usage": "{{size}} en uso · {{files}} portadas en caché",
-      "clear": "Vaciar caché",
-      "clearConfirm": "¿Confirmar?"
-    },
     "windowBounds": {
       "title": "Posición de la ventana",
       "subtitle": "Olvidar el tamaño y la posición guardados de la ventana. El próximo inicio se abrirá con los valores predeterminados.",
@@ -3099,13 +2958,6 @@
         }
       },
       "needsXwayland": "En esta sesión de Wayland, el compositor siempre dibuja el marco de la ventana, así que WaveFlow no puede sustituirlo por su propia barra. Activa XWayland para disponer de esta opción."
-    },
-    "canvasCache": {
-      "cacheLabel": "Guardar los Canvas localmente",
-      "subtitle": "Descarga el Canvas de cada pista desde las extensiones de Canvas para reproducirlo sin conexión y sin volver a transmitirlo.",
-      "usage": "{{size}} en uso · {{files}} Canvas en caché",
-      "clear": "Vaciar caché",
-      "clearConfirm": "¿Confirmar?"
     },
     "dsdDop": {
       "title": "DSD nativo (DoP)",
@@ -3186,7 +3038,6 @@
         "appearance": "Apariencia",
         "media": "Letras",
         "integrations": "Conexiones",
-        "plugins": "Extensiones",
         "shortcuts": "Atajos de teclado",
         "data": "Almacenamiento y copias",
         "diagnostics": "Mantenimiento"
@@ -3198,7 +3049,6 @@
         "appearance": "Estilo, tema, legibilidad y ventanas.",
         "media": "Fuentes de letras, visualización y letras en el escritorio.",
         "integrations": "Conecta tus servicios, servidor y dispositivos de red.",
-        "plugins": "Descubre extensiones y gestiona sus ajustes.",
         "shortcuts": "Elige atajos de teclado para las acciones habituales.",
         "data": "Gestiona perfiles guardados, carpetas y medios en caché.",
         "diagnostics": "Actualizaciones, diagnóstico y restablecimiento de la aplicación."
@@ -3209,7 +3059,6 @@
         "startup": "Inicio y notificaciones",
         "scanning": "Importación y escaneo",
         "analysis": "Análisis musical",
-        "radio": "Catálogo de radio",
         "transitions": "Transiciones entre pistas",
         "listening": "Comportamiento de reproducción",
         "volume": "Volumen",
@@ -3226,7 +3075,6 @@
         "services": "Servicios conectados",
         "remote": "Servidor remoto",
         "network": "Compartir en red",
-        "extensions": "Extensiones",
         "keyboard": "Atajos de teclado",
         "backups": "Copias de perfiles",
         "storage": "Carpetas y cachés",
@@ -3282,7 +3130,6 @@
         "analysis": "BPM, sonoridad y pico de cada pista",
         "artwork": "Portadas de álbumes y fotos de artistas que faltan",
         "biographies": "De dónde vienen los textos sobre los artistas",
-        "radio": "El catálogo de emisoras, sin conexión",
         "connectivity": "Cortar todo acceso a Internet",
         "services": "Last.fm, ListenBrainz y Discord",
         "remote": "Tu servidor WaveFlow y su biblioteca",
@@ -3464,10 +3311,6 @@
         "logs": {
           "label": "Registros",
           "description": "Registros de diagnóstico de los últimos días."
-        },
-        "plugins": {
-          "label": "Extensiones",
-          "description": "Extensiones instaladas y sus datos."
         },
         "podcastDownloads": {
           "label": "Episodios de pódcast descargados",
@@ -3697,7 +3540,6 @@
     "live": "EN DIRECTO",
     "nowPlaying": "Reproduciendo ahora",
     "unavailableTitle": "Radio Web está desactivada",
-    "unavailableHint": "Activa la extensión de Radio Web en la página Extensiones para explorar más de 30 000 emisoras.",
     "favorites": "Favoritos",
     "favoritesEmpty": "Aún no hay emisoras favoritas. Haz clic en la estrella de una emisora para guardarla.",
     "addFavorite": "Añadir a favoritos",
@@ -3760,14 +3602,6 @@
       "tab": "Lista de canciones",
       "position": "Canción {{current}} de {{total}}"
     }
-  },
-  "pluginView": {
-    "refresh": "Actualizar",
-    "error": "No se pudo cargar esta vista",
-    "retry": "Reintentar",
-    "empty": "Nada que mostrar",
-    "rateLimited": "El servicio que usa esta extensión está limitando las solicitudes o no está disponible (quizá el modo sin conexión esté activado). Inténtalo de nuevo en un momento.",
-    "statusError": "La extensión ha encontrado un error. {{detail}}"
   },
   "remote": {
     "common": {
@@ -4419,11 +4253,6 @@
       "compilation": "Recopilatorio",
       "remix": "Remix",
       "soundtrack": "Banda sonora"
-    },
-    "pluginNotice": {
-      "title": "Release Radar ahora viene integrado",
-      "body": "Esta página sustituye a la extensión Release Radar, que ya no es necesaria: puedes desinstalarla desde la página Extensiones.",
-      "openExtensions": "Abrir Extensiones"
     }
   },
   "tagWorkshop": {
@@ -4620,20 +4449,11 @@
       "wrapped": {
         "title": "Wrapped",
         "hint": "Tu año de escucha en unas pocas tarjetas."
-      },
-      "plugin": {
-        "title": "Instalar una extensión",
-        "hint": "Letras, Canvas, portadas animadas…"
       }
     }
   },
   "tips": {
     "dismiss": "Cerrar el consejo",
-    "lyricsSources": {
-      "title": "Más fuentes de letras",
-      "body": "Hay extensiones que añaden letras sincronizadas palabra por palabra, muy completas sobre todo para la música asiática.",
-      "action": "Ver las fuentes en Extensiones"
-    },
     "tagWorkshop": {
       "title": "Para ir más allá: el taller de etiquetas",
       "body": "Buscar y reemplazar, numeración, coincidencias con MusicBrainz y deshacer, en toda una selección.",
@@ -5068,14 +4888,11 @@
   },
   "errors": {
     "offline": "El modo sin conexión está activado.",
-    "offline_plugin_store": "El modo sin conexión está activado: la tienda de extensiones no está disponible.",
-    "offline_plugin_install": "El modo sin conexión está activado: no se pueden instalar extensiones.",
     "offline_enrichment": "El modo sin conexión está activado: desactívalo para aplicar una coincidencia.",
     "offline_tag_fetch": "El modo sin conexión está activado: desactívalo para obtener las etiquetas.",
     "offline_musicbrainz": "El modo sin conexión está activado: desactívalo para buscar coincidencias en MusicBrainz.",
     "offline_lastfm": "El modo sin conexión está activado: desactívalo para iniciar sesión en Last.fm.",
     "offline_listenbrainz": "El modo sin conexión está activado: desactívalo para conectar ListenBrainz.",
-    "offline_radio_catalogue": "El modo sin conexión está activado: desactívalo para descargar el catálogo de emisoras.",
     "offline_server_sign_in": "El modo sin conexión está activado: desactívalo para iniciar sesión en el servidor.",
     "offline_server": "El modo sin conexión está activado: desactívalo para conectar con el servidor.",
     "listenbrainz_token_empty": "Introduce tu token de ListenBrainz.",

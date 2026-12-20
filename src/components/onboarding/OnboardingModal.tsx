@@ -7,14 +7,12 @@ import { useLibrary } from "../../hooks/useLibrary";
 import { useProfile } from "../../hooks/useProfile";
 import { ScanStrip } from "./ScanStrip";
 import { useOnboardingScan } from "./useOnboardingScan";
-import { usePluginCatalogue } from "./usePluginCatalogue";
 import { WelcomeStep } from "./steps/WelcomeStep";
 import { PhotoStep } from "./steps/PhotoStep";
 import { FolderStep } from "./steps/FolderStep";
 import { LookStep } from "./steps/LookStep";
 import { ListeningStep } from "./steps/ListeningStep";
 import { LyricsStep } from "./steps/LyricsStep";
-import { PluginsStep } from "./steps/PluginsStep";
 import { ConnectionsStep } from "./steps/ConnectionsStep";
 import { DoneStep } from "./steps/DoneStep";
 import { playerTourSeen } from "../../lib/discovery";
@@ -36,7 +34,6 @@ const COMPOSE_STEPS = [
   "look",
   "listening",
   "lyrics",
-  "plugins",
   "connections",
 ] as const;
 
@@ -61,7 +58,7 @@ interface OnboardingModalProps {
  *    then the music folder. Picking it, or
  *    dropping one on the window, starts the scan at once.
  * 2. **Make WaveFlow yours** — while the scan runs in the background,
- *    one screen per theme (look, listening, lyrics, plugins,
+ *    one screen per theme (look, listening, lyrics,
  *    connections) of cards switched on in a click. Every screen can be
  *    skipped, and "Skip all" goes to the end.
  * 3. **Done** — play something or open the library. The Home's "First
@@ -99,7 +96,6 @@ export function OnboardingModal({
   const [index, setIndex] = useState(0);
   const step = steps[index];
   // The store is read on the screens that show it, not before.
-  const plugins = usePluginCatalogue(step === "lyrics" || step === "plugins");
   // The screens the user changed something on: their primary button
   // reads "Continue" rather than "Skip".
   const [touched, setTouched] = useState<ReadonlySet<StepId>>(new Set());
@@ -255,16 +251,12 @@ export function OnboardingModal({
             {step === "look" && <LookStep onTouch={touch} />}
             {step === "listening" && <ListeningStep onTouch={touch} />}
             {step === "lyrics" && (
-              <LyricsStep onTouch={touch} plugins={plugins} />
-            )}
-            {step === "plugins" && (
-              <PluginsStep onTouch={touch} plugins={plugins} />
+              <LyricsStep onTouch={touch} />
             )}
             {step === "connections" && (
               <ConnectionsStep
                 onTouch={touch}
                 onLeave={onClose}
-                storeUnreachable={plugins.catalogue.status === "unavailable"}
               />
             )}
             {step === "done" && (

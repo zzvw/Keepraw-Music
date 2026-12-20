@@ -1,8 +1,6 @@
 use std::path::PathBuf;
 
-use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Manager};
-use waveflow_core::plugin::PluginPaths;
 
 use crate::error::{AppError, AppResult};
 
@@ -52,16 +50,6 @@ pub const PROFILE_AVATAR_FILE: &str = "avatar.png";
 /// clips and the offline downloads are things the user would have to
 /// recreate by hand, so moving them would be a migration rather than a
 /// setting, and they stay put.
-///
-/// `bundled_plugins_dir` is resolved separately against
-/// [`BaseDirectory::Resource`] and points at the installer-shipped
-/// plugin tree (e.g. `<install>/plugins/` on Windows NSIS,
-/// `/usr/lib/WaveFlow/plugins/` on Linux). It's optional because the
-/// resource resolver can legitimately fail in a few environments
-/// (dev mode without a bundle, packaging mishaps); when missing,
-/// bundled plugin resolution falls back to the writable app-data
-/// tree — the cleanup pass at boot removes any stale copies there
-/// so the fallback only matters for tests + dev builds.
 #[derive(Debug, Clone)]
 pub struct AppPaths {
     pub root: PathBuf,
@@ -83,7 +71,6 @@ pub struct AppPaths {
     /// so the two caches size/evict/clear independently.
     pub canvas_cache_dir: PathBuf,
     pub profiles_dir: PathBuf,
-    pub bundled_plugins_dir: Option<PathBuf>,
 }
 
 impl AppPaths {
@@ -101,50 +88,13 @@ impl AppPaths {
             .app_data_dir()
             .map_err(|_| AppError::MissingAppDataDir)?;
 
-        // Bundled plugin resources live next to the binary, resolved
-        // via Tauri's `BaseDirectory::Resource`. A failure here isn't
-        // fatal — `PluginPaths::install_root_for` falls back to the
-        // writable app-data tree when `bundled_root` is `None`, so
-        // the only consequence in dev builds or broken installs is
-        // that bundled plugins resolve under `<app-data>/plugins/`
-        // (matching pre-1.5.1 behaviour). We log the failure so a
-        // mispackaged installer surfaces visibly in tracing.
-        let bundled_plugins_dir = match handle.path().resolve("plugins", BaseDirectory::Resource) {
-            Ok(path) if path.exists() && path.is_dir() => Some(path),
-            Ok(path) => {
-                tracing::warn!(
-                    path = %path.display(),
-                    "bundled plugins resource dir not found; bundled plugins will fall back to app-data tree",
-                );
-                None
-            }
-            Err(e) => {
-                tracing::warn!(
-                    %e,
-                    "bundled plugins resource dir not resolvable; bundled plugins will fall back to app-data tree",
-                );
-                None
-            }
-        };
-
-        Ok(Self::from_root(
-            data_dir.join("waveflow"),
-            bundled_plugins_dir,
-        ))
+        Ok(Self::from_root(data_dir.join("waveflow")))
     }
 
     /// Same layout, resolved from the app-data root alone.
     ///
-    /// [`Self::from_handle`] is this plus the `BaseDirectory::Resource`
-    /// lookup, which needs a live app. The startup pre-flight
-    /// ([`crate::db::schema_guard::preflight`]) runs *before* the Tauri
-    /// event loop exists — there is no `AppHandle` to resolve against
-    /// yet — and it touches nothing but the databases (and their
-    /// pre-migration copies beside them), so it takes this constructor
-    /// and leaves `bundled_plugins_dir` at `None`.
-    ///
     /// Creates nothing on disk, same as [`Self::from_handle`].
-    pub fn from_root(root: PathBuf, bundled_plugins_dir: Option<PathBuf>) -> Self {
+    pub fn from_root(root: PathBuf) -> Self {
         Self {
             app_db: root.join("app.db"),
             avatars_dir: root.join("avatars"),
@@ -152,7 +102,6 @@ impl AppPaths {
             motion_cache_dir: root.join("motion_cache"),
             canvas_cache_dir: root.join("canvas_cache"),
             profiles_dir: root.join("profiles"),
-            bundled_plugins_dir,
             cache_root: root.clone(),
             root,
         }
@@ -206,11 +155,6 @@ impl AppPaths {
 
     /// Create every directory that the application expects to exist.
     ///
-    /// Individual profile + plugin install/state directories are created
-    /// lazily (when a profile is provisioned, when a plugin is installed,
-    /// when a plugin writes its first state key); only their parent roots
-    /// are pre-created here so `read_dir` calls for `list_installed_plugins`
-    /// don't have to special-case a missing tree on a fresh install.
     pub fn ensure_dirs(&self) -> AppResult<()> {
         std::fs::create_dir_all(&self.root)?;
         std::fs::create_dir_all(&self.cache_root)?;
@@ -219,8 +163,6 @@ impl AppPaths {
         std::fs::create_dir_all(&self.motion_cache_dir)?;
         std::fs::create_dir_all(&self.canvas_cache_dir)?;
         std::fs::create_dir_all(&self.profiles_dir)?;
-        let plugin_paths = self.plugin_paths();
-        std::fs::create_dir_all(&plugin_paths.plugins_root)?;
         Ok(())
     }
 
@@ -342,24 +284,5 @@ impl AppPaths {
     /// stays portable if the app data root moves.
     pub fn profile_rel_dir(profile_id: i64) -> String {
         format!("profiles/{}", profile_id)
-    }
-
-    /// Plugin install + scratch roots, in [`PluginPaths`] form so the
-    /// runtime can pass it straight into `PluginRuntime::load_plugin`
-    /// and `new_store_for_plugin`. Layout:
-    ///
-    /// ```text
-    /// <resource_dir>/plugins/<id>/      (bundled install dir, read-only — when resolvable)
-    /// <root>/plugins/<plugin-id>/       (sideloaded install dir, writable)
-    /// <root>/plugin-data/<plugin-id>/   (per-user scratch, written by host imports)
-    /// ```
-    ///
-    /// Bundled ids resolve under `<resource_dir>/plugins/` (the
-    /// installer's read-only payload), sideloaded ids under
-    /// `<root>/plugins/` (writable app-data). State writes always
-    /// land in `<root>/plugin-data/` regardless of where the .wasm
-    /// lives — bundled plugins still need a writable scratch dir.
-    pub fn plugin_paths(&self) -> PluginPaths {
-        PluginPaths::from_app_data(&self.root).with_bundled_root(self.bundled_plugins_dir.clone())
     }
 }

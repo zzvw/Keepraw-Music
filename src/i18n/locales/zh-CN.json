@@ -121,39 +121,7 @@
     "lyrics": {
       "title": "你的歌词",
       "lede": "WaveFlow 会在线查找同步歌词，也可以让你自己编写。选择保存位置，并添加更多来源。",
-      "destination": "保存位置",
-      "sources": "歌词来源"
-    },
-    "plugins": {
-      "title": "你的扩展",
-      "lede": "官方精选扩展，一键即可安装。更多扩展可在“扩展”页面中探索。",
-      "loading": "正在读取目录…",
-      "unavailable": "暂时无法连接到目录。以下是它提供的内容，之后可在“扩展”中找到。",
-      "inExtensions": "可在“扩展”中找到",
-      "wordSynced": "逐字",
-      "installed": "已安装",
-      "install": "安装",
-      "installing": "正在安装…",
-      "installAria": "安装 {{name}}",
-      "failed": "安装失败。请在“扩展”中重试。",
-      "usage": {
-        "lyrics": {
-          "title": "逐字歌词",
-          "benefit": "歌词逐字点亮，并可根据来源提供翻译和罗马字转写。"
-        },
-        "canvas": {
-          "title": "Canvas",
-          "benefit": "在沉浸式视图中，于正在播放的曲目背后循环播放一段短视频。"
-        },
-        "artwork": {
-          "title": "动态封面",
-          "benefit": "会动的封面，以及专辑的高清图片。"
-        },
-        "radio": {
-          "title": "网络电台",
-          "benefit": "来自世界各地的数千个电台，就在你的音乐库旁边。"
-        }
-      }
+      "destination": "保存位置"
     },
     "connections": {
       "title": "你的连接",
@@ -207,7 +175,6 @@
   "sidebar": {
     "nav": {
       "home": "首页",
-      "webRadio": "网络电台",
       "releaseRadar": "Release Radar"
     },
     "sections": {
@@ -2170,64 +2137,8 @@
       "appearance": "外观",
       "storage": "存储与数据",
       "data": "数据",
-      "plugins": "插件",
       "diagnostics": "诊断",
       "shortcuts": "键盘快捷键"
-    },
-    "plugins": {
-      "title": "已安装的插件",
-      "subtitle": "管理向 WaveFlow 添加来源、元数据或视图的扩展。",
-      "loading": "加载中…",
-      "emptyTitle": "未安装插件",
-      "emptyHint": "从上方商店安装，或将文件夹放入插件文件夹。",
-      "openFolder": "打开文件夹",
-      "byAuthor": "作者：{{author}}",
-      "enabled": "已启用",
-      "disabled": "已禁用",
-      "broken": {
-        "badge": "无法运行",
-        "notAComponent": "此插件的格式不正确，WaveFlow 无法加载。需要作者重新发布。",
-        "unreadable": "找不到此插件的文件，或无法读取。请重新安装。",
-        "tooLarge": "此插件的文件超出允许的大小。",
-        "manifest": "此插件的描述无效，或与所在文件夹不符。",
-        "loadFailed": "WaveFlow 无法启动此插件。"
-      },
-      "toggleAria": "启用或禁用 {{name}}",
-      "uninstall": "卸载",
-      "uninstallAria": "卸载 {{name}}",
-      "confirmUninstall": "确认卸载 {{name}}",
-      "confirmYes": "确认",
-      "confirmNo": "取消",
-      "worlds": {
-        "source": "来源",
-        "metadata": "元数据",
-        "ui": "界面",
-        "canvas": "Canvas"
-      },
-      "permissions": {
-        "http": "HTTP ({{count}})",
-        "storageState": "用户存储",
-        "storageRead": "读取存储",
-        "assets": "资源（{{count}}）",
-        "none": "未请求任何权限",
-        "libraryReadArtists": "读取你的艺人",
-        "summary": "权限"
-      },
-      "bundled": "内置",
-      "bundledHint": "随 WaveFlow 提供——禁用以隐藏。",
-      "optionsAria": "{{name}} 的选项",
-      "options": {
-        "saved": "已保存",
-        "secretStored": "粘贴以替换",
-        "secretClear": "清除"
-      },
-      "attention": {
-        "authRequired": {
-          "title": "{{name}}：登录被拒绝",
-          "body": "已保存的 Cookie 或令牌已过期或被撤销。请在“扩展”页面中粘贴新的值。"
-        },
-        "dismiss": "关闭"
-      }
     },
     "integrations": {
       "lastfm": {
@@ -2897,26 +2808,6 @@
       "theaudiodbHint": "多语言社区简介。无需密钥。",
       "languageLabel": "简介语言"
     },
-    "radioCatalogue": {
-      "title": "离线电台目录",
-      "subtitle": "下载 radio-browser 目录，即可在无网络连接时浏览和搜索电台。",
-      "stored_one": "{{count}} 个电台 · {{date}} 更新",
-      "stored_other": "{{count}} 个电台 · {{date}} 更新",
-      "download": "下载",
-      "refresh": "更新",
-      "downloading": "正在下载…",
-      "downloadingPct": "正在导入… {{pct}}%",
-      "clear": "删除目录",
-      "neverSynced": "从未",
-      "localFirst": "优先使用本地目录",
-      "localFirstHint": "即使在线也优先在本地搜索和浏览（即时，无网络请求）。",
-      "offlineHint": "请关闭离线模式以下载目录。",
-      "errors": {
-        "loadFailed": "无法加载目录状态。",
-        "downloadFailed": "无法下载目录。",
-        "clearFailed": "无法删除目录。"
-      }
-    },
     "dsdPrecision": {
       "title": "DSD 精度",
       "subtitle": "DSD → PCM 转换滤波器的锐度。仅影响 DSD 文件（.dsf / .dff）；抽头越多，过渡带越锐利，但 CPU 开销更高。",
@@ -2969,37 +2860,6 @@
       "title": "专辑和歌单中的评分列",
       "subtitle": "在专辑或歌单的曲目列表中，于艺人与时长之间显示星级，无需右键菜单即可为曲目评分。"
     },
-    "pluginStore": {
-      "title": "插件商店",
-      "subtitle": "从 WaveFlow 插件目录浏览并安装沙盒化插件。",
-      "loading": "正在加载商店…",
-      "emptyTitle": "暂无可用插件",
-      "emptyHint": "插件目录暂时为空，请稍后再来。",
-      "refresh": "刷新商店",
-      "retry": "重试",
-      "install": "安装",
-      "installing": "正在安装…",
-      "update": "更新",
-      "installed": "已安装",
-      "incompatible": "需要更新",
-      "incompatibleHint": "需要更高版本的 WaveFlow",
-      "official": "官方",
-      "canReach": "可访问：",
-      "installAria": "安装 {{name}}",
-      "updateAria": "更新 {{name}}",
-      "allInstalled": "商店中的所有插件均已安装。",
-      "search": "搜索插件",
-      "clearSearch": "清除搜索",
-      "noMatch": "没有与“{{query}}”匹配的插件。"
-    },
-    "motionArtwork": {
-      "title": "动态封面",
-      "subtitle": "来自元数据插件（如 Apple Motion Artwork）的动态封面会显示在正在播放界面的背景中。",
-      "cacheLabel": "在本地保存动态封面",
-      "usage": "已用 {{size}} · 缓存 {{files}} 个封面",
-      "clear": "清除缓存",
-      "clearConfirm": "确认？"
-    },
     "windowBounds": {
       "title": "窗口位置",
       "subtitle": "清除已保存的窗口大小和位置。下次启动时将使用默认值。",
@@ -3029,13 +2889,6 @@
         }
       },
       "needsXwayland": "在此 Wayland 会话中，合成器始终会绘制窗口边框，WaveFlow 无法用自己的标题栏取代它。请启用 XWayland 以使用此选项。"
-    },
-    "canvasCache": {
-      "cacheLabel": "在本地保存 Canvas",
-      "subtitle": "通过 Canvas 插件下载每首曲目的 Canvas，以便离线播放且无需再次从网络获取。",
-      "usage": "已用 {{size}} · 已缓存 {{files}} 个 Canvas",
-      "clear": "清除缓存",
-      "clearConfirm": "确认？"
     },
     "dsdDop": {
       "title": "原生 DSD（DoP）",
@@ -3116,7 +2969,6 @@
         "appearance": "外观",
         "media": "歌词",
         "integrations": "连接",
-        "plugins": "扩展",
         "shortcuts": "键盘快捷键",
         "data": "存储与备份",
         "diagnostics": "维护"
@@ -3128,7 +2980,6 @@
         "appearance": "设置界面风格、主题、可读性和窗口。",
         "media": "设置歌词来源、显示方式和桌面歌词。",
         "integrations": "连接服务、服务器和网络设备。",
-        "plugins": "发现扩展并管理其设置。",
         "shortcuts": "选择日常操作的键盘快捷键。",
         "data": "管理已保存的个人资料、文件夹和媒体缓存。",
         "diagnostics": "更新、故障排查和重置应用。"
@@ -3139,7 +2990,6 @@
         "startup": "启动与通知",
         "scanning": "导入与扫描",
         "analysis": "音乐分析",
-        "radio": "电台目录",
         "transitions": "曲目过渡",
         "listening": "播放行为",
         "volume": "音量",
@@ -3156,7 +3006,6 @@
         "services": "已连接的服务",
         "remote": "远程服务器",
         "network": "网络共享",
-        "extensions": "扩展",
         "keyboard": "键盘快捷键",
         "backups": "个人资料备份",
         "storage": "文件夹与缓存",
@@ -3212,7 +3061,6 @@
         "analysis": "每首曲目的 BPM、响度和峰值",
         "artwork": "缺失的专辑封面和艺人照片",
         "biographies": "艺人介绍文字的来源",
-        "radio": "电台目录，离线可用",
         "connectivity": "切断所有互联网访问",
         "services": "Last.fm、ListenBrainz 和 Discord",
         "remote": "你的 WaveFlow 服务器及其音乐库",
@@ -3391,10 +3239,6 @@
         "logs": {
           "label": "日志",
           "description": "最近几天的诊断日志。"
-        },
-        "plugins": {
-          "label": "插件",
-          "description": "已安装的插件及其数据。"
         },
         "podcastDownloads": {
           "label": "已下载的播客单集",
@@ -3620,7 +3464,6 @@
     "live": "直播",
     "nowPlaying": "正在播放",
     "unavailableTitle": "网络电台已禁用",
-    "unavailableHint": "在“扩展”页面中启用 Web Radio 插件，即可浏览超过 30,000 个电台。",
     "favorites": "收藏",
     "favoritesEmpty": "还没有收藏的电台。点击电台的星标即可保存。",
     "addFavorite": "添加到收藏",
@@ -3683,14 +3526,6 @@
       "tab": "曲目列表",
       "position": "第 {{current}} 首，共 {{total}} 首"
     }
-  },
-  "pluginView": {
-    "refresh": "刷新",
-    "error": "无法加载此视图",
-    "retry": "重试",
-    "empty": "暂无内容",
-    "rateLimited": "此扩展使用的服务正在限制请求或无法访问（可能开启了离线模式）。请稍后再试。",
-    "statusError": "扩展遇到错误。{{detail}}"
   },
   "remote": {
     "common": {
@@ -4288,11 +4123,6 @@
       "compilation": "合辑",
       "remix": "混音",
       "soundtrack": "原声"
-    },
-    "pluginNotice": {
-      "title": "Release Radar 现已内置",
-      "body": "此页面取代了 Release Radar 扩展，该扩展已不再需要：你可以在“扩展”页面中将其卸载。",
-      "openExtensions": "打开扩展"
     }
   },
   "tagWorkshop": {
@@ -4470,20 +4300,11 @@
       "wrapped": {
         "title": "Wrapped",
         "hint": "用几张卡片回顾你一年的聆听。"
-      },
-      "plugin": {
-        "title": "安装扩展",
-        "hint": "歌词、Canvas、动态封面…"
       }
     }
   },
   "tips": {
     "dismiss": "关闭提示",
-    "lyricsSources": {
-      "title": "更多歌词来源",
-      "body": "扩展可以添加逐字同步歌词，亚洲音乐的歌词尤其丰富。",
-      "action": "在“扩展”中查看来源"
-    },
     "tagWorkshop": {
       "title": "更进一步：标签工坊",
       "body": "查找替换、编号、MusicBrainz 匹配和撤销，可作用于整个选区。",
@@ -4912,14 +4733,11 @@
   },
   "errors": {
     "offline": "离线模式已开启。",
-    "offline_plugin_store": "离线模式已开启，插件商店不可用。",
-    "offline_plugin_install": "离线模式已开启，无法安装插件。",
     "offline_enrichment": "离线模式已开启，请关闭后再应用匹配。",
     "offline_tag_fetch": "离线模式已开启，请关闭后再获取标签。",
     "offline_musicbrainz": "离线模式已开启，请关闭后再与 MusicBrainz 匹配。",
     "offline_lastfm": "离线模式已开启，请关闭后再登录 Last.fm。",
     "offline_listenbrainz": "离线模式已开启，请关闭后再连接 ListenBrainz。",
-    "offline_radio_catalogue": "离线模式已开启，请关闭后再下载电台目录。",
     "offline_server_sign_in": "离线模式已开启，请关闭后再登录服务器。",
     "offline_server": "离线模式已开启，请关闭后再连接服务器。",
     "listenbrainz_token_empty": "请输入 ListenBrainz 令牌。",

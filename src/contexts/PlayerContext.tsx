@@ -52,7 +52,7 @@ import {
   type QueueTrackPayload,
   type RadioMetadata,
 } from "../lib/tauri/player";
-import type { PluginFavorite } from "../lib/tauri/plugins";
+import type { RadioStation } from "../lib/tauri/player";
 import { enrichArtistDeezer } from "../lib/tauri/detail";
 import { remoteArtwork } from "../lib/tauri/remoteServer";
 import { setPlayerPosition } from "../hooks/usePlayerPosition";
@@ -72,15 +72,14 @@ import {
  * from the now-playing song so the star saves the station, not the
  * current track.
  */
-function radioStationFromMetadata(m: RadioMetadata): PluginFavorite | null {
+function radioStationFromMetadata(m: RadioMetadata): RadioStation | null {
   if (!m.station_url) return null;
   return {
     id: `url:${m.station_url}`,
     title: m.station_name ?? "Live Radio",
-    // `PluginFavorite.artist` is non-null (radio-browser always ships a
+    // `RadioStation.artist` is non-null (radio-browser always ships a
     // country / "Internet Radio"); fall back to empty when absent.
     artist: m.station_artist ?? "",
-    album: null,
     artworkUrl: m.station_artwork,
   };
 }
@@ -224,7 +223,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // `player:radio-metadata`, hydrated on mount, cleared when a library
   // track plays or playback goes idle.
   const [currentRadioStation, setCurrentRadioStation] =
-    useState<PluginFavorite | null>(null);
+    useState<RadioStation | null>(null);
   const [durationMs, setDurationMs] = useState(0);
 
   // Volume: local + debounced backend push

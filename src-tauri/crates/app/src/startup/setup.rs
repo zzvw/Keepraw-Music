@@ -16,7 +16,7 @@ use crate::taskbar_buttons;
 use crate::watcher::WatcherManager;
 use crate::{
     backup_prompt, commands, desktop_lyrics, discord_presence, dlna, global_shortcuts, launch_args,
-    logging, media_controls, mpd, plugin_attention, render_mode, scrobbler, skin_recovery, tasks,
+    logging, media_controls, mpd, render_mode, scrobbler, skin_recovery, tasks,
 };
 
 use super::resume_point::{current_resume_point, write_resume_point};
@@ -35,10 +35,6 @@ pub(crate) fn setup(
     let skin_setup_guard = skin_recovery::SetupGuard::new();
     let init_handle = app.handle().clone();
     let engine_handle = app.handle().clone();
-    // Before any plugin runs, so a credential refused on the very
-    // first lookup still reaches the user.
-    plugin_attention::init(app.handle().clone());
-
     // Block on the async init — this runs once at startup before any
     // command can be dispatched, so blocking here is acceptable.
     let state =
@@ -140,26 +136,6 @@ pub(crate) fn setup(
     // nothing until it returns, so the plugin's dialog asked from
     // `AppState::init` would wait on it forever.
     backup_prompt::install_running(app.handle().clone());
-
-    // Plugin SDK epoch ticker. Wasmtime's epoch-interruption
-    // deadline only fires when something is bumping the
-    // engine's epoch counter — the runtime's `set_epoch_deadline`
-    // is expressed in ticks, not wall-clock, so without a
-    // ticker a runaway guest call would never trap. 10 ms
-    // cadence matches `RuntimeConfig::epoch_ticks_per_call`'s
-    // 3 000-tick default = ~30 s wall-clock per call. Cheap
-    // — one atomic increment per tick, the tokio interval
-    // handle keeps no allocator pressure.
-    let plugin_ticker_handle = app.handle().clone();
-    tauri::async_runtime::spawn(async move {
-        let runtime = plugin_ticker_handle.state::<AppState>().plugins.clone();
-        let mut interval = tokio::time::interval(std::time::Duration::from_millis(10));
-        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-        loop {
-            interval.tick().await;
-            runtime.tick_epoch();
-        }
-    });
 
     // Remote source wake-up socket (RFC-005). Gated on `sync_v2`,
     // so a build can carry the remote source or not.

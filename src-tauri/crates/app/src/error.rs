@@ -214,10 +214,6 @@ error_kinds! {
     /// Offline mode refused a request to the network, with nothing more
     /// specific to say about what it was for.
     Offline,
-    /// Offline mode refused the plugin store's catalogue.
-    OfflinePluginStore,
-    /// Offline mode refused a plugin's download.
-    OfflinePluginInstall,
     /// Offline mode refused applying a MusicBrainz match.
     OfflineEnrichment,
     /// Offline mode refused fetching tags from MusicBrainz.
@@ -228,8 +224,6 @@ error_kinds! {
     OfflineLastfm,
     /// Offline mode refused connecting ListenBrainz.
     OfflineListenbrainz,
-    /// Offline mode refused downloading the Web Radio station catalogue.
-    OfflineRadioCatalogue,
     /// Offline mode refused signing in to a server. Raised by the remote
     /// source, which only a `sync_v2` build has.
     #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
@@ -426,15 +420,12 @@ mod tests {
 
     #[test]
     fn a_shown_error_crosses_as_its_kind_message_and_params() {
-        let err = AppError::shown(
-            ShownKind::OfflinePluginStore,
-            "offline mode is on; the plugin store is unavailable",
-        );
+        let err = AppError::shown(ShownKind::FileTooLarge, "file too large");
         assert_eq!(
             serde_json::to_value(&err).unwrap(),
             json!({
-                "kind": "offline_plugin_store",
-                "message": "offline mode is on; the plugin store is unavailable",
+                "kind": "file_too_large",
+                "message": "file too large",
                 "params": {},
             })
         );

@@ -281,6 +281,13 @@ export function playerPlayUrl(args: PlayUrlArgs): Promise<number | null> {
  * a song title has overwritten the now-playing line. The favorite id is
  * `url:<station_url>`.
  */
+export interface RadioStation {
+  id: string;
+  title: string;
+  artist: string;
+  artworkUrl: string | null;
+}
+
 export interface RadioMetadata {
   track_id: number;
   title: string | null;

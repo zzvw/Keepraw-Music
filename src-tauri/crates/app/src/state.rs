@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
@@ -6,8 +5,7 @@ use std::time::Duration;
 use chrono::Utc;
 use sqlx::SqlitePool;
 use tauri::AppHandle;
-use tokio::sync::{Mutex, Notify, RwLock};
-use waveflow_core::plugin::runtime::{PluginRuntime, RuntimeConfig};
+use tokio::sync::{Notify, RwLock};
 
 use crate::{
     db,
@@ -329,27 +327,6 @@ pub struct AppState {
     /// does not go through this handle.
     #[allow(dead_code)]
     pub ws: Arc<crate::sync::ws::SubscribeHandle>,
-    /// Plugin SDK runtime. One engine + one shared HTTP client per
-    /// process; `Clone` is cheap (wraps the inner `Arc`). The offline
-    /// probe is wired to [`crate::offline::is_offline`] so plugin
-    /// HTTP calls short-circuit on the same flag as Deezer / Last.fm
-    /// / LRCLIB.
-    pub plugins: PluginRuntime,
-    /// Per-plugin serialisation locks. Used by
-    /// [`crate::commands::plugins`] to make the manifest-existence
-    /// check + the `app_setting` upsert in `set_plugin_enabled`
-    /// atomic against a concurrent `uninstall_plugin` for the same
-    /// id — otherwise the enable toggle could observe a present
-    /// manifest, then the uninstall removes the install dir + drops
-    /// the row, then the toggle's INSERT lands as an orphan.
-    ///
-    /// Held while async work runs, so the inner lock is
-    /// `tokio::sync::Mutex`. The map itself is also a tokio mutex
-    /// because insertions happen on the async side and we want to
-    /// keep the same lock primitive throughout. Map size is bounded
-    /// by how many distinct plugin ids the user ever touches in
-    /// one session — sub-dozen for v1.5.0, no GC needed.
-    pub plugin_locks: Arc<Mutex<HashMap<String, Arc<Mutex<()>>>>>,
     /// The active remote play queue, if any (RFC-005). Streams its tracks
     /// by URL rather than from `queue_item`; cleared the moment a library
     /// track or a radio stream takes over. Always present — a stock build
@@ -406,13 +383,8 @@ impl AppState {
     /// The DLNA and MPD workers are only spawned, never started.
     #[cfg(all(test, feature = "sync_v2"))]
     pub(crate) async fn for_test(root: std::path::PathBuf, app_db: SqlitePool) -> Self {
-        // Off the async context, for the reason `init` gives.
-        let plugins = tokio::task::spawn_blocking(|| PluginRuntime::new(RuntimeConfig::default()))
-            .await
-            .expect("plugin runtime join")
-            .expect("plugin runtime");
         Self {
-            paths: AppPaths::from_root(root, None),
+            paths: AppPaths::from_root(root),
             cache_root_fallback: None,
             cache_move_lock: Arc::new(tokio::sync::Mutex::new(())),
             app_db,
@@ -424,8 +396,6 @@ impl AppState {
             backfill_lock: Arc::new(tokio::sync::Mutex::new(())),
             profile_switch_lock: Arc::new(tokio::sync::Mutex::new(())),
             ws: Arc::new(crate::sync::ws::SubscribeHandle),
-            plugins,
-            plugin_locks: Arc::new(Mutex::new(HashMap::new())),
             remote_playback: crate::remote_playback::RemotePlayback::default(),
             external_playback: crate::external_playback::ExternalPlayback::default(),
             podcast_playback: crate::podcast::playback::PodcastPlayback::default(),
@@ -452,25 +422,6 @@ impl AppState {
         // default location a moment before learning it belongs
         // somewhere else.
         std::fs::create_dir_all(&paths.root)?;
-
-        // One-shot cleanup for the 1.5.0 → 1.5.1 transition: before
-        // this release, `ensure_bundled_plugins` copied every bundled
-        // plugin into `<app-data>/plugins/<id>/` at boot, wasting
-        // ~150 KB per id and confusing users who went folder
-        // spelunking (issue #280). The new model resolves bundled
-        // plugins directly from `BaseDirectory::Resource`, so any
-        // leftover writable copy under `<app-data>/plugins/` is dead
-        // weight that ALSO shadows the resource copy on case-
-        // insensitive filesystems if `list_installed_plugins` is
-        // ever extended to prefer sideloaded on a name collision.
-        // Drop them. Idempotent: re-running finds nothing to remove.
-        // Logged-only on failure — a stuck cleanup must not block
-        // the rest of startup.
-        if has_valid_bundled_plugins_dir(&paths) {
-            if let Err(e) = cleanup_bundled_plugin_leftovers(&paths).await {
-                tracing::warn!(%e, "bundled plugin leftover cleanup failed");
-            }
-        }
 
         let app_db = db::app_db::open(&paths.app_db).await?;
 
@@ -520,29 +471,6 @@ impl AppState {
                 .unwrap_or(false),
         );
 
-        // Plugin runtime — one per process. The offline probe reads
-        // the same `crate::offline` atomic Deezer / Last.fm / LRCLIB
-        // do, so flipping the user-facing offline switch reaches
-        // plugin HTTP without a separate wiring path.
-        //
-        // MUST run on `spawn_blocking`: `reqwest::blocking::Client::build`
-        // spawns its own internal tokio runtime on a sidecar thread,
-        // and reqwest panics ("Cannot drop a runtime in a context
-        // where blocking is not allowed") when that construction is
-        // attempted from inside an outer async context. Tauri's
-        // setup callback hosts the entire `AppState::init`, so the
-        // direct call here would tank startup. The blocking task
-        // returns a `PluginRuntime` we can move back to the async
-        // side — clones share the inner Arc, no second-build pain.
-        let probe: waveflow_core::plugin::runtime::OfflineProbe =
-            Arc::new(crate::offline::is_offline);
-        let plugins = tokio::task::spawn_blocking(move || {
-            PluginRuntime::new_with_offline_probe(RuntimeConfig::default(), probe)
-        })
-        .await
-        .map_err(|e| AppError::Other(format!("plugin runtime init join: {e}")))?
-        .map_err(|e| AppError::Other(format!("plugin runtime init: {e}")))?;
-
         let state = Self {
             paths,
             cache_root_fallback,
@@ -559,8 +487,6 @@ impl AppState {
             backfill_lock: Arc::new(tokio::sync::Mutex::new(())),
             profile_switch_lock: Arc::new(tokio::sync::Mutex::new(())),
             ws: Arc::new(crate::sync::ws::SubscribeHandle),
-            plugins,
-            plugin_locks: Arc::new(Mutex::new(HashMap::new())),
             remote_playback: crate::remote_playback::RemotePlayback::default(),
             external_playback: crate::external_playback::ExternalPlayback::default(),
             podcast_playback: crate::podcast::playback::PodcastPlayback::default(),
@@ -824,61 +750,6 @@ impl AppState {
             .map(|p| (p.lease(), p.profile_id))
             .ok_or(AppError::NoActiveProfile)
     }
-}
-
-// `BUNDLED_PLUGINS` + `is_bundled_plugin` moved to
-// `waveflow_core::plugin` so `PluginPaths` can route bundled ids to
-// the resource dir without re-importing app-layer state. Callers
-// inside `crate::commands::plugins` now `use waveflow_core::plugin::is_bundled_plugin;`.
-
-/// One-shot cleanup of pre-1.5.1 leftovers: drop any subdir of
-/// `<app-data>/plugins/` whose name is in
-/// [`waveflow_core::plugin::BUNDLED_PLUGINS`]. Before this release,
-/// `ensure_bundled_plugins` copied every bundled .wasm + manifest
-/// into the writable app-data tree at boot; the new model resolves
-/// them straight from `BaseDirectory::Resource` so those copies are
-/// dead weight (~150 KB per id) that ALSO confused users who went
-/// folder spelunking (issue #280). Idempotent: a 1.5.1 fresh install
-/// finds no leftovers and does nothing.
-///
-/// FS ops run on `spawn_blocking` — `remove_dir_all` on a multi-MB
-/// plugin tree (future bundled plugins with assets, or a Web Radio
-/// embedding a SQLite seed) can stretch into double-digit ms and
-/// we don't want to tie up a tokio worker during boot.
-fn has_valid_bundled_plugins_dir(paths: &AppPaths) -> bool {
-    matches!(
-        paths.bundled_plugins_dir.as_deref(),
-        Some(path) if path.exists() && path.is_dir()
-    )
-}
-
-async fn cleanup_bundled_plugin_leftovers(paths: &AppPaths) -> AppResult<()> {
-    let Some(bundled_root) = paths.bundled_plugins_dir.clone() else {
-        return Ok(());
-    };
-    let plugins_root = paths.plugin_paths().plugins_root;
-    tokio::task::spawn_blocking(move || -> AppResult<()> {
-        if !(bundled_root.exists() && bundled_root.is_dir()) {
-            tracing::warn!(
-                path = %bundled_root.display(),
-                "bundled plugins resource dir unavailable; preserving app-data bundled plugin fallback",
-            );
-            return Ok(());
-        }
-        for id in waveflow_core::plugin::BUNDLED_PLUGINS {
-            let leftover = plugins_root.join(id);
-            match std::fs::remove_dir_all(&leftover) {
-                Ok(()) => {
-                    tracing::info!(plugin_id = %id, "removed pre-1.5.1 bundled plugin leftover");
-                }
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                Err(e) => return Err(AppError::Io(e)),
-            }
-        }
-        Ok(())
-    })
-    .await
-    .map_err(|e| AppError::Other(format!("bundled plugin cleanup join: {e}")))?
 }
 
 /// Decide whether a caller that expected `expected` may act on the

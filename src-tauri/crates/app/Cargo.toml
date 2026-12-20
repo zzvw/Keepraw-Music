@@ -39,11 +39,8 @@ serde_json = "1"
 [dependencies]
 # Workspace-local: the business-logic crate. `sqlite` enables the
 # `sqlx::FromRow` derives on every domain type so the desktop command
-# handlers can still use them as `query_as` targets. `plugins` pulls
-# in the wasmtime + Cranelift + WASI host that powers
-# `commands/plugins.rs`; the server intentionally leaves this feature
-# off to keep its binary lean.
-waveflow-core = { path = "../core", features = ["sqlite", "plugins", "playback", "musicbrainz", "lan"] }
+# handlers can still use them as `query_as` targets.
+waveflow-core = { path = "../core", features = ["sqlite", "playback", "musicbrainz", "lan"] }
 waveflow-syncedlyrics = { path = "../syncedlyrics" }
 
 # `macos-private-api`: a transparent window on macOS goes through a
@@ -305,8 +302,7 @@ global-hotkey = "0.8"
 # tracing-subscriber; the versions are its own.
 log = "0.4"
 tracing-log = "0.2"
-# Paused time (`start_paused`), so the tests of the lyrics plugin tier's
-# upgrade window run on the clock they set rather than the machine's.
+# Paused time for podcast tests.
 tokio = { version = "1", features = ["test-util"] }
 
 # The MPRIS object's tests speak D-Bus to it over a socket pair, with no

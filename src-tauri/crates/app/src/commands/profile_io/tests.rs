@@ -419,7 +419,7 @@ async fn a_failure_after_the_row_is_inserted_rolls_the_row_back() {
     let (archive, _) = profile_archive(dir.path(), ARCHIVE_VERSION).await;
     let root = dir.path().join("app");
     std::fs::create_dir_all(&root).unwrap();
-    let paths = crate::paths::AppPaths::from_root(root.clone(), None);
+    let paths = crate::paths::AppPaths::from_root(root.clone());
     let app_db = app_db(&root).await;
     // Records every insert, so the test knows the import got that far
     // rather than failing before it and passing for nothing.
@@ -462,8 +462,8 @@ async fn a_failed_import_removes_the_profile_cache_moved_elsewhere() {
     let (archive, _) = profile_archive(dir.path(), ARCHIVE_VERSION).await;
     let root = dir.path().join("app");
     std::fs::create_dir_all(&root).unwrap();
-    let paths = crate::paths::AppPaths::from_root(root.clone(), None)
-        .with_cache_root(dir.path().join("cache"));
+    let paths =
+        crate::paths::AppPaths::from_root(root.clone()).with_cache_root(dir.path().join("cache"));
     let app_db = app_db(&root).await;
     sqlx::raw_sql(
         "CREATE TABLE inserted (id INTEGER NOT NULL);
@@ -931,7 +931,7 @@ async fn an_imported_profile_comes_back_with_podcasts_off() {
     let (archive, db_in_archive) = profile_archive_with_setting(dir.path(), "SELECT 1;").await;
     let root = dir.path().join("app");
     std::fs::create_dir_all(&root).unwrap();
-    let paths = crate::paths::AppPaths::from_root(root.clone(), None);
+    let paths = crate::paths::AppPaths::from_root(root.clone());
     let app_db = app_db(&root).await;
 
     let imported = import_profile_inner(
@@ -998,7 +998,7 @@ async fn an_imported_trigger_cannot_undo_the_blanking() {
     .await;
     let root = dir.path().join("app");
     std::fs::create_dir_all(&root).unwrap();
-    let paths = crate::paths::AppPaths::from_root(root.clone(), None);
+    let paths = crate::paths::AppPaths::from_root(root.clone());
     let app_db = app_db(&root).await;
     let imported = import_profile_inner(
         &app_db,
@@ -1351,7 +1351,7 @@ async fn a_profile_picture_travels_with_the_archive() {
 
     let root = dir.path().join("app");
     std::fs::create_dir_all(&root).unwrap();
-    let paths = crate::paths::AppPaths::from_root(root.clone(), None);
+    let paths = crate::paths::AppPaths::from_root(root.clone());
     let app_db = app_db(&root).await;
     let imported = import_profile_inner(
         &app_db,
@@ -1381,7 +1381,7 @@ async fn an_archive_without_a_picture_imports_none() {
     assert!(read_avatar_entry(&archive).unwrap().is_none());
     let root = dir.path().join("app");
     std::fs::create_dir_all(&root).unwrap();
-    let paths = crate::paths::AppPaths::from_root(root.clone(), None);
+    let paths = crate::paths::AppPaths::from_root(root.clone());
     let app_db = app_db(&root).await;
     let imported = import_profile_inner(
         &app_db,
@@ -1427,7 +1427,7 @@ async fn a_handmade_picture_that_is_none_is_left_out() {
 
     let root = dir.path().join("app");
     std::fs::create_dir_all(&root).unwrap();
-    let paths = crate::paths::AppPaths::from_root(root.clone(), None);
+    let paths = crate::paths::AppPaths::from_root(root.clone());
     let app_db = app_db(&root).await;
     let imported = import_profile_inner(
         &app_db,

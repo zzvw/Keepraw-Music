@@ -107,7 +107,7 @@ async fn fetch_lyrics_honouring(
     }
 
     // An excluded genre (#721) stops here, after the local tiers and
-    // before every network one, plugins included. Nothing is cached: the
+    // before every network one. Nothing is cached: the
     // track is not known to be lyric-less, only not worth asking about,
     // so taking the genre off the list must bring the lookup back —
     // an empty row would outlive the setting.
@@ -119,69 +119,10 @@ async fn fetch_lyrics_honouring(
         };
     }
 
-    // 4. Plugins declaring `waveflow:metadata/v2`. Ahead of every
-    //    network tier below, because a plugin is here only because the
-    //    user installed and enabled it — an explicit choice outranks a
-    //    built-in default — and because this is the only tier that can
-    //    return translations and a pronunciation alongside the lyrics
-    //    (issue #585). Offline is checked here as well as inside the
-    //    host imports: a guest that ignores a denied fetch would still
-    //    burn the timeout.
-    //
-    //    The tier answers with the best of its plugins, not the first:
-    //    word-synced over line-synced over unsynced, waiting a bounded
-    //    moment for a richer answer (`rank_plugin_answers`).
-    //
-    //    Only a synced answer ends the waterfall here (#668). An unsynced
-    //    one — Apple serves lyrics it has no timing for as untimed TTML —
-    //    is held while the network tiers look for synced lyrics, and used
-    //    only if none of them finds any: the plugin still wins a tie, but
-    //    karaoke beats static text.
-    let mut held: Option<PluginAnswer> = None;
-    if !crate::offline::is_offline() {
-        if let Some(answer) = try_plugin_lyrics(&state, &pool, track_id, &meta, None).await? {
-            if lyrics_are_synced(&answer.payload.format, &answer.payload.content) {
-                return Ok(Some(answer.payload));
-            }
-            held = Some(answer);
-        }
-    }
-
-    let Some(held) = held else {
-        return fetch_after_plugins(&pool, track_id, &meta, prefer_lrclib).await;
-    };
-    match fetch_after_plugins(&pool, track_id, &meta, prefer_lrclib).await {
-        Ok(Some(payload)) if lyrics_are_synced(&payload.format, &payload.content) => {
-            Ok(Some(payload))
-        }
-        rest => {
-            // Anything short of synced lyrics — plain text, an instrumental
-            // verdict, a miss, a network failure — leaves the plugin's
-            // answer standing. The tiers below write their own result
-            // (a plain row, an empty miss row), so it is cached again
-            // rather than assumed to still be there.
-            if let Err(err) = &rest {
-                tracing::debug!(?err, "no synced lyrics after an unsynced plugin answer");
-            }
-            let PluginAnswer {
-                payload,
-                bundle,
-                plugin_id,
-            } = held;
-            Ok(Some(
-                cache_lyrics_bundle(&pool, track_id, &meta.file_hash, bundle, &plugin_id)
-                    .await?
-                    .unwrap_or(payload),
-            ))
-        }
-    }
+    fetch_network_lyrics(&pool, track_id, &meta, prefer_lrclib).await
 }
 
-/// Tiers 5 and after of [`fetch_lyrics`]: Musixmatch word-level, LRCLIB,
-/// the query-based fallback chain, and the local tiers when
-/// `lyrics.prefer_lrclib` deferred them. Split out so `fetch_lyrics` can
-/// weigh their answer against an unsynced plugin one it is holding.
-async fn fetch_after_plugins(
+async fn fetch_network_lyrics(
     pool: &sqlx::SqlitePool,
     track_id: i64,
     meta: &TrackMeta,
@@ -416,28 +357,6 @@ pub async fn refetch_lyrics(
     let Some(provider_str) = provider.as_deref() else {
         return fetch_lyrics_honouring(state, track_id, GenreRule::Ignore).await;
     };
-
-    // A pinned plugin is not a `Provider`: the two namespaces share the
-    // `lyrics.provider` column and nothing else. Without this branch the
-    // prefix would fall through to `Provider::from_id`, which knows only
-    // its own ids, and re-fetching lyrics a plugin had supplied would
-    // fail as "unknown lyrics provider" — for a value this code wrote.
-    if let Some(plugin_id) = provider_str.strip_prefix(PLUGIN_PROVIDER_PREFIX) {
-        if crate::offline::is_offline() {
-            return Ok(None);
-        }
-        let meta = match read_track_meta(&pool, track_id).await? {
-            Some(m) => m,
-            None => return Ok(None),
-        };
-        // The plugin the user named answers, synced or not: they asked
-        // for this one, not for the best available.
-        return Ok(
-            try_plugin_lyrics(&state, &pool, track_id, &meta, Some(plugin_id))
-                .await?
-                .map(|answer| answer.payload),
-        );
-    }
 
     let Some(provider) = Provider::from_id(provider_str) else {
         return Err(AppError::Other(format!(

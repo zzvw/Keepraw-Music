@@ -5,15 +5,14 @@
 //! is measured apart and says whether it rebuilds itself:
 //!
 //! - **rebuildable** — a cache filled from somewhere else, emptied without
-//!   losing anything: the animated-cover and Canvas caches (plugins fetch
-//!   them again) and, for a server account, its cover thumbnails and the
+//!   losing anything: the animated-cover and Canvas caches (legacy downloads) and, for a server account, its cover thumbnails and the
 //!   streams kept from playing (the server still has them). Settings
 //!   offers to empty these, through the command each already had;
 //! - **kept** — what the user would have to redo: the library's own
 //!   covers (the database points at them), downloaded artist pictures,
 //!   the clips and covers set by hand, the offline copies asked of a
 //!   server, the podcast episodes downloaded, the databases and pre-upgrade
-//!   snapshots, the logs, the plugins. Shown, with no button: the place to
+//!   snapshots and logs. Shown, with no button: the place to
 //!   act on each is its own card, where the consequence is explained.
 //!
 //! Per-profile items are the active profile's; shared ones cover every
@@ -204,7 +203,6 @@ pub async fn disk_usage(state: tauri::State<'_, AppState>) -> AppResult<DiskUsag
         .await
         .ok()
         .map(|(_, id)| id);
-    let plugins = paths.plugin_paths();
 
     // The databases sit in the app-data root (`app.db`) and in each
     // profile's folder (`data.db`), with their pre-upgrade copies.
@@ -280,11 +278,6 @@ pub async fn disk_usage(state: tauri::State<'_, AppState>) -> AppResult<DiskUsag
     if let Some(dir) = crate::logging::log_dir() {
         items.push(Item::tree("logs", vec![dir.clone()], false));
     }
-    items.push(Item::tree(
-        "plugins",
-        vec![plugins.plugins_root.clone(), plugins.data_root.clone()],
-        false,
-    ));
 
     let usage = tokio::task::spawn_blocking(move || measure(items))
         .await

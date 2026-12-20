@@ -3,7 +3,6 @@ import {
   Menu,
   MonitorSpeaker,
   Heart,
-  Star,
   Mic2,
   Maximize2,
   PictureInPicture2,
@@ -12,7 +11,6 @@ import {
 import { usePlayer } from "../../hooks/usePlayer";
 import { useSleepTimer } from "../../hooks/useSleepTimer";
 import { usePlayerBarLayout } from "../../hooks/usePlayerBarLayout";
-import { useWebRadioFavorites } from "../../hooks/useWebRadioFavorites";
 import { Artwork } from "../common/Artwork";
 import { NowPlayingTitleLink } from "./NowPlayingTitleLink";
 import { ArtistLink } from "../common/ArtistLink";
@@ -61,7 +59,6 @@ export function PlayerBar({
 
   // Web Radio favorites — for a live stream the like ♥ is replaced by a
   // station-favorite ★ (a radio track has no library row to "like").
-  const radioFavorites = useWebRadioFavorites();
 
   // The timer runs in the backend; this only shows it and arms it.
   const sleepTimer = useSleepTimer();
@@ -91,9 +88,6 @@ export function PlayerBar({
   const probableFakeLossless = useProbableFakeLossless(currentTrack?.id);
 
   const isLiked = currentTrack != null && likedIds.has(currentTrack.id);
-  const stationFavorited =
-    currentRadioStation != null &&
-    radioFavorites.isFavorite(currentRadioStation.id);
 
   const handleToggleLike = async () => {
     if (currentTrack) await toggleLike(currentTrack.id);
@@ -201,34 +195,7 @@ export function PlayerBar({
                 </span>
               )}
             </div>
-            {currentRadioStation ? (
-              // Live radio: favorite the STATION, not the now-playing
-              // song (whose id is a negative sentinel with no library
-              // row to like).
-              <button
-                type="button"
-                onClick={() =>
-                  radioFavorites.toggleFavorite(currentRadioStation)
-                }
-                aria-label={
-                  stationFavorited
-                    ? t("webRadio.removeFavorite")
-                    : t("webRadio.addFavorite")
-                }
-                aria-pressed={stationFavorited}
-                data-tour="like"
-                className={`p-2 rounded-full transition-colors shrink-0 ${
-                  stationFavorited
-                    ? "text-amber-500"
-                    : "text-zinc-300 dark:text-zinc-600 hover:text-amber-500"
-                }`}
-              >
-                <Star
-                  size={18}
-                  fill={stationFavorited ? "currentColor" : "none"}
-                />
-              </button>
-            ) : currentTrack && !isStreamTrack(currentTrack) ? (
+            {currentTrack && !isStreamTrack(currentTrack) ? (
               // `!isStreamTrack` guards the hydration race + the idle
               // tail: a radio sentinel track (negative id) must never
               // show a ♥ like (it has no library row), even in the brief

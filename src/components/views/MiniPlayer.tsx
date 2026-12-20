@@ -13,7 +13,6 @@ import {
   SkipBack,
   SkipForward,
   Heart,
-  Star,
   Maximize2,
   X,
   Pin,
@@ -28,7 +27,6 @@ import { usePlayerPosition } from "../../hooks/usePlayerPosition";
 import { useLikedTracks } from "../../hooks/useLikedTracks";
 import { useSlideshowLayer } from "../../hooks/useSlideshowLayer";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { useWebRadioFavorites } from "../../hooks/useWebRadioFavorites";
 import {
   detachedQueueOf,
   isRadioTrack,
@@ -101,10 +99,6 @@ export function MiniPlayer() {
   const isRadio = isRadioTrack(currentTrack);
 
   // Web Radio favorites — a live stream swaps the ♥ for a station ★.
-  const radioFavorites = useWebRadioFavorites();
-  const stationFavorited =
-    currentRadioStation != null &&
-    radioFavorites.isFavorite(currentRadioStation.id);
 
   // ── Like state (own webview, kept in step with the main window by
   //    the hook's `track:liked-changed` subscription, #523) ─────────
@@ -748,31 +742,7 @@ export function MiniPlayer() {
             {/* Live radio: favorite the STATION (★). Otherwise the
               local-library like (♥) — streamed tracks are excluded
               because they have no WaveFlow DB row to like. */}
-            {currentRadioStation ? (
-              <button
-                type="button"
-                onClick={() =>
-                  radioFavorites.toggleFavorite(currentRadioStation)
-                }
-                aria-label={
-                  stationFavorited
-                    ? t("webRadio.removeFavorite")
-                    : t("webRadio.addFavorite")
-                }
-                aria-pressed={stationFavorited}
-                className="p-0.5 shrink-0"
-              >
-                <Star
-                  size={14}
-                  fill={stationFavorited ? "currentColor" : "none"}
-                  className={
-                    stationFavorited
-                      ? "text-amber-400"
-                      : "text-white/60 hover:text-white"
-                  }
-                />
-              </button>
-            ) : currentTrack && !isStreamTrack(currentTrack) ? (
+            {currentTrack && !isStreamTrack(currentTrack) ? (
               // Guard the radio sentinel track (negative id) during the
               // hydration race / idle tail — no ♥ like without a library
               // row. `currentTrack &&` also drops the disabled ♥ when

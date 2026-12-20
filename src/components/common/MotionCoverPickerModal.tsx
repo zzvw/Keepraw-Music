@@ -8,7 +8,7 @@ import {
   clearAlbumMotionArtwork,
   hasManualAlbumMotionArtwork,
   setAlbumMotionArtworkFromFile,
-} from "../../lib/tauri/plugins";
+} from "../../lib/tauri/motionArtwork";
 import { pickFile } from "../../lib/tauri/dialog";
 import { invalidateAlbumMotionArtwork } from "../../hooks/useAlbumMotionArtwork";
 import { backendErrorText } from "../../lib/backendError";

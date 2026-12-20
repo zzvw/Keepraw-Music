@@ -13,10 +13,8 @@ import {
   Plus,
   Upload,
   Sparkles,
-  Radio,
   Radar,
   Podcast,
-  Puzzle,
   PlayCircle,
   FileAudio,
   FolderOpen,
@@ -46,16 +44,12 @@ import { useProfile } from "../../hooks/useProfile";
 import { useSkin } from "../../hooks/useSkin";
 import { useLibrary } from "../../hooks/useLibrary";
 import { usePlaylist } from "../../hooks/usePlaylist";
-import { usePluginAvailability } from "../../hooks/usePluginAvailability";
-import { useUiPlugins } from "../../hooks/useUiPlugins";
 import {
   useCreatePlaylistFromModal,
   type CreatePlaylistModalData,
 } from "../../hooks/useCreatePlaylistFromModal";
 import { useLibraryPlaylists } from "../../hooks/useLibraryPlaylists";
 import { usePlaylistContextMenu } from "../../hooks/usePlaylistContextMenu";
-import { resolvePluginIcon } from "../../lib/pluginIcons";
-import { RELEASE_RADAR_PLUGIN_ID } from "../../lib/tauri/releaseRadar";
 import { getProfileColor } from "../../lib/profileColors";
 import { ProfileAvatar } from "../common/ProfileAvatar";
 import { pickFolder } from "../../lib/tauri/dialog";
@@ -87,20 +81,12 @@ interface SidebarProps {
    *  highlight on the remote-source rows. */
   activeRemotePlaylistId: string | null;
   navigateToRemotePlaylist: (id: string) => void;
-  /** Id of the currently-open ui plugin view, or `null`. Drives the
-   *  active highlight on the dynamic plugin entries. */
-  activePluginId: string | null;
   /** The open album / artist page, or `null`: drives the highlight of
    *  their pinned rows. */
   activeAlbumId: number | null;
   navigateToAlbum: (id: number) => void;
   activeArtistId: number | null;
   navigateToArtist: (id: number) => void;
-  navigateToPluginUi: (
-    pluginId: string,
-    initialPath: string,
-    icon: string | null,
-  ) => void;
   /** Icons only, 80 px wide — one of the three widths the top bar's
    *  button cycles. */
   collapsed: boolean;
@@ -115,8 +101,6 @@ export function Sidebar({
   navigateToPlaylist,
   activeRemotePlaylistId,
   navigateToRemotePlaylist,
-  activePluginId,
-  navigateToPluginUi,
   activeAlbumId,
   navigateToAlbum,
   activeArtistId,
@@ -152,23 +136,9 @@ export function Sidebar({
     useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const stats = useProfileStats();
-  // Hide the Web Radio entry when the user has disabled or
-  // uninstalled the plugin in Settings. Keeping the entry visible on
-  // a click that fails with "plugin disabled" was a stale-UI bug
-  // (the user has no way back without going to Settings, and the
-  // raw error surfaced in the view).
-  const showWebRadio = usePluginAvailability("web-radio");
   // Off, no row at all: nothing here is reachable by a stray click, and the
   // warning is what turns it on.
   const { enabled: showPodcasts } = usePodcastsEnabled();
-  // Dynamic entries for every enabled `ui`-world plugin — label + icon
-  // + landing path all come from each plugin's `manifest()`, so a new
-  // UI plugin appears here without any hardcoded per-plugin wiring.
-  // Except the Release Radar plugin, which the native entry replaced:
-  // two "Release Radar" side by side would leave the user guessing.
-  const uiPlugins = useUiPlugins().filter(
-    (plugin) => plugin.pluginId !== RELEASE_RADAR_PLUGIN_ID,
-  );
   // Remote source (RFC-005 sync_v2). Self-hides in stock builds — the
   // hook probes `remote_get_status`, which is unregistered when the
   // feature is off, and reports `available: false`.
@@ -425,15 +395,6 @@ export function Sidebar({
           active={activeView === "home"}
           onClick={() => setActiveView("home")}
         />
-        {showWebRadio && (
-          <NavItem
-            collapsed={collapsed}
-            icon={<Radio size={18} />}
-            label={t("sidebar.nav.webRadio")}
-            active={activeView === "web-radio"}
-            onClick={() => setActiveView("web-radio")}
-          />
-        )}
         {showPodcasts && (
           <NavItem
             collapsed={collapsed}
@@ -451,34 +412,6 @@ export function Sidebar({
           label={t("sidebar.nav.releaseRadar")}
           active={activeView === "release-radar"}
           onClick={() => setActiveView("release-radar")}
-        />
-        {uiPlugins.map((plugin) => (
-          <NavItem
-            key={plugin.pluginId}
-            collapsed={collapsed}
-            icon={resolvePluginIcon(plugin.mountPoint.sidebarIcon)}
-            label={plugin.mountPoint.sidebarLabel}
-            active={
-              activeView === "plugin-ui" && activePluginId === plugin.pluginId
-            }
-            onClick={() =>
-              navigateToPluginUi(
-                plugin.pluginId,
-                plugin.mountPoint.initialPath,
-                plugin.mountPoint.sidebarIcon,
-              )
-            }
-          />
-        ))}
-        {/* The extensions page, after the entries plugins add: the
-            store and the installed plugins, one click away rather than
-            a trip through Settings that most never made. */}
-        <NavItem
-          collapsed={collapsed}
-          icon={<Puzzle size={18} />}
-          label={t("settings.organization.categories.plugins")}
-          active={activeView === "extensions"}
-          onClick={() => setActiveView("extensions")}
         />
       </div>
 

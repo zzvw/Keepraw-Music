@@ -90,11 +90,6 @@ import {
 } from "../../../lib/tauri/smartCrossfade";
 import { getAutoAnalyze, setAutoAnalyze } from "../../../lib/tauri/analysis";
 import {
-  radioCatalogueStatus,
-  setRadioCatalogueLocalFirst,
-  type RadioCatalogueStatus,
-} from "../../../lib/tauri/webRadioCatalogue";
-import {
   getLyricsDefaultDestination,
   getLyricsTranslationLang,
   getPreferLrclib,
@@ -239,7 +234,6 @@ interface SharedReads {
   eq(): Promise<EqSnapshot>;
   dlna(): Promise<DlnaConfig>;
   mpd(): Promise<MpdConfig>;
-  radio(): Promise<RadioCatalogueStatus>;
   displayBackend(): Promise<DisplayBackendStatus>;
   remoteSignedIn(): Promise<boolean>;
   /** Signed in and bootstrapped: what the cards over the links ask. */
@@ -263,7 +257,6 @@ function sharedReads(): SharedReads {
     eq: once("eq", playerGetEq),
     dlna: once("dlna", dlnaGetConfig),
     mpd: once("mpd", mpdGetConfig),
-    radio: once("radio", radioCatalogueStatus),
     displayBackend: once("displayBackend", displayBackendStatus),
     remoteSignedIn: once("remote", async () => {
       try {
@@ -703,15 +696,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
   "metadata.bio_language": shownWhen(
     command("metadata.bio_language", getBioLanguage, setBioLanguage),
     async () => (await getBioSource()) === "theaudiodb",
-  ),
-  // The card offers it once a catalogue has been downloaded.
-  "radio.catalogue.local_first": shownWhen(
-    command(
-      "radio.catalogue.local_first",
-      async (reads) => (await reads.radio()).localFirst,
-      setRadioCatalogueLocalFirst,
-    ),
-    async (_ctx, reads) => (await reads.radio()).count > 0,
   ),
 
   // ---- Audio ---------------------------------------------------------

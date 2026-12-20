@@ -144,9 +144,6 @@
 .feature-art .fa-shine {
   animation: fa-shine 2.6s var(--disc-ease) infinite;
 }
-.feature-art .fa-snap {
-  animation: fa-snap 2.6s var(--disc-ease) infinite;
-}
 .feature-art .fa-travel {
   animation: fa-travel 1.6s var(--disc-ease) infinite alternate;
 }
@@ -252,17 +249,6 @@
   100% {
     opacity: 0;
     transform: translateX(46px);
-  }
-}
-@keyframes fa-snap {
-  0% {
-    transform: translateX(18px);
-    opacity: 0.4;
-  }
-  45%,
-  100% {
-    transform: translateX(0);
-    opacity: 1;
   }
 }
 @keyframes fa-travel {

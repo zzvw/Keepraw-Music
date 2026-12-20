@@ -520,23 +520,6 @@ export const SETTINGS_CATEGORIES = [
           "settings.artistBio.languageLabel",
         ],
       },
-      {
-        id: "radio",
-        labelKey: "settings.organization.groups.radio",
-        hintKey: "settings.organization.groupHints.radio",
-        searchKeys: [
-          "settings.radioCatalogue.neverSynced",
-          "settings.radioCatalogue.title",
-          "settings.radioCatalogue.subtitle",
-          "settings.radioCatalogue.clear",
-          "settings.radioCatalogue.offlineHint",
-          "settings.radioCatalogue.downloading",
-          "settings.radioCatalogue.refresh",
-          "settings.radioCatalogue.download",
-          "settings.radioCatalogue.localFirst",
-          "settings.radioCatalogue.localFirstHint",
-        ],
-      },
     ],
   },
   {

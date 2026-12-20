@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Heart, Star, Radio } from "lucide-react";
+import { Heart, Radio } from "lucide-react";
 import { Artwork } from "../common/Artwork";
 import { MotionCoverOverlay } from "./MotionCoverOverlay";
 import { CanvasStage } from "./CanvasStage";
@@ -15,7 +15,6 @@ import { ProgressBar } from "./ProgressBar";
 import { VolumeControl } from "./VolumeControl";
 import { usePlayer } from "../../hooks/usePlayer";
 import { useSkin } from "../../hooks/useSkin";
-import { useWebRadioFavorites } from "../../hooks/useWebRadioFavorites";
 import { usePlayerTrackContextMenu } from "../../hooks/usePlayerTrackContextMenu";
 import { useTrackCanvas } from "../../hooks/useTrackCanvas";
 import { useCanvasEnabled } from "../../hooks/useCanvasEnabled";
@@ -94,10 +93,6 @@ export function ImmersiveNowPlaying({
   // Live radio: favorite the STATION (★) instead of liking a track (♥) —
   // a radio session has a negative sentinel id with no library row to
   // like. Mirrors the PlayerBar / mini-player treatment.
-  const radioFavorites = useWebRadioFavorites();
-  const stationFavorited =
-    currentRadioStation != null &&
-    radioFavorites.isFavorite(currentRadioStation.id);
 
   // Per-track Canvas (issue #442) — a looping clip replaces the static cover
   // when one is set, the global toggle is on, and motion isn't reduced. It
@@ -290,30 +285,7 @@ export function ImmersiveNowPlaying({
           >
             {/* Left cluster — like / station favorite. */}
             <div className="flex-1 min-w-0 flex justify-start items-center gap-1">
-              {currentRadioStation ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    radioFavorites.toggleFavorite(currentRadioStation)
-                  }
-                  aria-label={
-                    stationFavorited
-                      ? t("webRadio.removeFavorite")
-                      : t("webRadio.addFavorite")
-                  }
-                  aria-pressed={stationFavorited}
-                  className={`p-2 rounded-full transition-colors ${
-                    stationFavorited
-                      ? "text-amber-400 hover:text-amber-300"
-                      : "text-white/60 hover:text-amber-400"
-                  }`}
-                >
-                  <Star
-                    size={20}
-                    fill={stationFavorited ? "currentColor" : "none"}
-                  />
-                </button>
-              ) : currentTrack && !isStreamTrack(currentTrack) ? (
+              {currentTrack && !isStreamTrack(currentTrack) ? (
                 // `!isStreamTrack` guards the hydration race + idle tail: a
                 // radio or remote-queue sentinel track (negative id) must
                 // never show a ♥ like (no library row), even before

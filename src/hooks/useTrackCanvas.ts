@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { fetchTrackCanvas, getTrackCanvas } from "../lib/tauri/canvas";
+import { getTrackCanvas } from "../lib/tauri/canvas";
 import { remoteTrackCanvas } from "../lib/tauri/remoteServer";
 import { useProfile } from "./useProfile";
 
@@ -80,16 +80,7 @@ async function resolveCanvasSource(
     const manual = await getTrackCanvas(track.id);
     if (manual?.localPath) return manual.localPath;
   }
-  // No manual clip — fall back to a plugin. It needs artist + title to
-  // resolve against an external source; skip when either is missing.
-  if (!track.artist_name || !track.title) return null;
-  const plugin = await fetchTrackCanvas(
-    track.artist_name,
-    track.title,
-    track.album_title,
-    track.duration_ms,
-  );
-  return plugin?.url ?? null;
+  return null;
 }
 
 function lookup(track: CanvasTrackInput): Promise<string | null> {

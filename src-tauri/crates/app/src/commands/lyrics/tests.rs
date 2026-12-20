@@ -1,47 +1,8 @@
 use lofty::tag::ItemKey;
-use waveflow_core::plugin::runtime::{
-    AssociatedKind as PluginAssociatedKind, LyricsDocFormat as PluginLyricsFormat,
-};
 use waveflow_syncedlyrics::Provider;
 
 use super::*;
 use crate::commands::lyrics_providers;
-
-/// A document is accepted only if it looks like what it says it is.
-///
-/// This is the whole of the host's trust in a plugin's lyrics, so
-/// both directions matter: a correct document must not be refused,
-/// and a mislabelled one must not get through.
-#[test]
-fn a_document_must_look_like_the_format_it_declares() {
-    let lrc = "[00:12.00]Hello\n[00:15.00]World";
-    let enhanced = "[00:12.00]<00:12.00>Hello <00:13.50>world";
-    let ttml = "<tt xmlns=\"http://www.w3.org/ns/ttml\"><body><div><p>Hi</p></div></body></tt>";
-
-    assert!(document_is_what_it_claims(lrc, LyricsFormat::Lrc));
-    assert!(document_is_what_it_claims(
-        enhanced,
-        LyricsFormat::EnhancedLrc
-    ));
-    assert!(document_is_what_it_claims(ttml, LyricsFormat::Ttml));
-    assert!(document_is_what_it_claims(
-        "just words",
-        LyricsFormat::Plain
-    ));
-
-    // The mislabelling that matters: a provider that served an error
-    // page, or changed format without saying.
-    assert!(!document_is_what_it_claims(ttml, LyricsFormat::Lrc));
-    assert!(!document_is_what_it_claims(
-        "just words",
-        LyricsFormat::Ttml
-    ));
-    assert!(!document_is_what_it_claims(lrc, LyricsFormat::EnhancedLrc));
-
-    // Empty is never a document, whatever it claims.
-    assert!(!document_is_what_it_claims("", LyricsFormat::Plain));
-    assert!(!document_is_what_it_claims("   \n  ", LyricsFormat::Lrc));
-}
 
 /// A profile pool with the real `app` schema attached, the way the
 /// application attaches it.
@@ -176,40 +137,6 @@ async fn set_destination(pool: &sqlx::SqlitePool, value: &str) {
     .execute(pool)
     .await
     .unwrap();
-}
-
-/// The ISRC a v3 plugin receives comes from the scanner's `track_tag`
-/// rows: trimmed, found whatever case the key was stored in, and
-/// absent rather than empty when the file has none.
-#[tokio::test]
-async fn the_isrc_comes_from_the_track_tags() {
-    let dir = tempfile::tempdir().unwrap();
-    let pool = pool_with_app_schema(dir.path()).await;
-    let audio = dir.path().join("Song.flac");
-    seed_track(&pool, &audio, "h1").await;
-    let track_id: i64 = sqlx::query_scalar("SELECT id FROM track WHERE file_hash = 'h1'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
-
-    assert_eq!(track_isrc(&pool, track_id).await, None);
-
-    sqlx::query("INSERT INTO track_tag (track_id, key, value) VALUES (?, 'isrc', '  ')")
-        .bind(track_id)
-        .execute(&pool)
-        .await
-        .unwrap();
-    assert_eq!(track_isrc(&pool, track_id).await, None);
-
-    sqlx::query("UPDATE track_tag SET value = ' USUM72409273 ' WHERE track_id = ?")
-        .bind(track_id)
-        .execute(&pool)
-        .await
-        .unwrap();
-    assert_eq!(
-        track_isrc(&pool, track_id).await.as_deref(),
-        Some("USUM72409273")
-    );
 }
 
 /// Lyrics fetched from a provider land next to the music when that is
@@ -744,76 +671,6 @@ async fn companions_cascade_when_the_lyrics_row_is_deleted() {
     );
 }
 
-fn plugin_doc(
-    content: &str,
-    language: Option<&str>,
-) -> waveflow_core::plugin::runtime::LyricsDocument {
-    waveflow_core::plugin::runtime::LyricsDocument {
-        content: content.to_string(),
-        format: PluginLyricsFormat::Lrc,
-        language: language.map(str::to_string),
-    }
-}
-
-/// What `cache_lyrics_bundle` returns must be what it stored.
-///
-/// The insert is `OR IGNORE`, so a provider sending two documents for
-/// one slot has the second dropped by the database whatever the host
-/// does. If the payload were built from the unfiltered list, the
-/// panel would show both until the next reload and one after it, and
-/// nothing would explain the difference. This pins the two together.
-#[tokio::test]
-async fn a_returned_bundle_matches_what_was_cached() {
-    use waveflow_core::plugin::runtime::{AssociatedDocument, LyricsBundle};
-
-    let dir = tempfile::tempdir().unwrap();
-    let pool = pool_with_app_schema(dir.path()).await;
-
-    let bundle = LyricsBundle {
-        primary: plugin_doc("[00:12.00]Original", Some("ja")),
-        associated: vec![
-            AssociatedDocument {
-                kind: PluginAssociatedKind::Translation,
-                document: plugin_doc("[00:12.00]Premiere", Some("fr")),
-            },
-            // Same slot as the one above — the provider contradicting
-            // itself, which is the case the two rules have to agree on.
-            AssociatedDocument {
-                kind: PluginAssociatedKind::Translation,
-                document: plugin_doc("[00:12.00]Seconde", Some("fr")),
-            },
-            AssociatedDocument {
-                kind: PluginAssociatedKind::Pronunciation,
-                document: plugin_doc("[00:12.00]Romaji", None),
-            },
-        ],
-    };
-
-    let payload = cache_lyrics_bundle(&pool, 1, "hash-d", bundle, "apple-lyrics")
-        .await
-        .unwrap()
-        .expect("the primary document is valid LRC");
-
-    assert_eq!(
-        payload.associated.len(),
-        2,
-        "the duplicate slot must be dropped before the payload is built"
-    );
-    assert_eq!(
-        payload.associated.len() as i64,
-        associated_count(&pool, "hash-d").await,
-        "the payload and the cache must agree on what was stored"
-    );
-    assert_eq!(
-        payload.associated[0].content, "[00:12.00]Premiere",
-        "the first document for a slot is the one kept"
-    );
-
-    // Provenance is namespaced so `Provider::from_id` can never take a
-    // plugin id for one of its own.
-    assert_eq!(payload.provider.as_deref(), Some("plugin:apple-lyrics"));
-}
-
 /// One document per (kind, language) — and NULL is one slot, not a
 /// fresh one each time.
 ///
@@ -851,83 +708,6 @@ async fn a_bundle_holds_one_document_per_kind_and_language() {
     .await
     .unwrap();
     assert_eq!(associated_count(&pool, "hash-c").await, 3);
-}
-
-// The plugin tier keeps the best answer, not the first: a provider that
-// falls back to line-synced LRC must not beat one serving word-synced
-// TTML a moment later. Time is paused, so each arrival lands exactly
-// when the test says.
-type RankedSet = tokio::task::JoinSet<Option<(&'static str, LyricsQuality)>>;
-
-fn answer_after(set: &mut RankedSet, ms: u64, answer: Option<(&'static str, LyricsQuality)>) {
-    set.spawn(async move {
-        tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
-        answer
-    });
-}
-
-const WINDOW: std::time::Duration = std::time::Duration::from_secs(2);
-
-#[tokio::test(start_paused = true)]
-async fn a_word_synced_answer_beats_a_faster_line_synced_one() {
-    let mut set = RankedSet::new();
-    answer_after(&mut set, 100, Some(("lines", LyricsQuality::Lines)));
-    answer_after(&mut set, 400, Some(("words", LyricsQuality::Words)));
-    // Still running when the words land: never waited for.
-    answer_after(&mut set, 10_000, Some(("late", LyricsQuality::Lines)));
-    let start = tokio::time::Instant::now();
-    let ranked = rank_plugin_answers(&mut set, WINDOW).await;
-    assert_eq!(ranked, ["words", "lines"]);
-    assert_eq!(
-        start.elapsed(),
-        std::time::Duration::from_millis(400),
-        "word timing cannot be outranked, so it ends the wait"
-    );
-}
-
-#[tokio::test(start_paused = true)]
-async fn the_wait_for_a_better_answer_is_bounded() {
-    let mut set = RankedSet::new();
-    answer_after(&mut set, 100, Some(("lines", LyricsQuality::Lines)));
-    answer_after(&mut set, 100 + 2_500, Some(("words", LyricsQuality::Words)));
-    let start = tokio::time::Instant::now();
-    let ranked = rank_plugin_answers(&mut set, WINDOW).await;
-    assert_eq!(ranked, ["lines"]);
-    assert_eq!(
-        start.elapsed(),
-        std::time::Duration::from_millis(100) + WINDOW,
-        "the window runs from the first answer"
-    );
-}
-
-#[tokio::test(start_paused = true)]
-async fn answers_of_one_quality_keep_their_arrival_order() {
-    let mut set = RankedSet::new();
-    answer_after(&mut set, 50, Some(("plain", LyricsQuality::Unsynced)));
-    answer_after(&mut set, 300, Some(("second", LyricsQuality::Lines)));
-    answer_after(&mut set, 100, Some(("first", LyricsQuality::Lines)));
-    let ranked = rank_plugin_answers(&mut set, WINDOW).await;
-    assert_eq!(ranked, ["first", "second", "plain"]);
-}
-
-#[tokio::test(start_paused = true)]
-async fn an_unsynced_answer_waits_for_a_synced_one() {
-    let mut set = RankedSet::new();
-    answer_after(&mut set, 10, Some(("plain", LyricsQuality::Unsynced)));
-    answer_after(&mut set, 900, Some(("lines", LyricsQuality::Lines)));
-    let ranked = rank_plugin_answers(&mut set, WINDOW).await;
-    assert_eq!(ranked, ["lines", "plain"]);
-}
-
-#[tokio::test(start_paused = true)]
-async fn no_usable_answer_ends_as_soon_as_every_plugin_has_spoken() {
-    let mut set = RankedSet::new();
-    answer_after(&mut set, 100, None);
-    answer_after(&mut set, 200, None);
-    let start = tokio::time::Instant::now();
-    let ranked = rank_plugin_answers(&mut set, WINDOW).await;
-    assert!(ranked.is_empty());
-    assert_eq!(start.elapsed(), std::time::Duration::from_millis(200));
 }
 
 #[test]

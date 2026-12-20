@@ -100,22 +100,6 @@ jobs:
       - run: bash scripts/tests/install-macos.test.sh
       - run: bash scripts/tests/notarize-dmg.test.sh
 
-  # The plugin store's R2 mirror (plugins-mirror.yml) runs on a schedule,
-  # long after the pull request that changed it: these tests are what
-  # stands between a broken refusal and an emptied mirror. Standard
-  # library only, on the runner's own Python; `scripts/**` is outside
-  # the paths filter, hence its own job.
-  plugins-mirror:
-    name: Plugins mirror script
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
-        with:
-          persist-credentials: false
-      - run: shellcheck -x scripts/release/r2-common.sh scripts/release/publish-r2.sh scripts/release/publish-plugins-r2.sh
-      - run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
-
   changes:
     name: Detect changes
     runs-on: ubuntu-latest
@@ -243,14 +227,8 @@ jobs:
       - name: cargo check
         run: cargo check --manifest-path src-tauri/Cargo.toml --workspace --all-targets
 
-      - name: cargo check (waveflow-core, server profile — no plugin host)
-        # Locks in the slim build path the future `waveflow-server` consumes:
-        # `default-features = false, features = ["postgres"]`. Without this
-        # step a future dep added unconditionally to `waveflow-core` (or a
-        # missing `optional = true` on a plugin-only crate) would silently
-        # re-introduce the wasmtime + Cranelift transitive tree the server's
-        # binary doesn't want. The desktop matrix slot above still exercises
-        # the full feature set under `--workspace --all-targets`.
+      - name: cargo check (waveflow-core, server profile)
+        # Exercises the PostgreSQL-only build the server consumes.
         if: runner.os == 'Linux'
         run: >-
           cargo check

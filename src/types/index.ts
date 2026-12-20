@@ -15,7 +15,6 @@ export type ViewId =
   | "artist-detail"
   | "genre-detail"
   | "year-detail"
-  | "web-radio"
   // Standalone podcasts (RFC-009). The channel open, if any, is on the history
   // entry (see AppLayout `HistoryEntry`).
   | "podcasts"
@@ -24,8 +23,6 @@ export type ViewId =
   // The tag workshop: many files' tags edited at once. Its source is on
   // the history entry (see AppLayout `HistoryEntry`).
   | "tag-workshop"
-  // The plugin store and the installed plugins, a page of their own.
-  | "extensions"
   // A playlist that lives on the bound remote server (RFC-005 sync_v2).
   // The concrete playlist id is carried on the history entry, like the
   // local "playlist" view. Only reachable in a `sync_v2` build.
@@ -33,10 +30,7 @@ export type ViewId =
   // A remote album detail view (RFC-005 sync_v2).
   | "remote-album"
   // A remote artist detail view (RFC-005 sync_v2).
-  | "remote-artist"
-  // A `ui`-world plugin's custom view. The concrete plugin is carried
-  // on the history entry (see AppLayout `HistoryEntry`), not the id.
-  | "plugin-ui";
+  | "remote-artist";
 
 export type LibraryTab =
   | "tracks"

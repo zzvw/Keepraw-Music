@@ -9,7 +9,7 @@ import {
   type DiskUsage,
   type DiskUsageEntry,
 } from "../../../lib/tauri/storage";
-import { clearMotionCache } from "../../../lib/tauri/plugins";
+import { clearMotionCache } from "../../../lib/tauri/motionArtwork";
 import { clearCanvasCache } from "../../../lib/tauri/canvas";
 import {
   remoteClearArtworkCache,

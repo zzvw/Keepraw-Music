@@ -1694,7 +1694,7 @@ fn only_the_active_profile_hears_about_its_downloads() {
 /// folder, since a library folder is a folder the user picked.
 #[test]
 fn the_folder_is_per_profile_under_the_cache_root() {
-    let paths = crate::paths::AppPaths::from_root("/data/waveflow".into(), None)
+    let paths = crate::paths::AppPaths::from_root("/data/waveflow".into())
         .with_cache_root("/fast/cache".into());
     let one = paths.profile_podcast_download_dir(1);
     assert!(one.starts_with("/fast/cache"));

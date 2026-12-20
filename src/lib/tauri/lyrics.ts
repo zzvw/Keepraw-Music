@@ -32,24 +32,6 @@ export const LYRICS_PROVIDERS: LyricsProvider[] = [
   "genius",
 ];
 
-/**
- * A `lyrics.provider` value naming a plugin rather than one of the
- * built-in network providers — `"plugin:"` followed by the plugin id.
- *
- * The two namespaces share the column, so the prefix is what keeps them
- * apart. Anything matching it is NOT in `LYRICS_PROVIDERS` and must not
- * be looked up there; `refetch_lyrics` accepts it and re-runs that
- * plugin.
- */
-export type PluginLyricsProvider = `plugin:${string}`;
-
-/**
- * The prefix that distinguishes a plugin id from a built-in provider id
- * in `LyricsPayload.provider`. Kept beside the type so the two cannot
- * drift, and exported because the source badge has to recognise it.
- */
-export const PLUGIN_PROVIDER_PREFIX = "plugin:";
-
 /** What an extra document is, relative to the primary lyrics. */
 export type AssociatedLyricsKind = "translation" | "pronunciation";
 
@@ -84,7 +66,7 @@ export interface LyricsPayload {
    * "LRCLIB" the panel previously always showed) and to drive the
    * default selection of the provider picker.
    */
-  provider?: LyricsProvider | PluginLyricsProvider | null;
+  provider?: LyricsProvider | null;
   /**
    * The page the lyrics come from, when their provider's terms ask for a
    * link back to it wherever they are shown (Megalobiz). Read through
@@ -227,7 +209,7 @@ export function fetchRemoteLyrics(
  */
 export function refetchLyrics(
   trackId: number,
-  provider?: LyricsProvider | PluginLyricsProvider,
+  provider?: LyricsProvider,
 ): Promise<LyricsPayload | null> {
   return invoke<LyricsPayload | null>("refetch_lyrics", {
     trackId,

@@ -121,39 +121,7 @@
     "lyrics": {
       "title": "Lirikmu",
       "lede": "WaveFlow menemukan lirik tersinkron secara daring dan memungkinkanmu menulis sendiri. Pilih tempat menyimpannya, lalu tambahkan sumber.",
-      "destination": "Tempat menyimpan",
-      "sources": "Sumber lirik"
-    },
-    "plugins": {
-      "title": "Ekstensimu",
-      "lede": "Pilihan resmi, terpasang dengan sekali klik. Sisa katalog menunggumu di Ekstensi.",
-      "loading": "Membaca katalog…",
-      "unavailable": "Katalog tidak dapat dijangkau saat ini. Ini yang ditawarkannya: kamu akan menemukannya di Ekstensi.",
-      "inExtensions": "Tersedia di Ekstensi",
-      "wordSynced": "Kata demi kata",
-      "installed": "Terpasang",
-      "install": "Pasang",
-      "installing": "Memasang…",
-      "installAria": "Pasang {{name}}",
-      "failed": "Pemasangan gagal. Coba lagi dari Ekstensi.",
-      "usage": {
-        "lyrics": {
-          "title": "Lirik kata demi kata",
-          "benefit": "Lirik yang menyala kata demi kata, dengan terjemahan dan romanisasi tergantung sumbernya."
-        },
-        "canvas": {
-          "title": "Canvas",
-          "benefit": "Video pendek yang berulang di balik lagu yang sedang diputar, dalam tampilan imersif."
-        },
-        "artwork": {
-          "title": "Sampul animasi",
-          "benefit": "Sampul yang bergerak dan gambar beresolusi tinggi untuk album-albummu."
-        },
-        "radio": {
-          "title": "Radio Web",
-          "benefit": "Ribuan stasiun dari seluruh dunia, tepat di samping pustakamu."
-        }
-      }
+      "destination": "Tempat menyimpan"
     },
     "connections": {
       "title": "Koneksimu",
@@ -207,7 +175,6 @@
   "sidebar": {
     "nav": {
       "home": "Beranda",
-      "webRadio": "Radio Web",
       "releaseRadar": "Release Radar"
     },
     "sections": {
@@ -2170,64 +2137,8 @@
       "appearance": "Tampilan",
       "storage": "Penyimpanan & data",
       "data": "Data",
-      "plugins": "Plugin",
       "shortcuts": "Pintasan keyboard",
       "diagnostics": "Diagnostik"
-    },
-    "plugins": {
-      "title": "Plugin terpasang",
-      "subtitle": "Kelola ekstensi yang menambahkan sumber, metadata, atau tampilan ke WaveFlow.",
-      "loading": "Memuat…",
-      "emptyTitle": "Tidak ada plugin terpasang",
-      "emptyHint": "Pasang satu dari toko di atas, atau letakkan folder di folder plugin.",
-      "openFolder": "Buka folder",
-      "byAuthor": "Oleh {{author}}",
-      "enabled": "Aktif",
-      "disabled": "Nonaktif",
-      "broken": {
-        "badge": "Tidak berfungsi",
-        "notAComponent": "Plugin ini tidak dalam format yang diharapkan sehingga WaveFlow tidak dapat memuatnya. Pembuatnya harus menerbitkannya ulang.",
-        "unreadable": "Berkas plugin ini tidak ditemukan atau tidak dapat dibaca. Pasang ulang plugin ini.",
-        "tooLarge": "Berkas plugin ini melebihi ukuran yang diizinkan.",
-        "manifest": "Deskripsi plugin ini tidak valid atau tidak cocok dengan foldernya.",
-        "loadFailed": "WaveFlow tidak dapat menjalankan plugin ini."
-      },
-      "toggleAria": "Aktifkan atau nonaktifkan {{name}}",
-      "uninstall": "Hapus",
-      "uninstallAria": "Hapus {{name}}",
-      "confirmUninstall": "Konfirmasi penghapusan {{name}}",
-      "confirmYes": "Konfirmasi",
-      "confirmNo": "Batal",
-      "worlds": {
-        "source": "Sumber",
-        "metadata": "Metadata",
-        "ui": "Antarmuka",
-        "canvas": "Canvas"
-      },
-      "permissions": {
-        "http": "HTTP ({{count}})",
-        "storageState": "Penyimpanan pengguna",
-        "storageRead": "Baca penyimpanan",
-        "assets": "Aset ({{count}})",
-        "none": "Tidak ada izin diminta",
-        "libraryReadArtists": "Membaca artismu",
-        "summary": "Izin"
-      },
-      "bundled": "Bawaan",
-      "bundledHint": "Disertakan dengan WaveFlow — nonaktifkan untuk menyembunyikannya.",
-      "optionsAria": "Opsi untuk {{name}}",
-      "options": {
-        "saved": "Tersimpan",
-        "secretStored": "Tempel untuk mengganti",
-        "secretClear": "Hapus"
-      },
-      "attention": {
-        "authRequired": {
-          "title": "{{name}}: masuk ditolak",
-          "body": "Cookie atau token yang tersimpan telah kedaluwarsa atau dicabut. Tempel yang baru di halaman Ekstensi."
-        },
-        "dismiss": "Tutup"
-      }
     },
     "shortcuts": {
       "subtitle": "Klik sebuah pintasan lalu tekan kombinasi tombol yang kamu inginkan. Backspace untuk menghapus, Esc untuk membatalkan.",
@@ -2897,26 +2808,6 @@
       "theaudiodbHint": "Biografi komunitas dalam beberapa bahasa. Tanpa kunci.",
       "languageLabel": "Bahasa biografi"
     },
-    "radioCatalogue": {
-      "title": "Katalog stasiun luring",
-      "subtitle": "Unduh direktori radio-browser untuk menjelajahi dan mencari stasiun tanpa koneksi.",
-      "stored_one": "{{count}} stasiun · diperbarui {{date}}",
-      "stored_other": "{{count}} stasiun · diperbarui {{date}}",
-      "download": "Unduh",
-      "refresh": "Perbarui",
-      "downloading": "Mengunduh…",
-      "downloadingPct": "Mengimpor… {{pct}}%",
-      "clear": "Hapus katalog",
-      "neverSynced": "tidak pernah",
-      "localFirst": "Utamakan katalog lokal",
-      "localFirstHint": "Cari dan jelajahi secara lokal bahkan saat daring (instan, tanpa jaringan).",
-      "offlineHint": "Nonaktifkan mode luring untuk mengunduh katalog.",
-      "errors": {
-        "loadFailed": "Gagal memuat status katalog.",
-        "downloadFailed": "Gagal mengunduh katalog.",
-        "clearFailed": "Gagal menghapus katalog."
-      }
-    },
     "dsdPrecision": {
       "title": "Presisi DSD",
       "subtitle": "Ketajaman filter konversi DSD → PCM. Hanya memengaruhi berkas DSD (.dsf / .dff); lebih banyak koefisien = pita transisi lebih tajam dengan biaya CPU lebih tinggi.",
@@ -2969,37 +2860,6 @@
       "title": "Kolom Penilaian di album dan playlist",
       "subtitle": "Menampilkan bintang di antara artis dan durasi pada daftar lagu album atau playlist, untuk menilai lagu tanpa menu klik kanan."
     },
-    "pluginStore": {
-      "title": "Toko plugin",
-      "subtitle": "Jelajahi dan pasang plugin yang berjalan dalam sandbox dari registri WaveFlow.",
-      "loading": "Memuat toko…",
-      "emptyTitle": "Belum ada plugin tersedia",
-      "emptyHint": "Registri masih kosong — periksa lagi nanti.",
-      "refresh": "Segarkan toko",
-      "retry": "Coba lagi",
-      "install": "Pasang",
-      "installing": "Memasang…",
-      "update": "Perbarui",
-      "installed": "Terpasang",
-      "incompatible": "Perlu pembaruan",
-      "incompatibleHint": "Memerlukan versi WaveFlow yang lebih baru",
-      "official": "Resmi",
-      "canReach": "Dapat mengakses:",
-      "installAria": "Pasang {{name}}",
-      "updateAria": "Perbarui {{name}}",
-      "allInstalled": "Semua yang ada di toko sudah terpasang.",
-      "search": "Cari plugin",
-      "clearSearch": "Hapus pencarian",
-      "noMatch": "Tidak ada plugin yang cocok dengan “{{query}}”."
-    },
-    "motionArtwork": {
-      "title": "Sampul animasi",
-      "subtitle": "Sampul animasi dari plugin metadata (mis. Apple Motion Artwork) diputar di belakang tampilan yang sedang diputar.",
-      "cacheLabel": "Simpan sampul animasi secara lokal",
-      "usage": "{{size}} terpakai · {{files}} sampul tersimpan di cache",
-      "clear": "Bersihkan cache",
-      "clearConfirm": "Konfirmasi?"
-    },
     "windowBounds": {
       "title": "Posisi jendela",
       "subtitle": "Lupakan ukuran dan posisi jendela yang tersimpan. Peluncuran berikutnya terbuka pada nilai bawaan.",
@@ -3029,13 +2889,6 @@
         }
       },
       "needsXwayland": "Pada sesi Wayland ini, compositor selalu menggambar bingkai jendela, sehingga WaveFlow tidak dapat menggantinya dengan bilah buatannya sendiri. Aktifkan XWayland untuk mendapatkan pilihan ini."
-    },
-    "canvasCache": {
-      "cacheLabel": "Simpan Canvas secara lokal",
-      "subtitle": "Mengunduh Canvas tiap lagu dari plugin Canvas agar bisa diputar luring tanpa streaming ulang.",
-      "usage": "{{size}} terpakai · {{files}} Canvas tersimpan di cache",
-      "clear": "Bersihkan cache",
-      "clearConfirm": "Konfirmasi?"
     },
     "dsdDop": {
       "title": "DSD asli (DoP)",
@@ -3116,7 +2969,6 @@
         "appearance": "Tampilan",
         "media": "Lirik",
         "integrations": "Koneksi",
-        "plugins": "Ekstensi",
         "shortcuts": "Pintasan keyboard",
         "data": "Penyimpanan dan cadangan",
         "diagnostics": "Pemeliharaan"
@@ -3128,7 +2980,6 @@
         "appearance": "Gaya antarmuka, tema, keterbacaan, dan jendela.",
         "media": "Sumber lirik serta tampilannya di aplikasi dan desktop.",
         "integrations": "Hubungkan layanan, server, dan perangkat jaringanmu.",
-        "plugins": "Temukan ekstensi dan kelola pengaturannya.",
         "shortcuts": "Pilih pintasan keyboard untuk tindakan sehari-hari.",
         "data": "Kelola profil tersimpan, folder, dan media dalam cache.",
         "diagnostics": "Pembaruan, pemecahan masalah, dan pengaturan ulang aplikasi."
@@ -3139,7 +2990,6 @@
         "startup": "Proses mulai dan notifikasi",
         "scanning": "Impor dan pemindaian",
         "analysis": "Analisis musik",
-        "radio": "Katalog radio",
         "transitions": "Transisi lagu",
         "listening": "Perilaku pemutaran",
         "volume": "Volume",
@@ -3156,7 +3006,6 @@
         "services": "Layanan terhubung",
         "remote": "Server jarak jauh",
         "network": "Berbagi melalui jaringan",
-        "extensions": "Ekstensi",
         "keyboard": "Pintasan keyboard",
         "backups": "Cadangan profil",
         "storage": "Folder dan cache",
@@ -3212,7 +3061,6 @@
         "analysis": "BPM, kenyaringan, dan puncak tiap lagu",
         "artwork": "Sampul album dan foto artis yang belum ada",
         "biographies": "Asal teks tentang artis",
-        "radio": "Katalog stasiun, luring",
         "connectivity": "Putus semua akses internet",
         "services": "Last.fm, ListenBrainz, dan Discord",
         "remote": "Server WaveFlow-mu dan pustakanya",
@@ -3391,10 +3239,6 @@
         "logs": {
           "label": "Log",
           "description": "Log diagnostik beberapa hari terakhir."
-        },
-        "plugins": {
-          "label": "Plugin",
-          "description": "Plugin yang terpasang dan datanya."
         },
         "podcastDownloads": {
           "label": "Episode podcast yang diunduh",
@@ -3620,7 +3464,6 @@
     "live": "LANGSUNG",
     "nowPlaying": "Sedang diputar",
     "unavailableTitle": "Radio Web dinonaktifkan",
-    "unavailableHint": "Aktifkan plugin Web Radio di halaman Ekstensi untuk menjelajahi lebih dari 30.000 stasiun.",
     "favorites": "Favorit",
     "favoritesEmpty": "Belum ada stasiun favorit. Klik bintang stasiun untuk menyimpannya.",
     "addFavorite": "Tambahkan ke favorit",
@@ -3683,14 +3526,6 @@
       "tab": "Daftar lagu",
       "position": "Lagu {{current}} dari {{total}}"
     }
-  },
-  "pluginView": {
-    "refresh": "Segarkan",
-    "error": "Tidak dapat memuat tampilan ini",
-    "retry": "Coba lagi",
-    "empty": "Tidak ada yang ditampilkan",
-    "rateLimited": "Layanan yang dipakai ekstensi ini sedang membatasi permintaan atau tidak dapat dijangkau (mungkin mode luring aktif). Coba lagi sebentar lagi.",
-    "statusError": "Ekstensi mengalami kesalahan. {{detail}}"
   },
   "remote": {
     "common": {
@@ -4288,11 +4123,6 @@
       "compilation": "Kompilasi",
       "remix": "Remix",
       "soundtrack": "Soundtrack"
-    },
-    "pluginNotice": {
-      "title": "Release Radar kini sudah bawaan",
-      "body": "Halaman ini menggantikan ekstensi Release Radar, yang tidak lagi diperlukan: kamu bisa mencopotnya dari halaman Ekstensi.",
-      "openExtensions": "Buka Ekstensi"
     }
   },
   "tagWorkshop": {
@@ -4470,20 +4300,11 @@
       "wrapped": {
         "title": "Wrapped",
         "hint": "Setahun mendengarkan musik dalam beberapa kartu."
-      },
-      "plugin": {
-        "title": "Pasang ekstensi",
-        "hint": "Lirik, Canvas, sampul animasi…"
       }
     }
   },
   "tips": {
     "dismiss": "Tutup tips",
-    "lyricsSources": {
-      "title": "Sumber lirik lainnya",
-      "body": "Ekstensi menambahkan lirik tersinkron kata demi kata, yang sangat lengkap terutama untuk musik Asia.",
-      "action": "Lihat sumbernya di Ekstensi"
-    },
     "tagWorkshop": {
       "title": "Lebih jauh lagi: bengkel tag",
       "body": "Cari dan ganti, penomoran, pencocokan MusicBrainz, dan urungkan, untuk seluruh pilihan.",
@@ -4912,14 +4733,11 @@
   },
   "errors": {
     "offline": "Mode luring aktif.",
-    "offline_plugin_store": "Mode luring aktif: toko plugin tidak tersedia.",
-    "offline_plugin_install": "Mode luring aktif: plugin tidak dapat dipasang.",
     "offline_enrichment": "Mode luring aktif: matikan untuk menerapkan kecocokan.",
     "offline_tag_fetch": "Mode luring aktif: matikan untuk mengambil tag.",
     "offline_musicbrainz": "Mode luring aktif: matikan untuk mencocokkan dengan MusicBrainz.",
     "offline_lastfm": "Mode luring aktif: matikan untuk masuk ke Last.fm.",
     "offline_listenbrainz": "Mode luring aktif: matikan untuk menghubungkan ListenBrainz.",
-    "offline_radio_catalogue": "Mode luring aktif: matikan untuk mengunduh katalog stasiun.",
     "offline_server_sign_in": "Mode luring aktif: matikan untuk masuk ke server.",
     "offline_server": "Mode luring aktif: matikan untuk menjangkau server.",
     "listenbrainz_token_empty": "Masukkan token ListenBrainz Anda.",

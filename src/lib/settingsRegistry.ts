@@ -242,13 +242,6 @@ export const SETTINGS = {
     "en",
     "settings.artistBio.languageLabel",
   ),
-  "radio.catalogue.local_first": setting(
-    "library",
-    "app",
-    "bool",
-    false,
-    "settings.radioCatalogue.localFirst",
-  ),
 
   // ---- Audio ---------------------------------------------------------
   "audio.gapless": setting(

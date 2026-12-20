@@ -5,7 +5,6 @@ import { ClipsInLibraryCard } from "../ClipsInLibraryCard";
 import { NetworkLibraryCard } from "../NetworkLibraryCard";
 import { PodcastQuotaCard } from "../PodcastQuotaCard";
 import { DiskUsageCard } from "../DiskUsageCard";
-import { MediaCachesCard } from "../MediaCachesCard";
 import { SettingsCategoryHeader } from "../SettingsCategoryHeader";
 import { SettingsGroup } from "../SettingsGroup";
 import {
@@ -138,7 +137,6 @@ export function DataSection({
       </SettingsGroup>
       <SettingsGroup id="storage" reveal={targetGroup === "storage"}>
         <CacheLocationCard language={i18n.resolvedLanguage ?? i18n.language} />
-        <MediaCachesCard language={i18n.resolvedLanguage ?? i18n.language} />
         <NetworkLibraryCard language={i18n.resolvedLanguage ?? i18n.language} />
         <ClipsInLibraryCard />
         <PodcastQuotaCard />

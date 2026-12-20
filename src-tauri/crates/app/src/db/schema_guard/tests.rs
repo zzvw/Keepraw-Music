@@ -268,7 +268,7 @@ async fn file_pool(path: &Path) -> SqlitePool {
 /// migrator, one profile row per id, each with its own migrated
 /// `data.db` under `profiles/<id>/`.
 async fn seed_tree(root: &Path, profile_ids: &[i64]) -> AppPaths {
-    let paths = AppPaths::from_root(root.to_path_buf(), None);
+    let paths = AppPaths::from_root(root.to_path_buf());
     paths.ensure_dirs().unwrap();
 
     let app_db = file_pool(&paths.app_db).await;
@@ -333,7 +333,7 @@ async fn preflight_creates_nothing_on_a_fresh_install() {
     // database", and the first-run path never runs again.
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("waveflow");
-    let paths = AppPaths::from_root(root.clone(), None);
+    let paths = AppPaths::from_root(root.clone());
 
     assert!(preflight(&paths, &never_asked).await.is_none());
     assert!(
@@ -416,7 +416,7 @@ async fn preflight_defers_when_it_cannot_read_the_database() {
     // guard gets the last word.
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("waveflow");
-    let paths = AppPaths::from_root(root, None);
+    let paths = AppPaths::from_root(root);
     paths.ensure_dirs().unwrap();
     std::fs::write(&paths.app_db, b"not a database").unwrap();
 

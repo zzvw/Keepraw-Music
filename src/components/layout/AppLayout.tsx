@@ -57,7 +57,6 @@ import { WriteFailedToast } from "../common/WriteFailedToast";
 import { WaveSyncDialog } from "../wavesync/WaveSyncDialog";
 import { WaveSyncNotice } from "../wavesync/WaveSyncNotice";
 import { WaveSyncPanel } from "../wavesync/WaveSyncPanel";
-import { PluginAttentionToast } from "../common/PluginAttentionToast";
 import { ViewSuspenseFallback } from "../common/ViewSuspenseFallback";
 import { ViewErrorBoundary } from "../common/ViewErrorBoundary";
 import { PodcastDialogsHost } from "../podcasts/PodcastDialogsHost";
@@ -97,12 +96,6 @@ const SettingsView = retryableLazy(() => {
   );
   return import("../views/SettingsView").then((module) => module.SettingsView);
 });
-const WebRadioView = retryableLazy(() =>
-  import("../views/WebRadioView").then((module) => module.WebRadioView),
-);
-const ExtensionsView = retryableLazy(() =>
-  import("../views/ExtensionsView").then((module) => module.ExtensionsView),
-);
 const ReleaseRadarView = retryableLazy(() =>
   import("../views/ReleaseRadarView").then((module) => module.ReleaseRadarView),
 );
@@ -121,9 +114,6 @@ const WhatsNewPanel = retryableLazy(() =>
 );
 const PlayerBarTour = retryableLazy(() =>
   import("../discovery/PlayerBarTour").then((module) => module.PlayerBarTour),
-);
-const PluginUIView = retryableLazy(() =>
-  import("../views/PluginUIView").then((module) => module.PluginUIView),
 );
 const PodcastsView = retryableLazy(() =>
   import("../views/PodcastsView").then((module) => module.PodcastsView),
@@ -185,7 +175,6 @@ type HistoryEntry =
       settingsGroup?: SettingsGroupId;
       opened?: number;
     }
-  | { id: "web-radio" }
   // What is open, so Back and Forward restore it; none of them is the overview.
   | {
       id: "podcasts";
@@ -201,7 +190,6 @@ type HistoryEntry =
   // table; `opened` tells two openings of the same source apart, each a
   // fresh workshop rather than the last one's leftovers.
   | { id: "tag-workshop"; request?: TagWorkshopRequest; opened?: number }
-  | { id: "extensions" }
   | { id: "about"; changelog?: boolean; opened?: number }
   | { id: "feedback" }
   | { id: "statistics" }
@@ -218,13 +206,7 @@ type HistoryEntry =
   | { id: "artist-detail"; artistId?: number | null }
   | { id: "genre-detail"; genreId?: number | null }
   // `year: null` is the "Unknown year" bucket, not a missing payload.
-  | { id: "year-detail"; year: number | null }
-  | {
-      id: "plugin-ui";
-      pluginId: string;
-      initialPath?: string | null;
-      icon?: string | null;
-    };
+  | { id: "year-detail"; year: number | null };
 
 type NavState = { history: HistoryEntry[]; index: number };
 
@@ -257,7 +239,8 @@ function isNavState(value: unknown): value is NavState {
       (entry) =>
         typeof entry === "object" &&
         entry !== null &&
-        typeof (entry as { id?: unknown }).id === "string",
+        typeof (entry as { id?: unknown }).id === "string" &&
+        !["extensions", "plugin-ui", "web-radio"].includes(entry.id),
     ) &&
     typeof index === "number" &&
     Number.isInteger(index) &&
@@ -525,7 +508,6 @@ export function AppLayout() {
       void import("../views/settings/sections").then((m) =>
         m.preloadSettingsSections(),
       );
-      void import("../views/WebRadioView");
       void import("../views/ReleaseRadarView");
       void import("../views/AboutView");
       void import("../views/FeedbackView");
@@ -653,8 +635,6 @@ export function AppLayout() {
       : null;
   const activeWrappedYear =
     currentEntry.id === "wrapped" ? (currentEntry.year ?? null) : null;
-  const activePluginId =
-    currentEntry.id === "plugin-ui" ? currentEntry.pluginId : null;
   const activeWorkshop =
     currentEntry.id === "tag-workshop"
       ? {
@@ -662,10 +642,6 @@ export function AppLayout() {
           opened: currentEntry.opened ?? 0,
         }
       : null;
-  const activePluginPath =
-    currentEntry.id === "plugin-ui" ? (currentEntry.initialPath ?? "/") : "/";
-  const activePluginIcon =
-    currentEntry.id === "plugin-ui" ? (currentEntry.icon ?? null) : null;
   const libraryTab: LibraryTab =
     currentEntry.id === "library"
       ? (currentEntry.tab ?? lastLibraryTab)
@@ -908,12 +884,6 @@ export function AppLayout() {
     [pushEntry],
   );
 
-  const navigateToPluginUi = useCallback(
-    (pluginId: string, initialPath: string, icon: string | null) => {
-      pushEntry({ id: "plugin-ui", pluginId, initialPath, icon });
-    },
-    [pushEntry],
-  );
 
   function renderView() {
     switch (activeView) {
@@ -971,8 +941,6 @@ export function AppLayout() {
             }
           />
         );
-      case "web-radio":
-        return <WebRadioView />;
       case "podcasts":
         return (
           <PodcastsView
@@ -1014,14 +982,11 @@ export function AppLayout() {
             onEpisodeGone={leavePodcastEpisode}
           />
         );
-      case "extensions":
-        return <ExtensionsView />;
       case "release-radar":
         return (
           <ReleaseRadarView
             onNavigateToArtist={navigateToArtist}
             onNavigateToPlaylist={navigateToPlaylist}
-            onNavigateToExtensions={() => setActiveView("extensions")}
           />
         );
       case "tag-workshop":
@@ -1031,17 +996,6 @@ export function AppLayout() {
             request={activeWorkshop?.request ?? null}
           />
         );
-      case "plugin-ui":
-        // `key` forces a fresh mount per plugin so switching between two
-        // ui plugins reloads cleanly instead of reusing the last view.
-        return activePluginId ? (
-          <PluginUIView
-            key={activePluginId}
-            pluginId={activePluginId}
-            initialPath={activePluginPath}
-            icon={activePluginIcon}
-          />
-        ) : null;
       case "about":
         return (
           <AboutView
@@ -1225,8 +1179,6 @@ export function AppLayout() {
                 navigateToPlaylist={navigateToPlaylist}
                 activeRemotePlaylistId={activeRemotePlaylistId}
                 navigateToRemotePlaylist={navigateToRemotePlaylist}
-                activePluginId={activePluginId}
-                navigateToPluginUi={navigateToPluginUi}
                 activeAlbumId={activeAlbumId}
                 navigateToAlbum={navigateToAlbum}
                 activeArtistId={activeArtistId}
@@ -1383,7 +1335,6 @@ export function AppLayout() {
         <WriteFailedToast />
         <WaveSyncNotice />
         <WaveSyncDialog />
-        <PluginAttentionToast />
         {showOnboarding && (
           <Suspense fallback={null}>
             <OnboardingModal

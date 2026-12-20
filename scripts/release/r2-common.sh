@@ -2,10 +2,7 @@
 # R2_BUCKET and R2_ENDPOINT are set here for the scripts that source this.
 # shellcheck disable=SC2034
 #
-# Shared by the scripts that write to the R2 bucket: publish-r2.sh (a
-# release) and publish-plugins-r2.sh (the plugin store). Sourced, never
-# run: it defines functions and one message, and sets nothing else
-# until a function is called.
+# Sourced by publish-r2.sh; it defines helpers without running them.
 #
 # Environment read:
 #   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY  an R2 API token's S3 keys

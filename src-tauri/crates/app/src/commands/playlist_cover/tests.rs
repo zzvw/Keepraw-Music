@@ -42,7 +42,7 @@ impl Fixture {
         .execute(&pool)
         .await
         .unwrap();
-        let paths = AppPaths::from_root(dir.path().join("app"), None);
+        let paths = AppPaths::from_root(dir.path().join("app"));
         std::fs::create_dir_all(paths.profile_artwork_dir(PROFILE)).unwrap();
         std::fs::create_dir_all(&paths.metadata_artwork_dir).unwrap();
         Self {

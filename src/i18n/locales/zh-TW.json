@@ -121,39 +121,7 @@
     "lyrics": {
       "title": "你的歌詞",
       "lede": "WaveFlow 會在線上尋找同步歌詞，也讓你自己撰寫。選擇儲存位置，並新增更多來源。",
-      "destination": "儲存位置",
-      "sources": "歌詞來源"
-    },
-    "plugins": {
-      "title": "你的擴充功能",
-      "lede": "精選官方擴充功能，一鍵即可安裝。完整目錄就在「擴充功能」中等你探索。",
-      "loading": "正在讀取目錄…",
-      "unavailable": "目前無法連線到目錄。以下是它提供的內容，之後可在「擴充功能」中找到。",
-      "inExtensions": "可在「擴充功能」中找到",
-      "wordSynced": "逐字",
-      "installed": "已安裝",
-      "install": "安裝",
-      "installing": "正在安裝…",
-      "installAria": "安裝 {{name}}",
-      "failed": "安裝失敗。請在「擴充功能」中重試。",
-      "usage": {
-        "lyrics": {
-          "title": "逐字歌詞",
-          "benefit": "歌詞逐字亮起，並可依來源提供翻譯與羅馬拼音。"
-        },
-        "canvas": {
-          "title": "Canvas",
-          "benefit": "在沉浸式檢視中，於正在播放的曲目背後循環播放一段短片。"
-        },
-        "artwork": {
-          "title": "動態封面",
-          "benefit": "會動的封面，以及專輯的高解析度圖片。"
-        },
-        "radio": {
-          "title": "網路電台",
-          "benefit": "來自世界各地的數千個電台，就在你的音樂庫旁邊。"
-        }
-      }
+      "destination": "儲存位置"
     },
     "connections": {
       "title": "你的連線",
@@ -207,7 +175,6 @@
   "sidebar": {
     "nav": {
       "home": "首頁",
-      "webRadio": "網路電台",
       "releaseRadar": "Release Radar"
     },
     "sections": {
@@ -2170,64 +2137,8 @@
       "appearance": "外觀",
       "storage": "儲存與資料",
       "data": "資料",
-      "plugins": "外掛",
       "diagnostics": "診斷",
       "shortcuts": "鍵盤快速鍵"
-    },
-    "plugins": {
-      "title": "已安裝的外掛",
-      "subtitle": "管理為 WaveFlow 新增來源、中繼資料或檢視的擴充功能。",
-      "loading": "載入中…",
-      "emptyTitle": "未安裝任何外掛",
-      "emptyHint": "從上方商店安裝，或將資料夾放入外掛資料夾。",
-      "openFolder": "開啟資料夾",
-      "byAuthor": "作者：{{author}}",
-      "enabled": "已啟用",
-      "disabled": "已停用",
-      "broken": {
-        "badge": "無法運作",
-        "notAComponent": "此外掛的格式不正確，WaveFlow 無法載入。需要作者重新發布。",
-        "unreadable": "找不到此外掛的檔案，或無法讀取。請重新安裝。",
-        "tooLarge": "此外掛的檔案超出允許的大小。",
-        "manifest": "此外掛的描述無效，或與所在資料夾不符。",
-        "loadFailed": "WaveFlow 無法啟動此外掛。"
-      },
-      "toggleAria": "啟用或停用 {{name}}",
-      "uninstall": "解除安裝",
-      "uninstallAria": "解除安裝 {{name}}",
-      "confirmUninstall": "確認解除安裝 {{name}}",
-      "confirmYes": "確認",
-      "confirmNo": "取消",
-      "worlds": {
-        "source": "來源",
-        "metadata": "中繼資料",
-        "ui": "介面",
-        "canvas": "Canvas"
-      },
-      "permissions": {
-        "http": "HTTP ({{count}})",
-        "storageState": "使用者儲存空間",
-        "storageRead": "讀取儲存空間",
-        "assets": "資源（{{count}}）",
-        "none": "未請求任何權限",
-        "libraryReadArtists": "讀取你的藝人",
-        "summary": "權限"
-      },
-      "bundled": "內建",
-      "bundledHint": "隨 WaveFlow 提供——停用以隱藏。",
-      "optionsAria": "{{name}} 的選項",
-      "options": {
-        "saved": "已儲存",
-        "secretStored": "貼上以取代",
-        "secretClear": "清除"
-      },
-      "attention": {
-        "authRequired": {
-          "title": "{{name}}：登入遭拒",
-          "body": "已儲存的 Cookie 或權杖已過期或遭撤銷。請在「擴充功能」頁面中貼上新的值。"
-        },
-        "dismiss": "關閉"
-      }
     },
     "integrations": {
       "lastfm": {
@@ -2897,26 +2808,6 @@
       "theaudiodbHint": "多語言社群簡介。無需金鑰。",
       "languageLabel": "簡介語言"
     },
-    "radioCatalogue": {
-      "title": "離線電台目錄",
-      "subtitle": "下載 radio-browser 目錄，即可在無網路連線時瀏覽和搜尋電台。",
-      "stored_one": "{{count}} 個電台 · 更新於 {{date}}",
-      "stored_other": "{{count}} 個電台 · 更新於 {{date}}",
-      "download": "下載",
-      "refresh": "更新",
-      "downloading": "正在下載…",
-      "downloadingPct": "正在匯入… {{pct}}%",
-      "clear": "刪除目錄",
-      "neverSynced": "從未",
-      "localFirst": "優先使用本機目錄",
-      "localFirstHint": "即使已連線，也優先在已下載的本機目錄中搜尋和瀏覽（即時，不發出網路請求）。",
-      "offlineHint": "請關閉離線模式以下載目錄。",
-      "errors": {
-        "loadFailed": "無法載入目錄狀態。",
-        "downloadFailed": "無法下載目錄。",
-        "clearFailed": "無法刪除目錄。"
-      }
-    },
     "dsdPrecision": {
       "title": "DSD 精度",
       "subtitle": "DSD → PCM 轉換濾波器的銳利度。僅影響 DSD 檔案（.dsf / .dff）；抽頭越多，過渡帶越銳利，但 CPU 開銷更高。",
@@ -2969,37 +2860,6 @@
       "title": "專輯與播放清單中的評分欄",
       "subtitle": "在專輯或播放清單的曲目列表中，於演出者與時長之間顯示星級，無需右鍵選單即可為曲目評分。"
     },
-    "pluginStore": {
-      "title": "外掛商店",
-      "subtitle": "從 WaveFlow 外掛庫瀏覽並安裝在沙盒中執行的外掛。",
-      "loading": "正在載入商店…",
-      "emptyTitle": "尚無可用外掛",
-      "emptyHint": "外掛庫目前沒有內容，請稍後再回來查看。",
-      "refresh": "重新整理商店",
-      "retry": "重試",
-      "install": "安裝",
-      "installing": "正在安裝…",
-      "update": "更新",
-      "installed": "已安裝",
-      "incompatible": "需要更新",
-      "incompatibleHint": "需要較新版本的 WaveFlow",
-      "official": "官方",
-      "canReach": "可存取：",
-      "installAria": "安裝 {{name}}",
-      "updateAria": "更新 {{name}}",
-      "allInstalled": "商店中的所有外掛均已安裝。",
-      "search": "搜尋外掛",
-      "clearSearch": "清除搜尋",
-      "noMatch": "沒有符合「{{query}}」的外掛。"
-    },
-    "motionArtwork": {
-      "title": "動態封面",
-      "subtitle": "來自中繼資料外掛（如 Apple Motion Artwork）的動態封面會顯示在正在播放畫面的背景中。",
-      "cacheLabel": "在本機儲存動態封面",
-      "usage": "已用 {{size}} · 快取 {{files}} 個封面",
-      "clear": "清除快取",
-      "clearConfirm": "確認？"
-    },
     "windowBounds": {
       "title": "視窗位置",
       "subtitle": "忘記已儲存的視窗大小和位置。下次啟動時將使用預設值。",
@@ -3029,13 +2889,6 @@
         }
       },
       "needsXwayland": "在此 Wayland 工作階段中，合成器一律會繪製視窗邊框，WaveFlow 無法以自己的標題列取代。請啟用 XWayland 以使用此選項。"
-    },
-    "canvasCache": {
-      "cacheLabel": "在本機儲存 Canvas",
-      "subtitle": "透過 Canvas 外掛下載每首曲目的 Canvas，可離線播放且無需重新串流。",
-      "usage": "已用 {{size}} · 已快取 {{files}} 個 Canvas",
-      "clear": "清除快取",
-      "clearConfirm": "確認？"
     },
     "dsdDop": {
       "title": "原生 DSD（DoP）",
@@ -3116,7 +2969,6 @@
         "appearance": "外觀",
         "media": "歌詞",
         "integrations": "連線",
-        "plugins": "擴充功能",
         "shortcuts": "鍵盤快速鍵",
         "data": "儲存空間與備份",
         "diagnostics": "維護"
@@ -3128,7 +2980,6 @@
         "appearance": "設定介面風格、主題、可讀性和視窗。",
         "media": "設定歌詞來源、顯示方式和桌面歌詞。",
         "integrations": "連接服務、伺服器和網路裝置。",
-        "plugins": "探索擴充功能並管理其設定。",
         "shortcuts": "選擇日常操作的鍵盤快速鍵。",
         "data": "管理已儲存的個人檔案、資料夾和媒體快取。",
         "diagnostics": "更新、疑難排解和重設應用程式。"
@@ -3139,7 +2990,6 @@
         "startup": "啟動與通知",
         "scanning": "匯入與掃描",
         "analysis": "音樂分析",
-        "radio": "電台目錄",
         "transitions": "曲目轉場",
         "listening": "播放行為",
         "volume": "音量",
@@ -3156,7 +3006,6 @@
         "services": "已連接的服務",
         "remote": "遠端伺服器",
         "network": "網路共用",
-        "extensions": "擴充功能",
         "keyboard": "鍵盤快速鍵",
         "backups": "個人檔案備份",
         "storage": "資料夾與快取",
@@ -3212,7 +3061,6 @@
         "analysis": "每首曲目的 BPM、響度和峰值",
         "artwork": "缺少的專輯封面和藝人相片",
         "biographies": "藝人介紹文字的來源",
-        "radio": "電台目錄，離線可用",
         "connectivity": "切斷所有網際網路存取",
         "services": "Last.fm、ListenBrainz 和 Discord",
         "remote": "你的 WaveFlow 伺服器及其音樂庫",
@@ -3391,10 +3239,6 @@
         "logs": {
           "label": "記錄檔",
           "description": "最近幾天的診斷記錄檔。"
-        },
-        "plugins": {
-          "label": "外掛程式",
-          "description": "已安裝的外掛程式及其資料。"
         },
         "podcastDownloads": {
           "label": "已下載的 Podcast 單集",
@@ -3620,7 +3464,6 @@
     "live": "直播",
     "nowPlaying": "正在播放",
     "unavailableTitle": "Web Radio 已停用",
-    "unavailableHint": "在「擴充功能」頁面中啟用 Web Radio 外掛以瀏覽超過 30,000 個電台。",
     "favorites": "收藏",
     "favoritesEmpty": "還沒有收藏的電台。按一下電台的星號即可儲存。",
     "addFavorite": "加入收藏",
@@ -3683,14 +3526,6 @@
       "tab": "曲目清單",
       "position": "第 {{current}} 首，共 {{total}} 首"
     }
-  },
-  "pluginView": {
-    "refresh": "重新整理",
-    "error": "無法載入此檢視",
-    "retry": "重試",
-    "empty": "暫無內容",
-    "rateLimited": "此擴充功能使用的服務正在限制請求或無法連線（可能開啟了離線模式）。請稍後再試。",
-    "statusError": "擴充功能發生錯誤。{{detail}}"
   },
   "remote": {
     "common": {
@@ -4288,11 +4123,6 @@
       "compilation": "合輯",
       "remix": "混音",
       "soundtrack": "原聲帶"
-    },
-    "pluginNotice": {
-      "title": "Release Radar 現已內建",
-      "body": "此頁面取代了 Release Radar 擴充功能，該擴充功能已不再需要：你可以在「擴充功能」頁面中將其解除安裝。",
-      "openExtensions": "開啟擴充功能"
     }
   },
   "tagWorkshop": {
@@ -4470,20 +4300,11 @@
       "wrapped": {
         "title": "Wrapped",
         "hint": "用幾張卡片回顧你一年的聆聽。"
-      },
-      "plugin": {
-        "title": "安裝擴充功能",
-        "hint": "歌詞、Canvas、動態封面…"
       }
     }
   },
   "tips": {
     "dismiss": "關閉提示",
-    "lyricsSources": {
-      "title": "更多歌詞來源",
-      "body": "擴充功能可加入逐字同步歌詞，亞洲音樂的歌詞尤其齊全。",
-      "action": "在「擴充功能」中查看來源"
-    },
     "tagWorkshop": {
       "title": "更進一步：標籤工坊",
       "body": "尋找與取代、編號、MusicBrainz 比對與復原，可套用到整個選取範圍。",
@@ -4912,14 +4733,11 @@
   },
   "errors": {
     "offline": "離線模式已開啟。",
-    "offline_plugin_store": "離線模式已開啟，外掛商店無法使用。",
-    "offline_plugin_install": "離線模式已開啟，無法安裝外掛。",
     "offline_enrichment": "離線模式已開啟，請關閉後再套用比對結果。",
     "offline_tag_fetch": "離線模式已開啟，請關閉後再取得標籤。",
     "offline_musicbrainz": "離線模式已開啟，請關閉後再與 MusicBrainz 比對。",
     "offline_lastfm": "離線模式已開啟，請關閉後再登入 Last.fm。",
     "offline_listenbrainz": "離線模式已開啟，請關閉後再連結 ListenBrainz。",
-    "offline_radio_catalogue": "離線模式已開啟，請關閉後再下載電台目錄。",
     "offline_server_sign_in": "離線模式已開啟，請關閉後再登入伺服器。",
     "offline_server": "離線模式已開啟，請關閉後再連線至伺服器。",
     "listenbrainz_token_empty": "請輸入 ListenBrainz 權杖。",

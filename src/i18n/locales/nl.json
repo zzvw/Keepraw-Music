@@ -121,39 +121,7 @@
     "lyrics": {
       "title": "Jouw songteksten",
       "lede": "WaveFlow vindt online gesynchroniseerde songteksten en laat je ook je eigen schrijven. Kies waar ze bewaard worden en voeg bronnen toe.",
-      "destination": "Waar opslaan",
-      "sources": "Songtekstbronnen"
-    },
-    "plugins": {
-      "title": "Jouw extensies",
-      "lede": "Een officiële selectie, met één klik geïnstalleerd. De rest van de catalogus wacht op je in Extensies.",
-      "loading": "Catalogus wordt gelezen…",
-      "unavailable": "De catalogus is nu niet bereikbaar. Dit is wat hij biedt: je vindt hem terug in Extensies.",
-      "inExtensions": "Te vinden in Extensies",
-      "wordSynced": "Woord voor woord",
-      "installed": "Geïnstalleerd",
-      "install": "Installeren",
-      "installing": "Installeren…",
-      "installAria": "{{name}} installeren",
-      "failed": "De installatie is mislukt. Probeer het opnieuw via Extensies.",
-      "usage": {
-        "lyrics": {
-          "title": "Songteksten woord voor woord",
-          "benefit": "Songteksten die woord voor woord oplichten, met vertalingen en romanisering afhankelijk van de bron."
-        },
-        "canvas": {
-          "title": "Canvas",
-          "benefit": "Een korte video in een lus achter het nummer dat speelt, in de meeslepende weergave."
-        },
-        "artwork": {
-          "title": "Bewegende hoezen",
-          "benefit": "Hoezen die bewegen en afbeeldingen in hoge resolutie voor je albums."
-        },
-        "radio": {
-          "title": "Web Radio",
-          "benefit": "Duizenden zenders van over de hele wereld, naast je bibliotheek."
-        }
-      }
+      "destination": "Waar opslaan"
     },
     "connections": {
       "title": "Jouw verbindingen",
@@ -207,7 +175,6 @@
   "sidebar": {
     "nav": {
       "home": "Start",
-      "webRadio": "Web Radio",
       "releaseRadar": "Release Radar"
     },
     "sections": {
@@ -2173,64 +2140,8 @@
       "appearance": "Weergave",
       "storage": "Opslag en gegevens",
       "data": "Gegevens",
-      "plugins": "Plug-ins",
       "shortcuts": "Sneltoetsen",
       "diagnostics": "Diagnostiek"
-    },
-    "plugins": {
-      "title": "Geïnstalleerde plug-ins",
-      "subtitle": "Beheer uitbreidingen die bronnen, metadata of weergaven aan WaveFlow toevoegen.",
-      "loading": "Laden…",
-      "emptyTitle": "Geen plug-ins geïnstalleerd",
-      "emptyHint": "Installeer er een uit de winkel hierboven, of plaats een map in de plug-inmap.",
-      "openFolder": "Map openen",
-      "byAuthor": "Door {{author}}",
-      "enabled": "Ingeschakeld",
-      "disabled": "Uitgeschakeld",
-      "broken": {
-        "badge": "Werkt niet",
-        "notAComponent": "Deze plug-in heeft niet de verwachte indeling, waardoor WaveFlow hem niet kan laden. De maker moet hem opnieuw publiceren.",
-        "unreadable": "Het bestand van deze plug-in ontbreekt of kan niet worden gelezen. Installeer hem opnieuw.",
-        "tooLarge": "Het bestand van deze plug-in is groter dan toegestaan.",
-        "manifest": "De beschrijving van deze plug-in is ongeldig of komt niet overeen met de map.",
-        "loadFailed": "WaveFlow kon deze plug-in niet starten."
-      },
-      "toggleAria": "{{name}} in- of uitschakelen",
-      "uninstall": "Verwijderen",
-      "uninstallAria": "{{name}} verwijderen",
-      "confirmUninstall": "Bevestig het verwijderen van {{name}}",
-      "confirmYes": "Bevestigen",
-      "confirmNo": "Annuleren",
-      "worlds": {
-        "source": "Bron",
-        "metadata": "Metadata",
-        "ui": "Interface",
-        "canvas": "Canvas"
-      },
-      "permissions": {
-        "http": "HTTP ({{count}})",
-        "storageState": "Gebruikersopslag",
-        "storageRead": "Opslag lezen",
-        "assets": "Resources ({{count}})",
-        "none": "Geen rechten gevraagd",
-        "libraryReadArtists": "Leest je artiesten",
-        "summary": "Machtigingen"
-      },
-      "bundled": "Ingebouwd",
-      "bundledHint": "Meegeleverd met WaveFlow — schakel hem uit om hem te verbergen.",
-      "optionsAria": "Opties voor {{name}}",
-      "options": {
-        "saved": "Opgeslagen",
-        "secretStored": "Plak om te vervangen",
-        "secretClear": "Wissen"
-      },
-      "attention": {
-        "authRequired": {
-          "title": "{{name}}: aanmelding geweigerd",
-          "body": "De opgeslagen cookie of token is verlopen of ingetrokken. Plak een nieuwe op de pagina Extensies."
-        },
-        "dismiss": "Sluiten"
-      }
     },
     "shortcuts": {
       "subtitle": "Klik op een sneltoets en druk vervolgens op de gewenste toetscombinatie. Backspace om te wissen, Esc om te annuleren.",
@@ -2900,26 +2811,6 @@
       "theaudiodbHint": "Community-biografieën in meerdere talen. Geen sleutel nodig.",
       "languageLabel": "Taal van de biografie"
     },
-    "radioCatalogue": {
-      "title": "Offline zendercatalogus",
-      "subtitle": "Download de zendergids van radio-browser om zenders zonder verbinding te doorzoeken.",
-      "stored_one": "{{count}} zender · bijgewerkt op {{date}}",
-      "stored_other": "{{count}} zenders · bijgewerkt op {{date}}",
-      "download": "Downloaden",
-      "refresh": "Bijwerken",
-      "downloading": "Bezig met downloaden…",
-      "downloadingPct": "Bezig met importeren… {{pct}} %",
-      "clear": "Catalogus verwijderen",
-      "neverSynced": "nooit",
-      "localFirst": "Lokale catalogus verkiezen",
-      "localFirstHint": "Doorzoek en doorblader de gedownloade catalogus lokaal, ook als je online bent (direct, zonder netwerk).",
-      "offlineHint": "Schakel de offlinemodus uit om de catalogus te downloaden.",
-      "errors": {
-        "loadFailed": "Kan catalogusstatus niet laden.",
-        "downloadFailed": "Kan de catalogus niet downloaden.",
-        "clearFailed": "Kan de catalogus niet verwijderen."
-      }
-    },
     "dsdPrecision": {
       "title": "DSD-precisie",
       "subtitle": "Scherpte van het DSD → PCM-conversiefilter. Heeft alleen invloed op DSD-bestanden (.dsf / .dff); meer coëfficiënten = scherpere overgangsband bij hoger CPU-gebruik.",
@@ -2972,37 +2863,6 @@
       "title": "Beoordelingskolom bij albums en afspeellijsten",
       "subtitle": "Toont de sterren tussen de artiest en de duur in de nummers van een album of afspeellijst, om een nummer te beoordelen zonder het rechtsklikmenu."
     },
-    "pluginStore": {
-      "title": "Plug-inwinkel",
-      "subtitle": "Blader door plug-ins in een sandbox uit het WaveFlow-register en installeer ze.",
-      "loading": "Winkel laden…",
-      "emptyTitle": "Nog geen plug-ins beschikbaar",
-      "emptyHint": "Het register is voorlopig leeg — kom binnenkort terug.",
-      "refresh": "Winkel vernieuwen",
-      "retry": "Opnieuw proberen",
-      "install": "Installeren",
-      "installing": "Bezig met installeren…",
-      "update": "Bijwerken",
-      "installed": "Geïnstalleerd",
-      "incompatible": "Update vereist",
-      "incompatibleHint": "Vereist een nieuwere versie van WaveFlow",
-      "official": "Officieel",
-      "canReach": "Heeft toegang tot:",
-      "installAria": "{{name}} installeren",
-      "updateAria": "{{name}} bijwerken",
-      "allInstalled": "Alles uit de winkel is al geïnstalleerd.",
-      "search": "Plug-ins zoeken",
-      "clearSearch": "Zoekopdracht wissen",
-      "noMatch": "Geen plug-in komt overeen met ‘{{query}}’."
-    },
-    "motionArtwork": {
-      "title": "Bewegende hoezen",
-      "subtitle": "Bewegende hoezen van metadata-plug-ins (bv. Apple Motion Artwork) spelen achter de weergave van wat er nu speelt.",
-      "cacheLabel": "Bewegende hoezen lokaal opslaan",
-      "usage": "{{size}} gebruikt · {{files}} hoezen in cache",
-      "clear": "Cache wissen",
-      "clearConfirm": "Bevestigen?"
-    },
     "windowBounds": {
       "title": "Vensterpositie",
       "subtitle": "Vergeet de opgeslagen venstergrootte en -positie. Bij de volgende start wordt het standaardformaat gebruikt.",
@@ -3032,13 +2892,6 @@
         }
       },
       "needsXwayland": "In deze Wayland-sessie tekent de compositor altijd het vensterkader, dus WaveFlow kan het niet vervangen door een eigen balk. Schakel XWayland in om deze keuze te krijgen."
-    },
-    "canvasCache": {
-      "cacheLabel": "Canvas lokaal opslaan",
-      "subtitle": "Downloadt de Canvas van elk nummer via Canvas-plug-ins, zodat die offline en zonder opnieuw streamen speelt.",
-      "usage": "{{size}} gebruikt · {{files}} Canvas in cache",
-      "clear": "Cache wissen",
-      "clearConfirm": "Bevestigen?"
     },
     "dsdDop": {
       "title": "Native DSD (DoP)",
@@ -3119,7 +2972,6 @@
         "appearance": "Weergave",
         "media": "Songteksten",
         "integrations": "Verbindingen",
-        "plugins": "Extensies",
         "shortcuts": "Sneltoetsen",
         "data": "Opslag en back-ups",
         "diagnostics": "Onderhoud"
@@ -3131,7 +2983,6 @@
         "appearance": "Skin, thema, leesbaarheid en vensters.",
         "media": "Waar songteksten vandaan komen, hoe ze verschijnen, en op het bureaublad.",
         "integrations": "Verbind je diensten, server en netwerkapparaten.",
-        "plugins": "Ontdek extensies en beheer hun instellingen.",
         "shortcuts": "Kies sneltoetsen voor dagelijkse acties.",
         "data": "Beheer opgeslagen profielen, mappen en gecachte media.",
         "diagnostics": "Updates, probleemoplossing en de app resetten."
@@ -3142,7 +2993,6 @@
         "startup": "Opstarten en meldingen",
         "scanning": "Importeren en scannen",
         "analysis": "Muziekanalyse",
-        "radio": "Radiocatalogus",
         "transitions": "Overgangen tussen nummers",
         "listening": "Afspeelgedrag",
         "volume": "Volume",
@@ -3159,7 +3009,6 @@
         "services": "Verbonden diensten",
         "remote": "Externe server",
         "network": "Delen via netwerk",
-        "extensions": "Extensies",
         "keyboard": "Sneltoetsen",
         "backups": "Profielback-ups",
         "storage": "Mappen en caches",
@@ -3215,7 +3064,6 @@
         "analysis": "BPM, luidheid en piek van elk nummer",
         "artwork": "Ontbrekende albumhoezen en artiestfoto's",
         "biographies": "Waar de teksten over artiesten vandaan komen",
-        "radio": "De zendercatalogus, offline",
         "connectivity": "Alle internettoegang afsluiten",
         "services": "Last.fm, ListenBrainz en Discord",
         "remote": "Je WaveFlow-server en zijn bibliotheek",
@@ -3394,10 +3242,6 @@
         "logs": {
           "label": "Logboeken",
           "description": "Diagnoselogboeken van de afgelopen dagen."
-        },
-        "plugins": {
-          "label": "Plug-ins",
-          "description": "Geïnstalleerde plug-ins en hun gegevens."
         },
         "podcastDownloads": {
           "label": "Gedownloade podcastafleveringen",
@@ -3623,7 +3467,6 @@
     "live": "LIVE",
     "nowPlaying": "Speelt nu",
     "unavailableTitle": "Web Radio is uitgeschakeld",
-    "unavailableHint": "Schakel de Web Radio-plug-in in via de pagina Extensies om meer dan 30.000 zenders te doorzoeken.",
     "favorites": "Favorieten",
     "favoritesEmpty": "Nog geen favoriete zenders. Klik op de ster van een zender om hem op te slaan.",
     "addFavorite": "Aan favorieten toevoegen",
@@ -3686,14 +3529,6 @@
       "tab": "Tracklijst",
       "position": "Nummer {{current}} van {{total}}"
     }
-  },
-  "pluginView": {
-    "refresh": "Vernieuwen",
-    "error": "Kan deze weergave niet laden",
-    "retry": "Opnieuw proberen",
-    "empty": "Niets om te tonen",
-    "rateLimited": "De dienst van deze extensie beperkt het aantal verzoeken of is niet bereikbaar (misschien staat de offlinemodus aan). Probeer het over een ogenblik opnieuw.",
-    "statusError": "De extensie is op een fout gestuit. {{detail}}"
   },
   "remote": {
     "common": {
@@ -4291,11 +4126,6 @@
       "compilation": "Compilatie",
       "remix": "Remix",
       "soundtrack": "Soundtrack"
-    },
-    "pluginNotice": {
-      "title": "Release Radar is nu ingebouwd",
-      "body": "Deze pagina vervangt de extensie Release Radar, die niet meer nodig is: je kunt hem verwijderen via de pagina Extensies.",
-      "openExtensions": "Extensies openen"
     }
   },
   "tagWorkshop": {
@@ -4473,20 +4303,11 @@
       "wrapped": {
         "title": "Wrapped",
         "hint": "Jouw luisterjaar in een paar kaarten."
-      },
-      "plugin": {
-        "title": "Een extensie installeren",
-        "hint": "Songteksten, Canvas, bewegende hoezen…"
       }
     }
   },
   "tips": {
     "dismiss": "Tip sluiten",
-    "lyricsSources": {
-      "title": "Meer songtekstbronnen",
-      "body": "Extensies voegen woord voor woord gesynchroniseerde songteksten toe, bijzonder volledig voor Aziatische muziek.",
-      "action": "Bronnen bekijken in Extensies"
-    },
     "tagWorkshop": {
       "title": "Verder gaan: de tagwerkplaats",
       "body": "Zoeken en vervangen, nummering, MusicBrainz-matching en ongedaan maken, voor een hele selectie.",
@@ -4918,14 +4739,11 @@
   },
   "errors": {
     "offline": "De offlinemodus staat aan.",
-    "offline_plugin_store": "De offlinemodus staat aan: de plug-inwinkel is niet beschikbaar.",
-    "offline_plugin_install": "De offlinemodus staat aan: er kunnen geen plug-ins worden geïnstalleerd.",
     "offline_enrichment": "De offlinemodus staat aan: zet hem uit om een overeenkomst toe te passen.",
     "offline_tag_fetch": "De offlinemodus staat aan: zet hem uit om tags op te halen.",
     "offline_musicbrainz": "De offlinemodus staat aan: zet hem uit om met MusicBrainz te vergelijken.",
     "offline_lastfm": "De offlinemodus staat aan: zet hem uit om bij Last.fm in te loggen.",
     "offline_listenbrainz": "De offlinemodus staat aan: zet hem uit om ListenBrainz te koppelen.",
-    "offline_radio_catalogue": "De offlinemodus staat aan: zet hem uit om de zendercatalogus te downloaden.",
     "offline_server_sign_in": "De offlinemodus staat aan: zet hem uit om bij de server in te loggen.",
     "offline_server": "De offlinemodus staat aan: zet hem uit om de server te bereiken.",
     "listenbrainz_token_empty": "Voer je ListenBrainz-token in.",
