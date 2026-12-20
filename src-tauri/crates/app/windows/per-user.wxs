@@ -42,11 +42,23 @@
                                    Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
                 </Component>
             </Directory>
+            <Directory Id="DesktopFolder">
+                <Component Id="DesktopShortcut" Guid="601B762B-3BF8-47F6-8176-C1AD513E11B8">
+                    <Shortcut Id="DesktopAppShortcut" Name="{{product_name}}" Target="[!Path]"
+                              Icon="ProductIcon" WorkingDirectory="INSTALLDIR">
+                        <ShortcutProperty Key="System.AppUserModel.ID" Value="{{bundle_id}}" />
+                    </Shortcut>
+                    <RemoveFolder Id="RemoveDesktopFolder" On="uninstall" />
+                    <RegistryValue Root="HKCU" Key="Software\Keepraw\Keepraw Music"
+                                   Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+                </Component>
+            </Directory>
         </Directory>
 
         <Feature Id="Application" Title="{{product_name}}" Level="1">
             <ComponentRef Id="AppExecutable" />
             <ComponentRef Id="StartMenuShortcut" />
+            <ComponentRef Id="DesktopShortcut" />
             {{#each component_refs}}
             <ComponentRef Id="{{this}}" />
             {{/each}}
