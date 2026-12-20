@@ -8,7 +8,7 @@ import { ListMusic, Radio } from "lucide-react";
 import { Artwork } from "../common/Artwork";
 import { usePlayerQueue } from "../../hooks/usePlayerQueue";
 import { usePlayer } from "../../hooks/usePlayer";
-import { detachedQueueOf, isRadioTrack } from "../../lib/playerSources";
+import { detachedQueueOf } from "../../lib/playerSources";
 import { RemoteQueueView } from "../layout/RemoteQueueView";
 import {
   playerJumpToIndex,
@@ -38,12 +38,10 @@ export function ImmersiveQueueTab() {
       </div>
     );
   }
-  return <LocalQueue onAir={isRadioTrack(currentTrack)} />;
+  return <LocalQueue />;
 }
 
-/** The library queue. `onAir`: a web radio station plays instead, so
- *  none of it is the playing track. */
-function LocalQueue({ onAir }: { onAir: boolean }) {
+function LocalQueue() {
   const { t } = useTranslation();
   const { value: singleClickPlay } = useSingleClickPlay();
   const snapshot = usePlayerQueue();
@@ -52,7 +50,7 @@ function LocalQueue({ onAir }: { onAir: boolean }) {
     () => snapshot?.items ?? [],
     [snapshot],
   );
-  const currentIndex = onAir ? -1 : (snapshot?.current_index ?? -1);
+  const currentIndex = snapshot?.current_index ?? -1;
   const nowPlaying =
     currentIndex >= 0 && currentIndex < items.length
       ? items[currentIndex]

@@ -241,62 +241,11 @@ export function playerPlayTracks(
   });
 }
 
-export interface PlayUrlArgs {
-  url: string;
-  title?: string;
-  artist?: string;
-  /** Cover URL (Deezer / radio-browser) — passed through to the
-   *  `player:radio-metadata` event for the PlayerBar to render. */
-  artworkUrl?: string;
-  /** Optional codec hint forwarded to the symphonia probe. */
-  extHint?: string;
-}
-
-/**
- * Play a live HTTP(S) audio stream through the cpal engine.
- * Returns the negative sentinel track id assigned to this session —
- * useful for distinguishing back-to-back radio loads — or `null` when a
- * newer pick overtook this station: nothing of it was published.
- *
- * Distinct from `playerPlayTracks`: there's no queue insertion, no
- * library row, no `play_event` credit. Metadata supplied here drives
- * the PlayerBar / OS overlay via the `player:radio-metadata` event.
- */
-export function playerPlayUrl(args: PlayUrlArgs): Promise<number | null> {
-  return invoke<number | null>("player_play_url", {
-    url: args.url,
-    title: args.title,
-    artist: args.artist,
-    artworkUrl: args.artworkUrl,
-    extHint: args.extHint,
-  });
-}
-
-/**
- * Wire shape of the `player:radio-metadata` event AND the
- * `get_current_radio_metadata` snapshot. Two layers travel together:
- * the live **now playing** song (`title`/`artist`/`artwork_url`, from
- * ICY) and the stable **station identity** (`station_*`) the PlayerBar /
- * mini-player keep so the favorite star can save the station even after
- * a song title has overwritten the now-playing line. The favorite id is
- * `url:<station_url>`.
- */
-export interface RadioStation {
-  id: string;
-  title: string;
-  artist: string;
-  artworkUrl: string | null;
-}
-
 export interface RadioMetadata {
   track_id: number;
   title: string | null;
   artist: string | null;
   artwork_url: string | null;
-  station_url: string | null;
-  station_name: string | null;
-  station_artist: string | null;
-  station_artwork: string | null;
   /**
    * `true` when this URL stream is a track from the remote play queue
    * (RFC-005), not a live radio station. Both ride the same event and a
@@ -322,14 +271,6 @@ export interface RadioMetadata {
   is_file: boolean;
   /** That file's path; `null` for every other source. */
   file_path: string | null;
-  /** `true` for a podcast episode: no library row, a finite and seekable
-   *  track whose queue advances. `artwork_url` is a file in the artwork cache,
-   *  and nothing here holds its address. */
-  is_podcast: boolean;
-  podcast_episode_id: number | null;
-  podcast_channel_id: number | null;
-  /** The episode's id on a bound server, when it is one of that server's. */
-  podcast_server_episode_id: string | null;
 }
 
 /**
@@ -341,20 +282,6 @@ export interface RadioMetadata {
  */
 export function getCurrentRadioMetadata(): Promise<RadioMetadata | null> {
   return invoke<RadioMetadata | null>("get_current_radio_metadata");
-}
-
-/**
- * Resolve album cover art for the currently-playing Web Radio song via
- * Deezer. `artist` + `title` come from the ICY `StreamTitle` split. The
- * backend returns a remote CDN URL (not cached to disk — the now-playing
- * line is ephemeral), or `null` when offline / no match / network error,
- * in which case the caller keeps the station favicon.
- */
-export function fetchRadioArtwork(
-  artist: string,
-  title: string,
-): Promise<string | null> {
-  return invoke<string | null>("fetch_radio_artwork", { artist, title });
 }
 
 export function playerNext(): Promise<void> {

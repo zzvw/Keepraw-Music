@@ -30,16 +30,13 @@ use waveflow_core::playback::stream::ActiveStream;
 
 mod control;
 mod dop;
-mod episode;
 
-pub(crate) use episode::announce_speed;
 mod read_retry;
 mod tone;
 mod track;
 
 use control::{accept_load, discard_unplayable, drain_ring_silent};
 use dop::{maybe_match_source_rate, maybe_switch_dop_output, play_dop_track, restore_pcm_output};
-use episode::play_episode;
 use tone::{play_test_tone, ToneEnd};
 use track::play_track;
 
@@ -580,20 +577,12 @@ fn decoder_loop(
                         title: title.clone(),
                         artist: artist.clone(),
                         artwork_url: artwork_url.clone(),
-                        station_url: fallback_url.clone(),
-                        station_name: title.clone(),
-                        station_artist: artist.clone(),
-                        station_artwork: artwork_url.clone(),
                         is_remote: !is_file,
                         duration_ms: remote_meta.duration_ms.or(Some(duration_ms as i64)),
                         artwork_hash: remote_meta.artwork_hash,
                         remote_track_id: remote_meta.remote_id,
                         is_file,
                         file_path: is_file.then(|| path.display().to_string()),
-                        is_podcast: false,
-                        podcast_episode_id: None,
-                        podcast_channel_id: None,
-                        podcast_server_episode_id: None,
                     },
                 );
 
@@ -656,7 +645,6 @@ fn decoder_loop(
                                 // the only place that knows it, since no
                                 // remote session is running.
                                 duration_ms: Some(duration_ms),
-                                seekable_file: true,
                             });
                             continue;
                         }
@@ -696,7 +684,6 @@ fn decoder_loop(
                             // See above: a repair path does not repopulate.
                             cache: None,
                             duration_ms: Some(duration_ms),
-                            seekable_file: true,
                         });
                         continue;
                     }
@@ -721,7 +708,6 @@ fn decoder_loop(
                 replay_gain,
                 cache,
                 duration_ms: declared_duration_ms,
-                seekable_file,
             } => {
                 tracing::info!(
                     track_id,
@@ -758,38 +744,11 @@ fn decoder_loop(
                     continue;
                 }
 
-                // Emit the radio metadata up front so the OS overlay /
-                // PlayerBar can paint the title + cover during the
-                // network handshake (the symphonia probe blocks for a
-                // few hundred ms on slow servers). The ICY de-interleaver
-                // in `http_source` re-emits the same event with the live
-                // song title once the stream's first metadata block lands.
-                //
-                // Placed AFTER the offline guard so a short-circuited
-                // offline load never caches a phantom station; a later
-                // open/probe failure transitions to Idle, which clears
-                // the cache via `transition_state`.
-                // A remote-queue track and a radio station both arrive via
-                // `LoadUrlAndPlay` with a negative id; the live remote-session
-                // flag is the only thing that tells them apart. Read the
-                // active flag, duration and artwork hash in ONE lock (a plain
-                // `std::sync::Mutex`, no await) so they stay consistent — three
-                // separate reads could straddle a `clear()` and emit
-                // `is_remote = true` with a `None` duration/artwork. It drives
-                // the emit below AND whether the source is opened seekable.
                 let remote_meta = {
                     let state = app.state::<crate::state::AppState>();
                     state.remote_playback.current_stream_meta()
                 };
                 let is_remote = remote_meta.is_remote;
-                // Two different questions, and they used to share an answer.
-                // `is_remote` says whether a remote *session* is running, which
-                // is what the metadata emit below is about. Whether to open a
-                // finite, range-capable body is a property of THIS stream, and
-                // a caller outside the session — a library track falling back
-                // to the server — knows it without one.
-                let finite = is_remote || seekable_file;
-
                 emit_radio_metadata(
                     &app,
                     RadioMetadataPayload {
@@ -797,16 +756,7 @@ fn decoder_loop(
                         title: title.clone(),
                         artist: artist.clone(),
                         artwork_url: artwork_url.clone(),
-                        // Station identity == the now-playing line on this
-                        // first emit; the ICY de-interleaver overwrites
-                        // title/artist with the live song but keeps these.
-                        station_url: Some(url.clone()),
-                        station_name: title.clone(),
-                        station_artist: artist.clone(),
-                        station_artwork: artwork_url.clone(),
                         is_remote,
-                        // A remote-queue entry carries its length; radio
-                        // does not. Drives a bounded seekbar on the bar.
                         // What the caller declared wins: it knows about streams
                         // no remote session covers, and a session that is not
                         // running has nothing to say about this one.
@@ -819,10 +769,6 @@ fn decoder_loop(
                         remote_track_id: remote_meta.remote_id,
                         is_file: false,
                         file_path: None,
-                        is_podcast: false,
-                        podcast_episode_id: None,
-                        podcast_channel_id: None,
-                        podcast_server_episode_id: None,
                     },
                 );
 
@@ -833,45 +779,11 @@ fn decoder_loop(
                 // ticket out of the rolling log file.
                 let redacted = super::http_source::redact_url(&url);
 
-                // A remote-queue track is a finite file: open it seekable
-                // (no ICY, range-capable) so the scrubber works. Radio goes
-                // through the time-shift buffer, which re-emits
-                // `player:radio-metadata` with the song of what is heard while
-                // keeping the station's cover + name; it stays forward-only.
-                let mut live_hint: Option<String> = None;
-                let mut tag_sink = None;
-                let opened: Result<Box<dyn symphonia::core::io::MediaSource>, String> = if finite {
-                    // A cache target only ever accompanies a finite
-                    // remote-queue track, so the seekable open is the only
-                    // one that can honour it.
-                    match cache {
-                        Some(target) => {
-                            super::http_source::HttpMediaSource::open_seekable_caching(&url, target)
-                        }
-                        None => super::http_source::HttpMediaSource::open_seekable(&url),
+                let opened = match cache {
+                    Some(target) => {
+                        super::http_source::HttpMediaSource::open_seekable_caching(&url, target)
                     }
-                    .map(|source| Box::new(source) as Box<dyn symphonia::core::io::MediaSource>)
-                } else {
-                    // A live station: read ahead into the time-shift buffer
-                    // by a thread of its own, so a pause does not stall the
-                    // stream (`live`).
-                    let station = super::live::Station {
-                        app: app.clone(),
-                        track_id,
-                        url: url.clone(),
-                        name: title.clone(),
-                        artist: artist.clone(),
-                        artwork_url: artwork_url.clone(),
-                    };
-                    super::live::open(&url, station).map(|(source, hint)| {
-                        // An HLS stream says what it carries once its first
-                        // segment is in: that, rather than the caller's guess.
-                        if let Some(hint) = hint {
-                            live_hint = Some(hint.to_string());
-                        }
-                        tag_sink = Some(source.tag_sink());
-                        Box::new(source) as Box<dyn symphonia::core::io::MediaSource>
-                    })
+                    None => super::http_source::HttpMediaSource::open_seekable(&url),
                 };
                 let http_source = match opened {
                     Ok(s) => s,
@@ -886,9 +798,9 @@ fn decoder_loop(
                     }
                 };
 
-                let mut stream = match ActiveStream::open_from_source(
-                    http_source,
-                    live_hint.as_deref().or(ext_hint.as_deref()),
+                let stream = match ActiveStream::open_from_source(
+                    Box::new(http_source),
+                    ext_hint.as_deref(),
                     track_id,
                     // duration_ms = 0 is the live-stream sentinel —
                     // play_track interprets it to suppress crossfade
@@ -912,11 +824,6 @@ fn decoder_loop(
                         continue;
                     }
                 };
-                // A chained Ogg station names each song in the stream itself.
-                if let Some(sink) = tag_sink {
-                    stream.watch_tags(sink);
-                }
-
                 let outcome = play_track(
                     stream,
                     0,
@@ -928,21 +835,6 @@ fn decoder_loop(
                     analytics_tx,
                 );
                 handle_playback_outcome(outcome, &shared, &app, analytics_tx, Some(redacted));
-            }
-            AudioCmd::LoadEpisodeAndPlay {
-                // Arbitrated on receipt (#622).
-                intent: _,
-                episode,
-            } => {
-                play_episode(
-                    *episode,
-                    producer,
-                    &shared,
-                    cmd_rx,
-                    &app,
-                    &mut pending_cmd,
-                    analytics_tx,
-                );
             }
             AudioCmd::SwapProducer(new_producer) => {
                 // The output thread was rebuilt on a different cpal
@@ -1010,7 +902,6 @@ fn apply_setting(cmd: &AudioCmd, shared: &SharedPlayback) -> bool {
                 shared.restore_user_speed(v);
             }
         }
-        AudioCmd::SetEpisodeSpeed(v) => shared.set_episode_speed(v),
         AudioCmd::SetKeepPitch(on) => shared.keep_pitch.store(on, Ordering::Release),
         AudioCmd::SetPitchSemitones(v) => shared.set_pitch_semitones(v),
         _ => return false,
@@ -1264,3 +1155,9 @@ mod next_track_tests;
 
 #[cfg(test)]
 mod read_retry_tests;
+
+pub(crate) fn announce_speed(app: &AppHandle, before: f32, now: f32) {
+    if (before - now).abs() > f32::EPSILON {
+        let _ = app.emit("player:speed-changed", serde_json::json!({ "speed": now }));
+    }
+}

@@ -15,7 +15,6 @@ fn url_cmd(url: &str, track_id: i64, intent: u64) -> AudioCmd {
         artwork_url: Some("https://example.invalid/art.jpg".to_string()),
         cache: None,
         duration_ms: None,
-        seekable_file: false,
         replay_gain: TrackGain::default(),
     }
 }

@@ -66,7 +66,6 @@ export function MiniLyricsStage({ artworkUrl }: { artworkUrl: string | null }) {
     error,
     lrcLines,
     isSynced,
-    radioPlainText,
     activeIndex,
     activeWordIndex,
     activeBackgroundWordIndex,
@@ -112,8 +111,7 @@ export function MiniLyricsStage({ artworkUrl }: { artworkUrl: string | null }) {
   // unsynced payload, a radio session (whose position can't align to a
   // song joined mid-play, so the hook hands back a timestamp-stripped
   // read), and a synced payload we failed to parse into lines.
-  const plainText =
-    radioPlainText ?? (isSynced ? null : (payload?.content ?? null));
+  const plainText = isSynced ? null : (payload?.content ?? null);
 
   const message = (text: string) => (
     <div className="flex h-full items-center justify-center px-4 text-center text-[11px] text-white/60">

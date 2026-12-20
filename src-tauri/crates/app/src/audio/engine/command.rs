@@ -8,7 +8,6 @@ use rtrb::Producer;
 use super::super::replay_gain::TrackGain;
 use super::super::state::SharedPlayback;
 use super::resume::DetachedOrigin;
-use crate::podcast::playback::EpisodeLoad;
 
 /// Sequence number identifying one playback intent (#622).
 ///
@@ -122,14 +121,6 @@ pub enum AudioCmd {
         discard_on_failure: bool,
         replay_gain: TrackGain,
     },
-    /// Play a podcast episode under a negative `track_id`
-    /// ([`crate::podcast::playback`]). Boxed: it carries a whole row's worth of
-    /// display text, and this enum crosses a channel at every volume change.
-    LoadEpisodeAndPlay {
-        /// Ordering token for this load — see [`LoadIntent`].
-        intent: LoadIntent,
-        episode: Box<EpisodeLoad>,
-    },
     Pause,
     Resume,
     /// Stop playing: what is still queued for the output is dropped unheard, and
@@ -155,9 +146,6 @@ pub enum AudioCmd {
     /// decoder rebuilds the active stream's resampler and stretcher,
     /// which between them make the speed (`TimeShift`).
     SetSpeed(f32),
-    /// Change the speed the episode decoding right now plays at, leaving the
-    /// user's own alone. Ignored when no episode is decoding.
-    SetEpisodeSpeed(f32),
     /// Whether the speed leaves the pitch alone, or the pitch follows it.
     SetKeepPitch(bool),
     /// Transposition in semitones. Clamped on the way in.
@@ -247,7 +235,6 @@ pub enum AudioCmd {
         /// falls back to the server has no session, and would have been
         /// opened with ICY — forward-only, and parsing metadata blocks out
         /// of a FLAC. The question belongs to the command.
-        seekable_file: bool,
         /// Loudness metadata for the stream. `TrackGain::default()`
         /// for a live radio station — nothing knows anything about it
         /// — but a library track that fell back to streaming from the
@@ -298,11 +285,6 @@ impl std::fmt::Debug for AudioCmd {
                 intent.get()
             ),
             // `EpisodeLoad`'s own `Debug`, which holds no address.
-            AudioCmd::LoadEpisodeAndPlay { intent, episode } => write!(
-                f,
-                "LoadEpisodeAndPlay {{ {episode:?}, intent: {} }}",
-                intent.get()
-            ),
             AudioCmd::Pause => write!(f, "Pause"),
             AudioCmd::Resume => write!(f, "Resume"),
             AudioCmd::Stop => write!(f, "Stop"),
@@ -315,7 +297,6 @@ impl std::fmt::Debug for AudioCmd {
             AudioCmd::SetReplayGain(v) => write!(f, "SetReplayGain({v})"),
             AudioCmd::SetGapless(v) => write!(f, "SetGapless({v})"),
             AudioCmd::SetSpeed(v) => write!(f, "SetSpeed({v})"),
-            AudioCmd::SetEpisodeSpeed(v) => write!(f, "SetEpisodeSpeed({v})"),
             AudioCmd::SetKeepPitch(v) => write!(f, "SetKeepPitch({v})"),
             AudioCmd::SetPitchSemitones(v) => write!(f, "SetPitchSemitones({v})"),
             AudioCmd::SetBalance(v) => write!(f, "SetBalance({v})"),
@@ -367,8 +348,7 @@ impl AudioCmd {
         match self {
             AudioCmd::LoadAndPlay { intent, .. }
             | AudioCmd::LoadRemoteFileAndPlay { intent, .. }
-            | AudioCmd::LoadUrlAndPlay { intent, .. }
-            | AudioCmd::LoadEpisodeAndPlay { intent, .. } => Some(*intent),
+            | AudioCmd::LoadUrlAndPlay { intent, .. } => Some(*intent),
             _ => None,
         }
     }

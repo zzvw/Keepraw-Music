@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Heart, Radio } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Artwork } from "../common/Artwork";
 import { MotionCoverOverlay } from "./MotionCoverOverlay";
 import { CanvasStage } from "./CanvasStage";
@@ -79,7 +79,7 @@ export function ImmersiveNowPlaying({
   const { t } = useTranslation();
   // The Fluid skin draws the progress as its wave, as in the player bar.
   const { skin } = useSkin();
-  const { currentTrack, currentRadioStation } = usePlayer();
+  const { currentTrack } = usePlayer();
   // Right-click the title to reach the same track menu the list views have
   // (Show in Explorer, Properties, queue ops…) — mail reporter request.
   // Only for a real library track: radio (negative sentinel id) and any
@@ -256,16 +256,6 @@ export function ImmersiveNowPlaying({
         </div>
         {/* Live radio: the station identity under the now-playing song
             (title/artist above carry the ICY song). */}
-        {currentRadioStation && (
-          <div className="mt-3 flex items-center justify-center gap-2 text-sm text-white/60">
-            <Radio size={15} className="shrink-0" />
-            <span className="truncate">
-              {currentRadioStation.artist
-                ? `${currentRadioStation.title} · ${currentRadioStation.artist}`
-                : currentRadioStation.title}
-            </span>
-          </div>
-        )}
       </div>
 
       {/* Progress and transport controls. */}

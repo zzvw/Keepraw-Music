@@ -250,9 +250,6 @@ struct RefreshCtx<'a> {
 /// presenting a token that has been rotated away.
 pub struct RemoteClient<'a> {
     base_url: String,
-    /// The account of the binding the rest of this client was built from, read
-    /// with it, so what names a server and an account is one snapshot.
-    account_id: Option<String>,
     /// The device and the binding identity the client stamps and vouches
     /// for. In a cell, like the token, because a refresh can correct the
     /// device in the binding: the client takes the binding as it stands
@@ -346,10 +343,6 @@ impl<'a> RemoteClient<'a> {
     pub(super) fn from_parts(binding: &RemoteBinding, pair: &TokenPair) -> AppResult<Self> {
         Ok(Self {
             base_url: binding.server_url.trim_end_matches('/').to_string(),
-            account_id: match &binding.identity {
-                RemoteIdentity::Waveflow { account_id, .. } => Some(account_id.clone()),
-                RemoteIdentity::Subsonic { .. } => None,
-            },
             stamp: RwLock::new(Stamp {
                 device_id: binding.identity.device_id().map(str::to_owned),
                 binding_identity: None,
@@ -445,9 +438,6 @@ impl<'a> RemoteClient<'a> {
     }
 
     /// The account this client speaks for, when the binding names one.
-    pub fn account_id(&self) -> Option<&str> {
-        self.account_id.as_deref()
-    }
 
     /// [`binding::binding_identity`] as it stood when the client was built,
     /// or after a refresh of its own corrected the device.

@@ -160,8 +160,7 @@ pub(super) fn play_test_tone(
             Ok(
                 cmd @ (AudioCmd::LoadAndPlay { .. }
                 | AudioCmd::LoadRemoteFileAndPlay { .. }
-                | AudioCmd::LoadUrlAndPlay { .. }
-                | AudioCmd::LoadEpisodeAndPlay { .. }),
+                | AudioCmd::LoadUrlAndPlay { .. }),
             ) => {
                 *pending_cmd = Some(cmd);
                 break ToneEnd::Done;

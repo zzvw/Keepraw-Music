@@ -332,8 +332,7 @@ pub(super) fn drain_commands(
             Ok(
                 cmd @ (AudioCmd::LoadAndPlay { .. }
                 | AudioCmd::LoadRemoteFileAndPlay { .. }
-                | AudioCmd::LoadUrlAndPlay { .. }
-                | AudioCmd::LoadEpisodeAndPlay { .. }),
+                | AudioCmd::LoadUrlAndPlay { .. }),
             ) => {
                 if !accept_load(&cmd, shared) {
                     continue;
@@ -355,7 +354,6 @@ pub(super) fn drain_commands(
             Ok(AudioCmd::SetBalance(pct)) => shared.stereo.set_balance(pct),
             Ok(AudioCmd::SetStereoWidth(pct)) => shared.stereo.set_width(pct),
             Ok(AudioCmd::SetSpeed(v)) => shared.set_user_speed(v),
-            Ok(AudioCmd::SetEpisodeSpeed(v)) => shared.set_episode_speed(v),
             Ok(AudioCmd::SetKeepPitch(on)) => shared.keep_pitch.store(on, Ordering::Release),
             Ok(AudioCmd::SetPitchSemitones(v)) => shared.set_pitch_semitones(v),
             Ok(AudioCmd::Pause) => {
@@ -398,7 +396,6 @@ pub(super) fn drain_commands(
                         Ok(AudioCmd::SetBalance(pct)) => shared.stereo.set_balance(pct),
                         Ok(AudioCmd::SetStereoWidth(pct)) => shared.stereo.set_width(pct),
                         Ok(AudioCmd::SetSpeed(v)) => shared.set_user_speed(v),
-                        Ok(AudioCmd::SetEpisodeSpeed(v)) => shared.set_episode_speed(v),
                         Ok(AudioCmd::SetKeepPitch(on)) => {
                             shared.keep_pitch.store(on, Ordering::Release)
                         }
@@ -410,8 +407,7 @@ pub(super) fn drain_commands(
                         Ok(
                             cmd @ (AudioCmd::LoadAndPlay { .. }
                             | AudioCmd::LoadRemoteFileAndPlay { .. }
-                            | AudioCmd::LoadUrlAndPlay { .. }
-                            | AudioCmd::LoadEpisodeAndPlay { .. }),
+                            | AudioCmd::LoadUrlAndPlay { .. }),
                         ) => {
                             if !accept_load(&cmd, shared) {
                                 continue;

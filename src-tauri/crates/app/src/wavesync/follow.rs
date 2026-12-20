@@ -485,7 +485,6 @@ fn take_over(app: &AppHandle) {
     let state = app.state::<AppState>();
     state.remote_playback.clear();
     state.external_playback.clear();
-    state.podcast_playback.clear();
 }
 
 /// Open the host's `entry` at `start_ms`, as the newest load.
@@ -523,7 +522,6 @@ async fn load(
     let state = app.state::<AppState>();
     state.remote_playback.clear();
     state.external_playback.clear();
-    state.podcast_playback.clear();
     let gain = entry.gain.unwrap_or_default();
     let replay_gain = TrackGain {
         gain_db: gain.track_gain_db.map(f64::from),

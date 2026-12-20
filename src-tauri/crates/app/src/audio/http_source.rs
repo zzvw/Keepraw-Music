@@ -123,27 +123,6 @@ pub(crate) const USER_AGENT: &str = concat!(
     " (+https://waveflow.app)"
 );
 
-/// What a stream's ICY `StreamTitle` changes are handed to: the time-shift
-/// buffer of [`super::live`], which records each at the offset it arrived
-/// at so the title shows when the audio around it is heard. `None` is a
-/// title the station cleared.
-pub type TitleSink = Box<dyn FnMut(Option<String>) + Send + Sync>;
-
-/// MediaSource backed by a live HTTP response body.
-///
-/// Construction is synchronous and blocks until the server has
-/// answered the HTTP handshake. Reads are buffered (8 KiB) to amortise
-/// per-read syscalls in the same way the file-backed path does.
-///
-/// ## ICY metadata
-///
-/// When opened via [`HttpMediaSource::open_with_icy`] and the server
-/// honours `Icy-MetaData: 1` (advertising an `icy-metaint` interval),
-/// the read path de-interleaves the periodic metadata blocks out of the
-/// audio stream — symphonia only ever sees pure audio — and parses the
-/// `StreamTitle`, handing each change to the caller's [`TitleSink`].
-/// Streams that don't carry ICY (servers that ignore the header) set
-/// `metaint = 0` and the read path is a plain passthrough.
 pub struct HttpMediaSource {
     /// Buffered reader over the response body. Wrapped in a `Mutex` to
     /// upgrade `reqwest::blocking::Response` from `Send` to `Send + Sync`
@@ -169,24 +148,6 @@ pub struct HttpMediaSource {
     /// range-capable file (a remote-queue track) — never for live radio,
     /// whose bytes are produced on the wire and have no rewind.
     seekable: bool,
-    /// Bytes of audio between two ICY metadata blocks. `0` disables ICY
-    /// handling entirely (no metadata interleaved → plain passthrough).
-    metaint: usize,
-    /// Audio bytes still owed before the next metadata block. Starts at
-    /// `metaint`; decremented as audio is read, and when it hits `0` the
-    /// read path consumes one metadata block before resuming.
-    bytes_until_meta: usize,
-    /// `Some` only when ICY is active: where title changes go.
-    on_title: Option<TitleSink>,
-    /// Last `StreamTitle` handed on, so an unchanged metadata block
-    /// (radio servers resend the same title every interval) is not handed
-    /// on again.
-    last_title: Option<String>,
-    /// `icy-br`, the bitrate the station says it sends, in kbit/s.
-    icy_bitrate_kbps: Option<u32>,
-    /// The answer's `Content-Type`, for a caller to tell a playlist (HLS)
-    /// behind a URL that does not say so.
-    content_type: Option<String>,
     /// Writes what this source reads into the on-disk stream cache, when the
     /// caller asked for it and the body declared a length. `None` for radio
     /// (endless, so never complete) and whenever the cache is unusable — it
@@ -209,22 +170,6 @@ pub struct HttpMediaSource {
 }
 
 impl HttpMediaSource {
-    /// Open a streaming HTTP GET on `url` without ICY metadata. The
-    /// response is checked for success status before being wrapped; a
-    /// 404 / 502 surfaces as `Err` instead of producing a `MediaSource`
-    /// that would only fail at the first `probe()` call.
-    pub fn open(url: &str) -> Result<Self, String> {
-        Self::open_inner(url, None, false, None)
-    }
-
-    /// Open a streaming HTTP GET that also requests + de-interleaves ICY
-    /// metadata, handing every change of the live `StreamTitle` to
-    /// `on_title`. Falls back transparently to passthrough when the server
-    /// ignores `Icy-MetaData: 1`.
-    pub fn open_with_icy(url: &str, on_title: TitleSink) -> Result<Self, String> {
-        Self::open_inner(url, Some(on_title), false, None)
-    }
-
     /// Open a finite, range-capable file for **seekable** playback — a
     /// remote-queue track streamed from the server. No ICY (a file carries
     /// none); the source advertises `is_seekable()` when the server sent
@@ -232,7 +177,7 @@ impl HttpMediaSource {
     /// drive a real `format.seek`. Degrades to forward-only if the server
     /// doesn't answer ranges — playback still works, only scrubbing won't.
     pub fn open_seekable(url: &str) -> Result<Self, String> {
-        Self::open_inner(url, None, true, None)
+        Self::open_inner(url, None)
     }
 
     /// [`Self::open_seekable`], additionally filling the on-disk stream cache
@@ -246,13 +191,11 @@ impl HttpMediaSource {
         url: &str,
         target: crate::audio::stream_cache::CacheTarget,
     ) -> Result<Self, String> {
-        Self::open_inner(url, None, true, Some(target))
+        Self::open_inner(url, Some(target))
     }
 
     fn open_inner(
         url: &str,
-        on_title: Option<TitleSink>,
-        want_seek: bool,
         cache_target: Option<crate::audio::stream_cache::CacheTarget>,
     ) -> Result<Self, String> {
         // Offline short-circuit at the HTTP boundary itself. The decoder
@@ -272,15 +215,9 @@ impl HttpMediaSource {
             .build()
             .map_err(|e| format!("http client build: {e}"))?;
 
-        // Opt into metadata interleaving only when we have an ICY sink.
-        // Some Icecast mounts also mute the audio payload unless the
-        // header is present at all, so the passthrough path still sends
-        // an explicit "0".
-        let want_icy = on_title.is_some();
         let response = client
             .get(url)
             .header(reqwest::header::ACCEPT, "audio/*,*/*;q=0.8")
-            .header("Icy-MetaData", if want_icy { "1" } else { "0" })
             .send()
             // `describe_http_error`: reqwest prints the request URL in its
             // error, which would hand the caller's log the ticket, the
@@ -293,25 +230,6 @@ impl HttpMediaSource {
             return Err(format!("http status {status}"));
         }
 
-        // `icy-metaint` is the audio-byte interval between metadata
-        // blocks. Absent / unparsable / zero → the server isn't
-        // interleaving metadata, so we stay in passthrough even though
-        // we asked for it.
-        let metaint = if want_icy {
-            response
-                .headers()
-                .get("icy-metaint")
-                .and_then(|v| v.to_str().ok())
-                .and_then(|v| v.trim().parse::<usize>().ok())
-                .unwrap_or(0)
-        } else {
-            0
-        };
-
-        // Seekability is a property of a finite, range-capable body. Only
-        // consider it when the caller asked (a remote file, never radio),
-        // the server advertised byte ranges, gave a length, and isn't
-        // interleaving metadata (ICY and seeking are mutually exclusive).
         let len = response.content_length();
         let accepts_ranges = response
             .headers()
@@ -319,7 +237,7 @@ impl HttpMediaSource {
             .and_then(|v| v.to_str().ok())
             .map(|v| v.to_ascii_lowercase().contains("bytes"))
             .unwrap_or(false);
-        let seekable = want_seek && metaint == 0 && accepts_ranges && len.is_some();
+        let seekable = accepts_ranges && len.is_some();
         // Keep a length only for a seekable file. Radio must keep answering
         // `byte_len() == None` exactly as before, even on the rare stream
         // that sends a Content-Length, so symphonia never treats it as
@@ -331,22 +249,6 @@ impl HttpMediaSource {
         // was never cached at all.
         let declared_len = len;
         let len = if seekable { len } else { None };
-        // `icy-br` is sometimes a list ("128,128" on a dual-rate mount);
-        // the first is the stream's. Anything outside what a station can
-        // send is ignored rather than trusted.
-        let icy_bitrate_kbps = response
-            .headers()
-            .get("icy-br")
-            .and_then(|v| v.to_str().ok())
-            .and_then(|v| v.split(',').next())
-            .and_then(|v| v.trim().parse::<u32>().ok())
-            .filter(|kbps| (8..=1_536).contains(kbps));
-        let content_type = response
-            .headers()
-            .get(reqwest::header::CONTENT_TYPE)
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_string);
-
         Ok(Self {
             inner: Mutex::new(BufReader::with_capacity(8 * 1024, response)),
             url: url.to_string(),
@@ -355,15 +257,6 @@ impl HttpMediaSource {
             len,
             declared_len,
             seekable,
-            metaint,
-            bytes_until_meta: metaint,
-            // Drop the sink when the server isn't interleaving — keeps
-            // the read path's `Some` check honest (ICY active iff we'll
-            // actually parse blocks).
-            on_title: if metaint > 0 { on_title } else { None },
-            last_title: None,
-            icy_bitrate_kbps,
-            content_type,
             // Only a body that declared its length can be cached: without one
             // there is no way to decide that every byte has been covered, and
             // a file we cannot call complete must never be offered as one.
@@ -381,59 +274,10 @@ impl HttpMediaSource {
         &self.url
     }
 
-    /// The bitrate the station declares (`icy-br`), in kbit/s.
-    pub fn icy_bitrate_kbps(&self) -> Option<u32> {
-        self.icy_bitrate_kbps
-    }
-
-    /// The answer's `Content-Type`, as sent.
-    pub fn content_type(&self) -> Option<&str> {
-        self.content_type.as_deref()
-    }
-
     /// The body's length as the answer declared it, whether or not it can
     /// seek ([`MediaSource::byte_len`] says only for one that can).
     pub fn declared_len(&self) -> Option<u64> {
         self.declared_len
-    }
-}
-
-/// Read one ICY metadata block from `reader`: a single length byte `L`
-/// followed by `L * 16` bytes of (null-padded) metadata. `L == 0` means
-/// "no change this interval" and yields `None`. Returns the raw block
-/// bytes on success; an `UnexpectedEof` mid-block propagates as the
-/// stream ending.
-fn read_icy_block<R: Read>(reader: &mut R) -> io::Result<Option<Vec<u8>>> {
-    let mut len_byte = [0u8; 1];
-    reader.read_exact(&mut len_byte)?;
-    let len = len_byte[0] as usize * 16;
-    if len == 0 {
-        return Ok(None);
-    }
-    let mut block = vec![0u8; len];
-    reader.read_exact(&mut block)?;
-    Ok(Some(block))
-}
-
-/// Extract the `StreamTitle` value from a raw ICY metadata block. The
-/// block is a sequence of `key='value';` pairs in latin1/utf8; we pull
-/// the single field the PlayerBar cares about. Returns `None` when the
-/// field is absent or its value is blank (silence / station idents
-/// often send an empty title).
-fn parse_stream_title(block: &[u8]) -> Option<String> {
-    let text = String::from_utf8_lossy(block);
-    let start = text.find("StreamTitle='")? + "StreamTitle='".len();
-    let rest = &text[start..];
-    // Terminate at the closing `';` (the spec quotes values); fall back
-    // to the trailing NUL padding / end if a server omits the closer.
-    let end = rest
-        .find("';")
-        .unwrap_or_else(|| rest.find('\0').unwrap_or(rest.len()));
-    let title = rest[..end].trim().trim_matches('\0').trim();
-    if title.is_empty() {
-        None
-    } else {
-        Some(title.to_string())
     }
 }
 
@@ -493,58 +337,15 @@ impl Read for HttpMediaSource {
             .lock()
             .map_err(|_| io::Error::other("http source mutex poisoned"))?;
 
-        // Passthrough fast path: no ICY interleaving on this stream. This
-        // is also the only path a seekable source takes, so advance the
-        // byte cursor here for `SeekFrom::Current`.
-        if self.metaint == 0 {
-            let n = guard.read(buf)?;
-            drop(guard);
-            let start = self.pos;
-            self.pos += n as u64;
-            // Record where these bytes live, not merely that they arrived: a
-            // seek reopens the body at another offset, so an append would
-            // interleave two regions into one corrupt file.
-            if n > 0 {
-                if let Some(cache) = self.cache.as_mut() {
-                    cache.write_at(start, &buf[..n]);
-                }
-            }
-            return Ok(n);
-        }
-        if buf.is_empty() {
-            return Ok(0);
-        }
-
-        // At a metadata boundary: consume exactly one block before
-        // returning any more audio, so symphonia never sees the
-        // interleaved bytes. Parsed under the lock, emitted after.
-        let mut new_title: Option<Option<String>> = None;
-        if self.bytes_until_meta == 0 {
-            match read_icy_block(&mut *guard)? {
-                Some(block) => new_title = Some(parse_stream_title(&block)),
-                None => { /* L==0: no change this interval */ }
-            }
-            self.bytes_until_meta = self.metaint;
-        }
-
-        // Read at most up to the next metadata boundary so we never copy
-        // a metadata byte into the audio buffer.
-        let want = buf.len().min(self.bytes_until_meta);
-        let n = guard.read(&mut buf[..want])?;
-        self.bytes_until_meta -= n;
+        let n = guard.read(buf)?;
         drop(guard);
-
-        // Handed on outside the lock. Only when the title actually changed —
-        // servers resend the same `StreamTitle` every interval.
-        if let Some(parsed) = new_title {
-            if parsed != self.last_title {
-                self.last_title = parsed.clone();
-                if let Some(on_title) = self.on_title.as_mut() {
-                    on_title(parsed);
-                }
+        let start = self.pos;
+        self.pos += n as u64;
+        if n > 0 {
+            if let Some(cache) = self.cache.as_mut() {
+                cache.write_at(start, &buf[..n]);
             }
         }
-
         Ok(n)
     }
 }

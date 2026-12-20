@@ -8,7 +8,9 @@ fn unknown_host_surfaces_error() {
     // impl Debug (wraps a `reqwest::blocking::Response` which
     // doesn't either), so destructure by hand instead of
     // `expect_err`.
-    match HttpMediaSource::open("http://this-domain-definitely-does-not-exist.invalid/stream") {
+    match HttpMediaSource::open_seekable(
+        "http://this-domain-definitely-does-not-exist.invalid/stream",
+    ) {
         Ok(_) => panic!("expected DNS error"),
         Err(err) => assert!(
             err.contains("http get") || err.contains("dns"),
@@ -171,28 +173,6 @@ fn http_media_source_is_send_and_sync() {
 }
 
 #[test]
-fn parse_stream_title_extracts_value() {
-    let block = b"StreamTitle='Daft Punk - Get Lucky';StreamUrl='http://x';\0\0";
-    assert_eq!(
-        parse_stream_title(block).as_deref(),
-        Some("Daft Punk - Get Lucky")
-    );
-}
-
-#[test]
-fn parse_stream_title_handles_blank_and_missing() {
-    // Empty value (silence / ident) → None.
-    assert_eq!(parse_stream_title(b"StreamTitle='';\0\0"), None);
-    // Field absent entirely → None.
-    assert_eq!(parse_stream_title(b"StreamUrl='http://x';"), None);
-    // Missing closing `';` → falls back to NUL padding / end.
-    assert_eq!(
-        parse_stream_title(b"StreamTitle='No Closer\0\0\0").as_deref(),
-        Some("No Closer")
-    );
-}
-
-#[test]
 fn parse_content_range_start_reads_the_offset() {
     assert_eq!(parse_content_range_start("bytes 200-1023/1024"), Some(200));
     assert_eq!(parse_content_range_start("bytes 0-99/100"), Some(0));
@@ -226,23 +206,6 @@ fn parse_content_range_start_rejects_unusable_shapes() {
     assert_eq!(parse_content_range_start(""), None);
 }
 
-#[test]
-fn read_icy_block_reads_and_skips() {
-    use std::io::Cursor;
-    // L=2 → 32 metadata bytes, NUL-padded (one 16-byte unit can't
-    // hold the 17-char `StreamTitle='Hi';`).
-    let mut payload = vec![2u8];
-    let mut meta = b"StreamTitle='Hi';".to_vec();
-    meta.resize(32, 0);
-    payload.extend_from_slice(&meta);
-    let mut cur = Cursor::new(payload);
-    let block = read_icy_block(&mut cur).expect("read").expect("some");
-    assert_eq!(parse_stream_title(&block).as_deref(), Some("Hi"));
-
-    // L=0 → no metadata this interval.
-    let mut zero = Cursor::new(vec![0u8]);
-    assert!(read_icy_block(&mut zero).expect("read").is_none());
-}
 /// Seeking to the end of the body must not go to the wire.
 ///
 /// `Range: bytes={len}-` names no byte that exists, so RFC 9110 has the

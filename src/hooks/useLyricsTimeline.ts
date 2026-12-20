@@ -35,8 +35,7 @@ export interface ActiveInterlude extends LyricsInterlude {
  * Split out of {@link useTrackLyrics} so the lyrics editor's preview
  * draws a document it has not saved yet through the same reading as the
  * panel and the immersive view: a payload is a payload, wherever it came
- * from. `isRadio` keeps a radio's lyrics static, as there the position
- * is time since tuning in, not time into the song.
+ * from.
  *
  * The position is the player's, or `clock`'s when one is given — the song's
  * moment in a music video playing beside the lyrics (see
@@ -44,7 +43,6 @@ export interface ActiveInterlude extends LyricsInterlude {
  */
 export function useLyricsTimeline(
   payload: LyricsPayload | null,
-  isRadio: boolean,
   clock?: LyricsClock | null,
 ) {
   const { i18n } = useTranslation();
@@ -91,21 +89,7 @@ export function useLyricsTimeline(
     [untimed, payload, rawLines],
   );
 
-  // Radio is always rendered statically (no karaoke scroll), even when
-  // the fetched content is synced LRC — the stream position is "seconds
-  // since I tuned in", not "seconds into the song", so a highlight would
-  // be wrong.
-  const isSynced = !isRadio && parsedLines.length > 0;
-
-  // For radio, strip the LRC timestamps for a clean static read: reuse
-  // the parsed lines' text, or fall back to the raw content when it was
-  // already plain.
-  const radioPlainText = useMemo<string | null>(() => {
-    if (!isRadio || !payload) return null;
-    if (rawLines.length > 0)
-      return rawLines.map((line) => lineAsPlainText(line)).join("\n");
-    return payload.content;
-  }, [isRadio, payload, rawLines]);
+  const isSynced = parsedLines.length > 0;
 
   // ── Active-line tracking (auto-scroll lives in each consumer) ─────
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -204,7 +188,6 @@ export function useLyricsTimeline(
     shownPayload,
     lrcLines,
     isSynced,
-    radioPlainText,
     activeIndex,
     activeWordIndex,
     activeLine,

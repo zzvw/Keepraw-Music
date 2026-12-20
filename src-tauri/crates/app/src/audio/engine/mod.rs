@@ -32,7 +32,6 @@ pub use command::{AudioCmd, LoadIntent};
 pub use notice::{ExclusiveRefusal, OutputMode};
 pub(super) use rebuild::{FollowOutcome, OutputEvent, REBUILD_SETTLE_WINDOW};
 pub(crate) use replaced::replaced;
-pub(crate) use resume::LastLoadSource;
 pub use resume::{DetachedOrigin, LastLoad};
 #[cfg(test)]
 pub(crate) use turns::TestEngine;
@@ -432,8 +431,6 @@ impl AudioEngine {
         // reconnecting or an episode's host must not spend it.
         crate::netlib::media::release_starved_readers();
         crate::wavesync::release_stalled_reads();
-        super::live::release_starved_reader();
-        crate::podcast::stream::release_starved_reader();
         let decoder = self
             .decoder
             .lock()
@@ -521,16 +518,8 @@ impl AudioEngine {
             self.shared.mark_load_published(intent.get());
         }
         if releases {
-            super::live::release_starved_reader();
             crate::netlib::media::release_starved_readers();
             crate::wavesync::release_stalled_reads();
-            crate::podcast::stream::release_starved_reader();
-        }
-        // A pause on a live station is time behind live, counted by its
-        // buffer — the same lifecycle as the pending pause, so a load
-        // counts as playing again.
-        if paused_after != previous {
-            super::live::note_paused(paused_after);
         }
         Ok(())
     }
@@ -545,10 +534,8 @@ impl AudioEngine {
         self.cmd_tx
             .send(AudioCmd::Unload)
             .map_err(|e| e.to_string())?;
-        super::live::release_starved_reader();
         crate::netlib::media::release_starved_readers();
         crate::wavesync::release_stalled_reads();
-        crate::podcast::stream::release_starved_reader();
         Ok(())
     }
 

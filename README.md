@@ -91,7 +91,7 @@
   </tr>
 </table>
 
-<p align="center"><sub>Also inside: podcasts · smart playlists and Daily Mix · WebDAV and SMB shares · DLNA and MPD servers · statistics and Wrapped · 17 languages · a library per profile</sub></p>
+<p align="center"><sub>Also inside: smart playlists and Daily Mix · WebDAV and SMB shares · DLNA and MPD servers · statistics and Wrapped · 17 languages · a library per profile</sub></p>
 
 ## Music you can see
 
@@ -156,11 +156,6 @@ The essentials of each area; every heading links to its full description.
 - **Daily Mix** and **On Repeat** made from what you play, and **Release Radar** for your artists' new releases
 - Import from M3U, CSV, JSON or a public Deezer link — the tracks you do not have yet keep their place
 
-### 🎙️ [Podcasts](docs/features/podcasts.md)
-
-- Opt-in and kept apart from your music: subscriptions, OPML, a refresh timer, downloads under a size limit
-- Resume where you stopped, each show at its own speed, chapters and transcripts
-
 ### 🎨 [Interface](docs/features/ui.md)
 
 - Six skins and fourteen themes, an accent of your own or taken from the cover
@@ -180,11 +175,6 @@ Plugins are small WebAssembly modules that run in a sandbox, with only the permi
 
 <table>
   <tr>
-    <td width="50%" valign="top">
-      <b>📻 Web Radio</b> · <i>built in</i>
-      <br />
-      30 000+ stations by country, language or genre, a 30-minute pause buffer on live streams, HLS, and stations of your own.
-    </td>
     <td width="50%" valign="top">
       <b>🎤 Word-synced lyrics</b> · <i>five sources</i>
       <br />
@@ -352,7 +342,7 @@ On Linux, the AppImage that `bun run tauri build` leaves under `src-tauri/target
 
 Every feature in detail, the architecture and the storage layout live under [`docs/`](docs/README.md):
 
-- **Features** — [playback](docs/features/playback.md) · [library](docs/features/library.md) · [enrichment](docs/features/enrichment.md) · [tag workshop](docs/features/tag-workshop.md) · [playlists](docs/features/playlists.md) · [smart playlists](docs/features/smart-playlists.md) · [podcasts](docs/features/podcasts.md) · [integrations](docs/features/integrations.md) · [plugins](docs/features/plugins.md) · [DLNA / UPnP](docs/features/dlna.md) · [MPD](docs/features/mpd.md) · [UI & UX](docs/features/ui.md)
+- **Features** — [playback](docs/features/playback.md) · [library](docs/features/library.md) · [enrichment](docs/features/enrichment.md) · [tag workshop](docs/features/tag-workshop.md) · [playlists](docs/features/playlists.md) · [smart playlists](docs/features/smart-playlists.md) · [integrations](docs/features/integrations.md) · [plugins](docs/features/plugins.md) · [DLNA / UPnP](docs/features/dlna.md) · [MPD](docs/features/mpd.md) · [UI & UX](docs/features/ui.md)
 - **Design** — [Fluid Editorial](docs/design/fluid-editorial.md) · [Liquid](docs/design/liquid-aurora-glass.md) · [Pulse](docs/design/pulse-neon-deck.md) · [Editorial](docs/design/editorial-broadsheet.md) · [Lounge](docs/design/lounge-listening-room.md) · [Studio](docs/design/studio-refined.md)
 - **Architecture** — [cross-cutting invariants](docs/architecture/invariants.md) · [crate layout](docs/architecture/crates.md) · [audio engine](docs/architecture/audio.md) · [database & paths](docs/architecture/storage.md)
 - **Contributing** — [CONTRIBUTING.md](CONTRIBUTING.md) · [ACCESSIBILITY.md](ACCESSIBILITY.md) · [developer guide](docs/CONTRIBUTING.md) · [RELEASING.md](docs/RELEASING.md)

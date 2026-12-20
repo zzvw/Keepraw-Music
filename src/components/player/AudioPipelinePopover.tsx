@@ -25,7 +25,6 @@ import type {
 import { playerGetAudioSettings, playerGetState } from "../../lib/tauri/player";
 import { playerGetEq } from "../../lib/tauri/eq";
 import { usePlayer } from "../../hooks/usePlayer";
-import { isPodcastTrack } from "../../lib/playerSources";
 import {
   fileKind,
   formatBitrate,
@@ -121,8 +120,7 @@ export function AudioPipelinePopover({
 }: AudioPipelinePopoverProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { playbackSpeed, pitchSemitones, volume, currentTrack, outputDevices } =
-    usePlayer();
+  const { playbackSpeed, pitchSemitones, volume, outputDevices } = usePlayer();
   const [rawSnap, setRawSnap] = useState<PipelineSnapshot | null>(null);
   // A track change and an output rebuild can put two reads in flight at
   // once; the older one resolving second would pin a stale output
@@ -258,8 +256,7 @@ export function AudioPipelinePopover({
   // stream with effects that aren't running, and cancel the bit-perfect
   // pill.
   const isSpeedShifted = !isDopNative && Math.abs(playbackSpeed - 1.0) > 0.001;
-  const isTransposed =
-    !isDopNative && !isPodcastTrack(currentTrack) && pitchSemitones !== 0;
+  const isTransposed = !isDopNative && pitchSemitones !== 0;
   const isEq = !isDopNative && (snap?.eqEnabled ?? false);
   const isNormalize = !isDopNative && (snap?.normalize ?? false);
   const isReplayGain = !isDopNative && (snap?.replaygain ?? false);

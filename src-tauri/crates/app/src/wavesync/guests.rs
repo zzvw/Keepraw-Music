@@ -934,7 +934,6 @@ pub(super) async fn play(
     };
     state.remote_playback.clear();
     state.external_playback.clear();
-    state.podcast_playback.clear();
     let gain = entry.gain.unwrap_or_default();
     let sent = engine.send(AudioCmd::LoadRemoteFileAndPlay {
         intent,

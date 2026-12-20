@@ -41,7 +41,7 @@ export function PreviewStep({
         : null,
     [track.id, written],
   );
-  const timeline = useLyricsTimeline(payload, false);
+  const timeline = useLyricsTimeline(payload);
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
@@ -67,7 +67,6 @@ export function PreviewStep({
             isFetching={false}
             error={null}
             staticText={null}
-            isRadio={false}
             onSeek={(line) => seek(line.timeMs)}
             onImport={noop}
             onRefetch={noop}

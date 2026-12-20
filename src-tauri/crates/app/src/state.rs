@@ -334,8 +334,6 @@ pub struct AppState {
     pub remote_playback: crate::remote_playback::RemotePlayback,
     /// Files played without importing them ([`crate::external_playback`]).
     pub external_playback: crate::external_playback::ExternalPlayback,
-    /// A channel's episodes ([`crate::podcast::playback`]).
-    pub podcast_playback: crate::podcast::playback::PodcastPlayback,
 }
 
 /// Pick the profile to activate on startup.
@@ -398,7 +396,6 @@ impl AppState {
             ws: Arc::new(crate::sync::ws::SubscribeHandle),
             remote_playback: crate::remote_playback::RemotePlayback::default(),
             external_playback: crate::external_playback::ExternalPlayback::default(),
-            podcast_playback: crate::podcast::playback::PodcastPlayback::default(),
         }
     }
 
@@ -471,7 +468,6 @@ impl AppState {
             ws: Arc::new(crate::sync::ws::SubscribeHandle),
             remote_playback: crate::remote_playback::RemotePlayback::default(),
             external_playback: crate::external_playback::ExternalPlayback::default(),
-            podcast_playback: crate::podcast::playback::PodcastPlayback::default(),
         };
 
         state.bootstrap().await?;
@@ -594,7 +590,6 @@ impl AppState {
             // checked against its library: it goes with the profile too.
             self.external_playback.clear();
             // A channel's episodes are that profile's rows.
-            self.podcast_playback.clear();
             // Its shares too: a locator resolved from here on must not
             // reach a share of the profile left, even under the same uuid
             // (#1143). The new profile's own are read by
@@ -605,7 +600,6 @@ impl AppState {
         };
         // Before the drain, which may take seconds: the new profile's view is up from
         // now on, and must not hear about the old one's downloads.
-        crate::podcast::download::profile_changed(profile_id);
         if let Some(previous) = previous {
             // The enrichment pass holds its lease for as long as the
             // library takes; it stops at its next album instead of being
@@ -613,8 +607,6 @@ impl AppState {
             crate::commands::enrichment::stop_for_profile_change();
             previous.close_when_idle().await;
         }
-        // Its podcast switch and its channels are not the last one's.
-        crate::podcast::schedule::profile_changed();
 
         Ok(())
     }
@@ -635,7 +627,6 @@ impl AppState {
             // checked against its library: it goes with the profile too.
             self.external_playback.clear();
             // A channel's episodes are that profile's rows.
-            self.podcast_playback.clear();
             // And its shares, which no profile has now.
             crate::netlib::profile_changed(None);
             previous

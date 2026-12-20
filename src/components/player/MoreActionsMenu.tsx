@@ -5,9 +5,6 @@ import {
   MessageSquareQuote,
   MoreHorizontal,
   Users,
-  Radio,
-  RotateCcw,
-  RotateCw,
   Moon,
   SlidersHorizontal,
   X,
@@ -19,15 +16,10 @@ import type { SleepTimerStatus } from "../../hooks/useSleepTimer";
 import { useDesktopLyricsStatus } from "../../hooks/useDesktopLyricsStatus";
 import { ToggleSwitch } from "../common/ToggleSwitch";
 import { usePlayer } from "../../hooks/usePlayer";
-import { useRadioTimeshift } from "../../hooks/useRadioTimeshift";
-import { getPlayerPosition } from "../../hooks/usePlayerPosition";
-import { isPodcastTrack } from "../../lib/playerSources";
 import { MAX_PITCH_SEMITONES } from "../../lib/tauri/player";
-import { formatDuration } from "../../lib/tauri/track";
 import { endCornerOrigin } from "../../lib/direction";
 import { AbLoopButton } from "./AbLoopButton";
 import { EqPresetPanel } from "./EqPresetButton";
-import { PodcastPlayerMenu } from "../podcasts/PodcastPlayerMenu";
 import {
   openWaveSyncDialog,
   useWaveSync,
@@ -38,8 +30,6 @@ const SLEEP_PRESETS_MIN = [5, 15, 30, 45, 60, 90];
 const SPEED_PRESETS = [0.75, 1.0, 1.25, 1.5, 2.0];
 const SPEED_MIN = 0.5;
 const SPEED_MAX = 2.0;
-const PODCAST_BACK_MS = 15_000;
-const PODCAST_FORWARD_MS = 30_000;
 
 interface MoreActionsMenuProps {
   /** When `true`, A-B loop is pinned as a primary button in the bar
@@ -81,26 +71,11 @@ export function MoreActionsMenu({
     setKeepPitch,
     pitchSemitones,
     setPitchSemitones,
-    currentTrack,
-    durationMs,
-    seek,
-    openTranscript,
-    playbackState,
   } = usePlayer();
-  const isPodcast = isPodcastTrack(currentTrack);
-  // A stopped episode stays on the bar, and the decoder ignores a seek with nothing
-  // open: the bar would show a place nothing plays from.
-  const canJump =
-    isPodcast && (playbackState === "playing" || playbackState === "paused");
-  // An episode plays untransposed, whatever the setting says for the music, and
-  // nothing here may suggest otherwise. The setting comes back with the next track.
   const { view: wavesync } = useWaveSync();
-  // A WaveSync session, hosted or joined, plays at 1× and untransposed for
-  // everyone; the user's own settings come back when it ends (RFC-010).
   const sessionHoldsTime = wavesync?.status === "active";
-  const heardSemitones = isPodcast || sessionHoldsTime ? 0 : pitchSemitones;
+  const heardSemitones = sessionHoldsTime ? 0 : pitchSemitones;
   const desktopLyrics = useDesktopLyricsStatus();
-  const timeshift = useRadioTimeshift();
   const { openRightPanel } = usePlayer();
   const [isOpen, setIsOpen] = useState(false);
   const [customMinutes, setCustomMinutes] = useState("");
@@ -153,16 +128,6 @@ export function MoreActionsMenu({
     sleepBadge && showSleepInMenu
       ? "bg-emerald-500 text-white"
       : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40";
-
-  // Read when pressed rather than subscribed to: the menu has no reason to
-  // re-render four times a second for two buttons.
-  const jump = (deltaMs: number) => {
-    const target = getPlayerPosition() + deltaMs;
-    const last = durationMs > 0 ? durationMs : target;
-    seek(Math.max(0, Math.min(target, last))).catch((err) =>
-      console.error("[MoreActionsMenu] jump failed", err),
-    );
-  };
 
   const handleCustomSleep = (event: React.FormEvent) => {
     event.preventDefault();
@@ -221,80 +186,6 @@ export function MoreActionsMenu({
             style={{ transformOrigin: endCornerOrigin("bottom") }}
             className="absolute bottom-full end-0 mb-3 w-72 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain p-1 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl z-50"
           >
-            {/* Back to a paused station's live edge: only while behind
-                it, so the menu does not offer what would change nothing. */}
-            {timeshift.isBehind && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOpen(false);
-                    timeshift
-                      .goLive()
-                      .catch((err) =>
-                        console.error(
-                          "[MoreActionsMenu] back to live failed",
-                          err,
-                        ),
-                      );
-                  }}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-start hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                >
-                  <span className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200">
-                    <Radio
-                      size={14}
-                      className="text-red-500"
-                      aria-hidden="true"
-                    />
-                    {t("player.live.goLive")}
-                  </span>
-                  <span className="text-xs tabular-nums text-zinc-400">
-                    −{formatDuration(timeshift.behindMs)}
-                  </span>
-                </button>
-                <div className="my-1 h-px bg-zinc-100 dark:bg-zinc-800" />
-              </>
-            )}
-
-            {/* Only an episode: a jump this long means nothing in a song. Stays
-                open on a press, since the next jump is usually one away. */}
-            {canJump && (
-              <>
-                <div className="grid grid-cols-2 gap-1 p-1">
-                  <button
-                    type="button"
-                    onClick={() => jump(-PODCAST_BACK_MS)}
-                    className="flex items-center justify-center gap-2 px-2 py-2 rounded-lg text-sm text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                  >
-                    <RotateCcw size={14} aria-hidden="true" />
-                    {t("player.podcast.back15")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => jump(PODCAST_FORWARD_MS)}
-                    className="flex items-center justify-center gap-2 px-2 py-2 rounded-lg text-sm text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                  >
-                    <RotateCw size={14} aria-hidden="true" />
-                    {t("player.podcast.forward30")}
-                  </button>
-                </div>
-                <div className="my-1 h-px bg-zinc-100 dark:bg-zinc-800" />
-              </>
-            )}
-
-            {isPodcast && currentTrack?.podcast_episode_id != null && (
-              <PodcastPlayerMenu
-                episodeId={currentTrack.podcast_episode_id}
-                canJump={canJump}
-                onOpenTranscript={() => {
-                  setIsOpen(false);
-                  if (currentTrack.podcast_episode_id != null) {
-                    openTranscript(currentTrack.podcast_episode_id);
-                  }
-                }}
-              />
-            )}
-
             <div className="px-3 py-2 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="text-xs font-bold uppercase tracking-widest text-zinc-400">
@@ -362,20 +253,13 @@ export function MoreActionsMenu({
                   <div className="text-sm text-zinc-700 dark:text-zinc-300">
                     {t("player.speed.transpose")}
                   </div>
-                  {isPodcast && (
-                    <div className="text-xs text-zinc-400">
-                      {t("player.speed.transposeNotForEpisodes")}
-                    </div>
-                  )}
                 </div>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setPitchSemitones(pitchSemitones - 1)}
                     disabled={
-                      isPodcast ||
-                      sessionHoldsTime ||
-                      pitchSemitones <= -MAX_PITCH_SEMITONES
+                      sessionHoldsTime || pitchSemitones <= -MAX_PITCH_SEMITONES
                     }
                     aria-label={t("player.speed.transposeDown")}
                     title={t("player.speed.transposeDown")}
@@ -401,9 +285,7 @@ export function MoreActionsMenu({
                     type="button"
                     onClick={() => setPitchSemitones(pitchSemitones + 1)}
                     disabled={
-                      isPodcast ||
-                      sessionHoldsTime ||
-                      pitchSemitones >= MAX_PITCH_SEMITONES
+                      sessionHoldsTime || pitchSemitones >= MAX_PITCH_SEMITONES
                     }
                     aria-label={t("player.speed.transposeUp")}
                     title={t("player.speed.transposeUp")}

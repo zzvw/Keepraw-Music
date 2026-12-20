@@ -4,7 +4,6 @@ import {
   type RemotePlayQueue,
 } from "./tauri/remoteServer";
 import { playerExternalJump, playerGetExternalQueue } from "./tauri/player";
-import { podcastGetQueue, podcastQueueJump } from "./tauri/podcast";
 
 /**
  * The queues that live in memory on the backend rather than in the local
@@ -15,7 +14,6 @@ import { podcastGetQueue, podcastQueueJump } from "./tauri/podcast";
 export const DETACHED_QUEUES = {
   remote: { read: remoteGetPlayQueue, jump: remoteQueueJump },
   file: { read: playerGetExternalQueue, jump: playerExternalJump },
-  podcast: { read: podcastGetQueue, jump: podcastQueueJump },
 } satisfies Record<
   string,
   {

@@ -40,7 +40,7 @@ import {
 } from "../../hooks/useCanvasEnabled";
 import { isRemoteCanvasUrl } from "../../lib/tauri/canvas";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { isRadioTrack, isStreamTrack } from "../../lib/playerSources";
+import { isStreamTrack } from "../../lib/playerSources";
 import { PrecomputedBlur } from "../common/PrecomputedBlur";
 import { resolveArtwork } from "../../lib/tauri/artwork";
 import { ImmersiveNowPlaying } from "./ImmersiveNowPlaying";
@@ -221,8 +221,7 @@ export function ImmersiveView({
   // `canvasEditable` asks whether the PICKER may act on it, which does need a
   // real library row: the picker writes `track_canvas` keyed on a rowid, and
   // a server clip is not ours to replace or delete in any case.
-  const canvasShowable =
-    currentTrack && !isRadioTrack(currentTrack) ? currentTrack : null;
+  const canvasShowable = currentTrack;
   const canvasEditable =
     canvasShowable && canvasShowable.id >= 0 ? canvasShowable : null;
   const canvasAvailable = !!canvasPath && !reducedMotion;
@@ -840,8 +839,7 @@ export function ImmersiveView({
                   activeInterlude={shownLyrics.activeInterlude}
                   isFetching={shownLyrics.isFetching}
                   error={shownLyrics.error}
-                  staticText={shownLyrics.radioPlainText}
-                  isRadio={shownLyrics.isRadio || shownLyrics.isPodcast}
+                  staticText={shownLyrics.staticText}
                   onSeek={shownLyrics.seekToLine}
                   onImport={() => void shownLyrics.importLyrics()}
                   onRefetch={() => void shownLyrics.refetch()}
@@ -908,7 +906,7 @@ function lyricsBesideClip(
   return {
     ...lyrics,
     isSynced: false,
-    radioPlainText: plainTextWithReading(lyrics.lrcLines, storedLocalization),
+    staticText: plainTextWithReading(lyrics.lrcLines, storedLocalization),
     activeIndex: -1,
     activeWordIndex: -1,
     activeLine: undefined,

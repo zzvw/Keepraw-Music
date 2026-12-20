@@ -56,7 +56,6 @@ interface ListeningCanvasProps {
   isPlaying: boolean;
   /** The current track's length, for the time left on the CTA. */
   durationMs: number;
-  radioLabel: string | null;
   onResume: () => void;
   onOpenAlbum: (albumId: number) => void;
   onNavigateToArtist: (artistId: number) => void;
@@ -87,7 +86,6 @@ export function ListeningCanvas({
   isCurrent,
   isPlaying,
   durationMs,
-  radioLabel,
   onResume,
   onOpenAlbum,
   onNavigateToArtist,
@@ -157,9 +155,7 @@ export function ListeningCanvas({
         </p>
 
         <div className="fe-canvas__resume">
-          <p className="fe-label">
-            {radioLabel ?? t("home.fluid.resumeKicker")}
-          </p>
+          <p className="fe-label">{t("home.fluid.resumeKicker")}</p>
           <h1
             id="fe-canvas-title"
             className="fe-display fe-ink mt-3 max-w-[20ch] text-[clamp(2rem,2.6vw,3.25rem)]"

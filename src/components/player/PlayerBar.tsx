@@ -6,7 +6,6 @@ import {
   Mic2,
   Maximize2,
   PictureInPicture2,
-  Radio,
 } from "lucide-react";
 import { usePlayer } from "../../hooks/usePlayer";
 import { useSleepTimer } from "../../hooks/useSleepTimer";
@@ -17,7 +16,7 @@ import { ArtistLink } from "../common/ArtistLink";
 import { HiResBadge } from "../common/HiResBadge";
 import { useProbableFakeLossless } from "../../hooks/useProbableFakeLossless";
 import { MarqueeText } from "../common/MarqueeText";
-import { isRadioTrack, isStreamTrack } from "../../lib/playerSources";
+import { isStreamTrack } from "../../lib/playerSources";
 import { PlaybackControls } from "./PlaybackControls";
 import { ProgressBar } from "./ProgressBar";
 import { SleepTimerMenu } from "./SleepTimerMenu";
@@ -48,7 +47,6 @@ export function PlayerBar({
     isDeviceMenuOpen,
     toggleDeviceMenu,
     currentTrack,
-    currentRadioStation,
     immersiveOpen,
     immersiveInitialTab,
     immersiveStartsInTheater,
@@ -57,10 +55,6 @@ export function PlayerBar({
     toggleNowPlaying,
   } = usePlayer();
 
-  // Web Radio favorites — for a live stream the like ♥ is replaced by a
-  // station-favorite ★ (a radio track has no library row to "like").
-
-  // The timer runs in the backend; this only shows it and arms it.
   const sleepTimer = useSleepTimer();
 
   // Per-profile player-bar layout: which optional buttons render in
@@ -138,10 +132,6 @@ export function PlayerBar({
                 iconSize={24}
                 alt={title}
                 rounded="xl"
-                // Web Radio streams that ship no cover URL fall back
-                // to a radio icon instead of the generic CD disc so
-                // the source type is recognisable at a glance.
-                placeholderIcon={isRadioTrack(currentTrack) ? Radio : undefined}
               />
             </button>
             <div className="flex flex-col min-w-0">
@@ -184,16 +174,6 @@ export function PlayerBar({
                   now-playing song (the title/artist rows above show the
                   ICY song). HiResBadge renders null for radio so this
                   reuses the freed third row. */}
-              {currentRadioStation && (
-                <span className="flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                  <Radio size={11} className="shrink-0" />
-                  <span className="truncate">
-                    {currentRadioStation.artist
-                      ? `${currentRadioStation.title} · ${currentRadioStation.artist}`
-                      : currentRadioStation.title}
-                  </span>
-                </span>
-              )}
             </div>
             {currentTrack && !isStreamTrack(currentTrack) ? (
               // `!isStreamTrack` guards the hydration race + the idle

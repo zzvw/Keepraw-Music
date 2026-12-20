@@ -125,11 +125,6 @@ import { SINGLE_CLICK_PLAY_EVENT } from "../../../hooks/useSingleClickPlay";
 import { AUTOPLAY_EVENT } from "../../../hooks/useAutoplay";
 import { WAVESYNC_VPN_EVENT } from "../../../hooks/useWaveSyncVpn";
 import { ENRICHMENT_SETTING_EVENTS } from "../../../hooks/useEnrichmentSettings";
-import { PODCASTS_ENABLED_EVENT } from "../../../hooks/usePodcastsEnabled";
-import {
-  parsePodcastDownloadQuota,
-  PODCAST_DOWNLOAD_QUOTA_EVENT,
-} from "../../../hooks/usePodcastDownloadQuota";
 import { cancelEnrichment } from "../../../lib/tauri/enrichment";
 import { GENERATOR_ALBUM_MODE_EVENT } from "../../../hooks/useGeneratorAlbumMode";
 import { CONTRAST_EVENT } from "../../../hooks/useContrastMode";
@@ -648,7 +643,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
   ),
   // The backend's timer wakes on the write itself, and a running pass reads the
   // switch before each channel, so turning it off here needs nothing more.
-  "podcasts.enabled": profileBool("podcasts.enabled", PODCASTS_ENABLED_EVENT),
   // The engine reads its switch when a pass starts, not during one: a
   // reset that turns it off stops the running pass too, as the card's
   // switch does.
@@ -1161,12 +1155,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
     notifyNetworkCacheLimitChanged,
   ),
   // The backend reads the row when a download starts, so nothing else to tell.
-  "podcasts.download_quota_gb": profileRow("podcasts.download_quota_gb", {
-    parse: parsePodcastDownloadQuota,
-    serialize: String,
-    valueType: "int",
-    event: PODCAST_DOWNLOAD_QUOTA_EVENT,
-  }),
   "media.clips_in_library": command(
     "media.clips_in_library",
     getClipsInLibrary,

@@ -719,53 +719,27 @@ async fn an_export_leaves_feed_addresses_behind() {
         )
         .await
         .unwrap();
-    let feed = |episode: &str| waveflow_core::podcast::Feed {
-        title: "Show".into(),
-        description: None,
-        author: None,
-        language: None,
-        site_url: Some(at("site")),
-        image_url: Some(at("cover.png")),
-        new_feed_url: None,
-        episodes: vec![waveflow_core::podcast::FeedEpisode {
-            guid: at(episode),
-            title: "One".into(),
-            description: None,
-            published_at: None,
-            duration_ms: None,
-            season: None,
-            episode_number: None,
-            enclosure_url: at(episode),
-            enclosure_type: None,
-            enclosure_length: None,
-            chapters_url: Some(at("chapters.json")),
-            inline_chapters: vec![],
-            transcripts: vec![waveflow_core::podcast::TranscriptRef {
-                url: at("t.vtt"),
-                kind: waveflow_core::podcast::TranscriptKind::Vtt,
-                language: None,
-            }],
-        }],
-    };
-    let validators = crate::podcast::fetch::Validators {
-        etag: Some(format!("\"{MARKER}\"")),
-        last_modified: None,
-    };
-    // A channel kept, with an address written over at a later refresh, and one
-    // removed: what is gone from the rows must be gone from the free pages too.
-    crate::podcast::store::apply_feed(&pool, "kept", &at("feed"), &feed("old"), &validators)
+    let channel = seed_legacy_podcast(&pool, "kept", &at("feed"), &at("old")).await;
+    sqlx::query("UPDATE podcast_channel SET site_url = ?, image_url = ?, etag = ? WHERE id = ?")
+        .bind(at("site"))
+        .bind(at("cover.png"))
+        .bind(MARKER)
+        .bind(channel)
+        .execute(&pool)
         .await
         .unwrap();
-    crate::podcast::store::apply_feed(&pool, "kept", &at("feed"), &feed("old"), &validators)
+    sqlx::query("UPDATE podcast_episode SET chapters_url = ?, transcripts = ?")
+        .bind(at("chapters.json"))
+        .bind(at("t.vtt"))
+        .execute(&pool)
         .await
         .unwrap();
-    let removed =
-        crate::podcast::store::apply_feed(&pool, "gone", &at("gone"), &feed("gone"), &validators)
-            .await
-            .unwrap();
-    assert!(crate::podcast::store::delete_channel(&pool, removed)
+    let removed = seed_legacy_podcast(&pool, "gone", &at("gone"), &at("gone")).await;
+    sqlx::query("DELETE FROM podcast_channel WHERE id = ?")
+        .bind(removed)
+        .execute(&pool)
         .await
-        .unwrap());
+        .unwrap();
     sqlx::query("UPDATE podcast_episode SET position_ms = 4242")
         .execute(&pool)
         .await
@@ -955,14 +929,22 @@ async fn an_imported_profile_comes_back_with_podcasts_off() {
     let pool = crate::db::profile_db::open(&paths.profile_db(imported.id), &paths.app_db)
         .await
         .unwrap();
-    assert!(!crate::podcast::store::is_enabled(&pool).await.unwrap());
-    let channels = crate::podcast::store::list_channels(&pool).await.unwrap();
-    assert_eq!(channels.len(), 1, "the channel itself comes along");
-    assert!(!channels[0].has_feed_address);
-    assert!(crate::podcast::store::refreshable(&pool)
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>(
+            "SELECT COUNT(*) FROM profile_setting WHERE key = 'podcasts.enabled'"
+        )
+        .fetch_one(&pool)
         .await
-        .unwrap()
-        .is_empty());
+        .unwrap(),
+        0
+    );
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM podcast_channel WHERE feed_url IS NULL")
+            .fetch_one(&pool)
+            .await
+            .unwrap(),
+        1
+    );
     // A path and a cache are not the archive's to provide. The position is the user's.
     let vouched: (i64, i64) = sqlx::query_as(
         "SELECT COUNT(*), position_ms FROM podcast_episode
@@ -1011,9 +993,22 @@ async fn an_imported_trigger_cannot_undo_the_blanking() {
     let pool = crate::db::profile_db::open(&paths.profile_db(imported.id), &paths.app_db)
         .await
         .unwrap();
-    assert!(!crate::podcast::store::is_enabled(&pool).await.unwrap());
-    let channels = crate::podcast::store::list_channels(&pool).await.unwrap();
-    assert!(!channels[0].has_feed_address);
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>(
+            "SELECT COUNT(*) FROM profile_setting WHERE key = 'podcasts.enabled'"
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap(),
+        0
+    );
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM podcast_channel WHERE feed_url IS NULL")
+            .fetch_one(&pool)
+            .await
+            .unwrap(),
+        1
+    );
     let names = |pool: SqlitePool| async move {
         let mut names: Vec<(String,)> = sqlx::query_as(
             "SELECT name FROM sqlite_master WHERE type IN ('trigger', 'view') ORDER BY name",
@@ -1221,54 +1216,23 @@ async fn an_export_after_unsubscribing_holds_no_trace_of_the_address() {
         )
         .await
         .unwrap();
-    let episode = |enclosure: String| waveflow_core::podcast::FeedEpisode {
-        guid: "the-guid".into(),
-        title: "One".into(),
-        description: None,
-        published_at: None,
-        duration_ms: None,
-        season: None,
-        episode_number: None,
-        enclosure_url: enclosure,
-        enclosure_type: None,
-        enclosure_length: None,
-        chapters_url: None,
-        inline_chapters: vec![],
-        transcripts: vec![],
-    };
-    let feed = |enclosure: String| waveflow_core::podcast::Feed {
-        title: "Show".into(),
-        description: None,
-        author: None,
-        language: None,
-        site_url: None,
-        image_url: None,
-        new_feed_url: None,
-        episodes: vec![episode(enclosure)],
-    };
-    let validators = crate::podcast::fetch::Validators::default();
-    let id =
-        crate::podcast::store::apply_feed(&pool, "k", &at("feed"), &feed(at("a")), &validators)
-            .await
-            .unwrap();
-    // An error word makes the row grow, an address is written over, the feed moves,
-    // and then the whole channel goes.
-    crate::podcast::store::record_failure(&pool, id, "too_many_redirects")
+    let id = seed_legacy_podcast(&pool, "k", &at("feed"), &at("a")).await;
+    sqlx::query("UPDATE podcast_episode SET enclosure_url = ?")
+        .bind(at("b"))
+        .execute(&pool)
         .await
         .unwrap();
-    assert!(
-        crate::podcast::store::refresh_feed(&pool, id, &feed(at("b")), &validators)
-            .await
-            .unwrap()
-    );
-    assert!(
-        crate::podcast::store::move_channel(&pool, id, "k2", &at("moved"))
-            .await
-            .unwrap()
-    );
-    assert!(crate::podcast::store::delete_channel(&pool, id)
+    sqlx::query("UPDATE podcast_channel SET feed_url = ? WHERE id = ?")
+        .bind(at("moved"))
+        .bind(id)
+        .execute(&pool)
         .await
-        .unwrap());
+        .unwrap();
+    sqlx::query("DELETE FROM podcast_channel WHERE id = ?")
+        .bind(id)
+        .execute(&pool)
+        .await
+        .unwrap();
     sqlx::query("PRAGMA wal_checkpoint(TRUNCATE)")
         .execute(&pool)
         .await
@@ -1398,6 +1362,14 @@ async fn an_archive_without_a_picture_imports_none() {
         .await
         .unwrap();
     assert_eq!(hash, None);
+}
+
+async fn seed_legacy_podcast(pool: &SqlitePool, key: &str, feed: &str, enclosure: &str) -> i64 {
+    let channel = sqlx::query("INSERT INTO podcast_channel (feed_key, feed_url, title, created_at, updated_at) VALUES (?, ?, 'Show', 0, 0)")
+        .bind(key).bind(feed).execute(pool).await.unwrap().last_insert_rowid();
+    sqlx::query("INSERT INTO podcast_episode (channel_id, item_key, enclosure_url, title, first_seen_at, updated_at) VALUES (?, 'episode', ?, 'One', 0, 0)")
+        .bind(channel).bind(enclosure).execute(pool).await.unwrap();
+    channel
 }
 
 /// An `avatar.png` written by hand is no more trusted than a file on the

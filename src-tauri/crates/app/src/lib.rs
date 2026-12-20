@@ -27,7 +27,6 @@ mod notifications;
 mod offline;
 mod paths;
 mod player_actions;
-mod podcast;
 mod power;
 mod queue;
 mod render_mode;
@@ -300,51 +299,6 @@ pub fn run() {
             commands::smart_playlists::regenerate_custom_smart_playlist,
             commands::smart_playlists::get_custom_smart_playlist_rules,
             commands::smart_playlists::count_custom_smart_playlist,
-            commands::podcast::podcast_subscribe,
-            commands::podcast_directory::podcast_directory_top,
-            commands::podcast_directory::podcast_directory_search,
-            commands::podcast_directory::podcast_directory_artwork,
-            commands::podcast_directory::podcast_directory_subscribe,
-            commands::podcast::podcast_unsubscribe,
-            commands::podcast::podcast_list_channels,
-            commands::podcast::podcast_list_episodes,
-            commands::podcast::podcast_get_episode,
-            commands::podcast::podcast_episode_chapters,
-            commands::podcast::podcast_episode_transcript,
-            commands::podcast::podcast_refresh,
-            commands::podcast::podcast_open_site,
-            commands::podcast::podcast_import_opml,
-            commands::podcast::podcast_export_opml,
-            commands::podcast::podcast_play_episode,
-            commands::podcast::podcast_mark_played,
-            commands::podcast::podcast_mark_channel_played,
-            commands::podcast::podcast_to_listen,
-            commands::podcast::podcast_set_channel_speed,
-            commands::podcast::podcast_get_queue,
-            commands::podcast::podcast_queue_jump,
-            commands::podcast::podcast_download_episode,
-            commands::podcast::podcast_cancel_download,
-            commands::podcast::podcast_delete_download,
-            commands::podcast::podcast_download_usage,
-            commands::podcast::podcast_download_queue,
-            #[cfg(feature = "sync_v2")]
-            commands::podcast_server::podcast_server_overview,
-            #[cfg(feature = "sync_v2")]
-            commands::podcast_server::podcast_server_channel,
-            #[cfg(feature = "sync_v2")]
-            commands::podcast_server::podcast_server_play,
-            #[cfg(feature = "sync_v2")]
-            commands::podcast_server::podcast_server_clear_position,
-            #[cfg(feature = "sync_v2")]
-            commands::podcast_server::podcast_server_subscribe,
-            #[cfg(feature = "sync_v2")]
-            commands::podcast_server::podcast_server_refresh,
-            #[cfg(feature = "sync_v2")]
-            commands::podcast_server::podcast_server_unsubscribe,
-            #[cfg(feature = "sync_v2")]
-            commands::podcast_server::podcast_server_request_download,
-            #[cfg(feature = "sync_v2")]
-            commands::podcast_server::podcast_server_delete_episode,
             commands::release_radar::release_radar_scan,
             commands::release_radar::release_radar_list,
             commands::release_radar::release_radar_refresh_playlist,
@@ -409,14 +363,11 @@ pub fn run() {
             commands::deezer::set_album_artwork_from_file,
             commands::deezer::batch_fetch_missing_album_covers,
             commands::deezer::batch_fetch_missing_artist_pictures,
-            commands::deezer::fetch_radio_artwork,
             commands::similar::get_similar_artists,
             #[cfg(feature = "sync_v2")]
             commands::similar::get_similar_artists_by_name,
             commands::radio::start_radio,
             commands::home_suggestion::get_home_suggestion,
-            commands::web_radio_custom::web_radio_probe_url,
-            commands::web_radio_custom::web_radio_read_playlist_file,
             commands::mood_radio::start_mood_radio,
             commands::mood_radio::mood_radio_counts,
             commands::mood_radio::track_mood_overrides,
@@ -694,7 +645,6 @@ pub fn run() {
             commands::player::player_seek,
             commands::player::player_set_volume,
             commands::player::player_play_tracks,
-            commands::player::player_play_url,
             commands::player::player_play_paths,
             commands::player::player_get_external_queue,
             commands::player::player_external_jump,

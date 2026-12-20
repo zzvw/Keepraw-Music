@@ -6,7 +6,6 @@ import type {
   QueueSource,
   ShuffleMode,
 } from "../lib/tauri/player";
-import type { RadioStation } from "../lib/tauri/player";
 
 export type RepeatMode = "off" | "all" | "one";
 
@@ -37,8 +36,7 @@ export interface PlaybackAlert {
 export type PlaybackState = "idle" | "loading" | "playing" | "paused" | "ended";
 
 /** The three right-edge panels; one of them is up at most. */
-export type RightPanel =
-  "queue" | "nowPlaying" | "lyrics" | "transcript" | "wavesync";
+export type RightPanel = "queue" | "nowPlaying" | "lyrics" | "wavesync";
 
 interface PlayerContextValue {
   // UI-only state (not persisted)
@@ -55,11 +53,6 @@ interface PlayerContextValue {
   openRightPanel: (panel: RightPanel) => void;
   /** Closes whichever panel is up. */
   closeRightPanel: () => void;
-  /** Whose transcript the panel shows: the one asked for by name until the player
-   *  moves to another episode, then that one for good. */
-  transcriptEpisodeId: number | null;
-  /** Opens the transcript panel on an episode, playing or not. */
-  openTranscript: (episodeId: number) => void;
   isDeviceMenuOpen: boolean;
   toggleDeviceMenu: () => void;
 
@@ -92,12 +85,6 @@ interface PlayerContextValue {
   playbackState: PlaybackState;
   isPlaying: boolean;
   currentTrack: Track | null;
-  /** Stable identity of the live Web Radio station currently playing
-   *  (id `url:<stream>` + name + favicon), kept separate from the
-   *  now-playing song so the PlayerBar / mini-player "favorite station"
-   *  star can save the station even after an ICY title overwrote the
-   *  track line. `null` when the current source isn't Web Radio. */
-  currentRadioStation: RadioStation | null;
   durationMs: number;
 
   // Volume: UI-owned slider (0-100) debounced into the backend.

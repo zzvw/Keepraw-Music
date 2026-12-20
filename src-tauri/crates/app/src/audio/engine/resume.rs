@@ -9,7 +9,6 @@ use super::super::replay_gain::TrackGain;
 use super::command::{AudioCmd, LoadIntent};
 use super::rebuild::DEVICE_LOSS_OWNERSHIP;
 use super::AudioEngine;
-use crate::podcast::playback::EpisodeLoad;
 
 /// A session a rebuild parked — the load, and where to pick it up.
 #[derive(Debug, Clone, PartialEq)]
@@ -44,9 +43,6 @@ impl ParkedSession {
             LastLoadSource::Local { duration_ms, .. }
             | LastLoadSource::RemoteFile { duration_ms, .. } => {
                 crate::queue::resume_position(self.start_ms, *duration_ms)
-            }
-            LastLoadSource::Episode(episode) => {
-                crate::queue::resume_position(self.start_ms, episode.duration_ms)
             }
             LastLoadSource::Url { .. } => self.start_ms,
         };
@@ -123,7 +119,6 @@ pub(crate) enum LastLoadSource {
         /// Carried so a finite stream comes back finite — see
         /// [`AudioCmd::LoadUrlAndPlay`].
         duration_ms: Option<u64>,
-        seekable_file: bool,
     },
     RemoteFile {
         origin: DetachedOrigin,
@@ -132,8 +127,6 @@ pub(crate) enum LastLoadSource {
         fallback_url: Option<String>,
         replay_gain: TrackGain,
     },
-    /// A podcast episode. Its `Debug` holds no address.
-    Episode(Box<EpisodeLoad>),
 }
 
 /// Whose session a file played by [`AudioCmd::LoadRemoteFileAndPlay`]
@@ -196,7 +189,6 @@ impl LastLoad {
                 // because the audio device changed.
                 cache: _,
                 duration_ms,
-                seekable_file,
             } => Some(Self {
                 intent: *intent,
                 track_id: *track_id,
@@ -211,7 +203,6 @@ impl LastLoad {
                     ext_hint: ext_hint.clone(),
                     replay_gain: *replay_gain,
                     duration_ms: *duration_ms,
-                    seekable_file: *seekable_file,
                 },
             }),
             AudioCmd::LoadRemoteFileAndPlay {
@@ -243,16 +234,6 @@ impl LastLoad {
                     fallback_url: fallback_url.clone(),
                     replay_gain: *replay_gain,
                 },
-            }),
-            AudioCmd::LoadEpisodeAndPlay { intent, episode } => Some(Self {
-                intent: *intent,
-                track_id: episode.track_id,
-                start_ms: episode.start_ms,
-                // Inside the load, which is what the decoder announces.
-                title: None,
-                artist: None,
-                artwork_url: None,
-                source: LastLoadSource::Episode(episode.clone()),
             }),
             _ => None,
         }
@@ -300,8 +281,7 @@ impl LastLoad {
 
     /// What the decoder's stream for this load carries for its
     /// ReplayGain: the gain, and the `source_type` the listening context
-    /// is read from, as the decoder opens it. A podcast episode carries no
-    /// gain of its own.
+    /// is read from, as the decoder opens it.
     pub(crate) fn stream_gain(&self) -> (TrackGain, &str) {
         use super::super::decoder::{FILE_SOURCE_TYPE, REMOTE_FILE_SOURCE_TYPE, URL_SOURCE_TYPE};
         match &self.source {
@@ -322,9 +302,6 @@ impl LastLoad {
                     DetachedOrigin::Remote => REMOTE_FILE_SOURCE_TYPE,
                 },
             ),
-            LastLoadSource::Episode(_) => {
-                (TrackGain::default(), crate::podcast::playback::SOURCE_TYPE)
-            }
         }
     }
 
@@ -367,7 +344,6 @@ impl LastLoad {
                 ext_hint,
                 replay_gain,
                 duration_ms,
-                seekable_file,
             } => AudioCmd::LoadUrlAndPlay {
                 intent,
                 url,
@@ -384,7 +360,6 @@ impl LastLoad {
                 // "radio" would bring a finite server track back forward-only
                 // and ICY-parsed, just because the device changed.
                 duration_ms,
-                seekable_file,
             },
             LastLoadSource::RemoteFile {
                 origin,
@@ -411,10 +386,6 @@ impl LastLoad {
                 fallback_url,
                 replay_gain,
             },
-            LastLoadSource::Episode(mut episode) => {
-                episode.start_ms = start_ms;
-                AudioCmd::LoadEpisodeAndPlay { intent, episode }
-            }
         }
     }
 }

@@ -45,10 +45,6 @@ pub mod player;
 pub mod playlist;
 pub mod playlist_cover;
 pub mod playlist_import;
-pub mod podcast;
-pub mod podcast_directory;
-#[cfg(feature = "sync_v2")]
-pub mod podcast_server;
 pub mod preferences;
 pub mod profile;
 pub mod profile_avatar;
@@ -81,5 +77,4 @@ pub mod track;
 pub mod track_tags;
 pub mod tray;
 pub mod wavesync;
-pub mod web_radio_custom;
 pub mod wrapped;

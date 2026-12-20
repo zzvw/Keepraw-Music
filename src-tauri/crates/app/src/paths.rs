@@ -263,9 +263,6 @@ impl AppPaths {
     /// nor the watcher sees it. It moves with the caches because the worst a lost
     /// file costs is fetching the episode again, but nothing evicts it: a download
     /// goes when its owner says so, up to the quota.
-    pub fn profile_podcast_download_dir(&self, profile_id: i64) -> PathBuf {
-        self.profile_cache_dir(profile_id).join("podcast-downloads")
-    }
 
     /// Create the directory layout required for a brand-new profile.
     pub fn ensure_profile_dirs(&self, profile_id: i64) -> AppResult<()> {

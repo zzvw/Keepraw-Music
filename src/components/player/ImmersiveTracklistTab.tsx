@@ -9,7 +9,7 @@ import {
 import { usePlayerQueue } from "../../hooks/usePlayerQueue";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { usePlayer } from "../../hooks/usePlayer";
-import { detachedQueueOf, isRadioTrack } from "../../lib/playerSources";
+import { detachedQueueOf } from "../../lib/playerSources";
 import { RemoteQueueView } from "../layout/RemoteQueueView";
 import { playerJumpToIndex } from "../../lib/tauri/player";
 import { formatDuration } from "../../lib/tauri/track";
@@ -43,19 +43,17 @@ export function ImmersiveTracklistTab() {
       </div>
     );
   }
-  return <LocalTracklist onAir={isRadioTrack(currentTrack)} />;
+  return <LocalTracklist />;
 }
 
-/** The library queue as a tracklist. `onAir`: a web radio station plays
- *  instead, so nothing in it is the playing track. */
-function LocalTracklist({ onAir }: { onAir: boolean }) {
+function LocalTracklist() {
   "use no memo";
   const { t } = useTranslation();
   const { value: singleClickPlay } = useSingleClickPlay();
   const reducedMotion = usePrefersReducedMotion();
   const snapshot = usePlayerQueue();
   const items = useMemo(() => snapshot?.items ?? [], [snapshot]);
-  const currentIndex = onAir ? -1 : (snapshot?.current_index ?? -1);
+  const currentIndex = snapshot?.current_index ?? -1;
   const totalMs = useMemo(
     () => items.reduce((sum, item) => sum + item.duration_ms, 0),
     [items],

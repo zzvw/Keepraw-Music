@@ -15,9 +15,7 @@ export type ViewId =
   | "artist-detail"
   | "genre-detail"
   | "year-detail"
-  // Standalone podcasts (RFC-009). The channel open, if any, is on the history
   // entry (see AppLayout `HistoryEntry`).
-  | "podcasts"
   // The native Release Radar: recent releases of the library's artists.
   | "release-radar"
   // The tag workshop: many files' tags edited at once. Its source is on

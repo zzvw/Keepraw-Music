@@ -14,7 +14,6 @@ import {
   Upload,
   Sparkles,
   Radar,
-  Podcast,
   PlayCircle,
   FileAudio,
   FolderOpen,
@@ -60,7 +59,6 @@ import {
   resolvePlaylistColor,
 } from "../../lib/playlistVisuals";
 import { PlaylistIcon } from "../../lib/PlaylistIcon";
-import { usePodcastsEnabled } from "../../hooks/usePodcastsEnabled";
 import { resolveRemoteImage } from "../../lib/tauri/artwork";
 import {
   OPEN_PLAYLIST_IMPORT_EVENT,
@@ -138,7 +136,6 @@ export function Sidebar({
   const stats = useProfileStats();
   // Off, no row at all: nothing here is reachable by a stray click, and the
   // warning is what turns it on.
-  const { enabled: showPodcasts } = usePodcastsEnabled();
   // Remote source (RFC-005 sync_v2). Self-hides in stock builds — the
   // hook probes `remote_get_status`, which is unregistered when the
   // feature is off, and reports `available: false`.
@@ -395,15 +392,6 @@ export function Sidebar({
           active={activeView === "home"}
           onClick={() => setActiveView("home")}
         />
-        {showPodcasts && (
-          <NavItem
-            collapsed={collapsed}
-            icon={<Podcast size={18} />}
-            label={t("settings.podcasts.title")}
-            active={activeView === "podcasts"}
-            onClick={() => setActiveView("podcasts")}
-          />
-        )}
         {/* Native, not a plugin entry: always here, and it sends
             nothing to the network until the user asks for a search. */}
         <NavItem

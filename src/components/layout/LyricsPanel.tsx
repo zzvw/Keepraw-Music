@@ -80,11 +80,8 @@ export function LyricsPanel({
     error,
     lrcLines,
     isSynced,
-    radioPlainText,
-    isRadio,
     isRemote,
     isFile,
-    isPodcast,
     activeIndex,
     activeWordIndex,
     activeBackgroundWordIndex,
@@ -120,8 +117,6 @@ export function LyricsPanel({
   const shareLines = shareableLyricLines({
     isSynced,
     lrcLines,
-    isRadio,
-    radioPlainText,
     payload,
   });
   // Not while a fetch runs: a library track keeps the previous track's
@@ -133,7 +128,7 @@ export function LyricsPanel({
   // A radio session and a remote-source stream both lack a library row, so
   // the row-scoped actions (edit / import / refetch / clear / the provider
   // picker) apply to neither — they're keyed by track_id / file_hash.
-  const noLibraryRow = isRadio || isRemote || isFile || isPodcast;
+  const noLibraryRow = isRemote || isFile;
 
   // The "What's new" panel asks for the editor, on a panel it may have just
   // opened. The editor reads its lyrics once, when it opens, so a request
@@ -498,7 +493,7 @@ export function LyricsPanel({
             </ul>
           ) : (
             <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-200 whitespace-pre-line">
-              {isRadio ? radioPlainText : payload.content}
+              {payload.content}
             </p>
           )}
         </div>

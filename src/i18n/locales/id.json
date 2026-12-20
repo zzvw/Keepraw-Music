@@ -1079,19 +1079,6 @@
         "unknown": "Keluaran audio berubah"
       },
       "dismiss": "Tutup"
-    },
-    "live": {
-      "live": "Siaran langsung",
-      "behind": "{{time}} di belakang siaran langsung",
-      "goLive": "Kembali ke siaran langsung",
-      "behindState": "Di belakang siaran langsung"
-    },
-    "podcast": {
-      "back15": "Mundur 15 dtk",
-      "forward30": "Maju 30 dtk",
-      "previousChapter": "Bab sebelumnya",
-      "nextChapter": "Bab berikutnya",
-      "chapterOf": "Bab {{current}} dari {{total}}"
     }
   },
   "queue": {
@@ -2970,7 +2957,6 @@
         "diskUsage": "Ruang disk",
         "globalShortcuts": "Pintasan global",
         "enrichment": "Pengayaan",
-        "podcasts": "Podcast",
         "understanding": "Memahami audio"
       },
       "navHints": {
@@ -3022,7 +3008,6 @@
         "diskUsage": "Apa yang disimpan WaveFlow di komputer ini",
         "globalShortcuts": "Dari aplikasi mana pun",
         "enrichment": "Genre, tanggal, kredit, dan sampul dari MusicBrainz",
-        "podcasts": "Ikuti umpan, setelah kamu setuju",
         "understanding": "Istilah suara, dalam beberapa kalimat"
       }
     },
@@ -3187,10 +3172,6 @@
         "logs": {
           "label": "Log",
           "description": "Log diagnostik beberapa hari terakhir."
-        },
-        "podcastDownloads": {
-          "label": "Episode podcast yang diunduh",
-          "description": "Episode yang kamu pilih untuk disimpan di komputer ini. Hapus unduhannya dari menu episode."
         }
       },
       "confirmEmptyLabel": "Konfirmasi pengosongan: {{item}}",
@@ -3321,17 +3302,6 @@
       "cacheUsed_one": "Cache lokal: {{size}}, {{count}} lagu",
       "cacheUsed_other": "Cache lokal: {{size}}, {{count}} lagu"
     },
-    "podcasts": {
-      "title": "Podcast",
-      "subtitleOn": "Aktif: umpan diperiksa setiap enam jam selama aplikasi berjalan.",
-      "subtitleOff": "Nonaktif: tidak ada koneksi yang dibuat. Peringatan akan ditampilkan sebelum podcast diaktifkan.",
-      "stays": "Yang tetap ada: langgananmu, posisi putarmu, dan episode yang sudah diunduh.",
-      "staysCount": "Kanal yang disimpan: {{n}}.",
-      "open": "Buka podcast",
-      "seeStays": "Lihat yang tetap ada",
-      "downloadQuota": "Ruang maksimum untuk episode yang diunduh",
-      "downloadQuotaHint": "Unduhan berhenti pada kuota ini. Berkas yang sudah ada tetap tersimpan. Terpakai: {{used}}."
-    },
     "understandingAudio": {
       "sampleRate": {
         "term": "Laju sampel",
@@ -3400,49 +3370,6 @@
     "copied": "Tersalin",
     "close": "Tutup",
     "errorClipboard": "Tidak dapat mengakses papan klip. Pilih URL di atas untuk menyalinnya secara manual."
-  },
-  "webRadio": {
-    "title": "Radio Web",
-    "subtitle": "Lebih dari 30.000 stasiun radio daring melalui radio-browser.info.",
-    "loading": "Memuat kategori…",
-    "resolving": "Mencari stasiun…",
-    "emptyResults": "Stasiun tidak ditemukan.",
-    "searchPlaceholder": "Cari stasiun…",
-    "backToCategories": "Kembali ke kategori",
-    "live": "LANGSUNG",
-    "nowPlaying": "Sedang diputar",
-    "unavailableTitle": "Radio Web dinonaktifkan",
-    "favorites": "Favorit",
-    "favoritesEmpty": "Belum ada stasiun favorit. Klik bintang stasiun untuk menyimpannya.",
-    "addFavorite": "Tambahkan ke favorit",
-    "removeFavorite": "Hapus dari favorit",
-    "localStations": "Stasiun lokal",
-    "browseByCountry": "Telusuri berdasarkan negara",
-    "localCatalogue": "Katalog lokal",
-    "localCatalogueHint": "Menjelajahi dan mencari katalog yang diunduh.",
-    "addStation": {
-      "button": "Tambah stasiun",
-      "title": "Tambah stasiun",
-      "renameTitle": "Ganti nama stasiun",
-      "rename": "Ganti nama {{name}}",
-      "help": "Tempel alamat stream, atau alamat daftar putar .m3u / .pls, atau buka berkas semacam itu. Stasiun masuk ke favorit kamu.",
-      "urlLabel": "Alamat stream",
-      "openFile": "Buka berkas .m3u / .pls",
-      "nameLabel": "Nama",
-      "namePlaceholder": "Nama stasiun, jika dikosongkan",
-      "checking": "Memeriksa…",
-      "add": "Tambah",
-      "save": "Simpan",
-      "errors": {
-        "notHttp": "Hanya alamat http:// dan https:// yang diterima.",
-        "offline": "Mode luring aktif.",
-        "unreachable": "Stasiun tidak merespons di alamat ini.",
-        "notAudio": "Alamat ini tidak mengarah ke stream audio.",
-        "hls": "Aliran HLS ini memakai format yang tidak dapat diputar WaveFlow (enkripsi, MP4 terfragmentasi, atau rentang byte).",
-        "noStream": "Daftar putar tidak berisi stream http:// atau https://.",
-        "notSaved": "Favorit kamu belum dimuat; coba lagi sebentar lagi."
-      }
-    }
   },
   "artistMetadataEditor": {
     "title": "Sunting metadata",
@@ -3772,8 +3699,6 @@
       "enrichment": "Pengayaan pustaka",
       "release_radar": "Release Radar",
       "tag_workshop": "Bengkel tag",
-      "podcast_refresh": "Penyegaran podcast",
-      "podcast_download": "Unduhan podcast",
       "clip_alignment": "Menyelaraskan lirik dengan video musik",
       "reconcile_bulk": "Menyalin melalui tautan server",
       "server_push": "Mengirim perubahan ke server",
@@ -4326,8 +4251,7 @@
     "needs": {
       "library": "Fitur ini perlu musik di pustaka kamu terlebih dahulu.",
       "track": "Putar lagu dari pustaka kamu untuk membuka editor dengan liriknya.",
-      "startsPlayback": "Tidak ada yang diputar: mencobanya akan memutar pustaka kamu secara acak.",
-      "podcastsWarning": "Tombolnya membuka peringatan dulu: tidak ada yang aktif tanpa persetujuanmu."
+      "startsPlayback": "Tidak ada yang diputar: mencobanya akan memutar pustaka kamu secara acak."
     },
     "pages": {
       "fluidInterface": {
@@ -4369,289 +4293,6 @@
         "title": "Impor daftar putar kamu",
         "body": "Berkas M3U, CSV, atau JSON, atau tautan daftar putar Deezer publik. Lagu yang belum kamu miliki tetap memegang tempatnya dan mengisinya sendiri saat tiba di pustaka kamu.",
         "keywords": "M3U|CSV|JSON|Deezer|ISRC|Lagu yang kurang"
-      },
-      "podcasts": {
-        "title": "Podcast telah hadir",
-        "body": "Berlangganan umpan, lanjutkan dari terakhir kamu berhenti, unduh untuk nanti. Podcast tetap mati sampai kamu setuju: sebuah podcast datang langsung dari penyedianya, yang melihat apa yang kamu putar.",
-        "keywords": "RSS|OPML|Untuk didengar|Luring"
-      }
-    }
-  },
-  "podcasts": {
-    "kicker": "Dengarkan",
-    "channels": "Kanal",
-    "channelsCount_other": "{{count}} kanal",
-    "unplayedCount_other": "{{count}} belum didengar",
-    "episodesCount_other": "{{count}} episode",
-    "usage": "{{used}} diunduh dari {{quota}}",
-    "refreshAll": "Periksa semua",
-    "refreshing": "Memeriksa…",
-    "openSettings": "Pengaturan podcast",
-    "loading": "Memuat…",
-    "retry": "Coba lagi",
-    "showMore": "Tampilkan lebih banyak",
-    "showLess": "Tampilkan lebih sedikit",
-    "untitledChannel": "Kanal tanpa judul",
-    "untitledEpisode": "Episode tanpa judul",
-    "offlineBanner": "Mode luring: tidak ada umpan yang dihubungi. Hanya episode yang sudah diunduh yang bisa diputar.",
-    "off": {
-      "body": "Podcast dimatikan: tidak ada yang dihubungi. Langgananmu, posisi putarmu, dan episode yang sudah diunduh tetap ada.",
-      "action": "Aktifkan podcast…"
-    },
-    "empty": {
-      "title": "Belum ada langganan",
-      "body": "Ketik alamat umpan di atas, atau impor daftar OPML.",
-      "bodyOff": "Aktifkan podcast untuk mengikuti umpan pertamamu."
-    },
-    "dialog": {
-      "cancel": "Batal",
-      "close": "Tutup"
-    },
-    "warning": {
-      "title": "Sebelum mengaktifkan podcast",
-      "lead": "Tidak ada yang berubah sampai kamu mengonfirmasi. Inilah yang berubah setelahnya.",
-      "confirm": "Saya mengerti, aktifkan",
-      "failed": "Pengaktifan tidak bisa disimpan. Podcast tetap mati.",
-      "points": {
-        "hosts": {
-          "title": "Apa yang dilihat penyedia",
-          "body": "Umpan dan episode datang langsung dari penyedia tiap podcast. Penyedia itu, dan layanan pengukuran yang sering dilewati episode, melihat alamat IP-mu dan apa yang kamu putar."
-        },
-        "checks": {
-          "title": "Kapan WaveFlow memeriksa",
-          "body": "Umpan diperiksa setiap enam jam selama aplikasi berjalan, dan hanya saat itu."
-        },
-        "downloads": {
-          "title": "Ruang di disk",
-          "body": "Episode yang diunduh memakai ruang di disk, hingga batas kuota."
-        },
-        "stop": {
-          "title": "Cara menghentikan semuanya",
-          "body": "Mode luring menghentikan semuanya. Menonaktifkan podcast juga menghentikan semua aktivitas podcast."
-        },
-        "server": {
-          "title": "Jika server tertaut",
-          "body": "Jika profil ini tertaut ke server WaveFlow yang podcast-nya aktif, kanalnya ikut tampil. Semuanya lewat server kamu: penyedia melihat server kamu, bukan kamu."
-        },
-        "directory": {
-          "title": "Saat Anda menjelajahi direktori",
-          "body": "Pencarian dan peringkat di tab Jelajahi berasal dari direktori podcast iTunes. Direktori melihat alamat IP Anda, apa yang Anda cari, dan negara yang dipilih, dan hanya saat Anda membukanya."
-        }
-      }
-    },
-    "subscribe": {
-      "label": "Berlangganan umpan",
-      "action": "Berlangganan",
-      "hint": "Alamat umpan RSS, dengan http atau https. Umpan dibaca dulu sebelum ditambahkan, jadi salah ketik tidak meninggalkan jejak."
-    },
-    "opml": {
-      "import": "Impor OPML",
-      "export": "Ekspor OPML",
-      "importDialogTitle": "Impor daftar umpan",
-      "exportDialogTitle": "Ekspor daftar umpan (berisi alamat-alamatnya)",
-      "exportTitle": "Ekspor langgananmu",
-      "exportBody": "Berkas ini berisi alamat setiap umpan yang kamu ikuti. Alamat umpan privat kadang membawa akses pribadimu, jadi bagikan hanya kepada orang yang kamu percaya.",
-      "exportConfirm": "Pilih berkas…",
-      "exportMissing": "Kanal yang dipulihkan tanpa alamat, jadi tidak ada di berkas: {{missing}}.",
-      "exported": "Daftar disimpan. Umpan yang ditulis: {{written}} · Tanpa alamat: {{missing}}.",
-      "publicOnly": "Daftar OPML hanya menerima alamat publik. Umpan di jaringan lokalmu diketik sendiri di atas.",
-      "report": {
-        "title": "Impor daftar",
-        "summary": "Ditambahkan: {{added}} · Sudah diikuti: {{already}} · Gagal: {{failed}} · Dalam daftar: {{total}}",
-        "more": "Dan {{n}} lagi.",
-        "theFile": "Berkas",
-        "outcome": {
-          "cancelled": "Impor dihentikan sebelum selesai.",
-          "offline": "Mode luring menghentikan impor.",
-          "disabled": "Podcast dimatikan selama impor.",
-          "profile_changed": "Profil berubah selama impor, sehingga impor berhenti.",
-          "already_running": "Pemeriksaan sedang berjalan. Coba lagi setelah selesai."
-        }
-      }
-    },
-    "refresh": {
-      "done": "Pemeriksaan selesai. Diperbarui: {{refreshed}} · Tidak berubah: {{unchanged}} · Gagal: {{failed}}",
-      "cancelled": "Pemeriksaan dihentikan.",
-      "offline": "Mode luring menghentikan pemeriksaan.",
-      "disabled": "Podcast dimatikan.",
-      "profile_changed": "Profil berubah selama pemeriksaan, sehingga pemeriksaan berhenti.",
-      "already_running": "Pemeriksaan sedang berjalan."
-    },
-    "toListen": {
-      "title": "Untuk didengar",
-      "failed": "Daftar ini tidak bisa dibaca.",
-      "inProgress": "Lanjutkan dari posisi terakhir",
-      "newest": "Episode terbaru",
-      "resume": "Lanjutkan",
-      "listen": "Dengarkan",
-      "showAll": "Tampilkan semua ({{n}} lagi)",
-      "playing": "Sedang diputar",
-      "pause": "Jeda"
-    },
-    "channel": {
-      "kicker": "Podcast",
-      "back": "Semua kanal",
-      "checked": "diperiksa pada {{when}}",
-      "refresh": "Periksa",
-      "markAllPlayed": "Tandai semua sudah didengar",
-      "markAllUnplayed": "Tandai semua belum didengar",
-      "openSite": "Situs kanal",
-      "unsubscribe": "Berhenti berlangganan",
-      "speed": "Kecepatan",
-      "speedNormal": "Normal",
-      "noEpisodes": "Kanal ini tidak punya episode.",
-      "lastFailure": "Pemeriksaan terakhir: {{reason}}",
-      "restoredChip": "Berlangganan lagi",
-      "failedChip": "Gagal"
-    },
-    "episode": {
-      "play": "Putar {{title}}",
-      "playAgain": "Putar {{title}} lagi",
-      "resume": "Lanjutkan {{title}}",
-      "markPlayed": "Tandai {{title}} sudah didengar",
-      "markUnplayed": "Tandai {{title}} belum didengar",
-      "download": "Unduh {{title}}",
-      "cancelDownload": "Batalkan unduhan {{title}}",
-      "deleteDownload": "Hapus berkas {{title}} ({{size}})",
-      "downloaded": "Diunduh",
-      "needsNetwork": "Tidak tersedia saat luring atau saat podcast dimatikan: hanya episode yang sudah diunduh yang bisa diputar.",
-      "noAddress": "Alamat episode ini tidak diketahui: berlangganan lagi ke kanalnya.",
-      "seasonEpisode": "S{{season}} · E{{episode}}",
-      "number": "Episode {{episode}}",
-      "remaining": "sisa {{time}}",
-      "pause": "Jeda {{title}}",
-      "queued": "Menunggu",
-      "deletedWhilePlaying": "Berkas sudah dihapus. Yang sedang diputar tetap berjalan; untuk memulainya lagi perlu jaringan atau unduhan baru.",
-      "open": "Buka “{{title}}”",
-      "playAgainShort": "Dengarkan lagi"
-    },
-    "restored": {
-      "title": "Alamat umpan ini sudah tidak diketahui",
-      "body": "Kanal ini berasal dari cadangan atau profil yang diimpor, yang tidak pernah menyimpan alamat umpan, sehingga kanal tidak lagi diperbarui. Berlangganan lagi ke alamat yang sama, atau impor ulang OPML-mu: posisi putar dan catatan yang sudah kamu dengar tetap tersimpan.",
-      "hint": "Alamat yang sama seperti sebelumnya. Daftar OPML hanya menerima alamat publik, jadi umpan di jaringan lokalmu diketik di sini.",
-      "summary": "Kanal yang perlu dilanggani lagi: {{n}}. Cadangan tidak menyimpan alamat umpan. Ketik ulang alamatnya atau impor ulang OPML-mu, dan posisi putarmu tetap tersimpan.",
-      "downloads": "Episode yang diunduh tidak ikut dalam cadangan: episode itu harus diunduh lagi."
-    },
-    "unsubscribe": {
-      "title": "Berhenti berlangganan {{title}}?",
-      "body": "Kanal, episodenya, posisi putarmu, dan unduhannya akan dilupakan. Kamu bisa berlangganan lagi, tetapi tidak bisa kembali ke posisi terakhirmu.",
-      "confirm": "Berhenti berlangganan"
-    },
-    "errors": {
-      "disabled": "Podcast dimatikan.",
-      "offline": "Mode luring aktif: tidak ada yang dihubungi.",
-      "profile_changed": "Profil berubah sementara itu: tidak ada lagi yang ditulis.",
-      "channel_gone": "Kanal ini tidak lagi diikuti.",
-      "open_failed": "Peramban tidak bisa dibuka.",
-      "address_refused": "Alamat ini ditolak: harus http atau https, menyebut nama host, dan tidak boleh berisi kredensial. Umpan publik tidak boleh mengarah ke jaringan lokal.",
-      "too_many_redirects": "Umpan mengalihkan ke terlalu banyak alamat berturut-turut.",
-      "too_large": "Berkas terlalu besar.",
-      "unreached": "Host tidak bisa dihubungi.",
-      "http": "Host menjawab dengan kesalahan ({{status}}).",
-      "invalid_feed": "Ini bukan umpan podcast yang bisa dibaca.",
-      "not_audio": "Berkas ini bukan audio.",
-      "quota_exceeded": "Kuota unduhan sudah tercapai.",
-      "unknown": "Terjadi kesalahan.",
-      "episode_gone": "Episode ini sudah tidak ada.",
-      "no_source": "Episode ini tidak punya berkas maupun alamat: berlangganan lagi ke kanal ini.",
-      "not_seekable": "Host ini tidak mengizinkan berpindah posisi di dalam episode.",
-      "write_failed": "Berkas tidak dapat ditulis ke disk.",
-      "invalid_document": "Berkas ini bukan seperti yang diklaimnya.",
-      "not_stored": "Server tidak menyimpan episode ini: server harus mengunduhnya dulu.",
-      "server_unreachable": "Server tidak menjawab.",
-      "server_signed_out": "Kamu tidak lagi masuk ke server ini.",
-      "server_refused": "Server menolak, atau tidak lagi mengenal item ini.",
-      "server_conflict": "Server sudah mengikuti umpan ini, atau tidak bisa mengikuti lebih banyak lagi.",
-      "destination_refused": "Server tidak diizinkan menjangkau alamat ini.",
-      "rate_limited": "Direktori menerima terlalu banyak permintaan dari perangkat ini. Coba lagi dalam satu menit.",
-      "directory_invalid": "Direktori mengirim jawaban yang tidak bisa dibaca.",
-      "no_feed": "Direktori tidak memberikan alamat feed acara ini."
-    },
-    "episodePage": {
-      "kicker": "Episode"
-    },
-    "chapters": {
-      "title": "Bab",
-      "none": "Episode ini tidak memiliki bab.",
-      "loading": "Mencari bab…",
-      "failed": "Bab tidak dapat dibaca: {{reason}}",
-      "jump": "Buka “{{title}}”, {{time}}"
-    },
-    "transcript": {
-      "title": "Transkrip",
-      "none": "Episode ini tidak memiliki transkrip.",
-      "noEpisode": "Putar episode untuk melihat transkripnya.",
-      "loading": "Mengambil transkrip…",
-      "failed": "Transkrip tidak dapat dibaca: {{reason}}",
-      "untimed": "Transkrip ini tidak memiliki penanda waktu, jadi tidak mengikuti pemutaran.",
-      "notPlaying": "Episode ini tidak sedang diputar. Mengeklik baris akan memulainya dari saat itu.",
-      "jump": "Buka {{time}}: {{text}}"
-    },
-    "server": {
-      "title": "Di server kamu",
-      "chip": "Server",
-      "refresh": "Periksa di server",
-      "refreshAsked": "Server sedang memeriksa umpannya. Yang baru akan segera tampil.",
-      "subscribeOpen": "Berlangganan di server",
-      "subscribeLabel": "Berlangganan umpan di server",
-      "subscribeHint": "Server membaca umpan sebelum menambahkannya. Langganan berlaku untuk semua akun di server ini.",
-      "unsubscribe": "Hapus dari server",
-      "unsubscribeTitle": "Hapus {{title}} dari server?",
-      "unsubscribeBody": "Kanal, episode, dan berkasnya hilang dari server, untuk semua akun di dalamnya.",
-      "removeConfirm": "Hapus",
-      "deleteEpisode": "Hapus {{title}} dari server",
-      "deleteEpisodeTitle": "Hapus episode ini dari server?",
-      "deleteEpisodeBody": "“{{title}}” dan berkasnya hilang dari server, untuk semua akun di dalamnya. Episode ini tidak akan kembali pada pemeriksaan berikutnya.",
-      "requestDownload": "Minta server mengunduh {{title}}",
-      "notStored": "Tidak ada di server",
-      "notStoredHint": "Server hanya memutar episode yang sudah diunduhnya. Administrator bisa meminta server mengunduh episode ini.",
-      "needsServer": "Mode luring atau podcast nonaktif: server tidak dihubungi.",
-      "downloading": "Mengunduh di server…",
-      "downloadFailed": "Gagal di server",
-      "forgetPosition": "Putar {{title}} dari awal"
-    },
-    "directory": {
-      "tabsLabel": "Bagian podcast",
-      "mine": "Podcast saya",
-      "discover": "Jelajahi",
-      "searchLabel": "Cari di direktori",
-      "searchPlaceholder": "Acara, topik…",
-      "searchAction": "Cari",
-      "country": "Negara",
-      "privacy": "Pencarian dan peringkat berasal dari direktori podcast iTunes, yang melihat alamat IP Anda, apa yang Anda cari, dan negara yang dipilih.",
-      "genresLabel": "Kategori",
-      "top": "Teratas · {{country}}",
-      "genreTop": "{{genre}} · {{country}}",
-      "resultsFor": "Hasil untuk “{{term}}”",
-      "backToTop": "Kembali ke peringkat",
-      "offline": "Direktori memerlukan koneksi, dan mode luring aktif.",
-      "loading": "Membaca direktori…",
-      "noResults": "Tidak ada acara yang ditemukan.",
-      "emptyChart": "Direktori tidak punya peringkat untuk negara ini.",
-      "explicit": "Eksplisit",
-      "open": "Buka",
-      "openNamed": "Buka {{title}}",
-      "subscribeNamed": "Berlangganan {{title}}",
-      "genres": {
-        "1301": "Seni",
-        "1303": "Komedi",
-        "1304": "Pendidikan",
-        "1305": "Anak & keluarga",
-        "1309": "TV & film",
-        "1310": "Musik",
-        "1314": "Agama & spiritualitas",
-        "1318": "Teknologi",
-        "1321": "Bisnis",
-        "1324": "Masyarakat & budaya",
-        "1511": "Pemerintahan",
-        "1512": "Kesehatan & kebugaran",
-        "1483": "Fiksi",
-        "1487": "Sejarah",
-        "1488": "Kriminal nyata",
-        "1489": "Berita",
-        "1502": "Waktu luang",
-        "1533": "Sains",
-        "1545": "Olahraga"
       }
     }
   },

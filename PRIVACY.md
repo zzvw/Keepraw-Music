@@ -16,10 +16,9 @@ Some features do reach the network. Each of them is listed below with what it se
 | Lyrics search                                   | Yes                           | Track title, artist, album and length                     |
 | Discord Rich Presence                           | Yes, when Discord is running  | What you are playing, to the Discord app on your computer |
 | Plugin store                                    | When you open it              | A request for the list of plugins                         |
-| Plugins you install, Web Radio                  | When you use them             | What each plugin needs (see below)                        |
+| Plugins you install                  | When you use them             | What each plugin needs (see below)                        |
 | Last.fm, ListenBrainz                           | No, needs your account        | What you play                                             |
 | Library enrichment, Release Radar (MusicBrainz) | No                            | Album titles and artist names                             |
-| Podcasts                                        | No                            | Requests to the feeds you subscribe to                    |
 | WaveFlow Server, WebDAV and SMB shares          | No, needs an address you give | Whatever you sync, stream or read                         |
 | DLNA and MPD servers                            | No                            | Your library, to devices on your local network            |
 
@@ -27,7 +26,7 @@ Every service you reach also sees your **IP address** and the time of the reques
 
 ## Offline mode
 
-**Settings → Connections → Connectivity → Offline mode** stops WaveFlow from contacting the online services in this list: the update check, covers and pictures, biographies, lyrics, Last.fm and ListenBrainz, MusicBrainz, the plugin store and the plugins' own requests, radio, podcasts, WaveFlow Server and network shares. What was already fetched stays in its cache and is still shown.
+**Settings → Connections → Connectivity → Offline mode** stops WaveFlow from contacting the online services in this list: the update check, covers and pictures, biographies, lyrics, Last.fm and ListenBrainz, MusicBrainz, the plugin store and the plugins' own requests, WaveFlow Server and network shares. What was already fetched stays in its cache and is still shown.
 
 Offline mode does **not** stop:
 
@@ -65,7 +64,6 @@ Opening the **Extensions** page reads the list of available plugins from `wavefl
 
 A plugin runs in a sandbox and can only reach the web addresses it declares; WaveFlow shows them, with the plugin's other permissions, before you install it. What a plugin sends depends on what it does: a lyrics plugin sends the track's title, artist, album and length to its source, an artwork or Canvas plugin the album or track it looks up. A plugin that asks for it may read the list of artists in your library, never your files, paths or listening history. Some plugins need an account cookie or token, which you enter in their options and which is sent only to their own service. Disable or uninstall a plugin from the Extensions page; offline mode blocks every plugin request.
 
-**Web Radio** is a plugin that ships with WaveFlow. Browsing stations sends your searches, the country and the tags you pick to Radio Browser (`radio-browser.info`); playing a station connects to that station's own server.
 
 ### Last.fm and ListenBrainz
 
@@ -74,10 +72,6 @@ Off until you connect your account in **Settings → Connections**. Once connect
 ### Library enrichment and Release Radar — MusicBrainz
 
 **Library enrichment** is off by default. Turned on in **Settings → Library → Enrichment**, it looks up your albums, tracks and artists on MusicBrainz (`musicbrainz.org`) and their covers on the Cover Art Archive (`coverartarchive.org`, served by the Internet Archive), sending titles and artist names. What it finds is written into WaveFlow's database only, never into your files. **Release Radar** and the **tag workshop** send the same kind of request when you start them yourself.
-
-### Podcasts
-
-Off by default, and turned on only after a notice that explains this: an episode comes straight from the server that hosts it, which sees that you are fetching it, as any podcast app's host does. Once on, WaveFlow fetches the feeds you subscribe to every six hours while it runs, and the episodes, chapters and transcripts you play or download.
 
 ### WaveFlow Server and network shares
 
@@ -90,7 +84,7 @@ Both off by default, in **Settings → Connections → Network sharing**. Turned
 ## What stays on your computer
 
 - **Your library and your history**: one database per profile, holding your tracks, playlists, likes, ratings, play history and settings, and one shared database for app-wide settings and caches.
-- **Caches**: covers, artist pictures, lyrics, Canvas clips and downloaded episodes, in a folder you can move in **Settings → Storage and backups**.
+- **Caches**: covers, artist pictures, lyrics, Canvas clips, in a folder you can move in **Settings → Storage and backups**.
 - **Logs**: kept for seven days on your computer. **Settings → Maintenance → Diagnostics → Copy logs** copies them to your clipboard so you can paste them into a report yourself; nothing is uploaded.
 - **Credentials**: your Last.fm session, your ListenBrainz token, your WaveFlow Server tokens, the passwords of your network shares and your MPD password are stored in WaveFlow's databases on your computer. They are not encrypted there, so anyone with access to your user account can read them.
 
@@ -110,7 +104,7 @@ Each service WaveFlow can reach has its own privacy policy:
 - Genius — <https://genius.com/static/privacy_policy>
 - LRCLIB (<https://lrclib.net>), TheAudioDB (<https://www.theaudiodb.com>), Radio Browser (<https://www.radio-browser.info>), NetEase Cloud Music (<https://music.163.com>) and Megalobiz (<https://megalobiz.com>) — see their websites.
 
-Plugins from the store, podcast feeds, radio stations and servers you add are run by others; their own policies apply.
+Plugins from the store and servers you add are run by others; their own policies apply.
 
 ## Changes and questions
 

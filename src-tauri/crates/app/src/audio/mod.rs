@@ -40,7 +40,6 @@ pub mod engine;
 pub mod eq;
 pub mod events;
 pub mod http_source;
-pub mod live;
 // The next track handed to the decoder, sent again when the queue changes.
 pub mod next_track;
 pub mod output;

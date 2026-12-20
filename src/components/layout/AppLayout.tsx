@@ -59,9 +59,6 @@ import { WaveSyncNotice } from "../wavesync/WaveSyncNotice";
 import { WaveSyncPanel } from "../wavesync/WaveSyncPanel";
 import { ViewSuspenseFallback } from "../common/ViewSuspenseFallback";
 import { ViewErrorBoundary } from "../common/ViewErrorBoundary";
-import { PodcastDialogsHost } from "../podcasts/PodcastDialogsHost";
-import type { DirectoryPlace } from "../../lib/podcastDirectory";
-import { PodcastTranscriptPanel } from "../podcasts/PodcastTranscriptPanel";
 import { retryableLazy } from "../../lib/preloadable";
 import {
   OPEN_TAG_WORKSHOP_EVENT,
@@ -114,9 +111,6 @@ const WhatsNewPanel = retryableLazy(() =>
 );
 const PlayerBarTour = retryableLazy(() =>
   import("../discovery/PlayerBarTour").then((module) => module.PlayerBarTour),
-);
-const PodcastsView = retryableLazy(() =>
-  import("../views/PodcastsView").then((module) => module.PodcastsView),
 );
 const AboutView = retryableLazy(() =>
   import("../views/AboutView").then((module) => module.AboutView),
@@ -174,16 +168,6 @@ type HistoryEntry =
       // The group to scroll to, and what tells two requests for it apart.
       settingsGroup?: SettingsGroupId;
       opened?: number;
-    }
-  // What is open, so Back and Forward restore it; none of them is the overview.
-  | {
-      id: "podcasts";
-      channelId?: number | null;
-      episodeId?: number | null;
-      /** A channel of the bound server: its id is the server's, and no row here. */
-      serverChannelId?: string | null;
-      /** The directory, at a genre or a search; neither is the country's chart. */
-      discover?: DirectoryPlace | null;
     }
   | { id: "release-radar" }
   // The files it opened travel on the entry, so Back returns to the same
@@ -270,8 +254,6 @@ function entryAfterProfileSwitch(entry: HistoryEntry): HistoryEntry {
     case "playlist":
     case "remote-playlist":
       return { id: "library", tab: "playlists" };
-    case "podcasts":
-      return { id: "podcasts" };
     // Its files are the previous profile's, which it refuses to act on.
     case "tag-workshop":
       return { id: "home" };
@@ -744,16 +726,6 @@ export function AppLayout() {
     [replaceEntry],
   );
 
-  // Off a channel that is gone: replaced, so Back does not lead to it again.
-  const leavePodcastChannel = useCallback(
-    () => replaceEntry({ id: "podcasts" }),
-    [replaceEntry],
-  );
-  const leavePodcastEpisode = useCallback(
-    (channelId: number) => replaceEntry({ id: "podcasts", channelId }),
-    [replaceEntry],
-  );
-
   const openSettingsAt = useCallback(
     (settingsCategory: SettingsCategory) => {
       pushEntry({ id: "settings", settingsCategory });
@@ -884,7 +856,6 @@ export function AppLayout() {
     [pushEntry],
   );
 
-
   function renderView() {
     switch (activeView) {
       case "home":
@@ -939,47 +910,6 @@ export function AppLayout() {
             revealToken={
               currentEntry.id === "settings" ? currentEntry.opened : undefined
             }
-          />
-        );
-      case "podcasts":
-        return (
-          <PodcastsView
-            channelId={
-              currentEntry.id === "podcasts"
-                ? (currentEntry.channelId ?? null)
-                : null
-            }
-            episodeId={
-              currentEntry.id === "podcasts"
-                ? (currentEntry.episodeId ?? null)
-                : null
-            }
-            serverChannelId={
-              currentEntry.id === "podcasts"
-                ? (currentEntry.serverChannelId ?? null)
-                : null
-            }
-            discover={
-              currentEntry.id === "podcasts"
-                ? (currentEntry.discover ?? null)
-                : null
-            }
-            onOpenChannel={(channelId) =>
-              pushEntry({ id: "podcasts", channelId })
-            }
-            onOpenEpisode={(channelId, episodeId) =>
-              pushEntry({ id: "podcasts", channelId, episodeId })
-            }
-            onOpenServerChannel={(serverChannelId) =>
-              pushEntry({ id: "podcasts", serverChannelId })
-            }
-            onOpenDiscover={(discover) =>
-              pushEntry(
-                discover ? { id: "podcasts", discover } : { id: "podcasts" },
-              )
-            }
-            onChannelGone={leavePodcastChannel}
-            onEpisodeGone={leavePodcastEpisode}
           />
         );
       case "release-radar":
@@ -1290,9 +1220,6 @@ export function AppLayout() {
                 />
               )}
               {!fluidPanel && activeRightPanel === "lyrics" && <LyricsPanel />}
-              {!fluidPanel && activeRightPanel === "transcript" && (
-                <PodcastTranscriptPanel />
-              )}
               {!fluidPanel && activeRightPanel === "wavesync" && (
                 <WaveSyncPanel />
               )}
@@ -1343,7 +1270,6 @@ export function AppLayout() {
             />
           </Suspense>
         )}
-        <PodcastDialogsHost />
         {whatsNew.shown && (
           <Suspense fallback={null}>
             <WhatsNewPanel

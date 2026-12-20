@@ -6,10 +6,8 @@ import { usePlayer, type RightPanel } from "../../../hooks/usePlayer";
 import { NowPlayingPanel } from "../NowPlayingPanel";
 import { LyricsPanel } from "../LyricsPanel";
 import { QueuePanel } from "../QueuePanel";
-import { PodcastTranscriptPanel } from "../../podcasts/PodcastTranscriptPanel";
 import { WaveSyncPanel } from "../../wavesync/WaveSyncPanel";
 import { useWaveSync, wavesyncActive } from "../../../hooks/useWaveSync";
-import { isLocalPodcastTrack } from "../../../lib/playerSources";
 import { forwardArrowKey } from "../../../lib/direction";
 
 interface FluidSidePanelProps {
@@ -35,21 +33,17 @@ export function FluidSidePanel({
   onNavigateToRemoteArtist,
 }: FluidSidePanelProps) {
   const { t } = useTranslation();
-  const { activeRightPanel, openRightPanel, closeRightPanel, currentTrack } =
-    usePlayer();
+  const { activeRightPanel, openRightPanel, closeRightPanel } = usePlayer();
   // Three tabs, which is what the width holds. The panel that is up keeps its tab
   // whatever plays: it was opened for a reason, and a tabpanel needs the tab it is
   // labelled by. Otherwise an episode has a transcript and no lyrics, unless it is a
   // bound server's, which has no transcript to offer.
-  const showsTranscript =
-    activeRightPanel === "transcript" ||
-    (isLocalPodcastTrack(currentTrack) && activeRightPanel !== "lyrics");
   // WaveSync's tab, while a session runs (or its panel is the one up: the
   // end of a session is said there).
   const { view: wavesync } = useWaveSync();
   const TABS: RightPanel[] = [
     "nowPlaying",
-    showsTranscript ? "transcript" : "lyrics",
+    "lyrics",
     "queue",
     ...(wavesyncActive(wavesync) || activeRightPanel === "wavesync"
       ? (["wavesync"] as RightPanel[])
@@ -63,7 +57,6 @@ export function FluidSidePanel({
   const labels: Record<RightPanel, string> = {
     nowPlaying: t("nowPlaying.fluid.details"),
     lyrics: t("lyrics.title"),
-    transcript: t("podcasts.transcript.title"),
     queue: t("queue.title"),
     wavesync: "WaveSync",
   };
@@ -151,9 +144,6 @@ export function FluidSidePanel({
             />
           )}
           {activeRightPanel === "lyrics" && <LyricsPanel embedded />}
-          {activeRightPanel === "transcript" && (
-            <PodcastTranscriptPanel embedded />
-          )}
           {activeRightPanel === "queue" && <QueuePanel embedded />}
           {activeRightPanel === "wavesync" && <WaveSyncPanel embedded />}
         </div>

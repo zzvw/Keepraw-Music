@@ -16,7 +16,7 @@ use crate::{
         state::{SharedPlayback, MAX_PITCH_SEMITONES},
         AudioEngine,
     },
-    error::{AppError, AppResult},
+    error::AppResult,
     state::{ActiveProfile, AppState},
 };
 
@@ -547,25 +547,6 @@ pub async fn player_set_speed(
 ) -> AppResult<()> {
     crate::wavesync::refuse_time_change(&app)?;
     let clamped = value.clamp(0.5, 2.0);
-    if let Some(entry) = state.podcast_playback.current() {
-        if expected_profile_id.is_some_and(|expected| expected != entry.profile_id) {
-            return Err(AppError::Other("podcast: profile_changed".into()));
-        }
-        return match &entry.home {
-            crate::podcast::playback::EpisodeHome::Local { channel_id, .. } => {
-                crate::podcast::playback::set_channel_speed(
-                    &app,
-                    *channel_id,
-                    Some(f64::from(clamped)),
-                )
-                .await
-            }
-            #[cfg(feature = "sync_v2")]
-            crate::podcast::playback::EpisodeHome::Server(place) => {
-                crate::podcast::server::set_channel_speed(&app, place, clamped)
-            }
-        };
-    }
     save_then_apply(
         &state.profile,
         expected_profile_id,

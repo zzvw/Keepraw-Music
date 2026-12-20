@@ -1126,19 +1126,6 @@
         "unknown": "A saída de áudio mudou"
       },
       "dismiss": "Fechar"
-    },
-    "live": {
-      "live": "Ao vivo",
-      "behind": "{{time}} de atraso em relação à transmissão ao vivo",
-      "goLive": "Voltar à transmissão ao vivo",
-      "behindState": "Reprodução com atraso"
-    },
-    "podcast": {
-      "back15": "Voltar 15 s",
-      "forward30": "Avançar 30 s",
-      "previousChapter": "Capítulo anterior",
-      "nextChapter": "Próximo capítulo",
-      "chapterOf": "Capítulo {{current}} de {{total}}"
     }
   },
   "queue": {
@@ -3044,7 +3031,6 @@
         "diskUsage": "Espaço em disco",
         "globalShortcuts": "Atalhos globais",
         "enrichment": "Enriquecimento",
-        "podcasts": "Podcasts",
         "understanding": "Entender o áudio"
       },
       "navHints": {
@@ -3096,7 +3082,6 @@
         "diskUsage": "O que o WaveFlow guarda neste computador",
         "globalShortcuts": "De qualquer aplicativo",
         "enrichment": "Gêneros, datas, créditos e capas do MusicBrainz",
-        "podcasts": "Seguir feeds, só se você quiser",
         "understanding": "As palavras do som, em poucas frases"
       }
     },
@@ -3264,10 +3249,6 @@
         "logs": {
           "label": "Registros",
           "description": "Registros de diagnóstico dos últimos dias."
-        },
-        "podcastDownloads": {
-          "label": "Episódios de podcast baixados",
-          "description": "Os que você escolheu manter neste computador. Removidos a partir do episódio."
         }
       },
       "confirmEmptyLabel": "Confirmar esvaziamento: {{item}}",
@@ -3403,17 +3384,6 @@
       "cacheUsed_other": "Cache local: {{size}}, {{count}} faixas",
       "cacheUsed_many": "Cache local: {{size}}, {{count}} faixas"
     },
-    "podcasts": {
-      "title": "Podcasts",
-      "subtitleOn": "Ativos: os feeds são verificados a cada seis horas enquanto o aplicativo está aberto.",
-      "subtitleOff": "Desativados: nada é contatado. Para ativá-los, você passa por um aviso.",
-      "stays": "O que fica: suas assinaturas, seus pontos de parada e os episódios baixados.",
-      "staysCount": "Canais mantidos: {{n}}.",
-      "open": "Abrir os podcasts",
-      "seeStays": "Ver o que fica",
-      "downloadQuota": "Espaço máximo para episódios baixados",
-      "downloadQuotaHint": "Um download para ao atingir esta cota. Os arquivos que já estão aqui ficam. Em uso: {{used}}."
-    },
     "understandingAudio": {
       "sampleRate": {
         "term": "Taxa de amostragem",
@@ -3483,49 +3453,6 @@
     "copied": "Copiado",
     "close": "Fechar",
     "errorClipboard": "Não foi possível acessar a área de transferência. Selecione a URL para copiá-la manualmente."
-  },
-  "webRadio": {
-    "title": "Rádio Web",
-    "subtitle": "Mais de 30.000 estações de rádio online via radio-browser.info.",
-    "loading": "Carregando categorias…",
-    "resolving": "Procurando estações…",
-    "emptyResults": "Nenhuma estação encontrada.",
-    "searchPlaceholder": "Buscar uma estação…",
-    "backToCategories": "Voltar para categorias",
-    "live": "AO VIVO",
-    "nowPlaying": "Tocando agora",
-    "unavailableTitle": "A Rádio Web está desativada",
-    "favorites": "Favoritos",
-    "favoritesEmpty": "Ainda não há estações favoritas. Clique na estrela de uma estação para salvá-la.",
-    "addFavorite": "Adicionar aos favoritos",
-    "removeFavorite": "Remover dos favoritos",
-    "localStations": "Estações locais",
-    "browseByCountry": "Explorar por país",
-    "localCatalogue": "Catálogo local",
-    "localCatalogueHint": "Navegando e buscando no catálogo baixado.",
-    "addStation": {
-      "button": "Adicionar uma estação",
-      "title": "Adicionar uma estação",
-      "renameTitle": "Renomear a estação",
-      "rename": "Renomear {{name}}",
-      "help": "Cole o endereço do stream, ou de uma playlist .m3u / .pls, ou abra um arquivo desses. A estação entra nos seus favoritos.",
-      "urlLabel": "Endereço do stream",
-      "openFile": "Abrir um arquivo .m3u / .pls",
-      "nameLabel": "Nome",
-      "namePlaceholder": "O da estação, se ficar vazio",
-      "checking": "Verificando…",
-      "add": "Adicionar",
-      "save": "Salvar",
-      "errors": {
-        "notHttp": "Só são aceitos endereços http:// e https://.",
-        "offline": "O modo offline está ativado.",
-        "unreachable": "A estação não responde neste endereço.",
-        "notAudio": "Este endereço não leva a um stream de áudio.",
-        "hls": "Este stream HLS usa um formato que o WaveFlow não consegue reproduzir (criptografia, MP4 fragmentado ou intervalos de bytes).",
-        "noStream": "A playlist não contém nenhum stream http:// ou https://.",
-        "notSaved": "Seus favoritos ainda não carregaram; tente de novo em instantes."
-      }
-    }
   },
   "artistMetadataEditor": {
     "title": "Editar metadados",
@@ -3893,8 +3820,6 @@
       "enrichment": "Enriquecimento da biblioteca",
       "release_radar": "Release Radar",
       "tag_workshop": "Oficina de tags",
-      "podcast_refresh": "Atualização de podcasts",
-      "podcast_download": "Download de podcast",
       "clip_alignment": "Sincronizando a letra com um videoclipe",
       "reconcile_bulk": "Cópia nos vínculos com o servidor",
       "server_push": "Envio das alterações ao servidor",
@@ -4485,8 +4410,7 @@
     "needs": {
       "library": "Primeiro é preciso ter música na sua biblioteca.",
       "track": "Toque uma faixa da sua biblioteca para abrir o editor com a letra dela.",
-      "startsPlayback": "Nada está tocando: experimentar inicia a sua biblioteca em ordem aleatória.",
-      "podcastsWarning": "O botão abre primeiro um aviso: nada é ativado sem a sua permissão."
+      "startsPlayback": "Nada está tocando: experimentar inicia a sua biblioteca em ordem aleatória."
     },
     "pages": {
       "fluidInterface": {
@@ -4528,298 +4452,6 @@
         "title": "Importe suas playlists",
         "body": "Um arquivo M3U, CSV ou JSON, ou o link de uma playlist pública do Deezer. As faixas que você não tem mantêm o lugar e o ocupam sozinhas quando chegam à sua biblioteca.",
         "keywords": "M3U|CSV|JSON|Deezer|ISRC|Faixas faltando"
-      },
-      "podcasts": {
-        "title": "Os podcasts chegaram",
-        "body": "Assine um feed, continue de onde parou, baixe para ouvir depois. Eles ficam desativados até você aceitar: um podcast vem direto do servidor dele, que vê o que você ouve.",
-        "keywords": "RSS|OPML|Para ouvir|Offline"
-      }
-    }
-  },
-  "podcasts": {
-    "kicker": "Ouvir",
-    "channels": "Canais",
-    "channelsCount_zero": "{{count}} canais",
-    "channelsCount_one": "{{count}} canal",
-    "channelsCount_many": "{{count}} canais",
-    "channelsCount_other": "{{count}} canais",
-    "unplayedCount_zero": "{{count}} não ouvidos",
-    "unplayedCount_one": "{{count}} não ouvido",
-    "unplayedCount_many": "{{count}} não ouvidos",
-    "unplayedCount_other": "{{count}} não ouvidos",
-    "episodesCount_zero": "{{count}} episódios",
-    "episodesCount_one": "{{count}} episódio",
-    "episodesCount_many": "{{count}} episódios",
-    "episodesCount_other": "{{count}} episódios",
-    "usage": "{{used}} baixados de {{quota}}",
-    "refreshAll": "Verificar tudo",
-    "refreshing": "Verificando…",
-    "openSettings": "Configurações dos podcasts",
-    "loading": "Carregando…",
-    "retry": "Tentar de novo",
-    "showMore": "Mostrar mais",
-    "showLess": "Mostrar menos",
-    "untitledChannel": "Canal sem título",
-    "untitledEpisode": "Episódio sem título",
-    "offlineBanner": "Modo offline: nenhum feed é contatado. Só dá para ouvir os episódios baixados.",
-    "off": {
-      "body": "Os podcasts estão desativados: nada é contatado. Suas assinaturas, os pontos onde você parou e os episódios baixados continuam aqui.",
-      "action": "Ativar os podcasts…"
-    },
-    "empty": {
-      "title": "Nenhuma assinatura",
-      "body": "Digite acima o endereço de um feed ou importe uma lista OPML.",
-      "bodyOff": "Ative os podcasts para seguir seu primeiro feed."
-    },
-    "dialog": {
-      "cancel": "Cancelar",
-      "close": "Fechar"
-    },
-    "warning": {
-      "title": "Antes de ativar os podcasts",
-      "lead": "Nada muda até você confirmar. Isto é o que muda depois.",
-      "confirm": "Entendi, ativar",
-      "failed": "Não foi possível salvar a escolha. Os podcasts continuam desativados.",
-      "points": {
-        "hosts": {
-          "title": "O que os servidores veem",
-          "body": "Os feeds e os episódios vêm direto do servidor de cada podcast. Esse servidor, e os serviços de medição por onde os episódios costumam passar, veem o seu endereço IP e o que você ouve."
-        },
-        "checks": {
-          "title": "Quando o WaveFlow verifica",
-          "body": "Os feeds são verificados a cada seis horas enquanto o aplicativo está aberto, e só nesse momento."
-        },
-        "downloads": {
-          "title": "Espaço no disco",
-          "body": "Os episódios baixados ocupam espaço no disco, até o limite que você definiu (a cota)."
-        },
-        "stop": {
-          "title": "Como parar tudo",
-          "body": "O modo offline para tudo. Desativar os podcasts para tudo de vez."
-        },
-        "server": {
-          "title": "Se houver um servidor vinculado",
-          "body": "Se este perfil estiver vinculado a um servidor WaveFlow com os podcasts ativados, os canais dele também aparecem. A conexão passa pelo seu servidor WaveFlow: é esse servidor que o provedor do podcast vê, não você."
-        },
-        "directory": {
-          "title": "Quando você explora o diretório",
-          "body": "As buscas e os rankings da aba Descobrir vêm do diretório de podcasts do iTunes. Ele vê seu endereço IP, o que você busca e o país escolhido, e só quando você o abre."
-        }
-      }
-    },
-    "subscribe": {
-      "label": "Assinar um feed",
-      "action": "Assinar",
-      "hint": "O endereço do feed RSS, com http ou https. O feed é lido antes de ser adicionado, então um erro de digitação não deixa rastro."
-    },
-    "opml": {
-      "import": "Importar OPML",
-      "export": "Exportar OPML",
-      "importDialogTitle": "Importar uma lista de feeds",
-      "exportDialogTitle": "Exportar a lista de feeds (ela contém os endereços deles)",
-      "exportTitle": "Exportar suas assinaturas",
-      "exportBody": "Este arquivo contém o endereço de cada um dos seus feeds. Às vezes o endereço de um feed privado inclui o seu acesso pessoal: compartilhe o arquivo só com pessoas de confiança.",
-      "exportConfirm": "Escolher o arquivo…",
-      "exportMissing": "Canais restaurados sem endereço, portanto fora do arquivo: {{missing}}.",
-      "exported": "Lista salva. Feeds gravados: {{written}} · Sem endereço: {{missing}}.",
-      "publicOnly": "Uma lista OPML só aceita endereços públicos. Um feed na sua rede local precisa ser digitado à mão, acima.",
-      "report": {
-        "title": "Importação da lista",
-        "summary": "Adicionados: {{added}} · Já seguidos: {{already}} · Com falha: {{failed}} · Na lista: {{total}}",
-        "more": "E mais {{n}}.",
-        "theFile": "O arquivo",
-        "outcome": {
-          "cancelled": "A importação foi interrompida antes do fim.",
-          "offline": "O modo offline interrompeu a importação.",
-          "disabled": "Os podcasts foram desativados durante a importação.",
-          "profile_changed": "O perfil mudou durante a importação, que parou.",
-          "already_running": "Já há uma verificação em andamento. Tente de novo quando ela terminar."
-        }
-      }
-    },
-    "refresh": {
-      "done": "Verificação concluída. Atualizados: {{refreshed}} · Sem mudanças: {{unchanged}} · Com falha: {{failed}}",
-      "cancelled": "A verificação foi interrompida.",
-      "offline": "O modo offline interrompeu a verificação.",
-      "disabled": "Os podcasts estão desativados.",
-      "profile_changed": "O perfil mudou durante a verificação, que parou.",
-      "already_running": "Já há uma verificação em andamento."
-    },
-    "toListen": {
-      "title": "Para ouvir",
-      "failed": "Não foi possível ler esta lista.",
-      "inProgress": "Para continuar",
-      "newest": "Último episódio",
-      "resume": "Continuar",
-      "listen": "Ouvir",
-      "showAll": "Mostrar tudo (mais {{n}})",
-      "playing": "Tocando agora",
-      "pause": "Pausar"
-    },
-    "channel": {
-      "kicker": "Podcast",
-      "back": "Todos os canais",
-      "checked": "verificado em {{when}}",
-      "refresh": "Verificar",
-      "markAllPlayed": "Marcar tudo como ouvido",
-      "markAllUnplayed": "Marcar tudo como não ouvido",
-      "openSite": "Site do canal",
-      "unsubscribe": "Cancelar assinatura",
-      "speed": "Velocidade",
-      "speedNormal": "Normal",
-      "noEpisodes": "Este canal não tem episódios.",
-      "lastFailure": "Última verificação: {{reason}}",
-      "restoredChip": "Assinar de novo",
-      "failedChip": "Falhou"
-    },
-    "episode": {
-      "play": "Ouvir {{title}}",
-      "playAgain": "Ouvir {{title}} de novo",
-      "resume": "Continuar {{title}}",
-      "markPlayed": "Marcar {{title}} como ouvido",
-      "markUnplayed": "Marcar {{title}} como não ouvido",
-      "download": "Baixar {{title}}",
-      "cancelDownload": "Cancelar o download de {{title}}",
-      "deleteDownload": "Excluir o arquivo de {{title}} ({{size}})",
-      "downloaded": "Baixado",
-      "needsNetwork": "Indisponível offline ou com os podcasts desativados: só dá para ouvir um episódio baixado.",
-      "noAddress": "O endereço deste episódio não é conhecido: assine o canal de novo.",
-      "seasonEpisode": "T{{season}} · E{{episode}}",
-      "number": "Episódio {{episode}}",
-      "remaining": "faltam {{time}}",
-      "pause": "Pausar {{title}}",
-      "queued": "Aguardando",
-      "deletedWhilePlaying": "O arquivo foi excluído. O que está tocando continua; para iniciar de novo será preciso rede ou um novo download.",
-      "open": "Abrir “{{title}}”",
-      "playAgainShort": "Ouvir de novo"
-    },
-    "restored": {
-      "title": "O endereço deste feed não é mais conhecido",
-      "body": "Este canal vem de um backup ou de um perfil importado, que nunca guardam o endereço dos feeds, então ele não se atualiza mais. Assine de novo o mesmo endereço ou importe seu OPML outra vez: seus pontos de parada e o que você já ouviu são mantidos.",
-      "hint": "O mesmo endereço de antes. Um OPML só aceita endereços públicos: um feed na sua rede local é digitado aqui.",
-      "summary": "Canais para assinar de novo: {{n}}. Um backup não guarda o endereço dos feeds: digite-o outra vez ou importe seu OPML de novo, e seus pontos de parada são mantidos.",
-      "downloads": "Os episódios baixados não acompanham um backup: será preciso baixá-los de novo."
-    },
-    "unsubscribe": {
-      "title": "Cancelar a assinatura de {{title}}?",
-      "body": "O canal, os episódios dele, seus pontos de parada e os downloads serão esquecidos. Você pode assinar de novo, mas não vai recuperar onde parou.",
-      "confirm": "Cancelar assinatura"
-    },
-    "errors": {
-      "disabled": "Os podcasts estão desativados.",
-      "offline": "O modo offline está ativo: nada foi contatado.",
-      "profile_changed": "O perfil mudou nesse meio-tempo: nada mais foi gravado.",
-      "channel_gone": "Este canal não é mais seguido.",
-      "open_failed": "Não foi possível abrir o navegador.",
-      "address_refused": "Este endereço foi recusado: ele precisa começar com http ou https, indicar um servidor e não conter usuário nem senha. Um feed público não pode levar à rede local.",
-      "too_many_redirects": "O feed encaminha você por endereços demais, um atrás do outro.",
-      "too_large": "O arquivo é grande demais.",
-      "unreached": "Não foi possível se conectar ao servidor.",
-      "http": "O servidor respondeu com um erro ({{status}}).",
-      "invalid_feed": "Isto não é um feed de podcast que dê para ler.",
-      "not_audio": "Este arquivo não é de áudio.",
-      "quota_exceeded": "O limite de espaço para downloads foi atingido.",
-      "unknown": "Algo deu errado.",
-      "episode_gone": "Este episódio não existe mais.",
-      "no_source": "Este episódio não tem arquivo nem endereço: assine o canal de novo.",
-      "not_seekable": "Este servidor não permite avançar nem voltar no episódio.",
-      "write_failed": "Não foi possível gravar o arquivo no disco.",
-      "invalid_document": "Este arquivo não é o que diz ser.",
-      "not_stored": "O servidor não guarda este episódio: ele precisa baixá-lo primeiro.",
-      "server_unreachable": "O servidor não está respondendo.",
-      "server_signed_out": "Você não está mais conectado a este servidor.",
-      "server_refused": "O servidor recusou, ou não conhece mais este item.",
-      "server_conflict": "O servidor já segue este feed, ou não pode seguir mais nenhum.",
-      "destination_refused": "O servidor não tem permissão para acessar este endereço.",
-      "rate_limited": "O diretório está recebendo pedidos demais deste dispositivo. Tente de novo em um minuto.",
-      "directory_invalid": "O diretório devolveu uma resposta ilegível.",
-      "no_feed": "O diretório não informa o endereço do feed deste programa."
-    },
-    "episodePage": {
-      "kicker": "Episódio"
-    },
-    "chapters": {
-      "title": "Capítulos",
-      "none": "Este episódio não tem capítulos.",
-      "loading": "Procurando capítulos…",
-      "failed": "Não foi possível ler os capítulos: {{reason}}",
-      "jump": "Ir para “{{title}}”, {{time}}"
-    },
-    "transcript": {
-      "title": "Transcrição",
-      "none": "Este episódio não tem transcrição.",
-      "noEpisode": "Reproduza um episódio para ver a transcrição.",
-      "loading": "Obtendo a transcrição…",
-      "failed": "Não foi possível ler a transcrição: {{reason}}",
-      "untimed": "Esta transcrição não tem marcações de tempo, então não acompanha a reprodução.",
-      "notPlaying": "Este episódio não está tocando. Clicar em uma linha inicia nesse momento.",
-      "jump": "Ir para {{time}}: {{text}}"
-    },
-    "server": {
-      "title": "No seu servidor",
-      "chip": "Servidor",
-      "refresh": "Verificar no servidor",
-      "refreshAsked": "O servidor está verificando os feeds. As novidades chegam em breve.",
-      "subscribeOpen": "Assinar no servidor",
-      "subscribeLabel": "Assinar um feed no servidor",
-      "subscribeHint": "O servidor lê o feed antes de adicioná-lo. A assinatura vale para todas as contas deste servidor.",
-      "unsubscribe": "Remover do servidor",
-      "unsubscribeTitle": "Remover {{title}} do servidor?",
-      "unsubscribeBody": "O canal, os episódios e os arquivos deles somem do servidor, para todas as contas.",
-      "removeConfirm": "Remover",
-      "deleteEpisode": "Remover {{title}} do servidor",
-      "deleteEpisodeTitle": "Remover este episódio do servidor?",
-      "deleteEpisodeBody": "“{{title}}” e o arquivo dele somem do servidor, para todas as contas. Ele não volta na próxima verificação.",
-      "requestDownload": "Pedir ao servidor para baixar {{title}}",
-      "notStored": "Não está no servidor",
-      "notStoredHint": "O servidor só toca o que baixou. Um administrador pode pedir isso a ele.",
-      "needsServer": "Offline ou podcasts desativados: o servidor não é contatado.",
-      "downloading": "Baixando no servidor…",
-      "downloadFailed": "Falha no servidor",
-      "forgetPosition": "Tocar {{title}} desde o início"
-    },
-    "directory": {
-      "tabsLabel": "Seções de podcasts",
-      "mine": "Meus podcasts",
-      "discover": "Descobrir",
-      "searchLabel": "Buscar no diretório",
-      "searchPlaceholder": "Um programa, um tema…",
-      "searchAction": "Buscar",
-      "country": "País",
-      "privacy": "As buscas e os rankings vêm do diretório de podcasts do iTunes, que vê seu endereço IP, o que você busca e o país escolhido.",
-      "genresLabel": "Categorias",
-      "top": "Mais ouvidos · {{country}}",
-      "genreTop": "{{genre}} · {{country}}",
-      "resultsFor": "Resultados para “{{term}}”",
-      "backToTop": "Voltar ao ranking",
-      "offline": "O diretório precisa de conexão e o modo offline está ativado.",
-      "loading": "Lendo o diretório…",
-      "noResults": "Nenhum programa encontrado.",
-      "emptyChart": "O diretório não tem ranking para este país.",
-      "explicit": "Explícito",
-      "open": "Abrir",
-      "openNamed": "Abrir {{title}}",
-      "subscribeNamed": "Assinar {{title}}",
-      "genres": {
-        "1301": "Artes",
-        "1303": "Comédia",
-        "1304": "Educação",
-        "1305": "Crianças e família",
-        "1309": "TV e cinema",
-        "1310": "Música",
-        "1314": "Religião e espiritualidade",
-        "1318": "Tecnologia",
-        "1321": "Negócios",
-        "1324": "Sociedade e cultura",
-        "1511": "Governo",
-        "1512": "Saúde e boa forma",
-        "1483": "Ficção",
-        "1487": "História",
-        "1488": "Crimes reais",
-        "1489": "Notícias",
-        "1502": "Lazer",
-        "1533": "Ciência",
-        "1545": "Esportes"
       }
     }
   },

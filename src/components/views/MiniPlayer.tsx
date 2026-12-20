@@ -18,7 +18,6 @@ import {
   Pin,
   ListMusic,
   Mic2,
-  Radio,
 } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -27,11 +26,7 @@ import { usePlayerPosition } from "../../hooks/usePlayerPosition";
 import { useLikedTracks } from "../../hooks/useLikedTracks";
 import { useSlideshowLayer } from "../../hooks/useSlideshowLayer";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import {
-  detachedQueueOf,
-  isRadioTrack,
-  isStreamTrack,
-} from "../../lib/playerSources";
+import { detachedQueueOf, isStreamTrack } from "../../lib/playerSources";
 import { Artwork } from "../common/Artwork";
 import { CoverSlideshow } from "../player/CoverSlideshow";
 import { CanvasStage } from "../player/CanvasStage";
@@ -88,7 +83,6 @@ export function MiniPlayer() {
     toggleShuffle,
     seek,
     setSeeking,
-    currentRadioStation,
     volume,
     setVolume,
     toggleMute,
@@ -96,9 +90,6 @@ export function MiniPlayer() {
   const positionMs = usePlayerPosition();
   // Live radio has no seekable timeline — the seek bar + timestamps are
   // hidden (matching the PlayerBar / immersive ProgressBar).
-  const isRadio = isRadioTrack(currentTrack);
-
-  // Web Radio favorites — a live stream swaps the ♥ for a station ★.
 
   // ── Like state (own webview, kept in step with the main window by
   //    the hook's `track:liked-changed` subscription, #523) ─────────
@@ -767,57 +758,36 @@ export function MiniPlayer() {
           </div>
           {/* Live radio: station identity under the now-playing ICY song
               (title/artist rows above), matching the PlayerBar + immersive. */}
-          {currentRadioStation && (
-            <div
-              className="flex items-center gap-1 text-[10px] text-white/55 truncate mt-0.5"
-              title={
-                currentRadioStation.artist
-                  ? `${currentRadioStation.title} · ${currentRadioStation.artist}`
-                  : currentRadioStation.title
-              }
-            >
-              <Radio size={10} className="shrink-0" />
-              <span className="truncate">
-                {currentRadioStation.artist
-                  ? `${currentRadioStation.title} · ${currentRadioStation.artist}`
-                  : currentRadioStation.title}
-              </span>
-            </div>
-          )}
         </div>
 
         {/* Interactive seek bar — Spotify-style: thin idle, thicker
           on hover with timestamps revealed at both ends. Hidden for live
           radio (no seekable timeline). */}
-        {!isRadio && (
-          // A timeline reads left to right in every language: elapsed
-          // under the start of the fill, the duration at its end.
-          <div dir="ltr" className="mt-auto px-3 pb-2 group">
+        <div dir="ltr" className="mt-auto px-3 pb-2 group">
+          <div
+            ref={trackRef}
+            onPointerDown={handleSeekDown}
+            onPointerMove={handleSeekMove}
+            onPointerUp={handleSeekUp}
+            onPointerCancel={handleSeekUp}
+            className={`relative h-1 rounded-full bg-white/20 ${currentTrack && durationMs > 0 ? "cursor-pointer" : "cursor-default"}`}
+          >
             <div
-              ref={trackRef}
-              onPointerDown={handleSeekDown}
-              onPointerMove={handleSeekMove}
-              onPointerUp={handleSeekUp}
-              onPointerCancel={handleSeekUp}
-              className={`relative h-1 rounded-full bg-white/20 ${currentTrack && durationMs > 0 ? "cursor-pointer" : "cursor-default"}`}
-            >
+              className="absolute inset-y-0 left-0 rounded-full bg-white"
+              style={{ width: `${Math.min(100, progressPct)}%` }}
+            />
+            {currentTrack && durationMs > 0 && (
               <div
-                className="absolute inset-y-0 left-0 rounded-full bg-white"
-                style={{ width: `${Math.min(100, progressPct)}%` }}
+                className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white shadow opacity-0 group-hover:opacity-100 transition-opacity"
+                style={{ left: `calc(${Math.min(100, progressPct)}% - 5px)` }}
               />
-              {currentTrack && durationMs > 0 && (
-                <div
-                  className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white shadow opacity-0 group-hover:opacity-100 transition-opacity"
-                  style={{ left: `calc(${Math.min(100, progressPct)}% - 5px)` }}
-                />
-              )}
-            </div>
-            <div className="flex justify-between text-[9px] text-white/60 tabular-nums mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-              <span>{formatDuration(displayMs)}</span>
-              <span>{formatDuration(durationMs)}</span>
-            </div>
+            )}
           </div>
-        )}
+          <div className="flex justify-between text-[9px] text-white/60 tabular-nums mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <span>{formatDuration(displayMs)}</span>
+            <span>{formatDuration(durationMs)}</span>
+          </div>
+        </div>
 
         {/* Transport, visible only in lyrics mode. The usual controls live
             on the cover and appear on hover; with the cover gone there has

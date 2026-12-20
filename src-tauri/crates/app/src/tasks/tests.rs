@@ -55,8 +55,6 @@ fn slugs_are_stable_and_distinct() {
         TaskKind::Enrichment,
         TaskKind::ReleaseRadar,
         TaskKind::TagWorkshop,
-        TaskKind::PodcastRefresh,
-        TaskKind::PodcastDownload,
         TaskKind::ClipAlignment,
         TaskKind::ServerCopy,
     ];

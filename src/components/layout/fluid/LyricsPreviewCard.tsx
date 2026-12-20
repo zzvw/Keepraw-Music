@@ -14,8 +14,7 @@ const PREVIEW_LINES = 3;
  */
 export function LyricsPreviewCard({ onOpen }: { onOpen: () => void }) {
   const { t } = useTranslation();
-  const { payload, lrcLines, isSynced, activeIndex, radioPlainText, isRadio } =
-    useTrackLyrics();
+  const { payload, lrcLines, isSynced, activeIndex } = useTrackLyrics();
 
   let lines: { text: string; active: boolean }[] = [];
   if (isSynced && lrcLines.length > 0) {
@@ -35,7 +34,7 @@ export function LyricsPreviewCard({ onOpen }: { onOpen: () => void }) {
       }))
       .filter((l) => l.text.trim() !== "");
   } else {
-    const text = isRadio ? radioPlainText : payload?.content;
+    const text = payload?.content;
     if (text) {
       lines = text
         .split(/\r?\n/)

@@ -11,7 +11,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { usePlayer } from "../../hooks/usePlayer";
-import { detachedQueueOf, isRadioTrack } from "../../lib/playerSources";
+import { detachedQueueOf } from "../../lib/playerSources";
 import { toggleClip, useClipState } from "../../lib/clipPlayer";
 
 export function PlaybackControls() {
@@ -40,19 +40,6 @@ export function PlaybackControls() {
 
   const isLoading = !video && playbackState === "loading";
   const disableTransport = !currentTrack && playbackState === "idle";
-  // Web Radio is a single-stream source — there's no queue cursor to
-  // advance, so Previous / Next / Shuffle / Repeat would either be a
-  // no-op (the queue cursor still points at the last local track) or
-  // worse, kick off the next queued local track in the background.
-  // Disable the queue-bound transports while a live stream is loaded.
-  // Discrimination contract lives in `isRadioTrack` — keep the
-  // gating decentralised here, the invariant centralised there.
-  const isRadio = isRadioTrack(currentTrack);
-  // A remote-queue track advances (Previous / Next / Repeat drive the
-  // remote queue in the backend), so it is NOT gated like radio — only
-  // Shuffle stays off, since the remote queue has no shuffle yet.
-  // A file played without importing it and a podcast episode, the same:
-  // their queue advances, and has no shuffle.
   const isRemote = detachedQueueOf(currentTrack) !== null;
   // State labels, like the repeat control next to it — with three
   // positions, "enable / disable" no longer says which one you are in.
@@ -80,7 +67,7 @@ export function PlaybackControls() {
       <button
         type="button"
         onClick={cycleShuffleMode}
-        disabled={isRadio || isRemote}
+        disabled={isRemote}
         aria-pressed={isShuffled}
         aria-label={shuffleLabel}
         title={shuffleLabel}
@@ -103,7 +90,7 @@ export function PlaybackControls() {
       <button
         type="button"
         onClick={() => previous()}
-        disabled={disableTransport || isRadio}
+        disabled={disableTransport}
         aria-label={t("player.controls.previous")}
         className="text-zinc-400 hover:text-zinc-800 dark:hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
       >
@@ -133,7 +120,7 @@ export function PlaybackControls() {
       <button
         type="button"
         onClick={() => next()}
-        disabled={disableTransport || isRadio}
+        disabled={disableTransport}
         aria-label={t("player.controls.next")}
         className="text-zinc-400 hover:text-zinc-800 dark:hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
       >
@@ -142,7 +129,6 @@ export function PlaybackControls() {
       <button
         type="button"
         onClick={cycleRepeatMode}
-        disabled={isRadio}
         aria-pressed={isRepeatActive}
         aria-label={
           repeatMode === "off"

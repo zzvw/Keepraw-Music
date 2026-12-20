@@ -429,15 +429,6 @@ pub async fn player_next(
     // A remote play queue takes over next/previous while it is active: its
     // tracks stream by URL and have no row in the local `queue_item` table.
     // Files played without importing them, the same way, and a channel's episodes.
-    if state.podcast_playback.is_active() {
-        crate::podcast::playback::advance(
-            &app,
-            crate::podcast::playback::Step::Asked(Direction::Next),
-            intent,
-        )
-        .await?;
-        return Ok(());
-    }
     if state.external_playback.is_active() {
         crate::external_playback::advance(&app, Direction::Next, intent).await?;
         return Ok(());
@@ -550,15 +541,6 @@ pub async fn player_previous(
     }
     // Hosting WaveSync: back from a guest's track.
     if crate::wavesync::host_turn(&app, crate::wavesync::Turn::Previous, intent).await {
-        return Ok(());
-    }
-    if state.podcast_playback.is_active() {
-        crate::podcast::playback::advance(
-            &app,
-            crate::podcast::playback::Step::Asked(Direction::Previous),
-            intent,
-        )
-        .await?;
         return Ok(());
     }
     if state.external_playback.is_active() {

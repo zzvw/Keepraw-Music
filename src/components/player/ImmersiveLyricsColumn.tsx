@@ -56,10 +56,8 @@ interface ImmersiveLyricsColumnProps {
    *  why there are no lyrics (see `useTrackLyrics`). */
   /** Radio: timestamp-stripped static text (overrides `payload.content`
    *  in the non-synced branch). `null` falls back to the raw content. */
-  staticText: string | null;
-  /** Live Web Radio session — hides the import / refetch CTA (no library
-   *  row to attach lyrics to). */
-  isRadio: boolean;
+  staticText?: string | null;
+  hideEditor?: boolean;
   onSeek: (line: LyricsLine) => void;
   onImport: () => void;
   onRefetch: () => void;
@@ -103,7 +101,7 @@ export function ImmersiveLyricsColumn({
   isFetching,
   error,
   staticText,
-  isRadio,
+  hideEditor,
   onSeek,
   onImport,
   onRefetch,
@@ -246,7 +244,7 @@ export function ImmersiveLyricsColumn({
                 // Discreet recovery CTA — hidden for radio (no library row
                 // to import-to / refetch-for).
                 actions={
-                  isRadio ? undefined : (
+                  hideEditor ? undefined : (
                     <div className="mt-5 flex items-center justify-center gap-3">
                       <button
                         type="button"

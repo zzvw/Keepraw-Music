@@ -259,11 +259,6 @@ pub async fn disk_usage(state: tauri::State<'_, AppState>) -> AppResult<DiskUsag
             ));
         }
         items.push(Item::tree(
-            "podcastDownloads",
-            vec![paths.profile_podcast_download_dir(id)],
-            false,
-        ));
-        items.push(Item::tree(
             "manualMedia",
             vec![paths.profile_motion_dir(id), paths.profile_canvas_dir(id)],
             false,

@@ -41,7 +41,6 @@ import {
   playerSetShuffleMode,
   SHUFFLE_MODES,
   getCurrentRadioMetadata,
-  fetchRadioArtwork,
   type OutputDevice,
   type PlayerErrorPayload,
   type PlayerNoticePayload,
@@ -52,52 +51,22 @@ import {
   type QueueTrackPayload,
   type RadioMetadata,
 } from "../lib/tauri/player";
-import type { RadioStation } from "../lib/tauri/player";
 import { enrichArtistDeezer } from "../lib/tauri/detail";
 import { remoteArtwork } from "../lib/tauri/remoteServer";
 import { setPlayerPosition } from "../hooks/usePlayerPosition";
 import { noteDiscovery } from "../lib/discovery";
-import {
-  isRadioTrack,
-  isRemoteTrack,
-  isStreamTrack,
-  isPodcastTrack,
-} from "../lib/playerSources";
-
-/**
- * Build the stable station identity (favorite shape, id `url:<stream>`)
- * from a radio-metadata snapshot. `null` when the payload carries no
- * `station_url` (shouldn't happen for a live stream, but keeps the
- * favorite star honest). The station fields are deliberately separate
- * from the now-playing song so the star saves the station, not the
- * current track.
- */
-function radioStationFromMetadata(m: RadioMetadata): RadioStation | null {
-  if (!m.station_url) return null;
-  return {
-    id: `url:${m.station_url}`,
-    title: m.station_name ?? "Live Radio",
-    // `RadioStation.artist` is non-null (radio-browser always ships a
-    // country / "Internet Radio"); fall back to empty when absent.
-    artist: m.station_artist ?? "",
-    artworkUrl: m.station_artwork,
-  };
-}
+import { isRemoteTrack, isStreamTrack } from "../lib/playerSources";
 
 function radioMetadataToTrack(payload: RadioMetadata): Track {
   return {
     id: payload.track_id,
     library_id: 0,
-    title: payload.title ?? "Live Radio",
+    title: payload.title ?? "",
     album_id: null,
     album_title: null,
     artist_id: null,
     artist_name: payload.artist,
     artist_ids: null,
-    // 0 = open-ended scrubber (live radio). A remote-queue track carries
-    // its real length, so the bar draws a bounded — if non-seekable —
-    // timeline; the PlayerBar special-cases duration_ms === 0 for the live
-    // case (DLNA / radio).
     duration_ms: payload.duration_ms ?? 0,
     track_number: null,
     disc_number: null,
@@ -106,20 +75,7 @@ function radioMetadataToTrack(payload: RadioMetadata): Track {
     sample_rate: null,
     channels: null,
     bit_depth: null,
-    // The `codec` doubles as the discriminator the transport controls and
-    // the pipeline popover read: "Web Radio" gates next / previous off and
-    // labels the source, "Remote server" keeps them on (a remote queue does
-    // advance) and labels it as such. See `isRadioTrack` / `isRemoteTrack`.
-    // A file played without importing it has no sentinel codec: it is told
-    // apart by its `file_path` instead (`isFileTrack`). A podcast episode is
-    // `"Podcast"`, which `isPodcastTrack` reads.
-    codec: payload.is_podcast
-      ? "Podcast"
-      : payload.is_file
-        ? null
-        : payload.is_remote
-          ? "Remote server"
-          : "Web Radio",
+    codec: payload.is_file ? null : payload.is_remote ? "Remote server" : null,
     musical_key: null,
     file_path: payload.file_path ?? "",
     file_size: 0,
@@ -131,12 +87,6 @@ function radioMetadataToTrack(payload: RadioMetadata): Track {
     // Absent for radio, which has no server track — and absent is what
     // "local" reads as everywhere this field appears.
     ...(payload.remote_track_id ? { remote_id: payload.remote_track_id } : {}),
-    ...(payload.podcast_episode_id != null
-      ? { podcast_episode_id: payload.podcast_episode_id }
-      : {}),
-    ...(payload.podcast_server_episode_id != null
-      ? { podcast_server_episode_id: payload.podcast_server_episode_id }
-      : {}),
   };
 }
 
@@ -159,7 +109,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // so we model "which is open" as a single value rather than three
   // booleans — that guarantees mutual exclusion by construction.
   const [activeRightPanel, setActiveRightPanel] = useState<
-    "queue" | "nowPlaying" | "lyrics" | "transcript" | "wavesync" | null
+    "queue" | "nowPlaying" | "lyrics" | "wavesync" | null
   >(null);
   const isQueueOpen = activeRightPanel === "queue";
   const isNowPlayingOpen = activeRightPanel === "nowPlaying";
@@ -188,42 +138,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // Backend-synced state
   const [playbackState, setPlaybackState] = useState<PlaybackState>("idle");
   const [currentTrack, setCurrentTrack] = useState<Track | null>(null);
-  const playingEpisodeId = isPodcastTrack(currentTrack)
-    ? (currentTrack?.podcast_episode_id ?? null)
-    : null;
-  // The episode whose transcript was asked for, and the one in the player then.
-  // Another episode in the player ends the request for good, so the panel follows it
-  // and does not go back when that one comes round again. The player leaving episodes
-  // altogether leaves what someone was reading.
-  const [transcriptRequest, setTranscriptRequest] = useState<{
-    episodeId: number;
-    whilePlaying: number | null;
-  } | null>(null);
-  if (
-    transcriptRequest &&
-    transcriptRequest.whilePlaying !== playingEpisodeId
-  ) {
-    setTranscriptRequest(
-      playingEpisodeId == null
-        ? { episodeId: transcriptRequest.episodeId, whilePlaying: null }
-        : null,
-    );
-  }
-  // A bound server's episode has no transcript, so a panel that was following the
-  // player has nothing to show for it. One opened on a local episode by name stays.
-  if (
-    activeRightPanel === "transcript" &&
-    transcriptRequest == null &&
-    currentTrack?.podcast_server_episode_id != null
-  ) {
-    setActiveRightPanel(null);
-  }
-  // Stable Web Radio station identity, separate from the now-playing
-  // song (which the ICY de-interleaver overwrites). Set from
-  // `player:radio-metadata`, hydrated on mount, cleared when a library
-  // track plays or playback goes idle.
-  const [currentRadioStation, setCurrentRadioStation] =
-    useState<RadioStation | null>(null);
   const [durationMs, setDurationMs] = useState(0);
 
   // Volume: local + debounced backend push
@@ -298,12 +212,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // Token guarding the async Deezer artwork fetch for the now-playing
   // radio song. Each new ICY title (or a fresh hydration) bumps it so a
   // slow fetch that resolves after the song already changed is dropped.
-  const radioArtworkTokenRef = useRef(0);
+  const remoteArtworkTokenRef = useRef(0);
   // The library-refresh listener below is mounted once and has to read
   // the track playing *now*, not the one captured when it subscribed.
   const currentTrackRef = useRef<Track | null>(null);
   // Generation counter for that refresh, the same shape as
-  // `radioArtworkTokenRef`: two rescans in quick succession put two
+  // `remoteArtworkTokenRef`: two rescans in quick succession put two
   // reads of the same row in flight, and the older one must not be the
   // one that lands.
   const trackRefreshTokenRef = useRef(0);
@@ -392,39 +306,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Resolve album art for a now-playing radio song (ICY gives only the
-  // "Artist - Title" text) and swap it into `currentTrack` once it
-  // lands. The station favicon shows until the cover resolves; this is a
-  // no-op when title/artist are missing or the fetch fails / returns
-  // nothing. The `isRadioTrack` guard means a library track that started
-  // playing in the meantime is never clobbered with a stale radio cover,
-  // and the token guard drops a fetch superseded by a newer ICY title.
-  const fetchRadioArtworkInto = useCallback(
-    (title: string | null, artist: string | null) => {
-      if (!title || !artist) return;
-      const token = ++radioArtworkTokenRef.current;
-      void (async () => {
-        try {
-          const url = await fetchRadioArtwork(artist, title);
-          if (!url || token !== radioArtworkTokenRef.current) return;
-          setCurrentTrack((prev) =>
-            prev && isRadioTrack(prev)
-              ? {
-                  ...prev,
-                  artwork_path: url,
-                  artwork_path_1x: null,
-                  artwork_path_2x: null,
-                }
-              : prev,
-          );
-        } catch (err) {
-          console.error("[PlayerContext] fetch radio artwork failed", err);
-        }
-      })();
-    },
-    [],
-  );
-
   // Same shape for a remote-queue track: its cover lives behind a
   // Bearer-only endpoint, so the backend caches the cover on disk and answers
   // with a path — which is what `artwork_path` already means everywhere else,
@@ -432,11 +313,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // token so a stale fetch from either source can't win.
   const fetchRemoteArtworkInto = useCallback((hash: string | null) => {
     if (!hash) return;
-    const token = ++radioArtworkTokenRef.current;
+    const token = ++remoteArtworkTokenRef.current;
     void (async () => {
       try {
         const path = await remoteArtwork(hash);
-        if (!path || token !== radioArtworkTokenRef.current) return;
+        if (!path || token !== remoteArtworkTokenRef.current) return;
         setCurrentTrack((prev) =>
           prev && isRemoteTrack(prev)
             ? {
@@ -464,18 +345,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setKeepPitchState(SETTINGS["audio.keep_pitch"].defaultValue);
     setPitchSemitonesState(SETTINGS["audio.pitch_semitones"].defaultValue);
     setCurrentTrack(null);
-    setCurrentRadioStation(null);
     setPlayerPosition(0);
     setDurationMs(0);
     // Close the immersive view on profile switch — otherwise `immersiveOpen`
     // would linger true through the `currentTrack` null window and reopen
     // the view once the new profile's first track lands.
     setImmersiveOpen(false);
-    // An episode's id means something else in the next profile, and what the panel
-    // holds is the last one's. Closed for the same reason the view above is.
-    setTranscriptRequest(null);
-    setActiveRightPanel((panel) => (panel === "transcript" ? null : panel));
-
     let cancelled = false;
     (async () => {
       // Taken before any of the reads: what the user decides while they are out
@@ -509,22 +384,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           setCurrentTrack(queuePayloadToTrack(snap.current_track));
           setDurationMs(snap.current_track.duration_ms);
         } else if (snap.state !== "idle") {
-          // No library row but something's playing → a Web Radio
-          // session. `player_get_state` can't carry it, so hydrate from
-          // the dedicated snapshot. Critical for the mini-player webview
-          // mounting mid-stream (it would otherwise show nothing until
-          // the next ICY title change, minutes away).
           try {
             const radio = await getCurrentRadioMetadata();
             if (!cancelled && radio) {
               setCurrentTrack(radioMetadataToTrack(radio));
               // A remote-queue track is not a favouritable station — its
               // URL is an expiring ticket, not a stable stream.
-              setCurrentRadioStation(
-                radio.is_remote || radio.is_file || radio.is_podcast
-                  ? null
-                  : radioStationFromMetadata(radio),
-              );
               setDurationMs(radio.duration_ms ?? 0);
               // Upgrade the placeholder to the real cover: the remote hash
               // for a remote track, a Deezer lookup for a radio song.
@@ -532,8 +397,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               // channel's, already in the cache.
               if (radio.is_remote) {
                 fetchRemoteArtworkInto(radio.artwork_hash);
-              } else if (!radio.is_file && !radio.is_podcast) {
-                fetchRadioArtworkInto(radio.title, radio.artist);
               }
             }
           } catch (err) {
@@ -577,7 +440,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [activeProfile, fetchRadioArtworkInto, fetchRemoteArtworkInto]);
+  }, [activeProfile, fetchRemoteArtworkInto]);
 
   // --- Tauri event listeners ---
   useEffect(() => {
@@ -602,11 +465,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             if (e.payload.state === "ended") {
               // Keep currentTrack in view so the PlayerBar still
               // shows metadata until auto-advance swaps it.
-            }
-            if (e.payload.state === "idle") {
-              // Playback stopped — drop the radio station so the
-              // PlayerBar star doesn't linger on a dead session.
-              setCurrentRadioStation(null);
             }
           }),
         );
@@ -656,7 +514,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             setCurrentTrack(queuePayloadToTrack(e.payload));
             // A library track is now playing → no longer a radio
             // session, so the favorite-station star disappears.
-            setCurrentRadioStation(null);
             setDurationMs(e.payload.duration_ms);
             setPlayerPosition(0);
             // Refresh the device-side fields from the engine: WASAPI
@@ -687,19 +544,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         unlisten.push(
           await listen<RadioMetadata>("player:radio-metadata", (e) => {
             trackEventsRef.current += 1;
-            // Web Radio (LoadUrlAndPlay) emits this in lieu of
-            // `player:track-changed` — no library row to look up,
-            // metadata rides on the event payload directly. The
-            // now-playing song drives `currentTrack`; the stable
-            // station identity drives the favorite-station star.
             setCurrentTrack(radioMetadataToTrack(e.payload));
             // Remote-queue tracks aren't favouritable stations (expiring
             // ticket URL, not a stable stream) — leave the station null.
-            setCurrentRadioStation(
-              e.payload.is_remote || e.payload.is_file || e.payload.is_podcast
-                ? null
-                : radioStationFromMetadata(e.payload),
-            );
             setDurationMs(e.payload.duration_ms ?? 0);
             setPlayerPosition(0);
             // A remote track has a real cover behind a Bearer endpoint;
@@ -709,8 +556,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             // channel's, already in the cache: no request from here.
             if (e.payload.is_remote) {
               fetchRemoteArtworkInto(e.payload.artwork_hash);
-            } else if (!e.payload.is_file && !e.payload.is_podcast) {
-              fetchRadioArtworkInto(e.payload.title, e.payload.artist);
             }
           }),
         );
@@ -804,7 +649,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       unlisten.forEach((u) => u());
     };
-  }, [fetchRadioArtworkInto, fetchRemoteArtworkInto]);
+  }, [fetchRemoteArtworkInto]);
 
   // --- Volume debounce ---
   const setVolume = useCallback((value: number) => {
@@ -1138,19 +983,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // a tab opens its panel whatever is up, and the shell's close button
   // closes whichever it is.
   const openRightPanel = useCallback(
-    (panel: "queue" | "nowPlaying" | "lyrics" | "transcript" | "wavesync") =>
+    (panel: "queue" | "nowPlaying" | "lyrics" | "wavesync") =>
       setActiveRightPanel(panel),
     [],
   );
   const closeRightPanel = useCallback(() => setActiveRightPanel(null), []);
-  const openTranscript = useCallback(
-    (episodeId: number) => {
-      setTranscriptRequest({ episodeId, whilePlaying: playingEpisodeId });
-      setActiveRightPanel("transcript");
-    },
-    [playingEpisodeId],
-  );
-  const transcriptEpisodeId = transcriptRequest?.episodeId ?? playingEpisodeId;
   const toggleDeviceMenu = useCallback(
     () => setIsDeviceMenuOpen((p) => !p),
     [],
@@ -1236,8 +1073,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         toggleLyrics,
         openRightPanel,
         closeRightPanel,
-        transcriptEpisodeId,
-        openTranscript,
         isDeviceMenuOpen,
         toggleDeviceMenu,
         immersiveOpen,
@@ -1255,7 +1090,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         playbackState,
         isPlaying,
         currentTrack,
-        currentRadioStation,
         durationMs,
         volume,
         setVolume,

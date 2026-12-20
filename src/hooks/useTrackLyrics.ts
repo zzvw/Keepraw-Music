@@ -3,12 +3,7 @@ import { useTranslation } from "react-i18next";
 import { usePlayer } from "./usePlayer";
 import { useLyricsTimeline, type ActiveInterlude } from "./useLyricsTimeline";
 import type { LyricsClock } from "./useLyricsClock";
-import {
-  isFileTrack,
-  isPodcastTrack,
-  isRadioTrack,
-  isRemoteTrack,
-} from "../lib/playerSources";
+import { isFileTrack, isRemoteTrack } from "../lib/playerSources";
 import { pickFile } from "../lib/tauri/dialog";
 import {
   clearLyrics,
@@ -51,10 +46,9 @@ export interface TrackLyrics {
   lrcLines: LyricsLine[];
   /** True only for non-radio synced LRC — drives the karaoke highlight. */
   isSynced: boolean;
+  staticText?: string;
   /** Radio: timestamp-stripped static read (`null` for library tracks). */
-  radioPlainText: string | null;
   /** True when the current track is a live Web Radio session. */
-  isRadio: boolean;
   /** True when the current track is a remote-source stream (RFC-005).
    *  Synced lyrics still render (its position aligns), but the library-row
    *  mutations — import / refetch / clear / edit — don't apply. */
@@ -62,8 +56,6 @@ export interface TrackLyrics {
   /** True for a file played without importing it: synced, no library row,
    *  so the same mutations don't apply. */
   isFile: boolean;
-  /** True for a podcast episode: no library row, and no lyrics looked up. */
-  isPodcast: boolean;
   /** Active synced line index (`-1` when none / not synced). */
   activeIndex: number;
   /** Active word index inside the active line (`-1` when no word stamps). */
@@ -134,14 +126,11 @@ export function useTrackLyrics(
   // radio — the live stream position can't align to a song joined
   // mid-play — and the library-row mutation actions (edit / import /
   // refetch / clear) are hidden by the consumers.
-  const isRadio = isRadioTrack(currentTrack);
 
   const isRemote = isRemoteTrack(currentTrack);
 
   const isFile = isFileTrack(currentTrack);
   const filePath = isFile ? (currentTrack?.file_path ?? null) : null;
-
-  const isPodcast = isPodcastTrack(currentTrack);
 
   // Live mirror of `trackId` so async handlers can detect when the user
   // switched tracks during an `await` — without it the closure carries
@@ -156,7 +145,7 @@ export function useTrackLyrics(
   // Previous streaming state (radio OR remote) so the fetch effect can
   // tell a context switch — into, out of, or between streaming sources —
   // from a same-context library track change.
-  const isStream = isRadio || isRemote || isFile || isPodcast;
+  const isStream = isRemote || isFile;
   const prevIsStreamRef = useRef(isStream);
 
   // ── Fetch when the focused track changes ─────────────────────────
@@ -212,14 +201,13 @@ export function useTrackLyrics(
     return () => {
       cancelled = true;
     };
-  }, [trackId, isRadio, isRemote, isStream, isFile, filePath, isPodcast]);
+  }, [trackId, isRemote, isStream, isFile, filePath]);
 
   // ── Parse, and follow the position ───────────────────────────────
   const {
     shownPayload,
     lrcLines,
     isSynced,
-    radioPlainText,
     activeIndex,
     activeWordIndex,
     activeLine,
@@ -229,7 +217,7 @@ export function useTrackLyrics(
     overlapBackgroundWordIndex,
     interludes,
     activeInterlude,
-  } = useLyricsTimeline(payload, isRadio, options.clock);
+  } = useLyricsTimeline(payload, options.clock);
 
   // ── Actions ──────────────────────────────────────────────────────
   const importLyrics = useCallback(async () => {
@@ -336,11 +324,8 @@ export function useTrackLyrics(
     error,
     lrcLines,
     isSynced,
-    radioPlainText,
-    isRadio,
     isRemote,
     isFile,
-    isPodcast,
     activeIndex,
     activeWordIndex,
     activeLine,

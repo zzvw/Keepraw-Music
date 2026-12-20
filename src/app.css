@@ -499,7 +499,6 @@ input[inputmode="decimal"] {
    rule: it is the skin recovery lands on, so nothing in it may cost a
    frame without a GPU — see the file's header. */
 @import "./styles/skins/studio.css";
-@import "./styles/podcasts.css";
 
 /* A closed <select> is drawn by the page, never by the platform (#1131).
    WebKitGTK paints a native one with the GTK theme's button, white under

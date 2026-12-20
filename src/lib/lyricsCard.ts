@@ -205,11 +205,7 @@ export async function renderLyricsCard(opts: LyricsCardOptions): Promise<Blob> {
       font -= 1;
       ctx.font = cardFont(500, font);
     }
-    ctx.fillText(
-      truncate(ctx, opts.sourceAddress, width),
-      SIZE / 2,
-      SIZE - 64,
-    );
+    ctx.fillText(truncate(ctx, opts.sourceAddress, width), SIZE / 2, SIZE - 64);
   }
 
   // ----- Accent strip + brand ----------------------------------------
@@ -232,12 +228,10 @@ export async function renderLyricsCard(opts: LyricsCardOptions): Promise<Blob> {
 export function shareableLyricLines(lyrics: {
   isSynced: boolean;
   lrcLines: LyricsLine[];
-  isRadio: boolean;
-  radioPlainText: string | null;
   payload: LyricsPayload | null;
 }): string[] {
   if (lyrics.isSynced) return lyrics.lrcLines.map((line) => line.text);
-  const text = lyrics.isRadio ? lyrics.radioPlainText : lyrics.payload?.content;
+  const text = lyrics.payload?.content;
   return text ? text.split(/\r?\n/) : [];
 }
 

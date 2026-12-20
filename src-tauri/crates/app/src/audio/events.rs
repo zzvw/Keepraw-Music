@@ -28,31 +28,12 @@ pub struct ArtworkChangedPayload {
     pub artwork_url: Option<String>,
 }
 
-/// Wire shape of [`EVENT_RADIO_METADATA`]. `track_id` is the negative
-/// sentinel `player_play_url` mints for URL streams. snake_case (no
-/// `rename_all`) to match the frontend type verbatim.
-///
-/// Two layers travel together:
-///
-/// - **Now playing** (`title` / `artist` / `artwork_url`) — the live
-///   song from ICY metadata. Equals the station on the first emit,
-///   then tracks each `StreamTitle` change, or each logical stream of a
-///   chained Ogg station.
-/// - **Station identity** (`station_*`) — the *stable* stream so a
-///   favorite can be built (and the PlayerBar / mini-player can keep
-///   the station name + cover) even after the now-playing line has been
-///   overwritten with a song title. `station_url` is the raw stream URL
-///   (the favorite id is `url:<station_url>`).
 #[derive(Serialize, Clone)]
 pub struct RadioMetadataPayload {
     pub track_id: i64,
     pub title: Option<String>,
     pub artist: Option<String>,
     pub artwork_url: Option<String>,
-    pub station_url: Option<String>,
-    pub station_name: Option<String>,
-    pub station_artist: Option<String>,
-    pub station_artwork: Option<String>,
     /// `true` when this source is a track from the remote play queue
     /// (RFC-005), not a live radio station. A remote track may be read from a
     /// server URL or a confirmed local reconciliation link; both retain a
@@ -79,16 +60,6 @@ pub struct RadioMetadataPayload {
     /// Where that file is, for the surfaces that act on it (add it to the
     /// library, show it in its folder). `None` for every other source.
     pub file_path: Option<String>,
-    /// `true` for a podcast episode ([`crate::podcast::playback`]): finite and
-    /// seekable, one entry of a queue that advances, with no library row. Its
-    /// `artwork_url` is a file in the artwork cache, and no field here holds its
-    /// address.
-    pub is_podcast: bool,
-    pub podcast_episode_id: Option<i64>,
-    pub podcast_channel_id: Option<i64>,
-    /// The episode's id on a bound server, when it is one of that server's: a row
-    /// of its page rather than of the two above.
-    pub podcast_server_episode_id: Option<String>,
 }
 
 /// Last emitted radio metadata, kept process-wide so a webview that
@@ -137,8 +108,7 @@ pub fn emit_radio_metadata(app: &AppHandle, mut payload: RadioMetadataPayload) {
         .is_some_and(|(track_id, _)| *track_id == payload.track_id);
     let early = if its_own { pending.take() } else { None };
     if let Some((_, artwork)) = early.filter(|_| payload.artwork_url.is_none()) {
-        payload.artwork_url = Some(artwork.clone());
-        payload.station_artwork = Some(artwork);
+        payload.artwork_url = Some(artwork);
     }
     *last = Some(payload.clone());
     let _ = app.emit(EVENT_RADIO_METADATA, payload);
@@ -153,7 +123,6 @@ pub fn emit_artwork_changed(app: &AppHandle, track_id: i64, artwork_url: Option<
     match last.as_mut().filter(|m| m.track_id == track_id) {
         Some(stored) => {
             stored.artwork_url = artwork_url.clone();
-            stored.station_artwork = artwork_url.clone();
         }
         // Its track not announced yet: the announcement carries it.
         None => {

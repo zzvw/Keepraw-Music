@@ -396,21 +396,6 @@ fn a_crossfade_whose_ring_is_already_empty_still_takes_off_the_device() {
 }
 
 #[test]
-fn the_end_of_an_episode_keeps_the_heard_position() {
-    let s = SharedPlayback::new();
-    s.sample_rate.store(48_000, Ordering::Relaxed);
-    s.channels.store(2, Ordering::Relaxed);
-    s.hold_episode_speed(1.0);
-    s.restart_clock(10_000, 0, false);
-    s.samples_played.store(96_000, Ordering::Relaxed);
-    s.output_in_flight.store(19_200, Ordering::Relaxed);
-    assert_eq!(s.current_position_ms(), 10_800);
-    s.release_episode_speed();
-    assert_eq!(s.current_position_ms(), 10_800);
-    assert_eq!(s.written_position_ms(), 11_000);
-}
-
-#[test]
 fn a_pitch_change_keeps_the_heard_position_where_it_was() {
     let s = SharedPlayback::new();
     s.sample_rate.store(48_000, Ordering::Relaxed);
@@ -664,39 +649,4 @@ fn a_session_with_the_users_time_already_normal_rebuilds_for_the_transposition_a
     assert!(!shared.release_session_time());
     assert!(shared.speed_dirty.load(Ordering::Acquire));
     assert_eq!(shared.time_shift().semitones, -2.0);
-}
-
-#[test]
-fn an_episode_that_ends_in_a_session_leaves_normal_speed() {
-    let shared = SharedPlayback::new();
-    shared.restore_user_speed(1.5);
-    shared.hold_session_time();
-    shared.hold_episode_speed(2.0);
-    shared.release_episode_speed();
-    assert_eq!(shared.playback_speed(), 1.0);
-}
-
-#[test]
-fn an_episode_playing_when_a_session_starts_gets_its_speed_back_when_it_ends() {
-    let shared = SharedPlayback::new();
-    shared.restore_user_speed(1.25);
-    shared.hold_episode_speed(2.0);
-    assert!(shared.hold_session_time());
-    assert_eq!(shared.playback_speed(), 1.0);
-    assert!(shared.release_session_time());
-    assert_eq!(shared.playback_speed(), 2.0, "the episode's speed");
-    shared.release_episode_speed();
-    assert_eq!(shared.playback_speed(), 1.25, "the user's speed");
-}
-
-#[test]
-fn an_episode_started_or_sped_up_in_a_session_plays_at_normal_speed_until_it_ends() {
-    let shared = SharedPlayback::new();
-    shared.hold_session_time();
-    shared.hold_episode_speed(1.5);
-    assert_eq!(shared.playback_speed(), 1.0);
-    shared.set_episode_speed(1.75);
-    assert_eq!(shared.playback_speed(), 1.0);
-    shared.release_session_time();
-    assert_eq!(shared.playback_speed(), 1.75);
 }

@@ -35,7 +35,6 @@ import {
   playerJumpToIndex,
   type QueueTrackPayload,
 } from "../../../../lib/tauri/player";
-import { isRadioTrack } from "../../../../lib/playerSources";
 import { recentPlayToTrack } from "../recentPlayToTrack";
 import { MoodRadioGrid } from "../MoodRadioGrid";
 import { FirstStepsCard } from "../../../discovery/FirstStepsCard";
@@ -228,11 +227,7 @@ export function FluidHome({
   // nothing is loaded (a fresh launch): "Lire" then starts it.
   const lastPlayed = recentPlays[0] ?? null;
   const canvasTrack =
-    currentTrack && !isRadioTrack(currentTrack)
-      ? currentTrack
-      : lastPlayed
-        ? recentPlayToTrack(lastPlayed)
-        : (currentTrack ?? null);
+    currentTrack ?? (lastPlayed ? recentPlayToTrack(lastPlayed) : null);
   const isCurrent = currentTrack != null && canvasTrack === currentTrack;
   useCoverGlow(canvasTrack ? coverUrl(canvasTrack) : null);
 
@@ -279,11 +274,6 @@ export function FluidHome({
     t("home.fluid.hours", { count: Math.round(listenedMs / 3_600_000) }),
   ];
 
-  // A live station has no album and no end: the canvas keeps the last
-  // played record, and the kicker says a radio is on.
-  const radioLabel =
-    currentTrack && isRadioTrack(currentTrack) ? t("home.fluid.radio") : null;
-
   // The broadsheet masthead over the canvas: a piece of the preset, not
   // of a skin id — the date moves up into its strip and the canvas
   // cover gets its "Fig." caption.
@@ -301,7 +291,6 @@ export function FluidHome({
           isCurrent={isCurrent}
           isPlaying={isPlaying}
           durationMs={durationMs}
-          radioLabel={radioLabel}
           onResume={handleResume}
           onOpenAlbum={onNavigateToAlbum}
           onNavigateToArtist={onNavigateToArtist}
