@@ -56,9 +56,7 @@ export interface LyricsPayload {
 
 /** Cache-only lookup. Returns null when no row exists yet. */
 export function getLyrics(trackId: number): Promise<LyricsPayload | null> {
-  return invoke<LyricsPayload | null>("get_lyrics", { trackId }).then(
-    showableLyrics,
-  );
+  return invoke<LyricsPayload | null>("get_lyrics", { trackId });
 }
 
 /**
@@ -66,9 +64,7 @@ export function getLyrics(trackId: number): Promise<LyricsPayload | null> {
  * Caches the first hit. Returns null if every tier failed.
  */
 export function fetchLyrics(trackId: number): Promise<LyricsPayload | null> {
-  return invoke<LyricsPayload | null>("fetch_lyrics", { trackId }).then(
-    showableLyrics,
-  );
+  return invoke<LyricsPayload | null>("fetch_lyrics", { trackId });
 }
 
 export function fetchFileLyrics(
@@ -78,13 +74,11 @@ export function fetchFileLyrics(
   return invoke<LyricsPayload | null>("fetch_file_lyrics", {
     path,
     trackId,
-  }).then(showableLyrics);
+  });
 }
 
 export function refetchLyrics(trackId: number): Promise<LyricsPayload | null> {
-  return invoke<LyricsPayload | null>("refetch_lyrics", { trackId }).then(
-    showableLyrics,
-  );
+  return invoke<LyricsPayload | null>("refetch_lyrics", { trackId });
 }
 
 /**
@@ -96,9 +90,7 @@ export function importLrcFile(
   trackId: number,
   filePath: string,
 ): Promise<LyricsPayload> {
-  return invoke<LyricsPayload>("import_lrc_file", { trackId, filePath }).then(
-    showableLyrics,
-  );
+  return invoke<LyricsPayload>("import_lrc_file", { trackId, filePath });
 }
 
 /** Drop the cached lyrics row so the next fetch re-runs the waterfall. */
@@ -156,9 +148,7 @@ export function saveLyrics(
   trackId: number,
   payload: SaveLyricsPayload,
 ): Promise<LyricsPayload> {
-  return invoke<LyricsPayload>("save_lyrics", { trackId, payload }).then(
-    showableLyrics,
-  );
+  return invoke<LyricsPayload>("save_lyrics", { trackId, payload });
 }
 
 /**
@@ -1091,10 +1081,7 @@ function readTtmlLocalizations(doc: Document): ParsedLocalizations {
  * content opening with `<?xml`: an XHTML error page labelled `ttml` would
  * otherwise have its paragraphs shown as lyrics.
  */
-function untimedTtmlText(content: string): string | null {
-  if (typeof DOMParser === "undefined") return null;
-  const doc = new DOMParser().parseFromString(content, "application/xml");
-  if (doc.querySelector("parsererror")) return null;
+function untimedTtmlText(doc: Document): string | null {
   if (localNameOf(doc.documentElement) !== "tt") return null;
   const stanzas: string[][] = [];
   let stanzaOf: Element | null = null;
@@ -1113,20 +1100,10 @@ function untimedTtmlText(content: string): string | null {
   return stanzas.map((lines) => lines.join("\n")).join("\n\n");
 }
 
-/**
- * Every payload the backend returns passes through here before a surface
- * sees it. A TTML document with no timed line is handed on as the plain
- * text it is, so the panel, the immersive view, the mini-player and the
- * editor all read it as unsynced lyrics instead of each rendering the
- * markup. The stored document is untouched: a timed TTML, or one this
- * cannot read, goes through as it came.
- */
-function showableLyrics<T extends LyricsPayload | null>(payload: T): T {
-  if (!payload || payload.format !== "ttml") return payload;
-  if (parseTtml(payload.content).length > 0) return payload;
-  const text = untimedTtmlText(payload.content);
-  if (text === null) return payload;
-  return { ...payload, format: "plain", content: text };
+function parseTtmlXml(content: string): Document | null {
+  if (typeof DOMParser === "undefined") return null;
+  const doc = new DOMParser().parseFromString(content, "application/xml");
+  return doc.querySelector("parsererror") ? null : doc;
 }
 
 /** `el`'s text without that of the `exclude`d children, whitespace collapsed. */
@@ -1283,12 +1260,12 @@ function assignDuetSides(
  * Returns an empty array if the document has no parseable lines.
  */
 export function parseTtml(content: string): LyricsLine[] {
-  if (typeof window === "undefined" || typeof DOMParser === "undefined") {
-    return [];
-  }
-  const doc = new DOMParser().parseFromString(content, "application/xml");
-  if (doc.querySelector("parsererror")) return [];
+  if (typeof window === "undefined") return [];
+  const doc = parseTtmlXml(content);
+  return doc ? timedTtmlLines(doc) : [];
+}
 
+function timedTtmlLines(doc: Document): LyricsLine[] {
   const localizations = readTtmlLocalizations(doc);
   const personAgents = ttmlPersonAgents(doc);
   const out: LyricsLine[] = [];
@@ -1509,6 +1486,19 @@ export function parseLyrics(
     default:
       return [];
   }
+}
+
+/** Keep extracted TTML text separate from the original parser input. */
+export function parseLyricsForDisplay(
+  content: string,
+  format: LyricsFormat,
+): { lines: LyricsLine[]; untimedText?: string } {
+  if (format !== "ttml") return { lines: parseLyrics(content, format) };
+  const doc = parseTtmlXml(content);
+  if (!doc) return { lines: [] };
+  const lines = typeof window === "undefined" ? [] : timedTtmlLines(doc);
+  if (lines.length > 0) return { lines };
+  return { lines, untimedText: untimedTtmlText(doc) ?? undefined };
 }
 
 /**

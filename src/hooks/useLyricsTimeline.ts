@@ -13,7 +13,7 @@ import {
   lineAsPlainText,
   splitCaretTranslations,
   isUntimedLrc,
-  parseLyrics,
+  parseLyricsForDisplay,
   type LyricsInterlude,
   type LyricsLine,
   type LyricsPayload,
@@ -41,9 +41,9 @@ export function useLyricsTimeline(payload: LyricsPayload | null) {
   const { i18n } = useTranslation();
   const positionMs = usePlayerPosition();
 
-  const rawLines = useMemo<LyricsLine[]>(() => {
-    if (!payload) return [];
-    return parseLyrics(payload.content, payload.format);
+  const { lines: rawLines, untimedText } = useMemo(() => {
+    if (!payload) return { lines: NO_LINES };
+    return parseLyricsForDisplay(payload.content, payload.format);
   }, [payload]);
 
   // Stamped LRC whose lines all sit on one time is untimed: it is handed
@@ -70,17 +70,17 @@ export function useLyricsTimeline(payload: LyricsPayload | null) {
     return attachAssociatedLyrics(grouped, payload.associated, uiLanguage);
   }, [payload, rawLines, uiLanguage]);
   const parsedLines = untimed ? NO_LINES : groupedLines;
-  const shownPayload = useMemo<LyricsPayload | null>(
-    () =>
-      untimed && payload
-        ? {
-            ...payload,
-            content: rawLines.map((line) => lineAsPlainText(line)).join("\n"),
-            format: "plain",
-          }
-        : payload,
-    [untimed, payload, rawLines],
-  );
+  const shownPayload = useMemo<LyricsPayload | null>(() => {
+    if (!payload) return payload;
+    const text =
+      untimedText ??
+      (untimed
+        ? rawLines.map((line) => lineAsPlainText(line)).join("\n")
+        : undefined);
+    return text === undefined
+      ? payload
+      : { ...payload, content: text, format: "plain" };
+  }, [untimed, untimedText, payload, rawLines]);
 
   const isSynced = parsedLines.length > 0;
 
