@@ -149,7 +149,7 @@ export function GenreDetailView({
             path={genre.artwork_path}
             path1x={genre.artwork_path_1x}
             path2x={genre.artwork_path_2x}
-            size="full"
+            size="2x"
             className="w-48 h-48"
             rounded="2xl"
             iconSize={72}

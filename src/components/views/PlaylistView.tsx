@@ -41,7 +41,7 @@ import {
   resolvePlaylistColor,
 } from "../../lib/playlistVisuals";
 import { PlaylistIcon } from "../../lib/PlaylistIcon";
-import { resolveRemoteImage } from "../../lib/tauri/artwork";
+import { resolveArtwork, resolveRemoteImage } from "../../lib/tauri/artwork";
 import { useSortMemory } from "../../hooks/useSortMemory";
 import { useCreatePlaylistFromModal } from "../../hooks/useCreatePlaylistFromModal";
 import {
@@ -560,7 +560,12 @@ export function PlaylistView({
     return [
       ...new Set(
         tracks
-          .map((tr) => resolveRemoteImage(tr.artwork_path, null))
+          .map((tr) =>
+            resolveArtwork(
+              { x1: tr.artwork_path_1x, x2: tr.artwork_path_2x },
+              "2x",
+            ),
+          )
           .filter((src): src is string => src != null),
       ),
     ].slice(0, 4);
@@ -761,6 +766,7 @@ export function PlaylistView({
                     {coverUrl ? (
                       <>
                         <img
+                          decoding="async"
                           src={coverUrl}
                           alt=""
                           className="absolute inset-0 w-full h-full object-cover"

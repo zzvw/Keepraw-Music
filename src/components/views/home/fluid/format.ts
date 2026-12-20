@@ -62,7 +62,7 @@ export function blurSourceUrl(row: {
   );
 }
 
-/** The full-size cover URL of anything that carries the three paths. */
+/** The preview cover URL of anything that carries the three paths. */
 export function coverUrl(row: {
   artwork_path: string | null;
   artwork_path_1x?: string | null;
@@ -74,6 +74,6 @@ export function coverUrl(row: {
       x1: row.artwork_path_1x ?? null,
       x2: row.artwork_path_2x ?? null,
     },
-    "full",
+    "2x",
   );
 }

@@ -277,7 +277,7 @@ export function ListeningCanvas({
             path={track?.artwork_path ?? null}
             path1x={track?.artwork_path_1x ?? null}
             path2x={track?.artwork_path_2x ?? null}
-            size="full"
+            size="2x"
             alt={track?.album_title ?? track?.title ?? ""}
             className="fe-tile fe-hero-cover aspect-square w-full"
             iconSize={48}

@@ -115,7 +115,7 @@ function AlbumTile({
         // The full cover for every tile: the 2× thumbnail is 128 px and
         // a secondary tile runs to 270 px on a wide window, where it
         // read as out of focus beside the lead.
-        size="full"
+        size="2x"
         alt=""
         className="fe-tile aspect-square w-full"
         iconSize={lead ? 48 : 28}

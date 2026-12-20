@@ -39,6 +39,7 @@ import {
 import { shareableLyricLines } from "../../lib/lyricsCard";
 import { BackgroundVocals, InterludeDots } from "../player/LyricsVoiceParts";
 import { LyricsResumeButton } from "../player/LyricsResumeButton";
+import { usePartsNearViewport } from "../../hooks/usePartsNearViewport";
 import { useLyricsFollow } from "../../hooks/useLyricsFollow";
 import { useLyricsExpressiveMotion } from "../../hooks/useLyricsExpressiveMotion";
 import { useReducedFollowMotion } from "../../hooks/usePrefersReducedMotion";
@@ -162,6 +163,13 @@ export function LyricsPanel({
   const reducedMotion = useReducedFollowMotion();
   const liftWords = expressiveMotion && !reducedMotion;
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const viewport = usePartsNearViewport(
+    containerRef,
+    lineRefs,
+    isLyricsOpen && isSynced && !error && lrcLines.length >= 80,
+    payload,
+    52,
+  );
   const follow = useLyricsFollow({
     containerRef,
     lineRefs,
@@ -324,6 +332,25 @@ export function LyricsPanel({
                 <PanelInterlude progress={activeInterlude.progress} />
               )}
               {lrcLines.map((line, index) => {
+                if (
+                  index !== activeIndex &&
+                  index !== overlapIndex &&
+                  index !== activeInterlude?.afterIndex &&
+                  !viewport.includes(index)
+                ) {
+                  return (
+                    <Fragment key={`${line.timeMs}-${index}`}>
+                      <li
+                        ref={(el) => {
+                          lineRefs.current[index] = el;
+                        }}
+                        data-lyrics-row={index}
+                        aria-hidden="true"
+                        style={{ height: viewport.height(index) }}
+                      />
+                    </Fragment>
+                  );
+                }
                 // Through the interlude after it, a line is sung and done.
                 const beforeInterlude = activeInterlude?.afterIndex === index;
                 // The other voice of a duet, still holding its line, stays lit
@@ -350,6 +377,7 @@ export function LyricsPanel({
                 return (
                   <Fragment key={`${line.timeMs}-${index}`}>
                     <li
+                      data-lyrics-row={index}
                       ref={(el) => {
                         lineRefs.current[index] = el;
                       }}

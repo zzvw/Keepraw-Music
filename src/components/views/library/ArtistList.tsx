@@ -11,9 +11,6 @@ import { Plus } from "lucide-react";
 import { AddToPlaylistPopover } from "./AddToPlaylistPopover";
 
 function ArtistAvatar({ artist }: { artist: LibraryArtistRow }) {
-  // Use the full-resolution source so HiDPI screens render the avatar crisp at
-  // any column width — same trade-off documented on `AlbumGrid`'s Artwork
-  // usage. The 128 px 2x thumbnail upscaled soft on the 180–220 px tiles.
   const src = resolveArtwork(
     {
       full: artist.artwork_path ?? artist.picture_path,
@@ -21,7 +18,7 @@ function ArtistAvatar({ artist }: { artist: LibraryArtistRow }) {
       x2: artist.artwork_path_2x ?? artist.picture_path_2x,
       remoteUrl: artist.picture_url,
     },
-    "full",
+    "2x",
   );
   const initial = artist.name.trim().charAt(0).toUpperCase() || "?";
 

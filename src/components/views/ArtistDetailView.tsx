@@ -174,7 +174,7 @@ export function ArtistDetailView({
             x2: detail.artwork_path_2x ?? detail.picture_path_2x,
             remoteUrl: detail.picture_url,
           },
-          "full",
+          "2x",
         );
         if (seeded) setPictureSrc(seeded);
         // Served straight from the metadata cache, so the hero paints on
@@ -343,6 +343,7 @@ export function ArtistDetailView({
                 className="cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full"
               >
                 <img
+                  decoding="async"
                   src={pictureSrc}
                   alt={artist.name}
                   className="w-48 h-48 rounded-full object-cover shadow-lg"
@@ -551,9 +552,7 @@ export function ArtistDetailView({
                     path={album.artwork_path}
                     path1x={album.artwork_path_1x}
                     path2x={album.artwork_path_2x}
-                    // Discography tile renders ~150-200 px wide; see
-                    // HomeView carousel comment — same reason for full.
-                    size="full"
+                    size="2x"
                     alt={album.title}
                     className="w-full aspect-square shadow-sm group-hover:shadow-md transition-shadow"
                     iconSize={44}

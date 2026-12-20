@@ -310,7 +310,7 @@ export function AlbumDetailView({
               path={album.artwork_path}
               path1x={album.artwork_path_1x}
               path2x={album.artwork_path_2x}
-              size="full"
+              size="2x"
               className="w-44 h-44 shadow-lg"
               iconSize={64}
               alt={album.title}
@@ -322,7 +322,7 @@ export function AlbumDetailView({
             path={album.artwork_path}
             path1x={album.artwork_path_1x}
             path2x={album.artwork_path_2x}
-            size="full"
+            size="2x"
             className="w-44 h-44 shadow-lg shrink-0"
             iconSize={64}
             alt={album.title}

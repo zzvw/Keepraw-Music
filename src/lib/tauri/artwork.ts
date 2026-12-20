@@ -18,8 +18,7 @@ export interface ArtworkPaths {
  * every render.
  *
  * `1x` / `2x` callers gracefully fall back to a larger pre-resized
- * variant when the smaller one hasn't been generated yet (fresh scans
- * before the worker thread has caught up).
+ * variant, but never decode the original while thumbnails are pending.
  */
 export function resolveArtwork(
   paths: ArtworkPaths,
@@ -27,9 +26,9 @@ export function resolveArtwork(
 ): string | null {
   const orderByRequested: Array<keyof ArtworkPaths> =
     size === "1x"
-      ? ["x1", "x2", "full", "remoteUrl"]
+      ? ["x1", "x2"]
       : size === "2x"
-        ? ["x2", "x1", "full", "remoteUrl"]
+        ? ["x2", "x1"]
         : ["full", "x2", "x1", "remoteUrl"];
   for (const k of orderByRequested) {
     const v = paths[k];

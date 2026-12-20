@@ -12,6 +12,7 @@ import { useFullscreenLyricsCentering } from "../../hooks/useFullscreenLyricsCen
 import type { ActiveInterlude } from "../../hooks/useTrackLyrics";
 import { BackgroundVocals, InterludeDots } from "./LyricsVoiceParts";
 import { LyricsResumeButton } from "./LyricsResumeButton";
+import { usePartsNearViewport } from "../../hooks/usePartsNearViewport";
 import { useLyricsFollow } from "../../hooks/useLyricsFollow";
 import { useKaraokeWordFill } from "../../hooks/useKaraokeWordFill";
 import { isHeldNote } from "../../lib/heldNote";
@@ -149,6 +150,13 @@ export function ImmersiveLyricsColumn({
   const reducedMotion = useReducedFollowMotion();
   const liftWords = expressiveMotion && !reducedMotion;
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const viewport = usePartsNearViewport(
+    containerRef,
+    lineRefs,
+    isSynced && !error && lrcLines.length >= 80,
+    payload,
+    96,
+  );
   const follow = useLyricsFollow({
     containerRef,
     lineRefs,
@@ -280,6 +288,25 @@ export function ImmersiveLyricsColumn({
                   />
                 )}
                 {lrcLines.map((line, index) => {
+                  if (
+                    index !== activeIndex &&
+                    index !== overlapIndex &&
+                    index !== activeInterlude?.afterIndex &&
+                    !viewport.includes(index)
+                  ) {
+                    return (
+                      <Fragment key={`${line.timeMs}-${index}`}>
+                        <li
+                          ref={(el) => {
+                            lineRefs.current[index] = el;
+                          }}
+                          data-lyrics-row={index}
+                          aria-hidden="true"
+                          style={{ height: viewport.height(index) }}
+                        />
+                      </Fragment>
+                    );
+                  }
                   const distance = Math.abs(index - activeIndex);
                   // Through the interlude after it, a line is sung and done:
                   // dimmed like the past, while the dots below take over.
@@ -325,6 +352,7 @@ export function ImmersiveLyricsColumn({
                   return (
                     <Fragment key={`${line.timeMs}-${index}`}>
                       <li
+                        data-lyrics-row={index}
                         ref={(el) => {
                           lineRefs.current[index] = el;
                         }}

@@ -10,9 +10,7 @@ import { useSyncExternalStore } from "react";
  * call {@link usePlayerPosition} re-render on a tick; everything else that
  * reads the player sees a context that changes when the player does.
  *
- * Module state, one per webview: the main window, the mini-player and the
- * lyrics overlay each run their own `PlayerProvider`, which is the only
- * writer of its window's copy.
+ * The main window's `PlayerProvider` is the only writer.
  */
 let positionMs = 0;
 const listeners = new Set<() => void>();

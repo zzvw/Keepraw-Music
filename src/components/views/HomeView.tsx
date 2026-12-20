@@ -369,13 +369,7 @@ function ClassicHomeView({
                     path={play.artwork_path}
                     path1x={play.artwork_path_1x}
                     path2x={play.artwork_path_2x}
-                    // Carousel tile renders at ~200 px wide; the 128 px
-                    // 2x thumbnail upscales to a visibly soft image on a
-                    // HiDPI display (effective 400 device px). Serve the
-                    // original artwork — typically 600-1500 px square,
-                    // small enough to decode instantly and crisp at any
-                    // card size.
-                    size="full"
+                    size="2x"
                     alt={play.album_title ?? play.title}
                     className={`w-full aspect-square ${
                       isCurrent
@@ -444,8 +438,7 @@ function ClassicHomeView({
                     path={album.artwork_path}
                     path1x={album.artwork_path_1x}
                     path2x={album.artwork_path_2x}
-                    // See "Récemment joués" comment above — same reason.
-                    size="full"
+                    size="2x"
                     alt={album.title}
                     className="w-full aspect-square"
                     iconSize={32}

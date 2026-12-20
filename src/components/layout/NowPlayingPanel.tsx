@@ -443,7 +443,7 @@ export function NowPlayingPanel({
                     path={currentTrack.artwork_path}
                     path1x={currentTrack.artwork_path_1x}
                     path2x={currentTrack.artwork_path_2x}
-                    size="full"
+                    size="2x"
                     alt={currentTrack.album_title ?? currentTrack.title}
                     className={coverClass}
                     iconSize={80}
@@ -455,7 +455,7 @@ export function NowPlayingPanel({
                   path={currentTrack.artwork_path}
                   path1x={currentTrack.artwork_path_1x}
                   path2x={currentTrack.artwork_path_2x}
-                  size="full"
+                  size="2x"
                   alt={currentTrack.album_title ?? currentTrack.title}
                   className={coverClass}
                   iconSize={80}

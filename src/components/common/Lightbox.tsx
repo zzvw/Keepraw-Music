@@ -34,6 +34,7 @@ export function Lightbox({ src, alt, isOpen, onClose }: Props) {
       </button>
       <img
         src={src}
+        decoding="async"
         alt={alt ?? ""}
         onClick={(e) => e.stopPropagation()}
         className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg shadow-2xl"

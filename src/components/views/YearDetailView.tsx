@@ -144,7 +144,7 @@ export function YearDetailView({
           path={detail.artwork_path}
           path1x={detail.artwork_path_1x}
           path2x={detail.artwork_path_2x}
-          size="full"
+          size="2x"
           className="w-48 h-48 shrink-0"
           rounded="2xl"
           iconSize={72}

@@ -120,7 +120,7 @@ export function ImmersiveNowPlaying({
             path={currentTrack?.artwork_path ?? null}
             path1x={currentTrack?.artwork_path_1x ?? null}
             path2x={currentTrack?.artwork_path_2x ?? null}
-            size="full"
+            size="2x"
             className="w-full h-full shadow-2xl"
             iconSize={96}
             alt={title}

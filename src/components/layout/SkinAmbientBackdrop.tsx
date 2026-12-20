@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { resolveArtwork } from "../../lib/tauri/artwork";
 import { PrecomputedBlur } from "../common/PrecomputedBlur";
 import { loadBlurSource } from "../../lib/precomputedBlur";
 import { usePlayer } from "../../hooks/usePlayer";
@@ -39,10 +39,15 @@ export function SkinAmbientBackdrop() {
     !reduced &&
     !document.documentElement.hasAttribute("data-webkitgtk-safe");
 
-  const artworkPath = enabled ? (currentTrack?.artwork_path ?? null) : null;
-  // Tauri's asset protocol — the path lives under the per-profile data
-  // dir and isn't a regular http URL.
-  const src = artworkPath ? convertFileSrc(artworkPath) : null;
+  const src = enabled
+    ? resolveArtwork(
+        {
+          x1: currentTrack?.artwork_path_1x,
+          x2: currentTrack?.artwork_path_2x,
+        },
+        "2x",
+      )
+    : null;
   const layers = useRoomLayers(src);
 
   if (!enabled) return null;

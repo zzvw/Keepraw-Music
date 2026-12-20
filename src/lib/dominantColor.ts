@@ -15,6 +15,7 @@ export async function dominantColor(
 ): Promise<{ r: number; g: number; b: number }> {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    img.decoding = "async";
     img.crossOrigin = "anonymous";
     img.onload = () => {
       const SIZE = 64;
