@@ -1726,14 +1726,6 @@
       "title": "开机启动",
       "subtitle": "系统启动时自动启动 Keepraw Music"
     },
-    "minimizeToTray": {
-      "title": "最小化到系统托盘",
-      "subtitle": "关闭窗口会将应用程序最小化到系统托盘"
-    },
-    "releaseWebviewInTray": {
-      "title": "在后台释放内存",
-      "subtitle": "在系统托盘中时，界面会被卸载而不只是隐藏。音乐继续播放；再次打开窗口时会重新加载。"
-    },
     "scanOnStart": {
       "title": "启动时扫描",
       "subtitle": "启动时自动重新扫描音乐库"
@@ -2765,11 +2757,6 @@
       "addedInLastDays_other": "最近 {{count}} 天内添加",
       "fakeLossless": "疑似假无损"
     }
-  },
-  "desktopLyrics": {
-    "title": "桌面歌词",
-    "lock": "锁定（鼠标穿透）",
-    "lockHint": "鼠标点击会穿过歌词。可在系统托盘图标、“更多操作”菜单或此处解锁。"
   },
   "queueToast": {
     "playNext_one": "{{count}} 首曲目将接着播放",
