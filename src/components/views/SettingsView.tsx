@@ -85,10 +85,8 @@ import {
 } from "../../lib/tauri/library";
 import {
   getAutoStart,
-  getMinimizeToTray,
   getUiZoom,
   setAutoStart as persistAutoStart,
-  setMinimizeToTray as persistMinimizeToTray,
   UI_ZOOM_CHANGED_EVENT,
   UI_ZOOM_MAX,
   UI_ZOOM_MIN,
@@ -305,9 +303,6 @@ function SettingsViewContent({
   const [autoStart, setAutoStart] = useState<boolean>(
     SETTINGS["app.auto_start"].defaultValue,
   );
-  const [minimizeToTray, setMinimizeToTray] = useState<boolean>(
-    SETTINGS["app.minimize_to_tray"].defaultValue,
-  );
   // UI zoom slider value. Hydrated from `app_setting` and kept in
   // sync with the `Ctrl+=` / `Ctrl+-` / `Ctrl+0` shortcuts via the
   // window-level event the `useUiZoom` hook broadcasts.
@@ -329,12 +324,6 @@ function SettingsViewContent({
 
   useEffect(() => {
     let cancelled = false;
-    getMinimizeToTray()
-      .then((v) => {
-        if (cancelled) return;
-        setMinimizeToTray(v);
-      })
-      .catch((err) => console.error("[Settings] load minimize_to_tray", err));
     getAutoStart()
       .then((v) => {
         if (cancelled) return;
@@ -427,15 +416,6 @@ function SettingsViewContent({
       setAutoStart(!next);
     });
   }, [autoStart]);
-
-  const handleToggleMinimizeToTray = useCallback(() => {
-    const next = !minimizeToTray;
-    setMinimizeToTray(next);
-    persistMinimizeToTray(next).catch((err) => {
-      console.error("[Settings] set minimize_to_tray failed", err);
-      setMinimizeToTray(!next);
-    });
-  }, [minimizeToTray]);
 
   const { ignoreArticles, setIgnoreArticles } = useSortIgnoreArticles();
   // The switch moves once the choice is saved, so a second click before
@@ -1312,11 +1292,9 @@ function SettingsViewContent({
                   handleLanguageChange={handleLanguageChange}
                   handleToggleAutoStart={handleToggleAutoStart}
                   handleToggleKeepAwake={handleToggleKeepAwake}
-                  handleToggleMinimizeToTray={handleToggleMinimizeToTray}
                   handleToggleSingleClickPlay={handleToggleSingleClickPlay}
                   handleToggleTrackChangeNotif={handleToggleTrackChangeNotif}
                   keepAwake={keepAwake}
-                  minimizeToTray={minimizeToTray}
                   setAutoplay={setAutoplay}
                   setGeneratorAlbumMode={setGeneratorAlbumMode}
                   singleClickPlay={singleClickPlay}

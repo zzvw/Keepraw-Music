@@ -5,7 +5,6 @@ import {
   Heart,
   Mic2,
   Maximize2,
-  PictureInPicture2,
 } from "lucide-react";
 import { usePlayer } from "../../hooks/usePlayer";
 import { useSleepTimer } from "../../hooks/useSleepTimer";
@@ -277,7 +276,7 @@ export function PlayerBar({
 
             {/* Overflow menu — hosts playback speed, EQ presets,
               Sleep timer, A-B loop (each appears here only when NOT
-              pinned to the primary cluster) and the desktop lyrics
+              pinned to the primary cluster)
               window. That last one has no pin, so the menu is never
               empty and always renders — it is one of the places a
               locked overlay can be unlocked from. */}
@@ -294,28 +293,6 @@ export function PlayerBar({
             />
 
             <VolumeControl />
-
-            {/* Right cluster: mini-player + immersive full-screen as
-              primary icon buttons after volume. Both are opt-out via
-              Settings → Playback → Player bar layout. */}
-            {layout.showMiniPlayer && (
-              <button
-                type="button"
-                onClick={() => {
-                  import("../../lib/miniPlayer").then((m) =>
-                    m.openMiniPlayer().catch((err) => {
-                      console.error("[PlayerBar] open mini-player failed", err);
-                    }),
-                  );
-                }}
-                data-tour="miniPlayer"
-                aria-label={t("playerBar.miniPlayer")}
-                title={t("playerBar.miniPlayer")}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-white transition-colors"
-              >
-                <PictureInPicture2 size={20} />
-              </button>
-            )}
 
             {layout.showImmersive && (
               <button

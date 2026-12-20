@@ -172,24 +172,6 @@ pub fn init(app: &App) -> Option<TaskbarButtons> {
     Some(TaskbarButtons(shared))
 }
 
-/// The main window was built again after it was released to the tray
-/// (`main_window`): the subclass went with the old window at
-/// `WM_NCDESTROY`, so the new one gets its own, before it is first shown —
-/// the taskbar announces its button then, and the toolbar goes on at that
-/// message. Queued on the event loop's thread, the window's.
-pub fn attach_to_main(app: &AppHandle) {
-    let Some(buttons) = app.try_state::<TaskbarButtons>() else {
-        return;
-    };
-    let shared = buttons.0.clone();
-    let handle = app.clone();
-    if let Err(err) = app.run_on_main_thread(move || {
-        subclass_main(&handle, &shared);
-    }) {
-        tracing::warn!(%err, "taskbar buttons: could not reach the main thread");
-    }
-}
-
 /// Hang [`subclass_proc`] on the current main window and point `shared` at
 /// it. On the window's thread. `false` when a step fails.
 fn subclass_main(app: &AppHandle, shared: &Arc<Shared>) -> bool {

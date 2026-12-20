@@ -77,15 +77,6 @@ export interface LyricsHighlightColor {
 
 /**
  * Per-profile colour of the line being sung in the immersive lyrics — both
- * the merged view and the lyrics-only one — and in the mini-player (#751).
- * The desktop lyrics window keeps its own, richer style
- * ([`useDesktopLyricsStyle`](./useDesktopLyricsStyle.ts)).
- *
- * Unset by default, and unset is not white written down: it leaves each
- * view on its own colour, so a later change to a view's default reaches
- * everyone who never chose. High contrast overrides a chosen colour, in
- * CSS (`.wf-lyrics-highlight` in `app.css`): even a pastel is a colour
- * picked for looks, and that mode is about legibility alone.
  */
 export function useLyricsHighlightColor(): LyricsHighlightColor {
   const { value, ready, setValue } =

@@ -98,17 +98,6 @@ finish-args:
 
 # Build modules ------------------------------------------------------------
 modules:
-  # libayatana-appindicator / libappindicator-gtk3 — Tauri's tray-icon
-  # crate dlopens libayatana-appindicator3.so.1 at runtime, falling
-  # back to the original Canonical libappindicator3.so.1.
-  #
-  # The Flathub shared-modules repo ships authoritative recipes for
-  # libappindicator-gtk3 12.10 + intltool + dbus-glib + libindicator,
-  # including the FTBFS patches needed for modern toolchains. In the
-  # Flathub repository it is the usual `shared-modules` git submodule;
-  # the WaveFlow repository vendors an older, frozen copy of it.
-  - shared-modules/libappindicator/libappindicator-gtk3-12.10.json
-
   - name: waveflow
     buildsystem: simple
     build-options:

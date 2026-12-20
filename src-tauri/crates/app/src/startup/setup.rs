@@ -13,8 +13,8 @@ use crate::state::AppState;
 use crate::taskbar_buttons;
 use crate::watcher::WatcherManager;
 use crate::{
-    backup_prompt, commands, desktop_lyrics, global_shortcuts, launch_args, logging,
-    media_controls, render_mode, skin_recovery, tasks,
+    backup_prompt, commands, global_shortcuts, launch_args, logging, media_controls, render_mode,
+    skin_recovery, tasks,
 };
 
 use super::resume_point::{current_resume_point, write_resume_point};
@@ -80,18 +80,6 @@ pub(crate) fn setup(
             }
         };
 
-    // Hydrate the close-to-tray flag once at boot. The atomic
-    // is the source of truth for `WindowEvent::CloseRequested`
-    // so it has to be in place before the first user input.
-    let minimize_to_tray =
-        tauri::async_runtime::block_on(commands::preferences::load_minimize_to_tray(&state.app_db));
-    let release_webview_in_tray = tauri::async_runtime::block_on(
-        commands::preferences::load_release_webview_in_tray(&state.app_db),
-    );
-    app.manage(commands::preferences::PreferencesState::new(
-        minimize_to_tray,
-        release_webview_in_tray,
-    ));
     // Before the first listing: the collation reads it on every
     // comparison.
     tauri::async_runtime::block_on(commands::preferences::load_sort_ignore_articles(
@@ -105,7 +93,6 @@ pub(crate) fn setup(
     )) {
         tracing::warn!(%err, "profile pictures: could not be checked against their rows");
     }
-    app.manage(desktop_lyrics::DesktopLyricsState::default());
 
     // Artwork reaches the webview through `convertFileSrc`, which
     // the asset protocol gates on the static scope in
@@ -311,8 +298,6 @@ pub(crate) fn setup(
     // Registers from a task: the native backend runs each
     // registration on this thread, free once `setup` returns.
     global_shortcuts::init(app.handle(), global_shortcut_backend);
-
-    super::tray::build(app)?;
 
     // The command is registered before setup; this event is a fallback.
     app.listen("app://ready", move |_event| {

@@ -1,6 +1,5 @@
 import type { SettingsCategory } from "../components/views/settings/settingsCatalog";
 import type { CoverAction } from "../hooks/usePlayerBarLayout";
-import type { DesktopLyricsStyle } from "../hooks/useDesktopLyricsStyle";
 import type { LyricsHighlightId } from "../hooks/useLyricsHighlightColor";
 import { DEFAULT_ACCENT_CHOICE, type AccentChoice } from "./accent";
 import { DEFAULT_CONTRAST_MODE, type ContrastMode } from "./contrast";
@@ -90,20 +89,6 @@ export const SETTINGS = {
     "bool",
     false,
     "settings.autoStart.title",
-  ),
-  "app.minimize_to_tray": setting(
-    "general",
-    "app",
-    "bool",
-    true,
-    "settings.minimizeToTray.title",
-  ),
-  "app.release_webview_in_tray": setting(
-    "general",
-    "app",
-    "bool",
-    false,
-    "settings.releaseWebviewInTray.title",
   ),
   "notifications.track_change": setting(
     "general",
@@ -386,13 +371,6 @@ export const SETTINGS = {
     true,
     PLAYER_BAR_BUTTON_LABEL,
   ),
-  "ui.show_mini_player": setting(
-    "appearance",
-    "profile",
-    "bool",
-    true,
-    PLAYER_BAR_BUTTON_LABEL,
-  ),
   "ui.show_immersive": setting(
     "appearance",
     "profile",
@@ -560,25 +538,6 @@ export const SETTINGS = {
     null,
     "settings.lyricsHighlightColor.title",
   ),
-  /** One JSON row, nine controls; each control that differs counts. */
-  "ui.desktop_lyrics_style": setting<DesktopLyricsStyle>(
-    "media",
-    "profile",
-    "json",
-    {
-      fontSize: 36,
-      textColor: "#ffffff",
-      highlightColor: "#34d399",
-      outlineWidth: 2,
-      backgroundOpacity: 0,
-      showTranslation: true,
-      showNextLine: true,
-      hideOnPause: false,
-      showProgress: false,
-    },
-    "desktopLyrics.title",
-  ),
-
   // ---- Connections -----------------------------------------------------
   // ---- Keyboard shortcuts ----------------------------------------------
   /** The user's overrides only; a binding left out is its default from

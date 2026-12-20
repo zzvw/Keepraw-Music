@@ -1,5 +1,5 @@
 import i18n from "i18next";
-import { setTrayLabels } from "../lib/tauri/tray";
+import { invoke } from "../lib/tauri/invoke";
 import type {
   BackendModule,
   InitOptions,
@@ -157,27 +157,15 @@ function applyDocumentLanguage(code: string | undefined) {
   document.documentElement.dir = i18n.dir(normalizedCode);
 }
 
-// Push the localised tray menu labels to the Rust backend. The tray
-// is built at startup with English seed strings (frontend hasn't had
-// time to load i18next yet); this re-titles each item once the user
-// language is known and on every subsequent `languageChanged`. The
-// Windows taskbar thumbnail buttons take their tooltips from the same
-// push.
-function pushTrayLabels() {
-  setTrayLabels({
-    playPause: i18n.t("system.tray.playPause"),
-    previous: i18n.t("system.tray.previous"),
-    next: i18n.t("system.tray.next"),
-    desktopLyrics: i18n.t("system.tray.desktopLyrics"),
-    desktopLyricsLock: i18n.t("system.tray.lockDesktopLyrics"),
-    show: i18n.t("system.tray.show"),
-    quit: i18n.t("system.tray.quit"),
-    play: i18n.t("player.controls.play"),
-    pause: i18n.t("player.controls.pause"),
-  }).catch(() => {
-    // Tauri command unavailable (e.g. running outside the desktop
-    // shell during a Vite-only dev session) — drop silently.
-  });
+function pushTaskbarLabels() {
+  void invoke("set_taskbar_labels", {
+    labels: {
+      previous: i18n.t("player.controls.previous"),
+      next: i18n.t("player.controls.next"),
+      play: i18n.t("player.controls.play"),
+      pause: i18n.t("player.controls.pause"),
+    },
+  }).catch(() => {});
 }
 
 const dynamicLocaleBackend: BackendModule = {
@@ -230,7 +218,7 @@ export const i18nReady = i18n
   })
   .then(() => {
     applyDocumentLanguage(i18n.resolvedLanguage ?? i18n.language);
-    pushTrayLabels();
+    pushTaskbarLabels();
   });
 
 // Portuguese ships as `pt` (European) and `pt-BR`. A bare `pt` makes
@@ -247,7 +235,7 @@ pluralResolver.getRule = (code, options) =>
 
 i18n.on("languageChanged", (code) => {
   applyDocumentLanguage(code);
-  pushTrayLabels();
+  pushTaskbarLabels();
 });
 
 export default i18n;

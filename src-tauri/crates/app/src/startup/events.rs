@@ -7,12 +7,8 @@ use std::time::Duration;
 
 use tauri::{AppHandle, Manager, WindowEvent};
 
-use crate::audio::{AudioCmd, AudioEngine};
-use crate::QuitGate;
-use crate::{
-    commands, desktop_lyrics, error, launch_args, main_window, render_mode, skin_recovery,
-    webview_memory,
-};
+use crate::audio::AudioEngine;
+use crate::{launch_args, render_mode, skin_recovery, webview_memory};
 
 use super::resume_point::write_resume_point;
 use super::window::show_main_window;
@@ -29,7 +25,6 @@ pub(crate) fn on_second_instance(app: &AppHandle, argv: Vec<String>, cwd: String
     // that knows the truth, so it writes it back.
     render_mode::restore_after_duplicate_launch();
     skin_recovery::restore_after_duplicate_launch();
-    // Built again first if it was released to the tray.
     show_main_window(app);
     // A file the turned-away launch was opened with plays here, and
     // a handoff it carried is taken over here.
@@ -38,101 +33,12 @@ pub(crate) fn on_second_instance(app: &AppHandle, argv: Vec<String>, cwd: String
 
 pub(crate) fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
     match event {
-        // Close-to-tray: when the user clicks the window's "X" we
-        // intercept the close, hide the window, and leave the
-        // backend running so the tray menu can keep controlling
-        // playback. The `QuitGate` is flipped to `true` by the
-        // tray's "Quitter" menu before calling `app.exit()`, at
-        // which point we let the close proceed normally.
-        WindowEvent::CloseRequested { api, .. } => {
-            let app = window.app_handle();
-            let quitting = app.state::<QuitGate>().0.load(Ordering::Acquire);
-            if quitting {
-                return;
-            }
-            if window.label() == desktop_lyrics::LABEL {
-                desktop_lyrics::mark_closing(window.app_handle());
-                return;
-            }
-            // The mini-player window is its own dispensable surface
-            // — closing it should just close it, never tear down
-            // the whole app. Only the main window participates in
-            // the close-to-tray decision.
-            if window.label() != "main" {
-                return;
-            }
-            let prefs = app.state::<commands::preferences::PreferencesState>();
-            let minimize_to_tray = prefs.minimize_to_tray.load(Ordering::Acquire);
-            if minimize_to_tray {
-                api.prevent_close();
-                let _ = window.hide();
-                if let Some(main) = app.get_webview_window("main") {
-                    webview_memory::sync(&main);
-                }
-                // The webview let go as well, when the user asked for it:
-                // the page is asked first, and the window goes only if it
-                // holds nothing a rebuilt one would not have (a music video
-                // playing, the tag workshop's edits not yet applied);
-                // `main_window` builds it again on the way back.
-                if prefs.release_webview_in_tray.load(Ordering::Acquire)
-                    && !crate::player_actions::clip_is_open()
-                {
-                    main_window::ask_release(window);
-                }
-            } else {
-                // Arm the quit gate so the impending Destroyed
-                // event runs the normal shutdown path (persist
-                // resume point, shut the audio engine down) and
-                // doesn't bounce back into close-to-tray on any
-                // subsequent CloseRequested fired during teardown.
-                app.state::<QuitGate>().0.store(true, Ordering::Release);
-            }
-        }
-        // Real shutdown path: fired only after the QuitGate has
-        // been armed, so we can safely persist the resume point and
-        // shut the audio engine down.
-        WindowEvent::Destroyed => {
-            if window.label() == desktop_lyrics::LABEL {
-                desktop_lyrics::on_destroyed(window.app_handle());
-                return;
-            }
-            if window.label() != "main" {
-                return;
-            }
-            let app = window.app_handle().clone();
-            let quitting = app.state::<QuitGate>().0.load(Ordering::Acquire);
-            if !quitting {
-                // Not a quit: the close-to-tray that let the webview go.
-                main_window::on_destroyed(&app);
-                return;
-            }
-            let _ = tauri::async_runtime::block_on(async move {
-                let engine = app.state::<Arc<AudioEngine>>();
-
-                // Silence the cpal output IMMEDIATELY. The rtrb
-                // ring still holds a few hundred ms of decoded
-                // samples from before the user paused; without
-                // this flag, those samples flush to the device
-                // while we persist resume state and the stream
-                // tears down, producing a jarring ~2 s of audio
-                // at shutdown.
+        WindowEvent::CloseRequested { .. } if window.label() == "main" => {
+            if let Some(engine) = window.app_handle().try_state::<Arc<AudioEngine>>() {
                 engine.shared().paused_output.store(true, Ordering::Release);
-
-                // The resume point is written from `RunEvent::Exit`
-                // below, which this path reaches too — and which the
-                // tray's Quit reaches *only* through there (#624).
-                // Tell the decoder thread to stop and drop the cpal
-                // stream cleanly.
-                let _ = engine.send(AudioCmd::Shutdown);
-                Ok::<_, error::AppError>(())
-            });
+            }
         }
-        // Minimize / restore fire `Resized`, and a hide or show moves
-        // focus: re-read the window's state and let an unseen WebView2
-        // give memory back. See `webview_memory`.
-        WindowEvent::Resized(_) | WindowEvent::Focused(_)
-            if webview_memory::LABELS.contains(&window.label()) =>
-        {
+        WindowEvent::Resized(_) | WindowEvent::Focused(_) if window.label() == "main" => {
             if let Some(webview) = window.app_handle().get_webview_window(window.label()) {
                 webview_memory::sync(&webview);
             }
@@ -152,24 +58,6 @@ pub(crate) fn on_run_event(app: &AppHandle, event: tauri::RunEvent) {
             launch_args::play_when_ready(app, paths);
         }
     }
-    // The last window went away, which tao takes for a quit. While the main
-    // window is released to the tray it is not one: the tray, the engine and
-    // everything else keep running until the tray's Quit, whose `exit`
-    // carries a code and is never refused here.
-    if let tauri::RunEvent::ExitRequested {
-        code: None, api, ..
-    } = &event
-    {
-        if main_window::keeps_app_alive() {
-            api.prevent_exit();
-            return;
-        }
-    }
-    // Every way out lands here: the tray's "Quit" (which calls
-    // `AppHandle::exit`), a window close that isn't close-to-tray, a
-    // session logout. `WindowEvent::Destroyed` does not — `exit`
-    // triggers `RunEvent::ExitRequested` / `Exit` instead, which is
-    // why the resume point was never written (#624).
     if matches!(event, tauri::RunEvent::Exit) {
         skin_recovery::graceful_exit();
         tauri::async_runtime::block_on(async {

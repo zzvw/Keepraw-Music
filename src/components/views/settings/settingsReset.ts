@@ -29,14 +29,10 @@ import {
 } from "../../../lib/tauri/profile";
 import {
   getAutoStart,
-  getMinimizeToTray,
-  getReleaseWebviewInTray,
   getSortIgnoreArticles,
   getUiZoom,
   getWindowChrome,
   setAutoStart,
-  setMinimizeToTray,
-  setReleaseWebviewInTray,
   UI_ZOOM_CHANGED_EVENT,
 } from "../../../lib/tauri/preferences";
 import {
@@ -119,11 +115,6 @@ import {
   IMMERSIVE_PREF_KEYS,
   IMMERSIVE_PREFS_EVENT,
 } from "../../../hooks/useImmersivePrefs";
-import {
-  DESKTOP_LYRICS_STYLE_EVENT,
-  parseStyle,
-  type DesktopLyricsStyle,
-} from "../../../hooks/useDesktopLyricsStyle";
 import { ARTIST_HERO_EVENT } from "../../../hooks/useArtistHero";
 import { DETAIL_RATING_COLUMN_EVENT } from "../../../hooks/useDetailRatingColumn";
 import { FULLSCREEN_LYRICS_CENTERING_EVENT } from "../../../hooks/useFullscreenLyricsCentering";
@@ -455,18 +446,6 @@ function replayGainOption(
 }
 
 
-const DESKTOP_LYRICS_FIELD_LABELS: Record<keyof DesktopLyricsStyle, string> = {
-  fontSize: "settings.desktopLyrics.fontSize",
-  backgroundOpacity: "settings.desktopLyrics.background",
-  textColor: "settings.desktopLyrics.textColor",
-  highlightColor: "settings.desktopLyrics.highlightColor",
-  outlineWidth: "settings.desktopLyrics.outline",
-  showTranslation: "settings.desktopLyrics.showTranslation",
-  showNextLine: "settings.desktopLyrics.showNextLine",
-  showProgress: "settings.desktopLyrics.showProgress",
-  hideOnPause: "settings.desktopLyrics.hideOnPause",
-};
-
 function playerBarButton(
   key: (typeof PLAYER_BAR_LAYOUT_KEYS)[keyof typeof PLAYER_BAR_LAYOUT_KEYS],
 ): SettingAccessor {
@@ -486,16 +465,6 @@ function immersivePref(
 const ACCESSORS: Record<SettingKey, SettingAccessor> = {
   // ---- General ---------------------------------------------------------
   "app.auto_start": command("app.auto_start", getAutoStart, setAutoStart),
-  "app.minimize_to_tray": command(
-    "app.minimize_to_tray",
-    getMinimizeToTray,
-    setMinimizeToTray,
-  ),
-  "app.release_webview_in_tray": command(
-    "app.release_webview_in_tray",
-    getReleaseWebviewInTray,
-    setReleaseWebviewInTray,
-  ),
   "notifications.track_change": command(
     "notifications.track_change",
     getNotificationsTrackChange,
@@ -714,7 +683,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
   "ui.show_lyrics": playerBarButton("ui.show_lyrics"),
   "ui.show_queue": playerBarButton("ui.show_queue"),
   "ui.show_device": playerBarButton("ui.show_device"),
-  "ui.show_mini_player": playerBarButton("ui.show_mini_player"),
   "ui.show_immersive": playerBarButton("ui.show_immersive"),
   "ui.show_eq_preset": playerBarButton("ui.show_eq_preset"),
   "ui.show_sleep_timer": playerBarButton("ui.show_sleep_timer"),
@@ -820,31 +788,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
     valueType: "string",
     event: LYRICS_HIGHLIGHT_COLOR_EVENT,
   }),
-  "ui.desktop_lyrics_style": {
-    inspect: async (ctx) => {
-      const style = parseStyle(
-        await getProfileSetting("ui.desktop_lyrics_style", ctx.profileId),
-      );
-      const fallback = SETTINGS["ui.desktop_lyrics_style"].defaultValue;
-      return (
-        Object.keys(DESKTOP_LYRICS_FIELD_LABELS) as Array<
-          keyof DesktopLyricsStyle
-        >
-      )
-        .filter((field) => style[field] !== fallback[field])
-        .map((field) => DESKTOP_LYRICS_FIELD_LABELS[field]);
-    },
-    reset: async (ctx) => {
-      await setProfileSetting(
-        "ui.desktop_lyrics_style",
-        JSON.stringify(SETTINGS["ui.desktop_lyrics_style"].defaultValue),
-        "json",
-        ctx.profileId,
-      );
-      window.dispatchEvent(new CustomEvent(DESKTOP_LYRICS_STYLE_EVENT));
-    },
-  },
-
   // ---- Connections -----------------------------------------------------
   // Ahead of the format: its default is the one of the format in force,
   // which the format's own reset is about to turn off.

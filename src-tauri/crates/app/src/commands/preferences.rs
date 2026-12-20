@@ -1,28 +1,4 @@
-//! App-wide user preferences (close-to-tray, scan-on-start, autostart).
-//!
-//! These three settings were exposed as toggles in Settings → Général but
-//! the original first release never wired the UI to the backend, so the
-//! values reset to the React state's default on every restart and none of
-//! the side effects (registry write for autostart, scan trigger at boot,
-//! close-handler branch) actually happened. This module owns the backend
-//! half of the fix:
-//!
-//! - **Minimize to tray** — `app_setting['app.minimize_to_tray']` (process-
-//!   wide, default `true`). Mirrored on [`PreferencesState::minimize_to_tray`]
-//!   so the `WindowEvent::CloseRequested` handler in `startup/events.rs` is a single
-//!   atomic load. When OFF, closing the window arms the `QuitGate` and
-//!   lets the destroy event run the normal shutdown path.
-//! - **Scan on start** — `profile_setting['library.scan_on_start']` (per
-//!   profile, default `false`). Consulted once at the end of [`AppState::init`]
-//!   so the rescan happens before the frontend has time to query the
-//!   library — feels like the app "noticed" the new files on its own.
-//! - **Auto start** — delegated to [`tauri-plugin-autostart`][autostart]
-//!   which writes the OS-level entry (registry key / LaunchAgent /
-//!   xdg autostart .desktop). We expose thin wrappers so the frontend can
-//!   stay in a single command vocabulary instead of mixing plugin calls
-//!   and our own.
-//!
-//! [autostart]: https://v2.tauri.app/plugin/autostart/
+//! App-wide preferences and main-window settings.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -32,161 +8,6 @@ use sqlx::SqlitePool;
 use tauri_plugin_autostart::ManagerExt;
 
 use crate::{error::AppResult, state::AppState};
-
-/// Process-wide mirror of the `app.minimize_to_tray` setting.
-///
-/// Default is `true` so the historical close-to-tray behaviour stays
-/// unchanged for users who never open the new toggle.
-pub struct PreferencesState {
-    pub minimize_to_tray: AtomicBool,
-    /// Mirror of `app.release_webview_in_tray`: close-to-tray lets the main
-    /// window go rather than hiding it (`main_window`). Read by the same
-    /// close handler, so it is an atomic as well. Default `false`.
-    pub release_webview_in_tray: AtomicBool,
-}
-
-impl PreferencesState {
-    pub fn new(minimize_to_tray: bool, release_webview_in_tray: bool) -> Self {
-        Self {
-            minimize_to_tray: AtomicBool::new(minimize_to_tray),
-            release_webview_in_tray: AtomicBool::new(release_webview_in_tray),
-        }
-    }
-}
-
-const KEY_MINIMIZE: &str = "app.minimize_to_tray";
-const KEY_RELEASE_WEBVIEW: &str = "app.release_webview_in_tray";
-
-/// Hydrate the close-to-tray flag from `app_setting` once at boot. Missing
-/// key → `true` (preserve the v1.0 default).
-pub async fn load_minimize_to_tray(app_db: &SqlitePool) -> bool {
-    sqlx::query_scalar::<_, String>("SELECT value FROM app_setting WHERE key = ?")
-        .bind(KEY_MINIMIZE)
-        .fetch_optional(app_db)
-        .await
-        .ok()
-        .flatten()
-        .map(|v| v == "true" || v == "1")
-        .unwrap_or(true)
-}
-
-#[tauri::command]
-pub async fn get_minimize_to_tray(
-    state: tauri::State<'_, AppState>,
-    prefs: tauri::State<'_, PreferencesState>,
-) -> AppResult<bool> {
-    // Trust the atomic — it was hydrated from app_setting at boot and is
-    // the source of truth for the close handler, so the UI must read the
-    // same value. The `state` handle isn't strictly needed for the read,
-    // but accepting it keeps the signature uniform with `set_*`.
-    let _ = state;
-    Ok(prefs.minimize_to_tray.load(Ordering::Acquire))
-}
-
-#[tauri::command]
-pub async fn set_minimize_to_tray(
-    state: tauri::State<'_, AppState>,
-    prefs: tauri::State<'_, PreferencesState>,
-    enabled: bool,
-) -> AppResult<()> {
-    prefs.minimize_to_tray.store(enabled, Ordering::Release);
-    sqlx::query(
-        "INSERT INTO app_setting (key, value, value_type, updated_at)
-         VALUES (?, ?, 'bool', ?)
-         ON CONFLICT(key) DO UPDATE
-            SET value = excluded.value, updated_at = excluded.updated_at",
-    )
-    .bind(KEY_MINIMIZE)
-    .bind(if enabled { "true" } else { "false" })
-    .bind(Utc::now().timestamp_millis())
-    .execute(&state.app_db)
-    .await?;
-    Ok(())
-}
-
-/// Hydrate whether close-to-tray lets the main window's webview go, once at
-/// boot. Missing key → `false`: the window is hidden, as it always was.
-pub async fn load_release_webview_in_tray(app_db: &SqlitePool) -> bool {
-    sqlx::query_scalar::<_, String>("SELECT value FROM app_setting WHERE key = ?")
-        .bind(KEY_RELEASE_WEBVIEW)
-        .fetch_optional(app_db)
-        .await
-        .ok()
-        .flatten()
-        .is_some_and(|v| v == "true" || v == "1")
-}
-
-#[tauri::command]
-pub async fn get_release_webview_in_tray(
-    prefs: tauri::State<'_, PreferencesState>,
-) -> AppResult<bool> {
-    Ok(prefs.release_webview_in_tray.load(Ordering::Acquire))
-}
-
-#[tauri::command]
-pub async fn set_release_webview_in_tray(
-    state: tauri::State<'_, AppState>,
-    prefs: tauri::State<'_, PreferencesState>,
-    enabled: bool,
-) -> AppResult<()> {
-    // One write at a time, kept and mirrored together: two racing calls
-    // would otherwise leave the switch acting on the one that lost in the
-    // database.
-    static WRITE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-    let _write = WRITE.lock().await;
-    sqlx::query(
-        "INSERT INTO app_setting (key, value, value_type, updated_at)
-         VALUES (?, ?, 'bool', ?)
-         ON CONFLICT(key) DO UPDATE
-            SET value = excluded.value, updated_at = excluded.updated_at",
-    )
-    .bind(KEY_RELEASE_WEBVIEW)
-    .bind(if enabled { "true" } else { "false" })
-    .bind(Utc::now().timestamp_millis())
-    .execute(&state.app_db)
-    .await?;
-    // After the write, so the switch never acts on a choice that was not
-    // kept.
-    prefs
-        .release_webview_in_tray
-        .store(enabled, Ordering::Release);
-    Ok(())
-}
-
-/// Bring the main window to the front, building it again when it was
-/// released to the tray, and answer once it is on screen. For the
-/// mini-player, which hides itself only then: a failed rebuild must not
-/// leave neither window to see.
-#[tauri::command]
-pub async fn show_main_window(app: tauri::AppHandle) -> AppResult<()> {
-    if crate::main_window::show_and_wait(&app).await {
-        Ok(())
-    } else {
-        Err(crate::error::AppError::Other(
-            "the main window did not come back".into(),
-        ))
-    }
-}
-
-/// The main page's answer to `main-window:release-ask`: whether it holds
-/// work a rebuilt page would not have (the tag workshop's edits not yet
-/// applied, a music video playing). The window goes only on `false`, and
-/// only while the setting is still on and no clip is open.
-#[tauri::command]
-pub fn main_window_release_answer(
-    app: tauri::AppHandle,
-    prefs: tauri::State<'_, PreferencesState>,
-    token: u64,
-    holds: bool,
-) {
-    if !prefs.release_webview_in_tray.load(Ordering::Acquire)
-        || !prefs.minimize_to_tray.load(Ordering::Acquire)
-        || crate::player_actions::clip_is_open()
-    {
-        return;
-    }
-    crate::main_window::answer_release(&app, token, holds);
-}
 
 const KEY_SORT_IGNORE_ARTICLES: &str = "library.sort_ignore_articles";
 
@@ -355,18 +176,10 @@ pub async fn set_whats_new_marker(
     write_whats_new_marker(&state.app_db, &version).await
 }
 
-/// Mini-player window bounds in logical pixels. Persisted as a JSON blob
-/// under `app_setting['mini_player.bounds']` so the four fields move as
-/// one row — restoring half a position is worse than restoring none of
-/// it. Position is machine-level (same reason as the zoom level above):
-/// a 4K and a 1080p monitor would never share a sensible corner.
-const KEY_MINI_PLAYER_BOUNDS: &str = "mini_player.bounds";
-
-/// Main window bounds, same shape and persistence contract as the mini-player.
 const KEY_MAIN_WINDOW_BOUNDS: &str = "main_window.bounds";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct MiniPlayerBounds {
+pub struct MainWindowBounds {
     pub x: f64,
     pub y: f64,
     pub width: f64,
@@ -374,9 +187,9 @@ pub struct MiniPlayerBounds {
 }
 
 /// Shared validity predicate for persisted bounds. Mirrors the guard in
-/// `set_main_window_bounds` / `set_mini_player_bounds` so corrupted or
+/// `set_main_window_bounds` so corrupted or
 /// default-zero rows stored by a previous build are never applied.
-fn bounds_are_valid(b: &MiniPlayerBounds) -> bool {
+fn bounds_are_valid(b: &MainWindowBounds) -> bool {
     b.x.is_finite()
         && b.y.is_finite()
         && b.width.is_finite()
@@ -388,7 +201,7 @@ fn bounds_are_valid(b: &MiniPlayerBounds) -> bool {
 /// Non-command helper used by the `app://ready` boot path (`startup/setup.rs`) to read
 /// the persisted main-window bounds before the window is made visible, so
 /// the window appears at the saved size/position with no jump.
-pub async fn load_main_window_bounds(app_db: &SqlitePool) -> Option<MiniPlayerBounds> {
+pub async fn load_main_window_bounds(app_db: &SqlitePool) -> Option<MainWindowBounds> {
     let raw: Option<String> =
         match sqlx::query_scalar("SELECT value FROM app_setting WHERE key = ?")
             .bind(KEY_MAIN_WINDOW_BOUNDS)
@@ -407,27 +220,27 @@ pub async fn load_main_window_bounds(app_db: &SqlitePool) -> Option<MiniPlayerBo
                 None
             }
         };
-    raw.and_then(|s| serde_json::from_str::<MiniPlayerBounds>(&s).ok())
+    raw.and_then(|s| serde_json::from_str::<MainWindowBounds>(&s).ok())
         .filter(bounds_are_valid)
 }
 
 #[tauri::command]
 pub async fn get_main_window_bounds(
     state: tauri::State<'_, AppState>,
-) -> AppResult<Option<MiniPlayerBounds>> {
+) -> AppResult<Option<MainWindowBounds>> {
     let raw: Option<String> = sqlx::query_scalar("SELECT value FROM app_setting WHERE key = ?")
         .bind(KEY_MAIN_WINDOW_BOUNDS)
         .fetch_optional(&state.app_db)
         .await?;
     Ok(raw
-        .and_then(|s| serde_json::from_str::<MiniPlayerBounds>(&s).ok())
+        .and_then(|s| serde_json::from_str::<MainWindowBounds>(&s).ok())
         .filter(bounds_are_valid))
 }
 
 #[tauri::command]
 pub async fn set_main_window_bounds(
     state: tauri::State<'_, AppState>,
-    bounds: MiniPlayerBounds,
+    bounds: MainWindowBounds,
 ) -> AppResult<()> {
     if !bounds_are_valid(&bounds) {
         return Ok(());
@@ -461,125 +274,6 @@ pub async fn clear_main_window_bounds(state: tauri::State<'_, AppState>) -> AppR
         .bind(KEY_MAIN_WINDOW_BOUNDS)
         .execute(&state.app_db)
         .await?;
-    Ok(())
-}
-
-/// Forget the persisted mini-player size + position, so the next open
-/// anchors it in the default corner again. The frontend's reset also moves
-/// a mini-player that is already open (`resetMiniPlayerBounds`), whose own
-/// move listener then saves the default like any other move.
-#[tauri::command]
-pub async fn clear_mini_player_bounds(state: tauri::State<'_, AppState>) -> AppResult<()> {
-    sqlx::query("DELETE FROM app_setting WHERE key = ?")
-        .bind(KEY_MINI_PLAYER_BOUNDS)
-        .execute(&state.app_db)
-        .await?;
-    Ok(())
-}
-
-/// Re-evaluate the WebView2 memory target of every window it applies to
-/// (see `webview_memory`). For the frontend's own `show()` / `hide()`
-/// calls, which emit nothing on the Rust side that says so: a window that
-/// loses focus *before* it is hidden — the mini-player's Maximize — would
-/// otherwise stay at `Normal` while out of sight.
-#[tauri::command]
-pub fn sync_webview_memory(app: tauri::AppHandle) {
-    use tauri::Manager;
-    for label in crate::webview_memory::LABELS {
-        if let Some(window) = app.get_webview_window(label) {
-            crate::webview_memory::sync(&window);
-        }
-    }
-}
-
-#[tauri::command]
-pub async fn get_mini_player_bounds(
-    state: tauri::State<'_, AppState>,
-) -> AppResult<Option<MiniPlayerBounds>> {
-    let raw: Option<String> = sqlx::query_scalar("SELECT value FROM app_setting WHERE key = ?")
-        .bind(KEY_MINI_PLAYER_BOUNDS)
-        .fetch_optional(&state.app_db)
-        .await?;
-    Ok(raw.and_then(|s| serde_json::from_str::<MiniPlayerBounds>(&s).ok()))
-}
-
-#[tauri::command]
-pub async fn set_mini_player_bounds(
-    state: tauri::State<'_, AppState>,
-    bounds: MiniPlayerBounds,
-) -> AppResult<()> {
-    // Drop non-finite or non-positive sizes silently — the frontend can
-    // fire a save in the middle of the window being destroyed, where
-    // outerSize / outerPosition briefly return junk on some platforms.
-    if !bounds.x.is_finite()
-        || !bounds.y.is_finite()
-        || !bounds.width.is_finite()
-        || !bounds.height.is_finite()
-        || bounds.width <= 0.0
-        || bounds.height <= 0.0
-    {
-        return Ok(());
-    }
-    let json = serde_json::to_string(&bounds)
-        .map_err(|err| crate::error::AppError::Other(format!("mini_player bounds: {err}")))?;
-    sqlx::query(
-        "INSERT INTO app_setting (key, value, value_type, updated_at)
-         VALUES (?, ?, 'json', ?)
-         ON CONFLICT(key) DO UPDATE
-            SET value = excluded.value, updated_at = excluded.updated_at",
-    )
-    .bind(KEY_MINI_PLAYER_BOUNDS)
-    .bind(json)
-    .bind(Utc::now().timestamp_millis())
-    .execute(&state.app_db)
-    .await?;
-    Ok(())
-}
-
-/// Desktop lyrics window bounds (issue #582), same shape and contract as
-/// the mini-player's. Read from Rust, because the window is created there.
-const KEY_DESKTOP_LYRICS_BOUNDS: &str = "desktop_lyrics.bounds";
-
-pub async fn load_desktop_lyrics_bounds(app_db: &SqlitePool) -> Option<MiniPlayerBounds> {
-    let raw: Option<String> =
-        match sqlx::query_scalar("SELECT value FROM app_setting WHERE key = ?")
-            .bind(KEY_DESKTOP_LYRICS_BOUNDS)
-            .fetch_optional(app_db)
-            .await
-        {
-            Ok(v) => v,
-            Err(err) => {
-                // Opening at the default place beats not opening; the log
-                // keeps a read failure from passing for a first launch.
-                tracing::warn!(?err, "failed to read persisted desktop lyrics bounds");
-                None
-            }
-        };
-    raw.and_then(|s| serde_json::from_str::<MiniPlayerBounds>(&s).ok())
-        .filter(bounds_are_valid)
-}
-
-#[tauri::command]
-pub async fn set_desktop_lyrics_bounds(
-    state: tauri::State<'_, AppState>,
-    bounds: MiniPlayerBounds,
-) -> AppResult<()> {
-    if !bounds_are_valid(&bounds) {
-        return Ok(());
-    }
-    let json = serde_json::to_string(&bounds)
-        .map_err(|err| crate::error::AppError::Other(format!("desktop_lyrics bounds: {err}")))?;
-    sqlx::query(
-        "INSERT INTO app_setting (key, value, value_type, updated_at)
-         VALUES (?, ?, 'json', ?)
-         ON CONFLICT(key) DO UPDATE
-            SET value = excluded.value, updated_at = excluded.updated_at",
-    )
-    .bind(KEY_DESKTOP_LYRICS_BOUNDS)
-    .bind(json)
-    .bind(Utc::now().timestamp_millis())
-    .execute(&state.app_db)
-    .await?;
     Ok(())
 }
 
@@ -629,7 +323,7 @@ const KEY_WINDOW_CHROME: &str = "ui.window_chrome";
 /// left alone: it is the user's, the failure is this run's.
 ///
 /// A process-wide mirror of a stored setting, like
-/// [`PreferencesState::minimize_to_tray`] above — the difference being that
+/// other app-wide settings — the difference being that
 /// this one records what the window *accepted*, not what was asked for.
 static WINDOW_CHROME_UNAPPLIED: AtomicBool = AtomicBool::new(false);
 

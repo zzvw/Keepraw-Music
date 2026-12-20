@@ -1,40 +1,6 @@
-//! Ask WebView2 to give memory back while a window is out of sight.
-//!
-//! A minimized or hidden window keeps its whole WebView2 renderer
-//! resident. Measured on a Release build, minimizing the main window to
-//! keep only the mini-player freed nothing: the main renderer stayed at
-//! about 115 MB private and 180 MB working set, more than the whole
-//! mini-player costs. And closing the mini-player only hides it, so its
-//! renderer stays resident too.
-//!
-//! WebView2 has a switch for exactly this: `MemoryUsageTargetLevel`.
-//! Set to `Low`, the runtime trims what it can — caches, and pages it can
-//! swap out — while the page keeps running, so playback, lyrics sync and
-//! events carry on. Back to `Normal` as soon as the window is on screen
-//! again, since a visible page at `Low` would pay for it in jank.
-//!
-//! Driven from the window events in `startup/events.rs`: `Resized` fires on minimize
-//! and restore, `Focused` when a window is hidden or shown (the
-//! mini-player hides itself from the frontend, which emits nothing else
-//! on the Rust side). Close-to-tray calls [`sync`] after its `hide`, and
-//! every place the backend shows the main window again (tray, second
-//! launch, end of the splash) calls it after its `show`, so coming back
-//! never waits on a focus event to be back at `Normal`.
-//! Each call re-reads the window's real state, so a missed or extra event
-//! costs nothing, and a level already applied is not sent again.
-//!
-//! The same calls tell `power.rs` whether the main window is on screen,
-//! on every platform: the theater view's display hold lapses while it is
-//! minimized or hidden to the tray.
-//!
-//! The memory target is Windows only: WebKitGTK and WKWebView have no
-//! equivalent control.
-//! `ICoreWebView2_19` needs WebView2 runtime 1.0.2210 or newer; an older
-//! runtime simply keeps its memory, as before.
-
-/// Windows the switch applies to: the two that stay alive while unseen.
-/// The desktop lyrics overlay is destroyed when closed.
-pub const LABELS: [&str; 2] = ["main", "mini"];
+//! Reduce WebView2's memory target when the main window is minimized, and
+//! restore it when visible. The same window events update the display hold
+//! on every platform.
 
 /// Per window label: present once the window has been on screen, holding
 /// the last level sent (`Some(idle)`), or `None` when the last call failed
@@ -56,7 +22,7 @@ fn remember(label: &str, idle: Option<bool>) -> bool {
     let applied = applied.get_or_insert_with(std::collections::HashMap::new);
     match idle {
         // A window that has never been on screen is left alone: the main
-        // window is created hidden behind the splash, and a page loading
+        // window is created hidden, and a page loading
         // at `Low` would pay for it in a slower launch.
         Some(true) if !applied.contains_key(label) => false,
         Some(idle) => applied.insert(label.to_string(), Some(idle)) != Some(Some(idle)),

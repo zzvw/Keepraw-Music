@@ -1,8 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
-import { MiniPlayerApp } from "./MiniPlayerApp";
-import { DesktopLyricsApp } from "./DesktopLyricsApp";
 import { ReadySignal } from "./components/common/ReadySignal";
 import "./app.css";
 // Its listeners mark pointer focus, which `app.css` keeps ringless.
@@ -48,35 +46,15 @@ import "@fontsource-variable/dm-sans/opsz.css";
 import { i18nReady } from "./i18n";
 import { markBundleReady, markI18nReady } from "./lib/startupTiming";
 import { playerSetClipOpen } from "./lib/tauri/clip";
-import { WINDOW_ROLE } from "./lib/windowRole";
 
 // First statement that runs once the entry module is executing: the
 // document and every static import above are in (#626).
 markBundleReady();
 
-// The mini-player (`?mini=1`) and the desktop lyrics overlay (`?lyrics=1`,
-// #582) run in their own WebviewWindows that load the same bundle. We
-// branch here so each boots into a stripped-down provider tree (no
-// LibraryContext / sidebar / etc).
-// The overlay's document must be transparent from its very first paint;
-// see `html.desktop-lyrics-window` in app.css.
-if (WINDOW_ROLE === "lyrics") {
-  document.documentElement.classList.add("desktop-lyrics-window");
-}
-// The mini-player is a fixed-size widget: nothing in it is ever meant to
-// scroll the page, and at 280 px wide a scrollbar is a visible chunk of it.
-// See `html.mini-player-window` in app.css for what was producing one.
-if (WINDOW_ROLE === "mini") {
-  document.documentElement.classList.add("mini-player-window");
-}
-// A reload of the main window with a music video open (#1073) would leave
-// the backend routing play / pause from the media keys to a clip that is
-// no longer there: the flag starts lowered with the page.
-if (WINDOW_ROLE === "main") {
-  playerSetClipOpen(false).catch((err) =>
-    console.error("[main] reset clip flag failed", err),
-  );
-}
+// A reload closes any previously active music video.
+void playerSetClipOpen(false).catch((err) =>
+  console.error("[main] reset clip flag failed", err),
+);
 
 // ReadySignal allows the native side to reveal the main window after commit.
 i18nReady
@@ -92,15 +70,9 @@ i18nReady
     );
     root.render(
       <React.StrictMode>
-        {WINDOW_ROLE === "mini" ? (
-          <MiniPlayerApp />
-        ) : WINDOW_ROLE === "lyrics" ? (
-          <DesktopLyricsApp />
-        ) : (
-          <ReadySignal>
-            <App />
-          </ReadySignal>
-        )}
+        <ReadySignal>
+          <App />
+        </ReadySignal>
       </React.StrictMode>,
     );
   });

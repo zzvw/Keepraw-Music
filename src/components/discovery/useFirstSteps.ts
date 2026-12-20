@@ -11,7 +11,6 @@ import {
 import { getProfileSetting, setProfileSetting } from "../../lib/tauri/profile";
 import { listPlaylists, smartPlaylistKind } from "../../lib/tauri/playlist";
 import { listLibraries } from "../../lib/tauri/library";
-import { getDesktopLyricsStatus } from "../../lib/tauri/desktopLyrics";
 
 interface FirstStepsState {
   profileId: number;
@@ -20,16 +19,7 @@ interface FirstStepsState {
 }
 
 /**
- * What the profile's data already shows it has used: a smart playlist of
- * its own, a plugin from the store, an enrichment pass, the desktop
- * lyrics open right now. The rest leaves no trace to read and stays
- * unticked until it is used.
- *
- * Only for a profile that already holds a library: one that existed
- * before the card. A new profile reaches Home with an empty one and must
- * start with nothing ticked, since plugins and the desktop lyrics window
- * belong to the app, not to the profile, and would tick it for a use made
- * in another.
+ * Seed discoveries from the existing library and playlists.
  */
 async function alreadyUsed(): Promise<DiscoveryId[]> {
   const libraries = await listLibraries();
@@ -40,9 +30,6 @@ async function alreadyUsed(): Promise<DiscoveryId[]> {
       if (playlists.some((p) => smartPlaylistKind(p)?.kind === "custom")) {
         used.push("smartPlaylist");
       }
-    }),
-    getDesktopLyricsStatus().then((status) => {
-      if (status.open) used.push("desktopLyrics");
     }),
   ];
   // One unreadable source leaves its item unticked, not the others.

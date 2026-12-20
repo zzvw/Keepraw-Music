@@ -23,7 +23,6 @@ export interface PlayerBarLayout {
   showLyrics: boolean;
   showQueue: boolean;
   showDevice: boolean;
-  showMiniPlayer: boolean;
   showImmersive: boolean;
   showEqPreset: boolean;
   showSleepTimer: boolean;
@@ -44,7 +43,6 @@ export const PLAYER_BAR_LAYOUT_KEYS = {
   showLyrics: "ui.show_lyrics",
   showQueue: "ui.show_queue",
   showDevice: "ui.show_device",
-  showMiniPlayer: "ui.show_mini_player",
   showImmersive: "ui.show_immersive",
   showEqPreset: "ui.show_eq_preset",
   showSleepTimer: "ui.show_sleep_timer",

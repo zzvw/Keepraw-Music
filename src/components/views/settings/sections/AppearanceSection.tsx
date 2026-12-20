@@ -11,7 +11,6 @@ import { ContrastCard } from "../ContrastCard";
 import { EffectsCard } from "../EffectsCard";
 import { HiResBadgeCard } from "../HiResBadgeCard";
 import { ImmersiveViewCard } from "../ImmersiveViewCard";
-import { MiniPlayerBoundsCard } from "../MiniPlayerBoundsCard";
 import { PlayerBarLayoutCard } from "../PlayerBarLayoutCard";
 import { ScrollTitlesCard } from "../ScrollTitlesCard";
 import { SettingsCategoryHeader } from "../SettingsCategoryHeader";
@@ -107,7 +106,6 @@ export function AppearanceSection({
       </SettingsGroup>
       <SettingsGroup id="window" reveal={targetGroup === "window"}>
         <WindowBoundsCard />
-        <MiniPlayerBoundsCard />
         <WindowChromeCard />
         <XwaylandCard />
       </SettingsGroup>

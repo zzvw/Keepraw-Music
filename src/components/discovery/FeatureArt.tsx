@@ -21,8 +21,6 @@ export type FeatureArtKind =
   | "lastfm"
   | "server"
   | "immersive"
-  | "miniPlayer"
-  | "desktopLyrics"
   | "smartPlaylist"
   | "enrichment"
   | "tagWorkshop"
@@ -271,64 +269,6 @@ const SCENES: Record<FeatureArtKind, ReactNode> = {
     </>
   ),
   // A small window lifting off the big one.
-  miniPlayer: (
-    <>
-      <rect
-        x="18"
-        y="12"
-        width="96"
-        height="62"
-        rx="7"
-        fill="currentColor"
-        opacity="0.14"
-      />
-      <g className="fa-lift">
-        <rect
-          x="92"
-          y="42"
-          width="52"
-          height="30"
-          rx="6"
-          fill="currentColor"
-          opacity="0.5"
-        />
-        <circle cx="106" cy="57" r="7" fill="var(--disc-accent)" />
-      </g>
-    </>
-  ),
-  // A line floating over the desktop.
-  desktopLyrics: (
-    <>
-      <rect
-        x="14"
-        y="10"
-        width="132"
-        height="70"
-        rx="6"
-        fill="currentColor"
-        opacity="0.1"
-      />
-      <rect
-        x="22"
-        y="20"
-        width="30"
-        height="20"
-        rx="4"
-        fill="currentColor"
-        opacity="0.18"
-      />
-      <rect
-        className="fa-float"
-        x="38"
-        y="58"
-        width="84"
-        height="8"
-        rx="4"
-        fill="var(--disc-accent)"
-      />
-    </>
-  ),
-  // Rules sorting tracks into a list.
   smartPlaylist: (
     <>
       <rect

@@ -80,14 +80,6 @@ export function LookStep({ onTouch }: { onTouch: () => void }) {
   );
 }
 
-/**
- * On a Linux Wayland session only: the compositor ignores "always on
- * top" and places windows itself, so the mini-player and the desktop
- * lyrics cannot stay above or where they were put. The card says so and
- * offers XWayland — the choice of Settings → Appearance, through the same
- * hook (`useXwaylandChoice`), applied from the next start. Renders nothing
- * anywhere else.
- */
 function WaylandWindows({ onTouch }: { onTouch: () => void }) {
   const { t } = useTranslation();
   const choice = useXwaylandChoice();
@@ -105,7 +97,7 @@ function WaylandWindows({ onTouch }: { onTouch: () => void }) {
   return (
     <StepSection label={t("onboarding.look.windows")}>
       <FeatureCard
-        art="miniPlayer"
+        art="immersive"
         title={t("settings.xwayland.title")}
         benefit={t("settings.xwayland.subtitle")}
         checked={choice.on}

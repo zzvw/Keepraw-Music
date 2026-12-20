@@ -29,7 +29,6 @@ const STOPS = [
   "device",
   "more",
   "volume",
-  "miniPlayer",
   "immersive",
 ] as const;
 

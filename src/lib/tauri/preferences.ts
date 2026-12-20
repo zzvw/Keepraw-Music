@@ -2,45 +2,6 @@ import { invoke } from "./invoke";
 
 import { announceSettingWrite } from "../settingWrites";
 
-export function getMinimizeToTray(): Promise<boolean> {
-  return invoke<boolean>("get_minimize_to_tray");
-}
-
-export function setMinimizeToTray(enabled: boolean): Promise<void> {
-  return announceSettingWrite(
-    invoke<void>("set_minimize_to_tray", { enabled }),
-  );
-}
-
-/** Whether close-to-tray lets the main window's webview go instead of hiding
- *  it (`app_setting['app.release_webview_in_tray']`, off by default). */
-export function getReleaseWebviewInTray(): Promise<boolean> {
-  return invoke<boolean>("get_release_webview_in_tray");
-}
-
-export function setReleaseWebviewInTray(enabled: boolean): Promise<void> {
-  return announceSettingWrite(
-    invoke<void>("set_release_webview_in_tray", { enabled }),
-  );
-}
-
-/** Bring the main window to the front, building it again when it was
- *  released to the tray. Resolves once it is on screen, rejects when it
- *  did not come back. */
-export function showMainWindow(): Promise<void> {
-  return invoke<void>("show_main_window");
-}
-
-/** The main page's answer to `main-window:release-ask` (`token`): whether
- *  it holds work a rebuilt page would not have. The webview goes only on
- *  `false`. */
-export function answerMainWindowRelease(
-  token: number,
-  holds: boolean,
-): Promise<void> {
-  return invoke<void>("main_window_release_answer", { token, holds });
-}
-
 export function getAutoStart(): Promise<boolean> {
   return invoke<boolean>("get_auto_start");
 }
@@ -131,47 +92,19 @@ export const WINDOW_CHROME_EVENT = "waveflow:window-chrome";
  *  without us having to plumb a context through. */
 export const UI_ZOOM_CHANGED_EVENT = "waveflow:ui-zoom-changed";
 
-/** Mini-player window bounds in logical pixels. Persisted as a single
- *  JSON blob so the four fields move as one row — restoring half a
- *  position is worse than restoring none of it. */
-export interface MiniPlayerBounds {
+/** Main window bounds in logical pixels. */
+export interface MainWindowBounds {
   x: number;
   y: number;
   width: number;
   height: number;
 }
 
-export function getMiniPlayerBounds(): Promise<MiniPlayerBounds | null> {
-  return invoke<MiniPlayerBounds | null>("get_mini_player_bounds");
+export function getMainWindowBounds(): Promise<MainWindowBounds | null> {
+  return invoke<MainWindowBounds | null>("get_main_window_bounds");
 }
 
-export function setMiniPlayerBounds(bounds: MiniPlayerBounds): Promise<void> {
-  return invoke<void>("set_mini_player_bounds", { bounds });
-}
-
-/**
- * Forget the persisted mini-player size + position, so it next opens in
- * the default corner. `resetMiniPlayerBounds` wraps it with the move of an
- * open window.
- */
-export function clearMiniPlayerBounds(): Promise<void> {
-  return invoke<void>("clear_mini_player_bounds");
-}
-
-/**
- * Let a window shown or hidden from the frontend give its memory back, or
- * take it again (Windows only; a no-op elsewhere). Call after the
- * `show()` / `hide()` it follows.
- */
-export function syncWebviewMemory(): Promise<void> {
-  return invoke<void>("sync_webview_memory");
-}
-
-export function getMainWindowBounds(): Promise<MiniPlayerBounds | null> {
-  return invoke<MiniPlayerBounds | null>("get_main_window_bounds");
-}
-
-export function setMainWindowBounds(bounds: MiniPlayerBounds): Promise<void> {
+export function setMainWindowBounds(bounds: MainWindowBounds): Promise<void> {
   return invoke<void>("set_main_window_bounds", { bounds });
 }
 

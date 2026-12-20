@@ -7,7 +7,6 @@ import {
   Mic2,
   MonitorSpeaker,
   Moon,
-  PictureInPicture2,
   Repeat2,
   SlidersHorizontal,
   type LucideIcon,
@@ -117,12 +116,6 @@ export function PlayerBarLayoutCard() {
       settingKey: PLAYER_BAR_LAYOUT_KEYS.showDevice,
       icon: MonitorSpeaker,
       labelKey: "settings.playerBarLayout.buttons.device",
-    },
-    {
-      prop: "showMiniPlayer",
-      settingKey: PLAYER_BAR_LAYOUT_KEYS.showMiniPlayer,
-      icon: PictureInPicture2,
-      labelKey: "settings.playerBarLayout.buttons.miniPlayer",
     },
     {
       prop: "showImmersive",

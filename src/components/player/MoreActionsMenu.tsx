@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  MessageSquareQuote,
   MoreHorizontal,
   Moon,
   SlidersHorizontal,
@@ -13,7 +12,6 @@ import {
 
 import type { SleepTimerStatus } from "../../hooks/useSleepTimer";
 import { usePlayer } from "../../hooks/usePlayer";
-import { useDesktopLyricsStatus } from "../../hooks/useDesktopLyricsStatus";
 import { ToggleSwitch } from "../common/ToggleSwitch";
 import { MAX_PITCH_SEMITONES } from "../../lib/tauri/player";
 import { endCornerOrigin } from "../../lib/direction";
@@ -48,7 +46,7 @@ interface MoreActionsMenuProps {
  * Sleep timer, A-B loop, playback speed, EQ presets, the desktop
  * lyrics window (#582) and, during a podcast episode, the jumps back and
  * forward, its chapters and its transcript. Sleep timer / A-B loop / EQ can be pinned to
- * the bar via Settings; speed and desktop lyrics have no pin, so the
+ * the bar via Settings; speed has no pin, so the
  * menu always has something in it.
  */
 export function MoreActionsMenu({
@@ -66,7 +64,6 @@ export function MoreActionsMenu({
     pitchSemitones,
     setPitchSemitones,
   } = usePlayer();
-  const desktopLyrics = useDesktopLyricsStatus();
   const [isOpen, setIsOpen] = useState(false);
   const [customMinutes, setCustomMinutes] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -384,39 +381,6 @@ export function MoreActionsMenu({
               </div>
             )}
 
-            <div className="my-1 h-px bg-zinc-100 dark:bg-zinc-800" />
-
-            {/* Desktop lyrics (#582). The lock row is here as well as in
-              Settings and the tray on purpose: a locked overlay ignores
-              the mouse, so every surface that can lock it has to be one
-              that can also unlock it. */}
-            <div className="px-3 py-2 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200">
-                  <MessageSquareQuote size={14} className="text-zinc-400" />
-                  {t("desktopLyrics.title")}
-                </span>
-                <ToggleSwitch
-                  enabled={desktopLyrics.status.open}
-                  onToggle={desktopLyrics.toggleOpen}
-                  label={t("desktopLyrics.title")}
-                />
-              </div>
-              {desktopLyrics.status.open && (
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm text-zinc-700 dark:text-zinc-200">
-                    {t("desktopLyrics.lock")}
-                  </span>
-                  <ToggleSwitch
-                    enabled={desktopLyrics.status.locked}
-                    onToggle={() =>
-                      desktopLyrics.setLocked(!desktopLyrics.status.locked)
-                    }
-                    label={t("desktopLyrics.lock")}
-                  />
-                </div>
-              )}
-            </div>
           </motion.div>
         )}
       </AnimatePresence>

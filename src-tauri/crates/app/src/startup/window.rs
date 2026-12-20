@@ -18,7 +18,7 @@ static REVEALED: AtomicBool = AtomicBool::new(false);
 /// queried. Mirrors the frontend `boundsAreVisible` check in `miniPlayer.ts`.
 fn bounds_on_screen(
     window: &tauri::WebviewWindow,
-    b: &commands::preferences::MiniPlayerBounds,
+    b: &commands::preferences::MainWindowBounds,
 ) -> bool {
     let Ok(monitors) = window.available_monitors() else {
         return true; // can't query — optimistically restore the saved position
@@ -73,13 +73,15 @@ pub(crate) async fn restore_bounds_and_reveal(app: AppHandle) -> bool {
     reveal_main(&app)
 }
 
-/// Bring the main window back to the front (used by the tray's left
-/// click and the "Ouvrir WaveFlow" menu item). No-op if the window
-/// already exists and is showing — `set_focus` handles that case. A
-/// window released to the tray is built again (`main_window`).
 pub(super) fn show_main_window(app: &AppHandle) {
-    if REVEALED.load(Ordering::Acquire) {
-        crate::main_window::show(app);
+    if !REVEALED.load(Ordering::Acquire) {
+        return;
+    }
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+        webview_memory::sync(&window);
     }
 }
 

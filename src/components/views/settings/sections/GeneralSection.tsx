@@ -4,7 +4,6 @@ import { LanguageDropdown } from "../LanguageDropdown";
 import { SettingsCategoryHeader } from "../SettingsCategoryHeader";
 import { SettingsGroup } from "../SettingsGroup";
 import { ToggleSwitch } from "../ToggleSwitch";
-import { ReleaseWebviewInTrayRow } from "../ReleaseWebviewInTrayRow";
 import {
   openWhatsNew,
   replayOnboarding,
@@ -23,7 +22,6 @@ import {
   Globe,
   ListPlus,
   Megaphone,
-  Minimize2,
   MousePointerClick,
   Power,
   UserRound,
@@ -40,11 +38,9 @@ interface GeneralSectionProps {
   handleLanguageChange: (code: string) => void;
   handleToggleAutoStart: () => void;
   handleToggleKeepAwake: () => void;
-  handleToggleMinimizeToTray: () => void;
   handleToggleSingleClickPlay: () => void;
   handleToggleTrackChangeNotif: () => void;
   keepAwake: boolean;
-  minimizeToTray: boolean;
   setAutoplay: (next: boolean) => Promise<void>;
   setGeneratorAlbumMode: (next: boolean) => Promise<void>;
   singleClickPlay: boolean;
@@ -153,11 +149,9 @@ export function GeneralSection({
   handleLanguageChange,
   handleToggleAutoStart,
   handleToggleKeepAwake,
-  handleToggleMinimizeToTray,
   handleToggleSingleClickPlay,
   handleToggleTrackChangeNotif,
   keepAwake,
-  minimizeToTray,
   setAutoplay,
   setGeneratorAlbumMode,
   singleClickPlay,
@@ -263,29 +257,6 @@ export function GeneralSection({
             label={t("settings.autoStart.title")}
           />
         </div>
-        <div className="settings-row flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <Minimize2
-              size={16}
-              className="settings-row-icon"
-              aria-hidden="true"
-            />
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-white">
-                {t("settings.minimizeToTray.title")}
-              </div>
-              <div className="text-xs settings-description">
-                {t("settings.minimizeToTray.subtitle")}
-              </div>
-            </div>
-          </div>
-          <ToggleSwitch
-            enabled={minimizeToTray}
-            onToggle={handleToggleMinimizeToTray}
-            label={t("settings.minimizeToTray.title")}
-          />
-        </div>
-        <ReleaseWebviewInTrayRow minimizeToTray={minimizeToTray} />
         <div className="settings-row flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <Bell size={16} className="settings-row-icon" aria-hidden="true" />

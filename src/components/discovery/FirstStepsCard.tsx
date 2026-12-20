@@ -8,7 +8,6 @@ import {
   openView,
   type DiscoveryId,
 } from "../../lib/discovery";
-import { openDesktopLyrics } from "../../lib/tauri/desktopLyrics";
 import { openTagWorkshop } from "../../lib/tagWorkshop";
 import { listAlbums } from "../../lib/tauri/browse";
 import { FeatureArt, type FeatureArtKind } from "./FeatureArt";
@@ -18,8 +17,6 @@ import "./discovery.css";
 
 const ART: Record<DiscoveryId, FeatureArtKind> = {
   immersive: "immersive",
-  miniPlayer: "miniPlayer",
-  desktopLyrics: "desktopLyrics",
   smartPlaylist: "smartPlaylist",
   tagWorkshop: "tagWorkshop",
 };
@@ -55,14 +52,6 @@ export function FirstStepsCard() {
             await playTracks(tracks, 0, { type: "library", id: null });
           }
           openImmersive("nowPlaying");
-          return;
-        case "miniPlayer": {
-          const { openMiniPlayer } = await import("../../lib/miniPlayer");
-          await openMiniPlayer();
-          return;
-        }
-        case "desktopLyrics":
-          await openDesktopLyrics();
           return;
         case "smartPlaylist":
           openSmartPlaylistEditor();

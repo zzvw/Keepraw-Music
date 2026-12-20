@@ -1,11 +1,9 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
-import { holdMainPageWork } from "../../lib/mainPageWork";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
@@ -154,9 +152,6 @@ export function TrackPropertiesModal({
   // the backend; consuming views listen and refetch.
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  // The form being edited lives only in this page: close-to-tray keeps the
-  // window hidden rather than letting its webview go while it is open.
-  const holdsWork = editing || saving;
   useEffect(() => {
     editingRef.current = editing;
     if (editing || !refreshAfterEdit.current || track == null) return;
@@ -172,11 +167,6 @@ export function TrackPropertiesModal({
         console.error("[TrackProperties] get_track failed", err),
       );
   }, [editing, track]);
-  useLayoutEffect(() => {
-    if (!holdsWork) return;
-    holdMainPageWork("track-properties", true);
-    return () => holdMainPageWork("track-properties", false);
-  }, [holdsWork]);
   // Last save failure, rendered under the form. Writing tags can fail
   // for reasons the user can act on — a read-only file, a container we
   // can't tag — and the dialog used to swallow all of them into a

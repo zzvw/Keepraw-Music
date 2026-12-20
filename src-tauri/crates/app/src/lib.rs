@@ -10,7 +10,6 @@ mod autoplay;
 mod backup_prompt;
 mod commands;
 mod db;
-mod desktop_lyrics;
 mod display_backend;
 mod drop_import;
 mod error;
@@ -19,7 +18,6 @@ mod external_playback;
 mod global_shortcuts;
 mod launch_args;
 mod logging;
-mod main_window;
 mod media_controls;
 mod metadata_artwork;
 mod notifications;
@@ -50,8 +48,6 @@ mod trash;
 mod watcher;
 mod webview_memory;
 
-use std::sync::atomic::AtomicBool;
-
 use tauri::WebviewUrl;
 
 use state::AppState;
@@ -61,12 +57,6 @@ use startup::{
     preflight_appimage_gstreamer, preflight_file_dialogs, preflight_gstreamer_asset_plugin,
 };
 use startup::{preflight_render_mode, preflight_schema_guard};
-
-/// Set to `true` by the tray "Quit" menu before calling `app.exit()`.
-/// `WindowEvent::CloseRequested` checks the flag: if armed, the close
-/// proceeds to actual shutdown; otherwise the close is intercepted and
-/// the window is hidden instead (close-to-tray default).
-struct QuitGate(AtomicBool);
 
 /// The configuration, assets and policy `tauri.conf.json` compiles into
 /// the binary: the base, the platform file next to it, then whatever the
@@ -171,17 +161,11 @@ pub fn run() {
     let mut builder = tauri::Builder::default()
         // Single-instance MUST be the first plugin so a second launch
         // exits cleanly before any heavy init (pool open, audio engine,
-        // tray, watchers) runs in the duplicate process.
+        // watchers) runs in the duplicate process.
         .plugin(tauri_plugin_single_instance::init(startup::on_second_instance))
-        // Autostart wiring. Pass `--minimized` so the OS-launched
-        // instance shows up in the tray without grabbing focus — the
-        // user expressed intent to "start with the system", not "open
-        // a window every boot". The frontend reads `?autostart=1` from
-        // `argv` if it ever wants to surface a "launched on boot"
-        // banner; not used today.
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-            Some(vec!["--minimized"]),
+            None,
         ))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
@@ -196,7 +180,6 @@ pub fn run() {
     }
 
     builder
-        .manage(QuitGate(AtomicBool::new(false)))
         .setup(move |app| startup::setup(app, global_shortcut_backend))
         .invoke_handler(tauri::generate_handler![
             commands::ready::app_ready,
@@ -329,12 +312,6 @@ pub fn run() {
             commands::clip::get_clip_gain,
             commands::integration::get_notifications_track_change,
             commands::integration::set_notifications_track_change,
-            commands::preferences::get_minimize_to_tray,
-            commands::preferences::set_minimize_to_tray,
-            commands::preferences::get_release_webview_in_tray,
-            commands::preferences::set_release_webview_in_tray,
-            commands::preferences::show_main_window,
-            commands::preferences::main_window_release_answer,
             commands::sleep_timer::sleep_timer_get,
             commands::sleep_timer::sleep_timer_set_duration,
             commands::sleep_timer::sleep_timer_set_end_of_track,
@@ -350,19 +327,10 @@ pub fn run() {
             commands::preferences::get_window_chrome,
             commands::preferences::set_window_chrome,
             commands::preferences::set_window_frame_colors,
-            commands::preferences::get_mini_player_bounds,
-            commands::preferences::set_mini_player_bounds,
-            commands::preferences::clear_mini_player_bounds,
-            commands::preferences::sync_webview_memory,
             commands::preferences::get_main_window_bounds,
             commands::preferences::set_main_window_bounds,
             commands::preferences::clear_main_window_bounds,
-            commands::tray::set_tray_labels,
-            commands::desktop_lyrics::desktop_lyrics_status,
-            commands::desktop_lyrics::open_desktop_lyrics,
-            commands::desktop_lyrics::close_desktop_lyrics,
-            commands::desktop_lyrics::set_desktop_lyrics_locked,
-            commands::preferences::set_desktop_lyrics_bounds,
+            commands::taskbar::set_taskbar_labels,
             commands::lyrics::get_lyrics,
             commands::lyrics::fetch_lyrics,
             commands::lyrics::fetch_file_lyrics,

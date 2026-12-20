@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useState,
 } from "react";
@@ -56,7 +55,6 @@ import {
 } from "../../lib/tagWorkshop";
 import { EmptyState } from "../common/EmptyState";
 import { WorkshopPreviewModal } from "./tagWorkshop/WorkshopPreviewModal";
-import { holdMainPageWork } from "../../lib/mainPageWork";
 
 type Group = "tags" | "numbers" | "ids";
 
@@ -277,12 +275,6 @@ export function TagWorkshopView({
     return out;
   }, [editable, edits]);
 
-  const holdsWork = changes.length > 0 || writing;
-  useLayoutEffect(() => {
-    if (!holdsWork) return;
-    holdMainPageWork("tag-workshop", true);
-    return () => holdMainPageWork("tag-workshop", false);
-  }, [holdsWork]);
 
   const visibleFields = useMemo(
     () =>

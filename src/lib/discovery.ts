@@ -22,8 +22,6 @@ import type {
  */
 export const DISCOVERIES = [
   "immersive",
-  "miniPlayer",
-  "desktopLyrics",
   "smartPlaylist",
   "tagWorkshop",
 ] as const;

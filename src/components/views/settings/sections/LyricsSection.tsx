@@ -1,4 +1,3 @@
-import { DesktopLyricsCard } from "../DesktopLyricsCard";
 import { EstimatedKaraokeCard } from "../EstimatedKaraokeCard";
 import { FullscreenLyricsCenteringCard } from "../FullscreenLyricsCenteringCard";
 import { LyricsExpressiveMotionCard } from "../LyricsExpressiveMotionCard";
@@ -27,12 +26,6 @@ export function LyricsSection({ targetGroup }: { targetGroup: string | null }) {
         <EstimatedKaraokeCard />
         <HeldNoteGlowCard />
         <LyricsHighlightColorCard />
-      </SettingsGroup>
-      <SettingsGroup
-        id="desktopLyrics"
-        reveal={targetGroup === "desktopLyrics"}
-      >
-        <DesktopLyricsCard />
       </SettingsGroup>
     </section>
   );
