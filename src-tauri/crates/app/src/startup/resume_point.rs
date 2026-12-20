@@ -1,10 +1,11 @@
 //! The resume point the next launch offers back (#624).
 
 use std::sync::Arc;
+use std::time::Duration;
 
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Listener, Manager};
 
-use crate::audio::AudioEngine;
+use crate::audio::{AudioEngine, PlayerState};
 use crate::queue;
 use crate::state::AppState;
 
@@ -15,7 +16,7 @@ use crate::state::AppState;
 /// `0`; neither has a `track` row for [`queue::restore_state`] to find. A
 /// track that ran to its end is named at `0` — see
 /// [`crate::audio::state::SharedPlayback::resume_point`].
-pub(super) fn current_resume_point(app: &AppHandle) -> Option<(i64, u64)> {
+fn current_resume_point(app: &AppHandle) -> Option<(i64, u64)> {
     let engine = app.try_state::<Arc<AudioEngine>>()?;
     engine.shared().resume_point()
 }
@@ -24,7 +25,7 @@ pub(super) fn current_resume_point(app: &AppHandle) -> Option<(i64, u64)> {
 /// Returns whether the point reached the database.
 ///
 /// Idempotent, so every caller can write without coordinating with the
-/// others: the exit event, and the ten-second ticker spawned in `setup`.
+/// others: the exit event and the periodic saver.
 pub(crate) async fn write_resume_point(app: &AppHandle) -> bool {
     let Some((track_id, position_ms)) = current_resume_point(app) else {
         return false;
@@ -50,4 +51,53 @@ pub(crate) async fn write_resume_point(app: &AppHandle) -> bool {
         return false;
     }
     true
+}
+
+pub(super) fn start_periodic_saves(app: &AppHandle) {
+    #[derive(serde::Deserialize)]
+    struct StateEvent {
+        state: String,
+    }
+
+    let (playing, mut changes) = tokio::sync::watch::channel(false);
+    app.listen("player:state", move |event| {
+        if let Ok(event) = serde_json::from_str::<StateEvent>(event.payload()) {
+            playing.send_if_modified(|current| {
+                let next = event.state == PlayerState::Playing.as_str();
+                let changed = *current != next;
+                *current = next;
+                changed
+            });
+        }
+    });
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let mut last = None;
+        loop {
+            let playing = *changes.borrow_and_update();
+            if !playing {
+                if changes.changed().await.is_err() {
+                    return;
+                }
+                continue;
+            }
+            tokio::select! {
+                biased;
+                change = changes.changed() => {
+                    if change.is_err() {
+                        return;
+                    }
+                }
+                _ = tokio::time::sleep(Duration::from_secs(10)) => {
+                    let Some((track, position)) = current_resume_point(&app) else {
+                        continue;
+                    };
+                    let coarse = (track, position / 1000);
+                    if last != Some(coarse) && write_resume_point(&app).await {
+                        last = Some(coarse);
+                    }
+                }
+            }
+        }
+    });
 }

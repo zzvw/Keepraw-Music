@@ -99,7 +99,7 @@ fn the_default_filter_drops_symphonias_per_file_lines_only() {
     let seen = Arc::new(Mutex::new(Vec::new()));
     let subscriber = tracing_subscriber::registry()
         .with(super::without_probe_junk())
-        .with(EnvFilter::new(super::DEFAULT_FILTER))
+        .with(EnvFilter::new(super::DEBUG_FILTER))
         .with(Targets(Arc::clone(&seen)));
     tracing::subscriber::with_default(subscriber, || {
         tracing::info!(target: "symphonia_format_isomp4::demuxer", "skipping top-level atom");
@@ -160,7 +160,7 @@ fn the_probe_junk_line_is_held_back_when_it_comes_through_log() {
     let seen = Arc::new(Mutex::new(Vec::new()));
     let subscriber = tracing_subscriber::registry()
         .with(super::without_probe_junk())
-        .with(EnvFilter::new(super::DEFAULT_FILTER))
+        .with(EnvFilter::new(super::DEBUG_FILTER))
         .with(Messages(Arc::clone(&seen)));
     let bridge = tracing_log::LogTracer::new();
     let warn = |args: std::fmt::Arguments<'_>| {

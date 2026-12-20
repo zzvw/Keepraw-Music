@@ -144,7 +144,18 @@ fn resolve_log_dir() -> Option<PathBuf> {
 /// warning worth keeping.
 ///
 /// Every other symphonia warning, a decode error among them, still reaches it.
-pub(crate) const DEFAULT_FILTER: &str = "info,sqlx=warn,lofty=error,symphonia_format_isomp4=warn";
+#[cfg(any(debug_assertions, test))]
+pub(crate) const DEBUG_FILTER: &str = "info,sqlx=warn,lofty=error,symphonia_format_isomp4=warn";
+
+#[cfg(not(debug_assertions))]
+const RELEASE_FILTER: &str = "warn,lofty=error";
+
+fn default_filter() -> &'static str {
+    #[cfg(debug_assertions)]
+    return DEBUG_FILTER;
+    #[cfg(not(debug_assertions))]
+    return RELEASE_FILTER;
+}
 
 /// The target symphonia's probe writes under.
 const PROBE_TARGET: &str = "symphonia_core::formats::probe";
@@ -213,7 +224,7 @@ impl tracing::field::Visit for ProbeLine {
 /// fall out of scope early and the file sink closes with it.
 pub fn init_tracing() -> FlushOnDrop {
     let filter =
-        EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(DEFAULT_FILTER));
+        EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(default_filter()));
 
     let stdout_layer = tracing_subscriber::fmt::layer()
         .with_writer(std::io::stdout)

@@ -17,7 +17,6 @@ use crate::{
     skin_recovery, tasks,
 };
 
-use super::resume_point::{current_resume_point, write_resume_point};
 use super::window::restore_bounds_and_reveal;
 
 /// The body of the `setup` hook [`crate::run`] registers.
@@ -304,37 +303,7 @@ pub(crate) fn setup(
         commands::ready::signal("event", Default::default());
     });
 
-    // Write the resume point while playback runs, not only on the
-    // way out (#624). A crash, a kill or a power loss leaves no exit
-    // event to hook at all, and ten seconds is close enough that what
-    // comes back is where the user was.
-    let resume_handle = app.handle().clone();
-    tauri::async_runtime::spawn(async move {
-        let mut ticker = tokio::time::interval(Duration::from_secs(10));
-        // The first tick fires immediately and nothing has played yet.
-        ticker.tick().await;
-        let mut last: Option<(i64, u64)> = None;
-        loop {
-            ticker.tick().await;
-            // Skip the write when neither the track nor the second it
-            // sits on has moved: paused and idle sessions would
-            // otherwise hit the single SQLite writer every ten
-            // seconds for nothing.
-            let Some(point) = current_resume_point(&resume_handle) else {
-                continue;
-            };
-            let coarse = (point.0, point.1 / 1000);
-            if last == Some(coarse) {
-                continue;
-            }
-            // Only remember a point that actually landed, so a write
-            // lost to a busy database or a profile switch is retried
-            // on the next tick instead of being skipped as unchanged.
-            if write_resume_point(&resume_handle).await {
-                last = Some(coarse);
-            }
-        }
-    });
+    super::resume_point::start_periodic_saves(app.handle());
 
     let reveal_handle = app.handle().clone();
     tauri::async_runtime::spawn(async move {

@@ -202,3 +202,14 @@ fn the_compiled_in_policy_names_no_asset_media() {
         .collect();
     assert!(!names_asset_protocol(&sources), "compiled in: {media}");
 }
+
+#[test]
+fn desktop_starts_with_only_the_hidden_main_window() {
+    for target in [Target::Windows, Target::MacOS, Target::Linux] {
+        let config = merged(target);
+        let windows = config["app"]["windows"].as_array().unwrap();
+        assert_eq!(windows.len(), 1);
+        assert_eq!(windows[0]["label"], "main");
+        assert_eq!(windows[0]["visible"], false);
+    }
+}

@@ -103,7 +103,7 @@ pub fn run() {
     let _log_guard = logging::init_tracing();
     render_mode::log_decision();
 
-    // Start the splash-handoff clock before anything else, so the timings
+    // Start the first-render clock before anything else, so the timings
     // logged when the frontend reports ready are measured from the process
     // start rather than from whichever half touched the gate first (#626).
     commands::ready::mark_launch();
@@ -143,14 +143,18 @@ pub fn run() {
     if software {
         query.push("renderer=software");
     }
-    if !query.is_empty() {
-        if let Some(main) = context
-            .config_mut()
-            .app
-            .windows
-            .iter_mut()
-            .find(|w| w.label == "main")
+    if let Some(main) = context
+        .config_mut()
+        .app
+        .windows
+        .iter_mut()
+        .find(|w| w.label == "main")
+    {
+        #[cfg(not(debug_assertions))]
         {
+            main.devtools = Some(false);
+        }
+        if !query.is_empty() {
             main.url = WebviewUrl::App(format!("index.html?{}", query.join("&")).into());
         }
     }
