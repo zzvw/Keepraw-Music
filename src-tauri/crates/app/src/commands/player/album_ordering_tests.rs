@@ -162,7 +162,7 @@ async fn every_setting_type_passes_the_check() {
 async fn an_unset_toggle_reads_as_its_default() {
     let pool = migrated_pool().await;
 
-    assert!(!read_bool_setting(&pool, "ui.visualizer", false).await);
+    assert!(!read_bool_setting(&pool, "audio.automix", false).await);
     assert!(
         read_bool_setting(&pool, "audio.gapless", true).await,
         "a setting whose default is on stays on while nothing says otherwise"
@@ -170,32 +170,32 @@ async fn an_unset_toggle_reads_as_its_default() {
 
     sqlx::query(
         "INSERT INTO profile_setting (key, value, value_type, updated_at)
-             VALUES ('ui.visualizer', 'true', 'bool', 0)",
+             VALUES ('audio.automix', 'true', 'bool', 0)",
     )
     .execute(&pool)
     .await
     .unwrap();
-    assert!(read_bool_setting(&pool, "ui.visualizer", false).await);
+    assert!(read_bool_setting(&pool, "audio.automix", false).await);
 
-    sqlx::query("UPDATE profile_setting SET value = '1' WHERE key = 'ui.visualizer'")
+    sqlx::query("UPDATE profile_setting SET value = '1' WHERE key = 'audio.automix'")
         .execute(&pool)
         .await
         .unwrap();
     assert!(
-        read_bool_setting(&pool, "ui.visualizer", false).await,
+        read_bool_setting(&pool, "audio.automix", false).await,
         "the older 1 / 0 spelling still reads as a boolean"
     );
 
-    sqlx::query("UPDATE profile_setting SET value = 'yes' WHERE key = 'ui.visualizer'")
+    sqlx::query("UPDATE profile_setting SET value = 'yes' WHERE key = 'audio.automix'")
         .execute(&pool)
         .await
         .unwrap();
     assert!(
-        !read_bool_setting(&pool, "ui.visualizer", false).await,
+        !read_bool_setting(&pool, "audio.automix", false).await,
         "and a value that is not a boolean at all reads as the default"
     );
     assert!(
-        read_bool_setting(&pool, "ui.visualizer", true).await,
+        read_bool_setting(&pool, "audio.automix", true).await,
         "which means the default, whichever way it points"
     );
 }

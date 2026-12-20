@@ -1453,7 +1453,6 @@
       "audio": "Audio",
       "analysis": "Análisis",
       "file": "Archivo",
-      "spectrum": "Espectro",
       "credits": "Créditos"
     },
     "bpm": "BPM",
@@ -1508,17 +1507,6 @@
     "bandwidthFull": "Banda completa",
     "bandwidthCutoff": "Se detienen en {{khz}} kHz",
     "bandwidthFake": "Se detienen en {{khz}} kHz — probablemente creado a partir de un archivo con pérdida",
-    "spectrogram": {
-      "hint": "Mira dónde se cortan los agudos a lo largo de la pista. Se decodifica el archivo entero.",
-      "show": "Mostrar el espectro",
-      "stop": "Detener",
-      "decoding": "Decodificando el archivo",
-      "failed": "No se pudo decodificar este archivo.",
-      "altCutoff": "Los agudos se cortan en seco a {{khz}} kHz. La parte superior del gráfico es la frecuencia de Nyquist ({{nyquist}} kHz), lo más agudo que puede contener este archivo.",
-      "altFull": "Sin corte brusco: el espectro se apaga en el ruido de fondo o llega hasta la frecuencia de Nyquist ({{nyquist}} kHz), lo más agudo que puede contener este archivo.",
-      "guides": "Líneas finas: 16, 19 y 20 kHz, donde suelen cortarse los MP3 a 128, 192 y 320 kbps.",
-      "axisKhz": "{{value}} kHz"
-    },
     "creditRoles": {
       "composer": "Composición",
       "lyricist": "Letra",
@@ -2706,25 +2694,6 @@
         "missingRemotely": "Falta en remoto",
         "divergent": "Divergente",
         "moreNotShown": "+ {{count}} más no mostrados"
-      }
-    },
-    "visualizer": {
-      "title": "Visualizador de audio",
-      "subtitle": "Muestra un espectro en tiempo real en la vista inmersiva (FFT ligero en el hilo del decodificador)",
-      "cycleColor": "Color del visualizador: {{color}}",
-      "cycleStyle": "Estilo del visualizador: {{style}}",
-      "colors": {
-        "white": "Blanco",
-        "emerald": "Esmeralda",
-        "orange": "Naranja",
-        "aqua": "Aguamarina",
-        "magenta": "Magenta",
-        "rainbow": "Arcoíris"
-      },
-      "styles": {
-        "wave": "Onda",
-        "mirror": "Reflejada",
-        "bars": "Barras"
       }
     },
     "smartCrossfade": {
@@ -4202,7 +4171,6 @@
       "thumbnails": "Miniaturas",
       "drop_import": "Copia a la biblioteca",
       "cache_move": "Moviendo las cachés",
-      "spectrogram": "Espectro de una pista",
       "enrichment": "Enriquecimiento de la biblioteca",
       "release_radar": "Release Radar",
       "tag_workshop": "Taller de etiquetas",

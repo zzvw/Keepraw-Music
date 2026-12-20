@@ -287,10 +287,6 @@ pub struct SharedPlayback {
     /// its latency, and for DoP. [`Self::current_position_ms`] takes it
     /// off, so the position is what is heard, not what was handed over.
     pub output_in_flight: AtomicU64,
-    /// The open output's smoothed latency in microseconds, bounded at
-    /// 500 ms: how long a sample handed to the device now takes to be
-    /// heard. The spectrum adds it to its own delay.
-    pub output_latency_us: AtomicU32,
     /// When `true`, the cpal callback applies a −3 dB gain reduction
     /// ([`NORMALIZE_GAIN`]) to all samples to prevent clipping on loud tracks.
     /// Toggled from the Settings "Normalize volume" switch.
@@ -388,12 +384,6 @@ pub struct SharedPlayback {
     /// track changes — see the LoadAndPlay handler).
     pub loop_a_ms: AtomicU64,
     pub loop_b_ms: AtomicU64,
-    /// When `true`, the decoder thread feeds the post-EQ stream to
-    /// the spectrum analyzer and emits `player:spectrum` frames at
-    /// ~30 Hz. When `false`, the analyzer short-circuits to a no-op
-    /// so the cost of FFT + event encoding is zero. Persisted in
-    /// `profile_setting['ui.visualizer']`.
-    pub visualizer_enabled: AtomicBool,
     /// When `true` AND a crossfade window is configured, the decoder
     /// suppresses the fade between two tracks belonging to the same
     /// album — concept records / live sets hand off naturally instead
@@ -597,7 +587,6 @@ impl SharedPlayback {
             drain_silent: AtomicBool::new(false),
             fade_restart: AtomicU32::new(0),
             output_in_flight: AtomicU64::new(0),
-            output_latency_us: AtomicU32::new(0),
             normalize_enabled: AtomicBool::new(false),
             mono_enabled: AtomicBool::new(false),
             crossfade_ms: AtomicU32::new(0),
@@ -614,7 +603,6 @@ impl SharedPlayback {
             pause_after_current_track: AtomicBool::new(false),
             loop_a_ms: AtomicU64::new(0),
             loop_b_ms: AtomicU64::new(0),
-            visualizer_enabled: AtomicBool::new(false),
             smart_crossfade_enabled: AtomicBool::new(false),
             pending_next_same_album: AtomicBool::new(false),
             dynamic_crossfade_enabled: AtomicBool::new(false),
@@ -1317,17 +1305,11 @@ impl SharedPlayback {
         self.position_behind_ms(0)
     }
 
-    /// The open output's latency, in whole milliseconds.
-    pub fn output_latency_ms(&self) -> u32 {
-        self.output_latency_us.load(Ordering::Relaxed) / 1000
-    }
-
-    /// Forget the last output's latency and what it held, when another
+    /// Forget what the last output held when another
     /// opens: the new one reports its own from its first period, and a
     /// DoP output, which reports none, must not inherit a PCM one's.
     pub fn forget_output_latency(&self) {
         self.output_in_flight.store(0, Ordering::Relaxed);
-        self.output_latency_us.store(0, Ordering::Relaxed);
     }
 
     /// The position `in_flight` samples behind the last one handed over.

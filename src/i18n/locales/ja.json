@@ -1400,7 +1400,6 @@
       "audio": "オーディオ",
       "analysis": "解析",
       "file": "ファイル",
-      "spectrum": "スペクトル",
       "credits": "クレジット"
     },
     "bpm": "BPM",
@@ -1455,17 +1454,6 @@
     "bandwidthFull": "フルバンド",
     "bandwidthCutoff": "{{khz}} kHz でカット",
     "bandwidthFake": "{{khz}} kHz でカット — 非可逆ファイルから作られた可能性",
-    "spectrogram": {
-      "hint": "曲全体で高音域がどの周波数でカットされているかを確認できます。ファイル全体をデコードします。",
-      "show": "スペクトルを表示",
-      "stop": "停止",
-      "decoding": "ファイルをデコード中",
-      "failed": "このファイルをデコードできませんでした。",
-      "altCutoff": "高音域は {{khz}} kHz で急にカットされています。グラフの上端はナイキスト周波数（{{nyquist}} kHz）で、このファイルが含められる最も高い周波数です。",
-      "altFull": "急なカットはありません。スペクトルはノイズフロアに消えていくか、ナイキスト周波数（{{nyquist}} kHz、このファイルが含められる最も高い周波数）まで続いています。",
-      "guides": "細い線：16・19・20 kHz。128・192・320 kbps の MP3 で高音域がよくカットされる位置です。",
-      "axisKhz": "{{value}} kHz"
-    },
     "creditRoles": {
       "composer": "作曲",
       "lyricist": "作詞",
@@ -2792,25 +2780,6 @@
         }
       }
     },
-    "visualizer": {
-      "title": "オーディオビジュアライザー",
-      "subtitle": "没入ビューでリアルタイムのスペクトラムを表示（デコーダースレッド上の軽量 FFT）",
-      "cycleColor": "ビジュアライザーの色：{{color}}",
-      "cycleStyle": "ビジュアライザーのスタイル：{{style}}",
-      "colors": {
-        "white": "ホワイト",
-        "emerald": "エメラルド",
-        "orange": "オレンジ",
-        "aqua": "アクア",
-        "magenta": "マゼンタ",
-        "rainbow": "レインボー"
-      },
-      "styles": {
-        "wave": "波形",
-        "mirror": "ミラー表示",
-        "bars": "バー"
-      }
-    },
     "smartCrossfade": {
       "title": "スマートクロスフェード",
       "subtitle": "同じアルバム内の連続する曲間のフェードを自動的にスキップします（コンセプトアルバムやライブ盤に最適）"
@@ -4084,7 +4053,6 @@
       "thumbnails": "サムネイル",
       "drop_import": "ライブラリへのコピー",
       "cache_move": "キャッシュを移動中",
-      "spectrogram": "トラックのスペクトル",
       "enrichment": "ライブラリ情報の補完",
       "release_radar": "Release Radar",
       "tag_workshop": "タグ工房",

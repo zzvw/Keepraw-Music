@@ -1403,7 +1403,6 @@
       "audio": "Audio",
       "analysis": "Analyse",
       "file": "Datei",
-      "spectrum": "Spektrum",
       "credits": "Credits"
     },
     "bpm": "BPM",
@@ -1458,17 +1457,6 @@
     "bandwidthFull": "Volle Bandbreite",
     "bandwidthCutoff": "Enden bei {{khz}} kHz",
     "bandwidthFake": "Enden bei {{khz}} kHz — vermutlich aus einer verlustbehafteten Datei",
-    "spectrogram": {
-      "hint": "Sieh, wo die Höhen im Verlauf des Titels enden. Die ganze Datei wird dekodiert.",
-      "show": "Spektrum anzeigen",
-      "stop": "Abbrechen",
-      "decoding": "Datei wird dekodiert",
-      "failed": "Diese Datei konnte nicht dekodiert werden.",
-      "altCutoff": "Die Höhen brechen bei {{khz}} kHz scharf ab. Der obere Rand des Diagramms ist die Nyquist-Frequenz ({{nyquist}} kHz), das Höchste, was diese Datei enthalten kann.",
-      "altFull": "Kein scharfer Schnitt: Das Spektrum verläuft im Grundrauschen oder reicht bis zur Nyquist-Frequenz ({{nyquist}} kHz), dem Höchsten, was diese Datei enthalten kann.",
-      "guides": "Dünne Linien: 16, 19 und 20 kHz, wo MP3s mit 128, 192 und 320 kbit/s oft enden.",
-      "axisKhz": "{{value}} kHz"
-    },
     "creditRoles": {
       "composer": "Komposition",
       "lyricist": "Text",
@@ -2640,25 +2628,6 @@
         "missingRemotely": "Auf dem Server fehlend",
         "divergent": "Abweichend",
         "moreNotShown": "+ {{count}} weitere nicht angezeigt"
-      }
-    },
-    "visualizer": {
-      "title": "Audio-Visualizer",
-      "subtitle": "Zeigt ein Echtzeit-Spektrum in der immersiven Ansicht (leichtgewichtige FFT im Decoder-Thread)",
-      "cycleColor": "Visualizer-Farbe: {{color}}",
-      "cycleStyle": "Visualizer-Stil: {{style}}",
-      "colors": {
-        "white": "Weiß",
-        "emerald": "Smaragd",
-        "orange": "Orange",
-        "aqua": "Aqua",
-        "magenta": "Magenta",
-        "rainbow": "Regenbogen"
-      },
-      "styles": {
-        "wave": "Welle",
-        "mirror": "Gespiegelt",
-        "bars": "Balken"
       }
     },
     "smartCrossfade": {
@@ -4087,7 +4056,6 @@
       "thumbnails": "Vorschaubilder",
       "drop_import": "Kopieren in die Bibliothek",
       "cache_move": "Caches werden verschoben",
-      "spectrogram": "Spektrum eines Titels",
       "enrichment": "Bibliothek anreichern",
       "release_radar": "Release Radar",
       "tag_workshop": "Tag-Werkstatt",

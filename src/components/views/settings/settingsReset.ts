@@ -88,10 +88,6 @@ import {
   setDynamicCrossfade,
   setSmartCrossfade,
 } from "../../../lib/tauri/smartCrossfade";
-import {
-  getVisualizerEnabled,
-  setVisualizerEnabled,
-} from "../../../lib/tauri/visualizer";
 import { getAutoAnalyze, setAutoAnalyze } from "../../../lib/tauri/analysis";
 import {
   radioCatalogueStatus,
@@ -974,11 +970,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
       );
     },
   },
-  "ui.visualizer": command(
-    "ui.visualizer",
-    getVisualizerEnabled,
-    inProfile(setVisualizerEnabled),
-  ),
   "immersive.merged_lyrics": immersivePref("immersive.merged_lyrics"),
   "immersive.use_native_fullscreen": immersivePref(
     "immersive.use_native_fullscreen",

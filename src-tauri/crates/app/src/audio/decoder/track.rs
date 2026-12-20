@@ -159,11 +159,6 @@ pub(super) fn play_track(
     // Balance and stereo width, after the EQ. Keeps the gains the last
     // buffer ended on so a moved slider ramps instead of stepping.
     let mut stereo_processor = super::super::stereo::StereoProcessor::new(&dst_layout);
-    // Spectrum analyzer (FFT for the visualizer). Lives across both
-    // the single-stream and crossfade-mix push paths; we feed it the
-    // post-EQ buffer that's about to land in the ring. Cheap when the
-    // visualizer toggle is off — feed() short-circuits on the atomic.
-    let mut spectrum_analyzer = super::super::spectrum::SpectrumAnalyzer::new();
     let mut last_position_emit = Instant::now();
     // Minimum frames each side should hold before mixing — keeps
     // both buffers topped up so a slow decoder doesn't starve the mix.
@@ -277,7 +272,6 @@ pub(super) fn play_track(
                 };
                 primary_slip_ms = ms.saturating_sub(landed);
                 reset_clock(shared, ms);
-                spectrum_analyzer.discard_pending();
                 reset_resampler_for_seek(&mut stream, shared, dst_sample_rate, dst_channels);
                 stream.reset_decoder();
                 drain_ring_silent(producer, shared);
@@ -321,7 +315,6 @@ pub(super) fn play_track(
                 primary_slip_ms = ms.saturating_sub(stream.seek_when_reopened_ms(ms));
                 shared.rebase_clock(ms);
                 shared.seek_generation.fetch_add(1, Ordering::Release);
-                spectrum_analyzer.discard_pending();
                 drain_ring_silent(producer, shared);
                 retry.heard_until_ms = None;
                 declick.forget();
@@ -449,7 +442,6 @@ pub(super) fn play_track(
                 primary_slip_ms = ms.saturating_sub(landed);
                 shared.rebase_clock(ms);
                 shared.seek_generation.fetch_add(1, Ordering::Release);
-                spectrum_analyzer.discard_pending();
                 stream.reset_decoder();
                 drain_ring_silent(producer, shared);
                 // The heard position, which the rebase left where it was:
@@ -501,7 +493,6 @@ pub(super) fn play_track(
                     };
                     primary_slip_ms = a_ms.saturating_sub(landed);
                     reset_clock(shared, a_ms);
-                    spectrum_analyzer.discard_pending();
                     reset_resampler_for_seek(&mut stream, shared, dst_sample_rate, dst_channels);
                     stream.reset_decoder();
                     drain_ring_silent(producer, shared);
@@ -831,14 +822,6 @@ pub(super) fn play_track(
                     shared.mono_enabled.load(Ordering::Relaxed),
                     mix_source_channels,
                 );
-                spectrum_analyzer.feed(
-                    &mix_scratch,
-                    dst_channels,
-                    dst_sample_rate as f32,
-                    queued_samples(producer),
-                    shared,
-                    app,
-                );
                 declick.fade_in(&mut mix_scratch);
                 clamp_to_unity(&mut mix_scratch);
                 match push_samples(
@@ -892,7 +875,6 @@ pub(super) fn play_track(
                         primary_slip_ms = ms.saturating_sub(landed);
                         wake_sent = false;
                         reset_clock(shared, ms);
-                        spectrum_analyzer.discard_pending();
                         reset_resampler_for_seek(
                             &mut stream,
                             shared,
@@ -1160,14 +1142,6 @@ pub(super) fn play_track(
                 shared.mono_enabled.load(Ordering::Relaxed),
                 stream.src_channels,
             );
-            spectrum_analyzer.feed(
-                &primary_resampled,
-                dst_channels,
-                dst_sample_rate as f32,
-                queued_samples(producer),
-                shared,
-                app,
-            );
             declick.fade_in(&mut primary_resampled);
             clamp_to_unity(&mut primary_resampled);
             match push_samples(
@@ -1215,7 +1189,6 @@ pub(super) fn play_track(
                     primary_slip_ms = ms.saturating_sub(landed);
                     wake_sent = false;
                     reset_clock(shared, ms);
-                    spectrum_analyzer.discard_pending();
                     reset_resampler_for_seek(&mut stream, shared, dst_sample_rate, dst_channels);
                     stream.reset_decoder();
                     drain_ring_silent(producer, shared);

@@ -57,50 +57,6 @@ fn a_lossy_cut_is_found_where_it_stands() {
 }
 
 #[test]
-fn the_spectrogram_shows_the_cut_the_measure_finds() {
-    let cut = 16_000.0;
-    let mut signal = shaped_noise(10.0, |hz| tilt(hz) + if hz > cut { -60.0 } else { 0.0 });
-    // A second of silence in the middle: kept as a gap in the picture,
-    // left out of the measure.
-    let mid = signal.len() / 2;
-    // `repeat().take()`: `repeat_n` is Rust 1.82, past the crate's MSRV.
-    signal.splice(mid..mid, std::iter::repeat(0.0).take(RATE as usize));
-    let mut meter = BandwidthMeter::with_spectrogram(RATE, 1, 4, 900);
-    for &s in &signal {
-        meter.push_frame(&[s]);
-    }
-    let (picture, measured) = meter.finish_with_spectrogram();
-    // Recording changes nothing in the verdict.
-    assert_eq!(measured, Some(measure(&signal)));
-    let picture = picture.expect("a picture");
-    let row_of = |hz: f64| (hz / (RATE / 2.0) * picture.rows as f64) as usize;
-    let level = |column: usize, row: usize| picture.cells[column * picture.rows + row];
-    let (below, above) = (row_of(cut - 1_500.0), row_of(cut + 1_500.0));
-    // 60 dB of the 120 the bytes cover is about 127 steps.
-    assert!(
-        level(1, below) > level(1, above) + 100,
-        "{} / {}",
-        level(1, below),
-        level(1, above)
-    );
-    // The silent second shows as a dark column.
-    let quiet = (0..picture.columns).map(|c| level(c, below)).min().unwrap();
-    assert!(quiet < 10, "darkest column below the cut: {quiet}");
-}
-
-#[test]
-fn a_silent_file_draws_a_dark_spectrogram() {
-    let mut meter = BandwidthMeter::with_spectrogram(RATE, 1, 4, 900);
-    for _ in 0..(RATE as usize * 2) {
-        meter.push_frame(&[0.0]);
-    }
-    let (picture, _) = meter.finish_with_spectrogram();
-    let picture = picture.expect("a picture");
-    let brightest = picture.cells.iter().copied().max().unwrap();
-    assert_eq!(brightest, 0, "silence drawn at {brightest}");
-}
-
-#[test]
 fn a_full_band_spectrum_has_no_wall() {
     let b = measure(&shaped_noise(20.0, tilt));
     assert!(b.cutoff_hz.is_none(), "{b:?}");

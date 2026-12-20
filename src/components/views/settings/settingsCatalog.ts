@@ -217,8 +217,6 @@ export const SETTINGS_CATEGORIES = [
         labelKey: "settings.organization.groups.immersive",
         hintKey: "settings.organization.groupHints.immersive",
         searchKeys: [
-          "settings.visualizer.title",
-          "settings.visualizer.subtitle",
           "settings.immersiveView.mergedLyrics.title",
           "settings.immersiveView.mergedLyrics.subtitle",
           "settings.immersiveView.nativeFullscreen.title",

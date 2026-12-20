@@ -1400,7 +1400,6 @@
       "audio": "音訊",
       "analysis": "分析",
       "file": "檔案",
-      "spectrum": "頻譜",
       "credits": "製作人員"
     },
     "bpm": "BPM",
@@ -1455,17 +1454,6 @@
     "bandwidthFull": "全頻段",
     "bandwidthCutoff": "截止於 {{khz}} kHz",
     "bandwidthFake": "截止於 {{khz}} kHz — 可能由有損檔案轉換而來",
-    "spectrogram": {
-      "hint": "查看整首曲目中高頻在哪裡截止。將解碼整個檔案。",
-      "show": "顯示頻譜",
-      "stop": "停止",
-      "decoding": "正在解碼檔案",
-      "failed": "無法解碼此檔案。",
-      "altCutoff": "高頻在 {{khz}} kHz 處陡然截止。圖表頂端是奈奎斯特頻率（{{nyquist}} kHz），即此檔案能容納的最高頻率。",
-      "altFull": "沒有陡峭的截止：頻譜逐漸消失在底噪中，或一路延伸到奈奎斯特頻率（{{nyquist}} kHz，即此檔案能容納的最高頻率）。",
-      "guides": "細線：16、19 和 20 kHz，即 128、192 和 320 kbps 的 MP3 常見的截止位置。",
-      "axisKhz": "{{value}} kHz"
-    },
     "creditRoles": {
       "composer": "作曲",
       "lyricist": "作詞",
@@ -2792,25 +2780,6 @@
         }
       }
     },
-    "visualizer": {
-      "title": "音訊視覺化",
-      "subtitle": "在沉浸式檢視中顯示即時頻譜（解碼器執行緒上的輕量 FFT）",
-      "cycleColor": "視覺化顏色：{{color}}",
-      "cycleStyle": "視覺化樣式：{{style}}",
-      "colors": {
-        "white": "白色",
-        "emerald": "翡翠綠",
-        "orange": "橘色",
-        "aqua": "水藍色",
-        "magenta": "洋紅色",
-        "rainbow": "彩虹"
-      },
-      "styles": {
-        "wave": "波形",
-        "mirror": "鏡像",
-        "bars": "長條"
-      }
-    },
     "smartCrossfade": {
       "title": "智慧交叉淡入淡出",
       "subtitle": "同一張專輯連續播放時，自動略過曲目間的交叉淡入淡出（適合概念專輯和現場錄音）"
@@ -4084,7 +4053,6 @@
       "thumbnails": "縮圖",
       "drop_import": "複製到音樂庫",
       "cache_move": "正在移動快取",
-      "spectrogram": "曲目頻譜",
       "enrichment": "音樂庫資訊補全",
       "release_radar": "Release Radar",
       "tag_workshop": "標籤工坊",

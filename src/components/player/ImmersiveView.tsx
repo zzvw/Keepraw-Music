@@ -601,7 +601,7 @@ export function ImmersiveView({
 
           Blurred once, not once per frame (`PrecomputedBlur`): a CSS blur
           over the whole screen is recomputed under every frame the lyrics
-          or the visualizer repaint, which held the view to 4–9 frames a
+          repaint, which held the view to 4–9 frames a
           second under WebKitGTK's software renderer. */}
       <div className={`absolute inset-0 overflow-hidden${FADE_IN}`}>
         {staticBackdrop ? (

@@ -106,7 +106,7 @@ fn the_pause_wins_over_a_drain() {
 }
 
 #[test]
-fn the_latency_and_what_the_device_holds_are_published() {
+fn the_device_latency_is_reflected_in_the_heard_position() {
     let shared = SharedPlayback::new();
     shared.sample_rate.store(48_000, Ordering::Relaxed);
     shared.channels.store(2, Ordering::Relaxed);
@@ -122,7 +122,6 @@ fn the_latency_and_what_the_device_holds_are_published() {
             Some(Duration::from_millis(20)),
         );
     }
-    assert_eq!(shared.output_latency_ms(), 20);
     // The latency runs to the first frame of the last period, which is
     // all still to be heard behind it.
     assert_eq!(shared.output_in_flight.load(Ordering::Relaxed), 1_920 + 960);
@@ -134,7 +133,6 @@ fn the_latency_and_what_the_device_holds_are_published() {
     );
 
     shared.forget_output_latency();
-    assert_eq!(shared.output_latency_ms(), 0);
     assert_eq!(shared.current_position_ms(), 50);
 }
 

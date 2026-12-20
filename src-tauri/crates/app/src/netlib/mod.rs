@@ -576,8 +576,8 @@ pub fn ready_for_transition(file_path: &str) -> bool {
 }
 
 /// Where a track's bytes can be read on this machine: the path itself, or a
-/// share's track's cached copy. For what must read a whole file (analysis, the
-/// spectrogram) and has no business downloading one for it.
+/// share's track's cached copy. For what must read a whole file without
+/// downloading it, such as analysis.
 pub fn local_copy(file_path: &str) -> Option<std::path::PathBuf> {
     if !network_locator::is_locator(file_path) {
         return Some(std::path::PathBuf::from(file_path));

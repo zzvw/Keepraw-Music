@@ -59,7 +59,6 @@ import {
   type TrackCredit,
 } from "../../lib/tauri/enrichment";
 import { useModalA11y } from "../../hooks/useModalA11y";
-import { TrackSpectrogramPanel } from "./TrackSpectrogram";
 import { formatMusicalKey } from "../../lib/musicalKey";
 import {
   analyzeTrack,
@@ -1166,13 +1165,6 @@ export function TrackPropertiesModal({
               value={analysis?.peak != null ? analysis.peak.toFixed(3) : "—"}
             />
           </Section>
-
-          {/* Only a file on this machine can be decoded for it. */}
-          {track.id > 0 && track.file_path && (
-            <Section title={t("trackProperties.sections.spectrum")}>
-              <TrackSpectrogramPanel trackId={track.id} />
-            </Section>
-          )}
 
           {track.id > 0 && <MusicBrainzCredits trackId={track.id} />}
 

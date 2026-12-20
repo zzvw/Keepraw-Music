@@ -56,7 +56,6 @@ pub use waveflow_core::playback::replay_gain;
 // of failing it (#1158).
 #[cfg(target_os = "linux")]
 pub mod sink_watch;
-pub mod spectrum;
 pub mod state;
 pub mod stereo;
 pub mod stream_cache;

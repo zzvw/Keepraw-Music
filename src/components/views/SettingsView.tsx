@@ -85,10 +85,6 @@ import {
 } from "../../lib/tauri/profile_io";
 import { pickFile, pickSaveFile } from "../../lib/tauri/dialog";
 import {
-  getVisualizerEnabled,
-  setVisualizerEnabled,
-} from "../../lib/tauri/visualizer";
-import {
   getSmartCrossfade,
   setSmartCrossfade,
   getDynamicCrossfade,
@@ -1830,17 +1826,6 @@ function SettingsViewContent({
     fallback: SETTINGS["audio.automix"].defaultValue,
   });
 
-  // Persisted backend-side and pushed live to the decoder thread, so
-  // flipping it shows / hides the bars on the next emitted frame.
-  const {
-    enabled: visualizer,
-    hydrated: visualizerHydrated,
-    toggle: handleToggleVisualizer,
-  } = useProfileScopedToggle(getVisualizerEnabled, setVisualizerEnabled, {
-    label: "SettingsView visualizer",
-    fallback: SETTINGS["ui.visualizer"].defaultValue,
-  });
-
   const handleToggleGapless = useCallback(() => {
     const next = !gapless;
     const profileId = activeProfile?.id;
@@ -2082,13 +2067,10 @@ function SettingsViewContent({
               )}
               {activeCategory === "appearance" && (
                 <AppearanceSection
-                  handleToggleVisualizer={handleToggleVisualizer}
                   handleZoomDelta={handleZoomDelta}
                   handleZoomReset={handleZoomReset}
                   targetGroup={targetGroup}
                   uiZoom={uiZoom}
-                  visualizer={visualizer}
-                  visualizerHydrated={visualizerHydrated}
                 />
               )}
               {activeCategory === "playback" && (

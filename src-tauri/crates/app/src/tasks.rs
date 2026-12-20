@@ -92,9 +92,6 @@ pub enum TaskKind {
     /// Files dropped on the window, copied into the folder WaveFlow
     /// manages under the user's music ([`crate::drop_import`]).
     DropImport,
-    /// The spectrogram Track Properties draws: one full decode of the
-    /// file ([`crate::commands::spectrogram`]).
-    Spectrogram,
     /// The caches copied to the folder picked in Settings → Storage
     /// ([`crate::commands::storage::set_cache_location`]).
     CacheMove,
@@ -135,7 +132,6 @@ impl TaskKind {
             Self::Backup => "backup",
             Self::Thumbnails => "thumbnails",
             Self::DropImport => "drop_import",
-            Self::Spectrogram => "spectrogram",
             Self::CacheMove => "cache_move",
             Self::Enrichment => "enrichment",
             Self::ReleaseRadar => "release_radar",

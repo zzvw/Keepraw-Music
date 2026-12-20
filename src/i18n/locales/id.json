@@ -1400,7 +1400,6 @@
       "audio": "Audio",
       "analysis": "Analisis",
       "file": "Berkas",
-      "spectrum": "Spektrum",
       "credits": "Kredit"
     },
     "bpm": "BPM",
@@ -1455,17 +1454,6 @@
     "bandwidthFull": "Pita penuh",
     "bandwidthCutoff": "Berhenti di {{khz}} kHz",
     "bandwidthFake": "Berhenti di {{khz}} kHz — kemungkinan dibuat dari berkas lossy",
-    "spectrogram": {
-      "hint": "Lihat di mana frekuensi tinggi berhenti sepanjang lagu. Seluruh berkas didekode.",
-      "show": "Tampilkan spektrum",
-      "stop": "Hentikan",
-      "decoding": "Mendekode berkas",
-      "failed": "Berkas ini tidak dapat didekode.",
-      "altCutoff": "Frekuensi tinggi berhenti tajam di {{khz}} kHz. Bagian atas grafik adalah frekuensi Nyquist ({{nyquist}} kHz), yang tertinggi yang bisa dimuat berkas ini.",
-      "altFull": "Tidak ada potongan tajam: spektrum memudar ke derau latar atau berlanjut hingga frekuensi Nyquist ({{nyquist}} kHz), yang tertinggi yang bisa dimuat berkas ini.",
-      "guides": "Garis tipis: 16, 19, dan 20 kHz, tempat MP3 128, 192, dan 320 kbps sering berhenti.",
-      "axisKhz": "{{value}} kHz"
-    },
     "creditRoles": {
       "composer": "Komposer",
       "lyricist": "Penulis lirik",
@@ -2637,25 +2625,6 @@
         "missingRemotely": "Hilang di server",
         "divergent": "Berbeda",
         "moreNotShown": "+ {{count}} lainnya tak ditampilkan"
-      }
-    },
-    "visualizer": {
-      "title": "Visualisasi audio",
-      "subtitle": "Tampilkan spektrum secara langsung di tampilan imersif (FFT ringan pada utas dekoder)",
-      "cycleColor": "Warna visualisasi: {{color}}",
-      "cycleStyle": "Gaya visualisasi: {{style}}",
-      "colors": {
-        "white": "Putih",
-        "emerald": "Zamrud",
-        "orange": "Oranye",
-        "aqua": "Akua",
-        "magenta": "Magenta",
-        "rainbow": "Pelangi"
-      },
-      "styles": {
-        "wave": "Gelombang",
-        "mirror": "Dicerminkan",
-        "bars": "Batang"
       }
     },
     "smartCrossfade": {
@@ -4084,7 +4053,6 @@
       "thumbnails": "Gambar mini",
       "drop_import": "Menyalin ke pustaka",
       "cache_move": "Memindahkan cache",
-      "spectrogram": "Spektrum lagu",
       "enrichment": "Pengayaan pustaka",
       "release_radar": "Release Radar",
       "tag_workshop": "Bengkel tag",

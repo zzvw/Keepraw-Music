@@ -396,10 +396,6 @@ pub(super) fn render_period<T>(
     shared
         .output_in_flight
         .store(rendered.in_flight, Ordering::Relaxed);
-    shared.output_latency_us.store(
-        u32::try_from(renderer.latency().as_micros()).unwrap_or(u32::MAX),
-        Ordering::Relaxed,
-    );
     rendered.credited
 }
 

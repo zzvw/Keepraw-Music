@@ -1455,7 +1455,6 @@
       "audio": "Áudio",
       "analysis": "Análise",
       "file": "Arquivo",
-      "spectrum": "Espectro",
       "credits": "Créditos"
     },
     "bpm": "BPM",
@@ -1510,17 +1509,6 @@
     "bandwidthFull": "Banda completa",
     "bandwidthCutoff": "Param em {{khz}} kHz",
     "bandwidthFake": "Param em {{khz}} kHz — provavelmente feito a partir de um arquivo com perdas",
-    "spectrogram": {
-      "hint": "Veja onde os agudos param ao longo da faixa. O arquivo inteiro é decodificado.",
-      "show": "Mostrar o espectro",
-      "stop": "Parar",
-      "decoding": "Decodificando o arquivo",
-      "failed": "Não foi possível decodificar este arquivo.",
-      "altCutoff": "Os agudos param de forma abrupta em {{khz}} kHz. O topo do gráfico é a frequência de Nyquist ({{nyquist}} kHz), o mais agudo que este arquivo pode conter.",
-      "altFull": "Sem corte abrupto: o espectro some no ruído de fundo ou vai até a frequência de Nyquist ({{nyquist}} kHz), o mais agudo que este arquivo pode conter.",
-      "guides": "Linhas finas: 16, 19 e 20 kHz, onde MP3 de 128, 192 e 320 kbps costumam parar.",
-      "axisKhz": "{{value}} kHz"
-    },
     "creditRoles": {
       "composer": "Composição",
       "lyricist": "Letra",
@@ -2533,25 +2521,6 @@
     "showAbLoop": {
       "title": "Fixar o loop A-B na barra",
       "subtitle": "Quando desativado, o loop A-B continua disponível no menu “…”"
-    },
-    "visualizer": {
-      "title": "Visualizador de áudio",
-      "subtitle": "Mostra um espectro em tempo real na visualização imersiva (FFT leve na thread do decodificador)",
-      "cycleColor": "Cor do visualizador: {{color}}",
-      "cycleStyle": "Estilo do visualizador: {{style}}",
-      "colors": {
-        "white": "Branco",
-        "emerald": "Esmeralda",
-        "orange": "Laranja",
-        "aqua": "Ciano",
-        "magenta": "Magenta",
-        "rainbow": "Arco-íris"
-      },
-      "styles": {
-        "wave": "Onda",
-        "mirror": "Espelhada",
-        "bars": "Barras"
-      }
     },
     "duplicates": {
       "title": "Detectar duplicatas",
@@ -4209,7 +4178,6 @@
       "thumbnails": "Miniaturas",
       "drop_import": "Cópia para a biblioteca",
       "cache_move": "Movendo os caches",
-      "spectrogram": "Espectro de uma faixa",
       "enrichment": "Enriquecimento da biblioteca",
       "release_radar": "Release Radar",
       "tag_workshop": "Oficina de tags",

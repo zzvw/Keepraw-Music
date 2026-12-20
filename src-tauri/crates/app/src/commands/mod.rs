@@ -76,7 +76,6 @@ pub mod sidebar_pins;
 pub mod similar;
 pub mod sleep_timer;
 pub mod smart_playlists;
-pub mod spectrogram;
 pub mod stats;
 pub mod storage;
 pub mod tag_fetch;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Heart, Star, Radio } from "lucide-react";
 import { Artwork } from "../common/Artwork";
@@ -13,15 +13,8 @@ import { MarqueeText } from "../common/MarqueeText";
 import { PlaybackControls } from "./PlaybackControls";
 import { ProgressBar } from "./ProgressBar";
 import { VolumeControl } from "./VolumeControl";
-import { SpectrumVisualizer } from "./SpectrumVisualizer";
-import { VisualizerColorButton } from "./VisualizerColorButton";
-import { VisualizerStyleButton } from "./VisualizerStyleButton";
 import { usePlayer } from "../../hooks/usePlayer";
 import { useSkin } from "../../hooks/useSkin";
-import { useProfile } from "../../hooks/useProfile";
-import { useVisualizerColor } from "../../hooks/useVisualizerColor";
-import { useVisualizerStyle } from "../../hooks/useVisualizerStyle";
-import { getVisualizerEnabled } from "../../lib/tauri/visualizer";
 import { useWebRadioFavorites } from "../../hooks/useWebRadioFavorites";
 import { usePlayerTrackContextMenu } from "../../hooks/usePlayerTrackContextMenu";
 import { useTrackCanvas } from "../../hooks/useTrackCanvas";
@@ -66,7 +59,7 @@ const STACKED_PADDING_Y = "pt-20 pb-10";
 
 /**
  * Left column of the immersive view (issue #328): the cover hero, track
- * metadata, spectrum visualizer, progress bar, and transport controls.
+ * metadata, progress bar, and transport controls.
  * Lifted from the old `FullscreenNowPlaying` body minus its top bar —
  * the orchestrator (`ImmersiveView`) owns the shared close / share /
  * lyrics-toggle chrome so it isn't duplicated per column.
@@ -105,50 +98,6 @@ export function ImmersiveNowPlaying({
   const stationFavorited =
     currentRadioStation != null &&
     radioFavorites.isFavorite(currentRadioStation.id);
-
-  // Spectrum-visualizer colour (issue #468). The cycle button only shows when
-  // the visualizer itself is enabled — a per-profile backend toggle, so the
-  // read is keyed on the active profile rather than on mount alone: the view
-  // usually remounts when it is reopened, but a profile switch under an open
-  // immersive view would otherwise leave the previous profile's answer on
-  // screen (#698). The chosen colour feeds the visualizer's fill; `rainbow`
-  // tints per bar.
-  const {
-    colorId,
-    color: visualizerColor,
-    rainbow,
-    ready: visualizerColorReady,
-    cycle,
-  } = useVisualizerColor();
-  // Drawing style (issue #699) — the other half of what the visualizer
-  // looks like, cycled from its own button beside the colour one.
-  const {
-    styleId: visualizerStyleId,
-    ready: visualizerStyleReady,
-    cycle: cycleStyle,
-  } = useVisualizerStyle();
-  const activeProfileId = useProfile().activeProfile?.id;
-  // Tagged with the profile it describes, and only surfaced on a match,
-  // so the button never reflects the profile we just left while the new
-  // profile's answer is still in flight — the id-gate `useArtistImage`
-  // uses, which needs no reset in the effect body.
-  const [visualizerOn, setVisualizerOn] = useState<{
-    profileId: number | undefined;
-    on: boolean;
-  }>({ profileId: undefined, on: false });
-  useEffect(() => {
-    let cancelled = false;
-    getVisualizerEnabled()
-      .then((on) => {
-        if (!cancelled) setVisualizerOn({ profileId: activeProfileId, on });
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [activeProfileId]);
-  const visualizerEnabled =
-    visualizerOn.profileId === activeProfileId && visualizerOn.on;
 
   // Per-track Canvas (issue #442) — a looping clip replaces the static cover
   // when one is set, the global toggle is on, and motion isn't reduced. It
@@ -324,20 +273,9 @@ export function ImmersiveNowPlaying({
         )}
       </div>
 
-      {/* Transport — visualizer, progress, controls. */}
+      {/* Progress and transport controls. */}
       <div className="w-full max-w-2xl shrink-0">
         <div className="fullscreen-now-playing-controls">
-          {/* Spectrum visualizer — renders an empty canvas + draws
-              nothing when the backend toggle is off, so it's safe to
-              always mount. `glow` = white bars suited to the dim
-              backdrop. */}
-          <SpectrumVisualizer
-            className="w-full h-16 mb-2 opacity-80"
-            color={visualizerColor}
-            rainbow={rainbow}
-            styleId={visualizerStyleId}
-            glow
-          />
           <ProgressBar
             variant={
               skin.layout === "fluid" && skin.fluid?.progress === "edge"
@@ -350,9 +288,7 @@ export function ImmersiveNowPlaying({
             data-theater-chrome
             className="flex items-center justify-between gap-6 mt-2"
           >
-            {/* Left cluster — like / station favorite. Lives down here
-                (not in the hero) so the visualizer canvas above never
-                sits underneath an interactive control. */}
+            {/* Left cluster — like / station favorite. */}
             <div className="flex-1 min-w-0 flex justify-start items-center gap-1">
               {currentRadioStation ? (
                 <button
@@ -396,24 +332,6 @@ export function ImmersiveNowPlaying({
                   <Heart size={20} className={isLiked ? "fill-current" : ""} />
                 </button>
               ) : null}
-              {/* Visualizer colour cycle (issue #468) — only when the
-                  visualizer is on AND the stored colour has loaded, so an
-                  early click can't clobber it with a default-derived value. */}
-              {visualizerEnabled && visualizerColorReady && (
-                <VisualizerColorButton
-                  colorId={colorId}
-                  color={visualizerColor}
-                  rainbow={rainbow}
-                  onCycle={() => void cycle()}
-                />
-              )}
-              {/* Same gate, same reason (issue #699). */}
-              {visualizerEnabled && visualizerStyleReady && (
-                <VisualizerStyleButton
-                  styleId={visualizerStyleId}
-                  onCycle={() => void cycleStyle()}
-                />
-              )}
             </div>
             <PlaybackControls />
             <div className="flex-1 min-w-0 flex justify-end">

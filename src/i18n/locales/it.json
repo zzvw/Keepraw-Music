@@ -1456,7 +1456,6 @@
       "audio": "Audio",
       "analysis": "Analisi",
       "file": "File",
-      "spectrum": "Spettro",
       "credits": "Crediti"
     },
     "bpm": "BPM",
@@ -1511,17 +1510,6 @@
     "bandwidthFull": "Banda completa",
     "bandwidthCutoff": "Si fermano a {{khz}} kHz",
     "bandwidthFake": "Si fermano a {{khz}} kHz — probabilmente ricavato da un file con perdita",
-    "spectrogram": {
-      "hint": "Guarda dove si fermano gli acuti lungo il brano. Il file viene decodificato per intero.",
-      "show": "Mostra lo spettro",
-      "stop": "Interrompi",
-      "decoding": "Decodifica del file",
-      "failed": "Impossibile decodificare questo file.",
-      "altCutoff": "Gli acuti si fermano di netto a {{khz}} kHz. Il bordo superiore del grafico è la frequenza di Nyquist ({{nyquist}} kHz), la più alta che questo file possa contenere.",
-      "altFull": "Nessun taglio netto: lo spettro si spegne nel rumore di fondo o arriva fino alla frequenza di Nyquist ({{nyquist}} kHz), la più alta che questo file possa contenere.",
-      "guides": "Linee sottili: 16, 19 e 20 kHz, dove spesso si fermano gli MP3 a 128, 192 e 320 kbps.",
-      "axisKhz": "{{value}} kHz"
-    },
     "creditRoles": {
       "composer": "Composizione",
       "lyricist": "Testo",
@@ -2709,25 +2697,6 @@
         "missingRemotely": "Mancante in remoto",
         "divergent": "Divergente",
         "moreNotShown": "+ {{count}} altri non visualizzati"
-      }
-    },
-    "visualizer": {
-      "title": "Visualizzatore audio",
-      "subtitle": "Mostra uno spettro in tempo reale nella vista immersiva (FFT leggera sul thread del decoder)",
-      "cycleColor": "Colore del visualizzatore: {{color}}",
-      "cycleStyle": "Stile del visualizzatore: {{style}}",
-      "colors": {
-        "white": "Bianco",
-        "emerald": "Smeraldo",
-        "orange": "Arancione",
-        "aqua": "Acqua",
-        "magenta": "Magenta",
-        "rainbow": "Arcobaleno"
-      },
-      "styles": {
-        "wave": "Onda",
-        "mirror": "Specchiata",
-        "bars": "Barre"
       }
     },
     "smartCrossfade": {
@@ -4205,7 +4174,6 @@
       "thumbnails": "Miniature",
       "drop_import": "Copia nella libreria",
       "cache_move": "Spostamento delle cache",
-      "spectrogram": "Spettro di un brano",
       "enrichment": "Arricchimento della libreria",
       "release_radar": "Release Radar",
       "tag_workshop": "Laboratorio tag",

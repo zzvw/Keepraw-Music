@@ -565,13 +565,6 @@ export const SETTINGS = {
     false,
     "settings.xwayland.title",
   ),
-  "ui.visualizer": setting(
-    "appearance",
-    "profile",
-    "bool",
-    true,
-    "settings.visualizer.title",
-  ),
   "immersive.merged_lyrics": setting(
     "appearance",
     "profile",

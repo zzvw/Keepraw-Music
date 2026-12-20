@@ -21,8 +21,6 @@ use std::sync::Arc;
 use realfft::num_complex::Complex;
 use realfft::{RealFftPlanner, RealToComplex};
 
-use super::spectrogram::{Spectrogram, SpectrogramRecorder};
-
 /// Samples per FFT frame: 10.8 Hz per bin at 44.1 kHz, fine enough to
 /// place a wall within a band of a few hundred hertz.
 pub(crate) const FRAME: usize = 4096;
@@ -198,9 +196,6 @@ pub(crate) struct BandwidthMeter {
     frames: u64,
     /// One frame's power per bin, before it joins the average.
     frame_power: Vec<f64>,
-    /// Set for Track Properties' spectrogram: every frame, silent ones
-    /// included, also goes into its columns.
-    columns: Option<SpectrogramRecorder>,
 }
 
 impl BandwidthMeter {
@@ -218,7 +213,6 @@ impl BandwidthMeter {
             rate,
             power: vec![0.0; spectrum.len()],
             frame_power: vec![0.0; spectrum.len()],
-            columns: None,
             fft,
             window,
             frames_in: vec![vec![0.0; FRAME]; channels.max(1)],
@@ -228,25 +222,6 @@ impl BandwidthMeter {
             scratch,
             frames: 0,
         }
-    }
-
-    /// A meter that also records the spectrum over time, `frames_per_column`
-    /// FFT frames to a column and never more than `max_columns` columns
-    /// (see [`super::spectrogram`]).
-    pub(crate) fn with_spectrogram(
-        rate: f64,
-        channels: usize,
-        frames_per_column: usize,
-        max_columns: usize,
-    ) -> Self {
-        let mut meter = Self::new(rate, channels);
-        meter.columns = Some(SpectrogramRecorder::new(
-            rate,
-            FRAME,
-            frames_per_column,
-            max_columns,
-        ));
-        meter
     }
 
     /// One sample per channel, in channel order. Extra samples beyond the
@@ -271,9 +246,7 @@ impl BandwidthMeter {
             .map(|&s| f64::from(s) * f64::from(s))
             .sum();
         let rms_db = 10.0 * (energy / (FRAME as f64 * channels)).max(1e-20).log10();
-        let silent = rms_db < SILENT_DBFS;
-        // The average leaves silence out; only the spectrogram needs it.
-        if silent && self.columns.is_none() {
+        if rms_db < SILENT_DBFS {
             return;
         }
         self.frame_power.iter_mut().for_each(|p| *p = 0.0);
@@ -297,24 +270,10 @@ impl BandwidthMeter {
                 *acc += f64::from(bin.norm_sqr());
             }
         }
-        if let Some(columns) = self.columns.as_mut() {
-            columns.push(&self.frame_power);
-        }
-        if silent {
-            return;
-        }
         for (acc, p) in self.power.iter_mut().zip(&self.frame_power) {
             *acc += p;
         }
         self.frames += 1;
-    }
-
-    /// The recorded spectrogram, and the measure over the same frames.
-    /// `None` for the spectrogram when this meter was not asked to record
-    /// one or nothing was decoded.
-    pub(crate) fn finish_with_spectrogram(mut self) -> (Option<Spectrogram>, Option<Bandwidth>) {
-        let spectrogram = self.columns.take().and_then(SpectrogramRecorder::finish);
-        (spectrogram, self.finish())
     }
 
     pub(crate) fn finish(self) -> Option<Bandwidth> {

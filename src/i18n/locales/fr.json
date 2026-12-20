@@ -1453,7 +1453,6 @@
       "audio": "Audio",
       "analysis": "Analyse",
       "file": "Fichier",
-      "spectrum": "Spectre",
       "credits": "Crédits"
     },
     "bpm": "BPM",
@@ -1508,17 +1507,6 @@
     "bandwidthFull": "Bande complète",
     "bandwidthCutoff": "S'arrêtent à {{khz}} kHz",
     "bandwidthFake": "S'arrêtent à {{khz}} kHz — probablement issu d'un fichier avec perte",
-    "spectrogram": {
-      "hint": "Voyez où s'arrêtent les aigus au fil du morceau. Le fichier est décodé en entier.",
-      "show": "Afficher le spectre",
-      "stop": "Arrêter",
-      "decoding": "Décodage du fichier",
-      "failed": "Impossible de décoder ce fichier.",
-      "altCutoff": "Les aigus s'arrêtent net à {{khz}} kHz. Le haut du graphique est la fréquence de Nyquist ({{nyquist}} kHz), le plus aigu que ce fichier puisse contenir.",
-      "altFull": "Pas de coupure nette : le spectre s'éteint dans le bruit de fond ou va jusqu'à la fréquence de Nyquist ({{nyquist}} kHz), le plus aigu que ce fichier puisse contenir.",
-      "guides": "Lignes fines : 16, 19 et 20 kHz, où s'arrêtent souvent les MP3 à 128, 192 et 320 kbit/s.",
-      "axisKhz": "{{value}} kHz"
-    },
     "creditRoles": {
       "composer": "Composition",
       "lyricist": "Paroles",
@@ -2838,25 +2826,6 @@
         "missingRemotely": "Manquant à distance",
         "divergent": "Divergent",
         "moreNotShown": "+ {{count}} éléments supplémentaires non affichés"
-      }
-    },
-    "visualizer": {
-      "title": "Visualiseur audio",
-      "subtitle": "Affiche un spectre temps réel dans la vue immersive (analyse FFT légère sur le décodeur)",
-      "cycleColor": "Couleur du visualiseur : {{color}}",
-      "cycleStyle": "Style du visualiseur : {{style}}",
-      "colors": {
-        "white": "Blanc",
-        "emerald": "Émeraude",
-        "orange": "Orange",
-        "aqua": "Aqua",
-        "magenta": "Magenta",
-        "rainbow": "Arc-en-ciel"
-      },
-      "styles": {
-        "wave": "Courbe",
-        "mirror": "Miroir",
-        "bars": "Barres"
       }
     },
     "smartCrossfade": {
@@ -4202,7 +4171,6 @@
       "thumbnails": "Vignettes",
       "drop_import": "Copie vers la bibliothèque",
       "cache_move": "Déplacement des caches",
-      "spectrogram": "Spectre d'un titre",
       "enrichment": "Enrichissement de la bibliothèque",
       "release_radar": "Release Radar",
       "tag_workshop": "Atelier de tags",

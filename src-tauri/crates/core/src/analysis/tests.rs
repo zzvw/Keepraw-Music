@@ -26,13 +26,6 @@ fn a_dsd_file_is_refused_before_the_probe() {
         analyze_file(missing).err().as_deref(),
         Some(DSD_NOT_ANALYSED)
     );
-    let Err(err) = spectrogram_file(missing, 64, |_| None, |_, _| true) else {
-        panic!("a DSD file has no spectrogram");
-    };
-    assert!(
-        matches!(err, SpectrogramError::Failed(ref why) if why == DSD_NOT_ANALYSED),
-        "{err:?}"
-    );
 }
 
 #[tokio::test]

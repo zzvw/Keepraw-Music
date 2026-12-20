@@ -21,31 +21,24 @@ import { SettingsGroup } from "../SettingsGroup";
 import { SkinPickerCard } from "../SkinPickerCard";
 import { StatsKpiVisibilityCard } from "../StatsKpiVisibilityCard";
 import { ThemePickerCard } from "../ThemePickerCard";
-import { ToggleSwitch } from "../ToggleSwitch";
 import { WindowBoundsCard } from "../WindowBoundsCard";
 import { WindowChromeCard } from "../WindowChromeCard";
 import { WrappedBannerCard } from "../WrappedBannerCard";
 import { XwaylandCard } from "../XwaylandCard";
-import { Activity, ZoomIn } from "lucide-react";
+import { ZoomIn } from "lucide-react";
 
 interface AppearanceSectionProps {
-  handleToggleVisualizer: () => void;
   handleZoomDelta: (delta: number) => void;
   handleZoomReset: () => void;
   targetGroup: string | null;
   uiZoom: number;
-  visualizer: boolean;
-  visualizerHydrated: boolean;
 }
 
 export function AppearanceSection({
-  handleToggleVisualizer,
   handleZoomDelta,
   handleZoomReset,
   targetGroup,
   uiZoom,
-  visualizer,
-  visualizerHydrated,
 }: AppearanceSectionProps) {
   const { t } = useTranslation();
   return (
@@ -126,29 +119,6 @@ export function AppearanceSection({
         <ImmersiveViewCard />
         <CoverSlideshowCard />
         <MotionCoversCard />
-        <div className="settings-row flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <Activity
-              size={16}
-              className="settings-row-icon"
-              aria-hidden="true"
-            />
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-white">
-                {t("settings.visualizer.title")}
-              </div>
-              <div className="text-xs settings-description">
-                {t("settings.visualizer.subtitle")}
-              </div>
-            </div>
-          </div>
-          <ToggleSwitch
-            enabled={visualizer}
-            onToggle={handleToggleVisualizer}
-            disabled={!visualizerHydrated}
-            label={t("settings.visualizer.title")}
-          />
-        </div>
       </SettingsGroup>
       <SettingsGroup id="pages" reveal={targetGroup === "pages"}>
         <ArtistHeroCard />

@@ -1403,7 +1403,6 @@
       "audio": "Ses",
       "analysis": "Analiz",
       "file": "Dosya",
-      "spectrum": "Spektrum",
       "credits": "Katkıda bulunanlar"
     },
     "bpm": "BPM",
@@ -1458,17 +1457,6 @@
     "bandwidthFull": "Tam bant",
     "bandwidthCutoff": "{{khz}} kHz'de kesiliyor",
     "bandwidthFake": "{{khz}} kHz'de kesiliyor — muhtemelen kayıplı bir dosyadan yapılmış",
-    "spectrogram": {
-      "hint": "Parça boyunca tizlerin nerede kesildiğini gör. Dosyanın tamamı çözülür.",
-      "show": "Spektrumu göster",
-      "stop": "Durdur",
-      "decoding": "Dosya çözülüyor",
-      "failed": "Bu dosya çözülemedi.",
-      "altCutoff": "Tizler {{khz}} kHz'de keskin biçimde kesiliyor. Grafiğin üstü Nyquist frekansıdır ({{nyquist}} kHz), bu dosyanın içerebileceği en yüksek frekans.",
-      "altFull": "Keskin bir kesim yok: spektrum taban gürültüsünde sönüyor ya da Nyquist frekansına ({{nyquist}} kHz), bu dosyanın içerebileceği en yüksek frekansa kadar uzanıyor.",
-      "guides": "İnce çizgiler: 128, 192 ve 320 kbps MP3'lerin sıkça kesildiği 16, 19 ve 20 kHz.",
-      "axisKhz": "{{value}} kHz"
-    },
     "creditRoles": {
       "composer": "Besteci",
       "lyricist": "Söz yazarı",
@@ -2640,25 +2628,6 @@
         "missingRemotely": "Sunucuda eksik",
         "divergent": "Uyuşmuyor",
         "moreNotShown": "+ {{count}} daha gösterilmiyor"
-      }
-    },
-    "visualizer": {
-      "title": "Ses görselleştirici",
-      "subtitle": "Sürükleyici görünümde gerçek zamanlı spektrumu gösterir (kod çözücü iş parçacığında hafif FFT)",
-      "cycleColor": "Görselleştirici rengi: {{color}}",
-      "cycleStyle": "Görselleştirici stili: {{style}}",
-      "colors": {
-        "white": "Beyaz",
-        "emerald": "Zümrüt",
-        "orange": "Turuncu",
-        "aqua": "Camgöbeği",
-        "magenta": "Macenta",
-        "rainbow": "Gökkuşağı"
-      },
-      "styles": {
-        "wave": "Dalga",
-        "mirror": "Aynalı",
-        "bars": "Çubuklar"
       }
     },
     "smartCrossfade": {
@@ -4087,7 +4056,6 @@
       "thumbnails": "Kapak önizlemeleri",
       "drop_import": "Kütüphaneye kopyalama",
       "cache_move": "Önbellekler taşınıyor",
-      "spectrogram": "Parça spektrumu",
       "enrichment": "Kütüphane zenginleştirme",
       "release_radar": "Release Radar",
       "tag_workshop": "Etiket atölyesi",

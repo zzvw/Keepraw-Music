@@ -53,7 +53,6 @@ fn slugs_are_stable_and_distinct() {
         TaskKind::Backup,
         TaskKind::Thumbnails,
         TaskKind::DropImport,
-        TaskKind::Spectrogram,
         TaskKind::CacheMove,
         TaskKind::Enrichment,
         TaskKind::ReleaseRadar,

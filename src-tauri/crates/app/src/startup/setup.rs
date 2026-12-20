@@ -114,7 +114,6 @@ pub(crate) fn setup(
     }
     app.manage(desktop_lyrics::DesktopLyricsState::default());
     app.manage(crate::wavesync::WaveSync::default());
-    app.manage(commands::spectrogram::SpectrogramJobs::default());
     app.manage(commands::clip_align::ClipAlignJobs::default());
 
     // Artwork reaches the webview through `convertFileSrc`, which
@@ -228,9 +227,8 @@ pub(crate) fn setup(
         AudioEngine::new_with_device(engine_handle, persisted_device, persisted_exclusive_output);
     // The profile's audio settings — volume, normalize,
     // ReplayGain, the EQ curve, speed, the crossfades, pause on
-    // device loss, the visualizer. Restored here rather than
-    // left to the
-    // frontend's first `player_get_state`: every getter reads
+    // device loss. Restored here rather than left to the frontend's
+    // first `player_get_state`: every getter reads
     // these atomics, and a view that asked first was answered
     // with the boot default instead of the profile's own
     // choice (#698). The same call runs on a profile switch.

@@ -1400,7 +1400,6 @@
       "audio": "오디오",
       "analysis": "분석",
       "file": "파일",
-      "spectrum": "스펙트럼",
       "credits": "크레딧"
     },
     "bpm": "BPM",
@@ -1455,17 +1454,6 @@
     "bandwidthFull": "전체 대역",
     "bandwidthCutoff": "{{khz}} kHz에서 끊김",
     "bandwidthFake": "{{khz}} kHz에서 끊김 — 손실 압축 파일로 만든 것으로 보임",
-    "spectrogram": {
-      "hint": "곡이 진행되는 동안 고음이 어디서 끊기는지 확인하세요. 파일 전체를 디코딩합니다.",
-      "show": "스펙트럼 보기",
-      "stop": "중지",
-      "decoding": "파일 디코딩 중",
-      "failed": "이 파일을 디코딩할 수 없습니다.",
-      "altCutoff": "고음이 {{khz}} kHz에서 급격히 끊깁니다. 그래프의 맨 위는 나이퀴스트 주파수({{nyquist}} kHz)로, 이 파일이 담을 수 있는 가장 높은 주파수입니다.",
-      "altFull": "급격한 끊김이 없습니다. 스펙트럼이 노이즈 플로어로 사라지거나 나이퀴스트 주파수({{nyquist}} kHz, 이 파일이 담을 수 있는 가장 높은 주파수)까지 이어집니다.",
-      "guides": "가는 선: 16, 19, 20 kHz. 128, 192, 320 kbps MP3가 자주 끊기는 위치입니다.",
-      "axisKhz": "{{value}} kHz"
-    },
     "creditRoles": {
       "composer": "작곡",
       "lyricist": "작사",
@@ -2464,25 +2452,6 @@
     "showAbLoop": {
       "title": "A-B 루프를 바에 고정",
       "subtitle": "꺼도 A-B 루프는 ‘…’ 메뉴에서 사용할 수 있습니다"
-    },
-    "visualizer": {
-      "title": "오디오 비주얼라이저",
-      "subtitle": "몰입형 보기에서 실시간 스펙트럼을 표시합니다(디코더 스레드의 경량 FFT)",
-      "cycleColor": "비주얼라이저 색상: {{color}}",
-      "cycleStyle": "비주얼라이저 스타일: {{style}}",
-      "colors": {
-        "white": "화이트",
-        "emerald": "에메랄드",
-        "orange": "오렌지",
-        "aqua": "아쿠아",
-        "magenta": "마젠타",
-        "rainbow": "무지개"
-      },
-      "styles": {
-        "wave": "파형",
-        "mirror": "대칭",
-        "bars": "막대"
-      }
     },
     "duplicates": {
       "title": "중복 파일 감지",
@@ -4084,7 +4053,6 @@
       "thumbnails": "썸네일",
       "drop_import": "라이브러리로 복사",
       "cache_move": "캐시 이동 중",
-      "spectrogram": "트랙 스펙트럼",
       "enrichment": "라이브러리 정보 보강",
       "release_radar": "Release Radar",
       "tag_workshop": "태그 작업실",

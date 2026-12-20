@@ -1403,7 +1403,6 @@
       "audio": "Audio",
       "analysis": "Analyse",
       "file": "Bestand",
-      "spectrum": "Spectrum",
       "credits": "Credits"
     },
     "bpm": "BPM",
@@ -1458,17 +1457,6 @@
     "bandwidthFull": "Volledige frequentieband",
     "bandwidthCutoff": "Stoppen bij {{khz}} kHz",
     "bandwidthFake": "Stoppen bij {{khz}} kHz — waarschijnlijk gemaakt van een lossy bestand",
-    "spectrogram": {
-      "hint": "Zie waar de hoge tonen ophouden in de loop van het nummer. Het hele bestand wordt gedecodeerd.",
-      "show": "Spectrum tonen",
-      "stop": "Stoppen",
-      "decoding": "Bestand wordt gedecodeerd",
-      "failed": "Dit bestand kon niet worden gedecodeerd.",
-      "altCutoff": "De hoge tonen houden scherp op bij {{khz}} kHz. De bovenkant van de grafiek is de Nyquist-frequentie ({{nyquist}} kHz), het hoogste dat dit bestand kan bevatten.",
-      "altFull": "Geen scherpe grens: het spectrum dooft uit in de ruisvloer of loopt door tot de Nyquist-frequentie ({{nyquist}} kHz), het hoogste dat dit bestand kan bevatten.",
-      "guides": "Dunne lijnen: 16, 19 en 20 kHz, waar mp3's van 128, 192 en 320 kbps vaak ophouden.",
-      "axisKhz": "{{value}} kHz"
-    },
     "creditRoles": {
       "composer": "Compositie",
       "lyricist": "Tekst",
@@ -2640,25 +2628,6 @@
         "missingRemotely": "Extern ontbrekend",
         "divergent": "Afwijkend",
         "moreNotShown": "+ {{count}} meer niet getoond"
-      }
-    },
-    "visualizer": {
-      "title": "Audiovisualizer",
-      "subtitle": "Toont een realtime spectrum in de meeslepende weergave (lichte FFT op de decoderthread)",
-      "cycleColor": "Visualizerkleur: {{color}}",
-      "cycleStyle": "Visualizerstijl: {{style}}",
-      "colors": {
-        "white": "Wit",
-        "emerald": "Smaragd",
-        "orange": "Oranje",
-        "aqua": "Aqua",
-        "magenta": "Magenta",
-        "rainbow": "Regenboog"
-      },
-      "styles": {
-        "wave": "Golf",
-        "mirror": "Gespiegeld",
-        "bars": "Balken"
       }
     },
     "smartCrossfade": {
@@ -4087,7 +4056,6 @@
       "thumbnails": "Miniaturen",
       "drop_import": "Kopiëren naar de bibliotheek",
       "cache_move": "Caches verplaatsen",
-      "spectrogram": "Spectrum van een nummer",
       "enrichment": "Bibliotheek verrijken",
       "release_radar": "Release Radar",
       "tag_workshop": "Tagwerkplaats",

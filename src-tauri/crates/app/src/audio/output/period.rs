@@ -217,6 +217,7 @@ impl PeriodRenderer {
     }
 
     /// The smoothed output latency.
+    #[cfg(test)]
     pub fn latency(&self) -> Duration {
         let frames = f64::from(self.latency_frames.unwrap_or(0.0));
         Duration::from_nanos((frames * 1e9 / f64::from(self.sample_rate)).round() as u64)

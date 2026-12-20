@@ -1,5 +1,5 @@
 //! The sound settings: volume, normalization, DSD, ReplayGain, channel mix,
-//! crossfade, visualizer, speed and gapless, and the snapshot of all of
+//! crossfade, speed and gapless, and the snapshot of all of
 //! them.
 
 use std::sync::atomic::Ordering;
@@ -524,40 +524,6 @@ pub(super) async fn set_automix(
 #[tauri::command]
 pub async fn player_get_automix(engine: tauri::State<'_, Arc<AudioEngine>>) -> AppResult<bool> {
     Ok(engine.shared().automix.is_enabled())
-}
-
-/// Toggle the spectrum visualizer. Flips the atomic the decoder
-/// thread checks before running the FFT, then persists the new
-/// value to `profile_setting['ui.visualizer']` so the choice
-/// survives a restart.
-#[tauri::command]
-pub async fn player_set_visualizer(
-    state: tauri::State<'_, AppState>,
-    engine: tauri::State<'_, Arc<AudioEngine>>,
-    enabled: bool,
-    expected_profile_id: Option<i64>,
-) -> AppResult<()> {
-    save_then_apply(
-        &state.profile,
-        expected_profile_id,
-        &[bool_row("ui.visualizer", enabled)],
-        || {
-            engine
-                .shared()
-                .visualizer_enabled
-                .store(enabled, std::sync::atomic::Ordering::Release);
-            Ok(())
-        },
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn player_get_visualizer(engine: tauri::State<'_, Arc<AudioEngine>>) -> AppResult<bool> {
-    Ok(engine
-        .shared()
-        .visualizer_enabled
-        .load(std::sync::atomic::Ordering::Relaxed))
 }
 
 /// Update the playback speed multiplier. Clamped to `[0.5, 2.0]` —

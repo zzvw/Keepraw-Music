@@ -113,7 +113,7 @@ interface QualityTabProps {
  * are not track columns anyone would want on the Tracks tab, and the
  * verdict is never shown in the other lists, where a dull recording taken
  * for an MP3 would carry the accusation on every row. A row opens the
- * track's properties, where the spectrogram shows the cut.
+ * track's properties.
  */
 export function QualityTab({
   t,
