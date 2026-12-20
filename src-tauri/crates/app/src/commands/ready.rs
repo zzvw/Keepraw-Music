@@ -1,41 +1,4 @@
-//! The splash → main handoff rendezvous (#626).
-//!
-//! The main window is created with `visible: false` and revealed from
-//! native code once the frontend says it has rendered. A 15 s safety net
-//! reveals it anyway if that signal never arrives — and that net fires
-//! regularly on Windows, leaving the user on the splash for a full fifteen
-//! seconds.
-//!
-//! ## Why the signal lives here rather than in `setup`
-//!
-//! It used to be an event: the frontend `emit`s `app://ready` and `setup`
-//! registers an `app.listen` for it. Both halves of that depend on `setup`
-//! having got far enough. The `main` window is declared in
-//! `tauri.conf.json`, so its webview is created by `Builder::build` and is
-//! already loading — and already able to call into the IPC — while `setup`
-//! is still doing three blocking database reads and opening the audio
-//! device. Events are not replayed, so a signal that is handled before the
-//! listener exists is gone for good and the net is all that is left.
-//!
-//! A **command** cannot be missed that way: `generate_handler!` registers
-//! it at build time, before any window exists. And
-//! [`tokio::sync::Notify::notify_one`] keeps a permit when it fires before
-//! the reveal task awaits, so arriving early is safe rather than fatal.
-//!
-//! The event listener stays as a second transport. This is a one-shot
-//! rendezvous that ignores duplicates, so two independent ways to reach it
-//! cost nothing and the splash is not worth a single point of failure.
-//!
-//! ## What is still not known
-//!
-//! Nobody has measured which half of the handoff is slow, so both sides now
-//! report their own timing: the frontend sends how long it took to render
-//! since navigation, and this module logs that next to the elapsed time
-//! since launch. A signal that arrives at 14 s with
-//! `since_navigation_ms` close to it means the frontend was genuinely late
-//! — `main.tsx` gates its first render on i18next, whose locale chunk is
-//! fetched through the asset protocol that `setup` is blocking — while one
-//! that never arrives at all points back at the transport.
+//! First-render rendezvous for the hidden main window.
 
 use std::sync::OnceLock;
 use std::time::Instant;
@@ -110,7 +73,7 @@ pub fn signal(source: &'static str, timings: FrontendTimings) {
         since_navigation_ms = timings.since_navigation_ms,
         bundle_ms = timings.bundle_ms,
         i18n_ms = timings.i18n_ms,
-        "splash handoff: frontend reported ready"
+        "main window handoff: frontend reported ready"
     );
     gate().notify.notify_one();
     // A main window rebuilt after it was released to the tray waits for

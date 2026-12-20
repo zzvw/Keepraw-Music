@@ -4,9 +4,7 @@ import { markFrontendReady } from "../../lib/tauri/lifecycle";
 
 /**
  * Tells the Rust backend, once after the first React commit, that the
- * frontend has rendered — so it can reveal the main window and close the
- * splash from native code (see `reveal_main_close_splash` and
- * `commands::ready` in src-tauri).
+ * frontend has rendered so it can reveal the main window.
  *
  * We rely on a `useEffect` rather than a `requestAnimationFrame` dance
  * because WebKitGTK 2.52 suspends rAF callbacks while a window is

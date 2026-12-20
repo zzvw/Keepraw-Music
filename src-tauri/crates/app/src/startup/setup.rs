@@ -314,37 +314,7 @@ pub(crate) fn setup(
 
     super::tray::build(app)?;
 
-    // Splash → main handoff.
-    //
-    // The frontend emits `app://ready` once the React root has
-    // committed its first useful paint (see src/main.tsx). When
-    // we get that event we close the splash and reveal the
-    // main window from native code — more reliable than the
-    // previous IPC dance, which on Linux WebKitGTK 2.52 raced
-    // against the heavy first-launch init (migrations + DB
-    // pool + library scan) and left the splash hanging
-    // forever (issue #42).
-    //
-    // A 15 s safety-net timer force-reveals the main window if
-    // `app://ready` never fires — guards against a frontend
-    // crash leaving the user stuck on an eternal splash.
-    // Driven by a single reveal task so there is exactly one
-    // owner of the handoff. `app://ready` merely *notifies* it;
-    // the task waits for that signal OR the 15 s deadline
-    // (whichever comes first), then reveals the main window,
-    // retrying until a reveal actually succeeds. The previous
-    // shared-`AtomicBool` coordination let the fallback observe
-    // the flag the event handler had already set and `return`
-    // before the event's own reveal task finished — so if that
-    // task then failed, nobody retried and the user was stuck on
-    // the splash (issue #363). One owner + retry-until-success
-    // removes both the race and the double-reveal window.
-    // Second transport, kept on purpose. The primary one is the
-    // `app_ready` command: `generate_handler!` registers it at build
-    // time, so unlike this listener it cannot be registered *after*
-    // the webview has already signalled. The rendezvous is one-shot
-    // and ignores duplicates, so having both costs nothing and the
-    // splash is not worth a single point of failure (#626).
+    // The command is registered before setup; this event is a fallback.
     app.listen("app://ready", move |_event| {
         commands::ready::signal("event", Default::default());
     });
@@ -395,7 +365,7 @@ pub(crate) fn setup(
                 // frontend's own measurement (#626).
                 tracing::warn!(
                     since_launch_ms = commands::ready::since_launch_ms(),
-                    "splash handoff: no ready signal in 15s, force-revealing main window; the renderer marker stays armed, so the next launch falls back to software rendering (#595)"
+                    "main window handoff: no ready signal in 15s, force-revealing main window; the renderer marker stays armed, so the next launch falls back to software rendering (#595)"
                 );
             }
         }
@@ -407,11 +377,14 @@ pub(crate) fn setup(
             if restore_bounds_and_reveal(reveal_handle.clone()).await {
                 return;
             }
-            tracing::warn!(attempt, "splash handoff: reveal attempt failed, retrying");
+            tracing::warn!(
+                attempt,
+                "main window handoff: reveal attempt failed, retrying"
+            );
             tokio::time::sleep(Duration::from_millis(250)).await;
         }
         tracing::error!(
-            "splash handoff: exhausted 10 reveal attempts, user is likely stuck on splash"
+            "main window handoff: exhausted 10 reveal attempts, main window remains hidden"
         );
     });
 

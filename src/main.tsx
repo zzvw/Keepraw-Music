@@ -78,14 +78,7 @@ if (WINDOW_ROLE === "main") {
   );
 }
 
-// The main window is created with `visible: false` in tauri.conf.json
-// so the user never sees a white WebView while Rust setup + React mount
-// run. A `splashscreen` window is shown in its place. The backend
-// listens for `app://ready` and atomically reveals the main window +
-// closes the splash from native code (see `reveal_main_close_splash`
-// in src-tauri/src/lib.rs). The actual event emission lives in
-// `ReadySignal` so this entry-point file can stay HMR-friendly.
-
+// ReadySignal allows the native side to reveal the main window after commit.
 i18nReady
   .catch((err) => {
     console.error("[i18n] initialization failed", err);

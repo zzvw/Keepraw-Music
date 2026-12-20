@@ -1,5 +1,6 @@
-//! Bringing the main window up: the saved bounds, the splash handoff, and
-//! the tray's "show".
+//! Restore and reveal the main window.
+
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::{AppHandle, Manager};
 
@@ -9,6 +10,7 @@ use crate::{commands, webview_memory};
 /// Minimum logical-pixel overlap for a saved window position to be considered
 /// on-screen. Mirrors `MIN_VISIBLE_OVERLAP` in `miniPlayer.ts`.
 const MIN_VISIBLE_OVERLAP: f64 = 80.0;
+static REVEALED: AtomicBool = AtomicBool::new(false);
 
 /// Returns `true` when the saved logical bounds overlap at least
 /// [`MIN_VISIBLE_OVERLAP`] logical pixels with at least one available monitor.
@@ -33,22 +35,7 @@ fn bounds_on_screen(
     })
 }
 
-/// Restore the persisted main-window size + position (if any) and then
-/// reveal the window + close the splash. Shared between the `app://ready`
-/// event handler and the 15-second fallback timer so both paths present
-/// the window at the saved bounds with no visible jump.
-///
-/// Returns `true` only when the reveal succeeds (same contract as
-/// `reveal_main_close_splash`). The caller should reset its `done` flag
-/// to `false` on a `false` return so the partner path can retry.
-///
-/// Bounds restoration is deliberately **best-effort**: a `set_size` /
-/// `set_position` failure is logged but never blocks the reveal. The
-/// splash handoff's job is to guarantee the window becomes visible, and
-/// the fallback retry loop is bounded (10 attempts) before it gives up on
-/// the splash — so gating the reveal on a *cosmetic* bounds failure could
-/// trap the user on the splash when `set_size` fails persistently. The
-/// saved size/position is a nice-to-have; escaping the splash is not.
+/// Restore the saved bounds before showing the main window for the first time.
 pub(crate) async fn restore_bounds_and_reveal(app: AppHandle) -> bool {
     let state = app.state::<AppState>();
     // Before the reveal, not after: the window is created hidden, so a
@@ -83,7 +70,7 @@ pub(crate) async fn restore_bounds_and_reveal(app: AppHandle) -> bool {
             }
         }
     }
-    reveal_main_close_splash(&app)
+    reveal_main(&app)
 }
 
 /// Bring the main window back to the front (used by the tray's left
@@ -91,41 +78,22 @@ pub(crate) async fn restore_bounds_and_reveal(app: AppHandle) -> bool {
 /// already exists and is showing — `set_focus` handles that case. A
 /// window released to the tray is built again (`main_window`).
 pub(super) fn show_main_window(app: &AppHandle) {
-    crate::main_window::show(app);
+    if REVEALED.load(Ordering::Acquire) {
+        crate::main_window::show(app);
+    }
 }
 
-/// Reveal the main window and close the splash, in that order.
-///
-/// Same ordering rule as the old frontend version: show main first,
-/// then close splash, so there is never a moment where the desktop is
-/// visible between the two on a multi-monitor / compositing setup.
-///
-/// Returns `true` only when *both* operations succeed (main shown +
-/// splash closed, or splash already absent). On any failure, returns
-/// `false` so the caller can clear its "done" flag and let the other
-/// path (event listener or fallback timer) retry — without this,
-/// a transient failure would leave the user stuck on an eternal
-/// splash.
-fn reveal_main_close_splash(app: &AppHandle) -> bool {
-    // Bail out *before* touching the splash if the main window isn't
-    // available or refuses to show — otherwise we'd close the only
-    // visible window the user has and leave them staring at the
-    // desktop with no way back into the app until they re-launch.
+fn reveal_main(app: &AppHandle) -> bool {
     let Some(main) = app.get_webview_window("main") else {
-        tracing::warn!("splash handoff: main window missing at reveal time");
+        tracing::warn!("main window handoff: main window missing at reveal time");
         return false;
     };
     if let Err(err) = main.show() {
-        tracing::warn!(?err, "splash handoff: main.show failed");
+        tracing::warn!(?err, "main window handoff: main.show failed");
         return false;
     }
     let _ = main.set_focus();
     webview_memory::sync(&main);
-    if let Some(splash) = app.get_webview_window("splashscreen") {
-        if let Err(err) = splash.close() {
-            tracing::warn!(?err, "splash handoff: splash.close failed");
-            return false;
-        }
-    }
+    REVEALED.store(true, Ordering::Release);
     true
 }

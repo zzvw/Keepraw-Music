@@ -15,7 +15,6 @@ use crate::{
 };
 
 use super::resume_point::write_resume_point;
-#[cfg(target_os = "macos")]
 use super::window::show_main_window;
 
 /// A launch turned away by the single-instance plugin, seen from the
@@ -31,7 +30,7 @@ pub(crate) fn on_second_instance(app: &AppHandle, argv: Vec<String>, cwd: String
     render_mode::restore_after_duplicate_launch();
     skin_recovery::restore_after_duplicate_launch();
     // Built again first if it was released to the tray.
-    main_window::show(app);
+    show_main_window(app);
     // A file the turned-away launch was opened with plays here, and
     // a handoff it carried is taken over here.
     launch_args::open_when_ready(app, argv, Some(std::path::Path::new(&cwd)));
@@ -149,15 +148,7 @@ pub(crate) fn on_run_event(app: &AppHandle, event: tauri::RunEvent) {
     if let tauri::RunEvent::Opened { urls } = &event {
         let paths = launch_args::paths_from_urls(urls);
         if !paths.is_empty() {
-            // Brought forward, as the single-instance callback does
-            // on the other systems: a window hidden to the tray
-            // would play the files out of sight. Not while the
-            // splash still stands, at a launch: the handoff shows
-            // the window once it has painted, and showing it before
-            // would put an unfinished interface on screen.
-            if app.get_webview_window("splashscreen").is_none() {
-                show_main_window(app);
-            }
+            show_main_window(app);
             launch_args::play_when_ready(app, paths);
         }
     }

@@ -20,21 +20,7 @@
         "minWidth": 1000,
         "minHeight": 650,
         "center": true,
-        "visible": false
-      },
-      {
-        "label": "splashscreen",
-        "url": "splash.html",
-        "title": "WaveFlow",
-        "width": 360,
-        "height": 240,
-        "center": true,
-        "resizable": false,
-        "decorations": false,
-        "alwaysOnTop": true,
-        "skipTaskbar": true,
-        "focus": false,
-        "shadow": false,
+        "visible": false,
         "backgroundColor": "#121212"
       }
     ],
