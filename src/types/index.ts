@@ -33,11 +33,7 @@ export type LibraryTab =
   | "genres"
   | "years"
   | "playlists"
-  | "folders"
-  // The "needs attention" inventory (#589) and the measured quality of
-  // the files. Last, because they are the two tabs that answer a
-  // question about the library rather than listing part of it.
-  | "needs-attention";
+  | "folders";
 
 export interface NavItemProps {
   icon?: ReactNode;

@@ -361,9 +361,6 @@
         "playlists_zero": "0 个播放列表",
         "playlists_one": "{{count}} 个播放列表",
         "playlists_other": "{{count}} 个播放列表",
-        "needs-attention_zero": "没有问题：音乐库信息完整。",
-        "needs-attention_one": "{{count}} 处待修正",
-        "needs-attention_other": "{{count}} 处待修正",
         "quality_zero": "没有无损文件",
         "quality_one": "{{count}} 个无损文件",
         "quality_other": "{{count}} 个无损文件"
@@ -376,8 +373,7 @@
       "genres": "流派",
       "years": "年份",
       "folders": "文件夹",
-      "playlists": "播放列表",
-      "needs-attention": "待修正"
+      "playlists": "播放列表"
     },
     "empty": {
       "tracks": {
@@ -406,10 +402,6 @@
       },
       "sourceFiltered": {
         "description": "该来源没有内容。请在上方切换来源，或前往设置将服务器曲库复制到本地。"
-      },
-      "needs-attention": {
-        "title": "没有需要修正的地方",
-        "description": "音乐库中没有可检测到的问题。"
       }
     },
     "actions": {
@@ -517,83 +509,6 @@
       "remote": "服务器"
     },
     "open": "打开 {{name}}",
-    "inventory": {
-      "allClear": "没有问题：音乐库信息完整。",
-      "summary_one": "{{count}} 处待修正",
-      "summary_other": "{{count}} 处待修正",
-      "trackCount_one": "{{count}} 首",
-      "artistCount_one": "{{count}} 位艺人",
-      "trackCount_other": "{{count}} 首",
-      "artistCount_other": "{{count}} 位艺人",
-      "categories": {
-        "missing_title": {
-          "label": "没有标题",
-          "help": "文件完全没有标题。"
-        },
-        "missing_artist": {
-          "label": "没有艺人",
-          "help": "未标注任何艺人。"
-        },
-        "missing_album": {
-          "label": "没有专辑",
-          "help": "该曲目不属于任何专辑。"
-        },
-        "missing_year": {
-          "label": "没有年份",
-          "help": "没有年份，或年份为零。"
-        },
-        "missing_track_number": {
-          "label": "没有音轨号",
-          "help": "不知道它在碟片中的位置。"
-        },
-        "missing_cover": {
-          "label": "没有封面",
-          "help": "专辑没有图片。"
-        },
-        "untaggable": {
-          "label": "无法写入标签",
-          "help": "这些文件的标签无法改写。"
-        },
-        "album_year_conflict": {
-          "label": "年份不一致",
-          "help": "同一专辑的曲目标注了不同年份。"
-        },
-        "compilation_no_album_artist": {
-          "label": "合辑缺少专辑艺人",
-          "help": "一张未设置专辑艺人的合辑。"
-        },
-        "duplicate_track_number": {
-          "label": "音轨号重复",
-          "help": "两首曲目占用同一个位置。"
-        },
-        "track_number_gap": {
-          "label": "编号有缺口",
-          "help": "碟片首尾之间缺了一个编号。"
-        },
-        "probable_duplicate": {
-          "label": "疑似重复",
-          "help": "标题相同、艺人相同、时长几乎一致。"
-        },
-        "phantom_artist": {
-          "label": "待拆分的艺人",
-          "help": "看起来像是用逗号连接的多位艺人的名称。"
-        },
-        "probable_fake_lossless": {
-          "label": "疑似假无损",
-          "help": "高频像 MP3 一样被截断的无损文件：可能由有损文件转换而来。"
-        },
-        "album_missing_tracks": {
-          "label": "缺少首尾曲目",
-          "help": "根据文件中的编号和总数，某张碟片缺少第一首或最后一首曲目，或缺少整张碟片。"
-        }
-      },
-      "phantoms": {
-        "split": "拆分",
-        "confirm": "确认",
-        "dismiss": "不拆分",
-        "known": "已在音乐库中"
-      }
-    },
     "columns": {
       "choose": "列",
       "shown": "已显示",

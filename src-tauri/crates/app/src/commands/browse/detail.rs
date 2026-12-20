@@ -1,9 +1,37 @@
 //! The album, artist and genre detail pages.
 
+use keepraw_music_core::album_completeness::{
+    album_completeness, AlbumCompleteness, NumberedTrack,
+};
 use serde::Serialize;
-use sqlx::FromRow;
+use sqlx::{FromRow, Row};
 
 use crate::{error::AppResult, state::AppState};
+
+fn numbered(row: &sqlx::sqlite::SqliteRow) -> Result<NumberedTrack, sqlx::Error> {
+    Ok(NumberedTrack {
+        disc_number: row.try_get("disc_number")?,
+        track_number: row.try_get("track_number")?,
+        track_total: row.try_get("track_total")?,
+        disc_total: row.try_get("disc_total")?,
+    })
+}
+
+/// What one album is missing — the album page's indication.
+async fn album_completeness_of(
+    pool: &sqlx::SqlitePool,
+    album_id: i64,
+) -> AppResult<AlbumCompleteness> {
+    let rows = sqlx::query(
+        "SELECT disc_number, track_number, track_total, disc_total
+         FROM track WHERE album_id = ? AND is_available = 1",
+    )
+    .bind(album_id)
+    .fetch_all(pool)
+    .await?;
+    let tracks = rows.iter().map(numbered).collect::<Result<Vec<_>, _>>()?;
+    Ok(album_completeness(&tracks))
+}
 
 // ── Album detail ────────────────────────────────────────────────────
 
@@ -26,7 +54,7 @@ pub struct AlbumDetail {
     /// The tracks and discs the album is missing, by
     /// [`keepraw_music_core::album_completeness`]: empty when it is complete
     /// or cannot be judged.
-    pub completeness: keepraw_music_core::album_completeness::AlbumCompleteness,
+    pub completeness: AlbumCompleteness,
 }
 
 #[derive(FromRow)]
@@ -273,7 +301,7 @@ pub async fn get_album_detail(
 
     let track_count = tracks.len() as i64;
     let total_duration_ms = tracks.iter().map(|t| t.duration_ms).sum();
-    let completeness = crate::commands::inventory::album_completeness_of(&pool, album_id).await?;
+    let completeness = album_completeness_of(&pool, album_id).await?;
 
     Ok(AlbumDetail {
         id: header.id,
@@ -755,3 +783,7 @@ fn detail_track(
         rating: row.rating,
     }
 }
+
+#[cfg(test)]
+#[path = "album_completeness_tests.rs"]
+mod album_completeness_tests;

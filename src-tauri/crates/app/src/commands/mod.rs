@@ -16,7 +16,6 @@ pub mod duplicates;
 pub mod edit;
 pub mod global_shortcuts;
 pub mod integration;
-pub mod inventory;
 pub mod library;
 pub mod lyrics;
 pub mod maintenance;

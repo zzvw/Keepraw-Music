@@ -19,7 +19,6 @@ pub mod domain;
 pub mod enrichment;
 pub mod error;
 pub mod handoff;
-pub mod inventory;
 pub mod lyrics;
 pub mod markup;
 pub mod metadata;

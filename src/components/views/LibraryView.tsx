@@ -13,11 +13,6 @@ import {
   listTrackTagValues,
 } from "../../lib/tauri/trackTags";
 import { type ColumnId } from "../../lib/trackColumns";
-import {
-  inventorySummary,
-  inventoryTracks,
-  type InventoryCategory,
-} from "../../lib/tauri/inventory";
 import { useLibraryPlaylists } from "../../hooks/useLibraryPlaylists";
 import {
   Music2,
@@ -26,7 +21,6 @@ import {
   Tags,
   CalendarDays,
   Folder,
-  AlertTriangle,
   RefreshCcw,
   FileSearch,
   ListMusic,
@@ -111,8 +105,6 @@ import {
   FolderBrowser,
   FolderList,
   GenreList,
-  InventoryCategories,
-  PhantomArtistList,
   PlaylistGrid,
   preloadLibraryTabs,
   TrackTable,
@@ -139,7 +131,6 @@ const tabConfig: { id: LibraryTab; icon: typeof Music2 }[] = [
   { id: "years", icon: CalendarDays },
   { id: "playlists", icon: ListMusic },
   { id: "folders", icon: Folder },
-  { id: "needs-attention", icon: AlertTriangle },
 ];
 
 const emptyStateIcons: Record<LibraryTab, typeof Music2> = {
@@ -150,7 +141,6 @@ const emptyStateIcons: Record<LibraryTab, typeof Music2> = {
   years: CalendarDays,
   playlists: ListMusic,
   folders: Folder,
-  "needs-attention": AlertTriangle,
 };
 
 const headerIcons: Record<LibraryTab, typeof Music2> = {
@@ -161,7 +151,6 @@ const headerIcons: Record<LibraryTab, typeof Music2> = {
   years: CalendarDays,
   playlists: ListMusic,
   folders: Folder,
-  "needs-attention": AlertTriangle,
 };
 
 export function LibraryView({
@@ -304,20 +293,10 @@ export function LibraryView({
     // fetch of our own to wait on, so this tab never shows a skeleton.
     playlists: false,
     folders: uncached("folders"),
-    // The only tab that does NOT prefetch. Its counts are album-level
-    // aggregates plus a walk over every track to chain probable
-    // duplicates, so paying for them on every mount of the library --
-    // which is what the six other tabs with a query of their own do --
-    // would tax people who never open it. That is about the *fetch*,
-    // not about this flag: `true`, because an inventory nobody has
-    // asked for yet is an empty list, and an empty list is what
-    // "nothing to fix" looks like. The first paint would congratulate
-    // the user before a single count existed.
-    "needs-attention": true,
   }));
   // Which columns the track table shows, in what order and how wide
   // (#588). One preference for every list that renders the shared
-  // table, so the library, the folder browser and the inventory agree.
+  // table, so the library and the folder browser agree.
   const trackColumns = useTrackColumns();
   // The width of the column currently being dragged, before it is
   // persisted. `useProfileSetting` serializes one database write per
@@ -363,16 +342,6 @@ export function LibraryView({
   const [tagValues, setTagValues] = useState<
     Map<string, Record<string, string>>
   >(new Map());
-
-  // Inventory tab (#589). Three pieces of state rather than one: the
-  // categories survive a category being opened and closed, so reopening
-  // one does not re-run the expensive summary.
-  const [inventory, setInventory] = useState<InventoryCategory[]>([]);
-  const [inventoryCategory, setInventoryCategory] = useState<string | null>(
-    null,
-  );
-  const [inventoryRows, setInventoryRows] = useState<LibraryTrackRow[]>([]);
-  const [inventoryBusy, setInventoryBusy] = useState(false);
 
   const [tracksView, setTracksView] = useState<TracksView>("list");
   const [likedIds, setLikedIds] = useState<Set<number>>(new Set());
@@ -467,9 +436,7 @@ export function LibraryView({
     }, [setArtistRefetch]),
   );
   const clearSelection = selection.clear;
-  // The track table on screen, if any: the tracks tab, an opened folder,
-  // or an inventory category. Ctrl+A and the selection bar follow it, so
-  // a selection built in any of the three has its actions.
+  // Ctrl+A and the selection bar follow the visible track table.
   const listedTracks: LibraryTrackRow[] | null =
     activeTab === "tracks"
       ? tracks
@@ -479,11 +446,7 @@ export function LibraryView({
           folderPath != null &&
           folderListing?.path === folderPath
         ? folderTracks
-        : activeTab === "needs-attention" &&
-            inventoryCategory != null &&
-            inventoryCategory !== "phantom_artist"
-          ? inventoryRows
-          : null;
+        : null;
   // Local rows only: selection is keyed on local rowids.
   useSelectAllShortcut(
     listedTracks?.some((row) => row.source === "local") ?? false,
@@ -499,8 +462,7 @@ export function LibraryView({
   // longer see after walking into another folder (#578).
   useEffect(() => {
     clearSelection();
-    // And on the inventory category: switching one shows other rows.
-  }, [activeTab, folderPath, inventoryCategory, clearSelection]);
+  }, [activeTab, folderPath, clearSelection]);
 
   // Which custom tag keys the library holds. Only moves when a scan
   // has run, so it follows the library signature rather than any
@@ -570,89 +532,6 @@ export function LibraryView({
       cancelled = true;
     };
   }, [chosenTagKeys, librariesSignature, editRefetch]);
-
-  // The inventory is the one tab that fetches on activation rather than
-  // in parallel with the others: its counts are album-level aggregates
-  // plus a walk over every track, so prefetching them would tax everyone
-  // who never opens it. Re-runs when the library changes underneath, and
-  // after a tag edit, because fixing something is the whole point and a
-  // count that does not move reads as the fix not having worked.
-  useEffect(() => {
-    if (activeTab !== "needs-attention") return;
-    let cancelled = false;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoading((p) => ({ ...p, "needs-attention": true }));
-    inventorySummary()
-      .then((list) => {
-        if (!cancelled) setInventory(list);
-      })
-      .catch((err) => {
-        if (!cancelled)
-          console.error("[LibraryView] inventorySummary failed", err);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading((p) => ({ ...p, "needs-attention": false }));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab, librariesSignature, editRefetch]);
-
-  // Fixing the last track in a category is the success case, and it is
-  // the one that leaves the view wrong: the counts come back with that
-  // category at zero, `InventoryCategories` greys its button out, and
-  // the table underneath stays mounted on an empty list under a chip
-  // that can no longer be clicked to close it. So an emptied category
-  // closes itself, which puts the user back on the overview -- where
-  // the count they just drove to zero is the thing worth seeing.
-  useEffect(() => {
-    if (inventoryCategory == null) return;
-    const open = inventory.find((c) => c.key === inventoryCategory);
-    if (open && open.count > 0) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setInventoryCategory(null);
-    setInventoryRows([]);
-  }, [inventory, inventoryCategory]);
-
-  // Opening a category. Guarded on the key rather than on a request
-  // token: a second click on the same category is a no-op, and a click
-  // on another one replaces the rows wholesale, so a slow answer for a
-  // category the user has left must not paint.
-  useEffect(() => {
-    if (activeTab !== "needs-attention" || inventoryCategory == null) return;
-    // The one category made of artists lists itself (#719).
-    if (inventoryCategory === "phantom_artist") return;
-    // Same gate the other lists use: firing before the stored sort has
-    // been read loads the whole category once in the default order and
-    // again in the right one.
-    if (!tracksSort.isLoaded) return;
-    let cancelled = false;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setInventoryBusy(true);
-    inventoryTracks(inventoryCategory, tracksSort.sort)
-      .then((rows) => {
-        if (!cancelled) setInventoryRows(rows);
-      })
-      .catch((err) => {
-        if (!cancelled)
-          console.error("[LibraryView] inventoryTracks failed", err);
-      })
-      .finally(() => {
-        if (!cancelled) setInventoryBusy(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    activeTab,
-    inventoryCategory,
-    tracksSort.sort,
-    tracksSort.isLoaded,
-    // A rescan changes what a category holds, and the open category is
-    // the one the user is looking at while it runs.
-    librariesSignature,
-    editRefetch,
-  ]);
 
   // Per-tab parallel fetchers — each runs independently of `activeTab`,
   // so navigating into LibraryView fires all 5 SQL queries at once and
@@ -978,21 +857,8 @@ export function LibraryView({
         return libraryPlaylists.length;
       case "folders":
         return folders.length;
-      case "needs-attention":
-        // The number the header should carry is "how many tracks need
-        // attention", which is the sum of the categories — and a
-        // category can list a track that another one lists too, so this
-        // is a count of findings rather than of distinct tracks. The
-        // subtext key says so.
-        return inventory.reduce((sum, category) => sum + category.count, 0);
     }
   };
-  // Built from the tab id, so no literal key for the other tabs
-  // appears anywhere in the source -- a search for
-  // `library.header.subtext.needs-attention` finds nothing and proves
-  // nothing. Each tab's entry is in all 17 locale files, and as CLDR
-  // plural forms (`_zero` / `_one` / `_other`, plus `_few` and `_many`
-  // where the language has them), because `count` is passed.
   const headerSubtext =
     activeTab === "folders"
       ? t("library.header.subtext.folders", { count: countForTab("folders") })
@@ -1156,14 +1022,7 @@ export function LibraryView({
     // Inside a folder there is always something to show -- a
     // breadcrumb and a way back at the very least -- even when the
     // folder itself holds nothing.
-    (activeTab === "folders" && (folders.length > 0 || folderPath != null)) ||
-    // The inventory always has something to show: the categories
-    // themselves, including the "nothing to fix" reading, which is the
-    // answer to the question the user came here with. Listing it here
-    // also keeps `activeTab` from being narrowed out of the branch that
-    // renders it — `hasContent` is a `const` built from comparisons, so
-    // TypeScript treats it as a discriminant.
-    activeTab === "needs-attention";
+    (activeTab === "folders" && (folders.length > 0 || folderPath != null));
 
   /** Play a file of the folder being browsed, from that folder's own
    *  list: the queue a click builds is the folder the user is looking
@@ -1459,8 +1318,7 @@ export function LibraryView({
             // The folders tab shows the table only once a folder is
             // open; above that it is a list of directories, and a
             // column picker there configures nothing on screen.
-            (activeTab === "folders" && folderPath != null) ||
-            activeTab === "needs-attention") && (
+            (activeTab === "folders" && folderPath != null)) && (
             <ColumnPicker
               layout={trackColumns.layout}
               tagKeys={tagKeys}
@@ -1665,47 +1523,6 @@ export function LibraryView({
                   (folderTracks.length > 0 || folderBusy) &&
                   renderTrackTable(folderTracks, folderBusy, playFolderRow)}
               </>
-            )}
-            {activeTab === "needs-attention" && (
-              <div className="space-y-4">
-                <InventoryCategories
-                  categories={inventory}
-                  isLoading={loading["needs-attention"]}
-                  activeKey={inventoryCategory}
-                  onSelect={(key) => {
-                    // Clicking the open category closes it, so the user
-                    // gets back to the overview without a second control.
-                    const next = inventoryCategory === key ? null : key;
-                    // The rows belong to the category that was open, and
-                    // the query replacing them runs over the whole
-                    // library. Left in place, the table spends that time
-                    // showing one category's tracks under another's name
-                    // -- and a click plays them.
-                    setInventoryRows([]);
-                    setInventoryCategory(next);
-                  }}
-                  t={t}
-                />
-                {/* The library's own table, so a category is an entry
-                  point and not a report: same columns, same sort, same
-                  context menu, same properties modal -- which is what
-                  makes fixing a track from here possible at all. */}
-                {inventoryCategory === "phantom_artist" && (
-                  <PhantomArtistList
-                    refreshKey={editRefetch}
-                    onChanged={refetchEdited}
-                    t={t}
-                  />
-                )}
-                {inventoryCategory != null &&
-                  inventoryCategory !== "phantom_artist" &&
-                  renderTrackTable(inventoryRows, inventoryBusy, (index) => {
-                    void playTracks(inventoryRows.map(toLocalTrack), index, {
-                      type: "library",
-                      id: null,
-                    });
-                  })}
-              </div>
             )}
             {activeTab === "folders" && folderPath == null && (
               <FolderList

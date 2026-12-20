@@ -243,15 +243,7 @@ pub struct ExtractedFile {
     pub modified_ms: i64,
     pub hash: String,
     pub title: String,
-    /// `title` is the file's own name, because the tag had none.
-    ///
-    /// The fallback is right for display -- an empty row in the library
-    /// grid helps nobody -- but it erases the difference between a file
-    /// that is titled and one that is not, and that difference is
-    /// exactly what the "needs attention" inventory is asked for
-    /// (#589). Recorded here rather than recovered later: comparing the
-    /// stored title against the path in SQL would report every single
-    /// correctly tagged `Song.mp3` as untitled.
+    /// The display title comes from the file name rather than the tag.
     pub title_from_filename: bool,
     /// No tag was read at all: the reader refused the file, so every tag
     /// field above is empty for that reason and not because the file has

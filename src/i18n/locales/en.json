@@ -361,9 +361,6 @@
         "playlists_zero": "0 playlists",
         "playlists_one": "{{count}} playlist",
         "playlists_other": "{{count}} playlists",
-        "needs-attention_zero": "Nothing to report: the library is complete.",
-        "needs-attention_one": "{{count}} thing to fix",
-        "needs-attention_other": "{{count}} things to fix",
         "quality_zero": "No lossless file",
         "quality_one": "{{count}} lossless file",
         "quality_other": "{{count}} lossless files"
@@ -376,8 +373,7 @@
       "genres": "Genres",
       "years": "Years",
       "folders": "Folders",
-      "playlists": "Playlists",
-      "needs-attention": "Needs attention"
+      "playlists": "Playlists"
     },
     "empty": {
       "tracks": {
@@ -406,10 +402,6 @@
       },
       "sourceFiltered": {
         "description": "Nothing from this source. Switch source above, or copy the server's catalogue from the settings."
-      },
-      "needs-attention": {
-        "title": "Nothing to fix",
-        "description": "Your library shows no problem we can detect."
       }
     },
     "actions": {
@@ -517,83 +509,6 @@
       "remote": "Server"
     },
     "open": "Open {{name}}",
-    "inventory": {
-      "allClear": "Nothing to report: the library is complete.",
-      "summary_one": "{{count}} thing to fix",
-      "summary_other": "{{count}} things to fix",
-      "trackCount_one": "{{count}} track",
-      "artistCount_one": "{{count}} artist",
-      "trackCount_other": "{{count}} tracks",
-      "artistCount_other": "{{count}} artists",
-      "categories": {
-        "missing_title": {
-          "label": "No title",
-          "help": "The file carries no title at all."
-        },
-        "missing_artist": {
-          "label": "No artist",
-          "help": "Nobody is credited."
-        },
-        "missing_album": {
-          "label": "No album",
-          "help": "The track belongs to no album."
-        },
-        "missing_year": {
-          "label": "No year",
-          "help": "No year, or a year of zero."
-        },
-        "missing_track_number": {
-          "label": "No track number",
-          "help": "Where the track sits on the disc is unknown."
-        },
-        "missing_cover": {
-          "label": "No cover",
-          "help": "The album has no artwork."
-        },
-        "untaggable": {
-          "label": "Cannot be tagged",
-          "help": "Tags in these files cannot be rewritten."
-        },
-        "album_year_conflict": {
-          "label": "Years disagree",
-          "help": "Tracks of one album claim different years."
-        },
-        "compilation_no_album_artist": {
-          "label": "Compilation with no album artist",
-          "help": "A compilation whose album artist is not set."
-        },
-        "duplicate_track_number": {
-          "label": "Duplicate track numbers",
-          "help": "Two tracks claim the same slot on the disc."
-        },
-        "track_number_gap": {
-          "label": "Gap in the numbering",
-          "help": "A number is missing between the disc's first and last."
-        },
-        "probable_duplicate": {
-          "label": "Probable duplicates",
-          "help": "Same title, same artist, nearly the same length."
-        },
-        "phantom_artist": {
-          "label": "Artists to split",
-          "help": "Names that look like several artists joined by commas."
-        },
-        "probable_fake_lossless": {
-          "label": "Probable fake lossless",
-          "help": "Lossless files whose highs stop like an MP3's: probably made from a lossy file."
-        },
-        "album_missing_tracks": {
-          "label": "Missing first or last tracks",
-          "help": "A disc is missing its first or last track, or a whole disc is missing, going by the numbering and the totals the files carry."
-        }
-      },
-      "phantoms": {
-        "split": "Split",
-        "confirm": "Confirm",
-        "dismiss": "Don't split",
-        "known": "Already in the library"
-      }
-    },
     "columns": {
       "choose": "Columns",
       "shown": "Shown",

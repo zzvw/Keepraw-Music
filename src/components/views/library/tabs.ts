@@ -28,13 +28,6 @@ export const FolderBrowser = preloadable(() =>
 export const PlaylistGrid = preloadable(() =>
   import("./PlaylistGrid").then((m) => m.PlaylistGrid),
 );
-export const InventoryCategories = preloadable(() =>
-  import("./InventoryCategories").then((m) => m.InventoryCategories),
-);
-export const PhantomArtistList = preloadable(() =>
-  import("./PhantomArtistList").then((m) => m.PhantomArtistList),
-);
-
 /** Fetch every tab's chunk. Best effort: a chunk that fails here is
  * fetched again when its tab opens, which is where an error shows. */
 export function preloadLibraryTabs() {
@@ -47,8 +40,6 @@ export function preloadLibraryTabs() {
     FolderList,
     FolderBrowser,
     PlaylistGrid,
-    InventoryCategories,
-    PhantomArtistList,
   ]) {
     tab.preload().catch(() => {});
   }
