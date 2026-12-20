@@ -141,10 +141,6 @@
         "missingFields": "Vul alle vier de velden in om je aan te melden.",
         "signIn": "Aanmelden"
       },
-      "discord": {
-        "title": "Discord-status",
-        "benefit": "Laat je vrienden zien waar je naar luistert. Standaard aan: zet het hier uit als je dat liever hebt."
-      },
       "server": {
         "title": "WaveFlow-server",
         "benefit": "Luister naar de bibliotheek van een WaveFlow-server en houd die gesynchroniseerd met deze.",
@@ -2179,10 +2175,6 @@
         "connect": "Aanmelden",
         "connecting": "Aanmelden…"
       },
-      "discord": {
-        "title": "Discord Rich Presence",
-        "subtitle": "Toon het huidige nummer op je Discord-profiel"
-      },
       "dlna": {
         "title": "DLNA-/UPnP-server",
         "subtitle": "Stream je bibliotheek naar compatibele versterkers en apparaten in het lokale netwerk",
@@ -3968,9 +3960,6 @@
     "fromFile": "Uit een bestand",
     "fromFileHint": "M3U, CSV of JSON",
     "fileDialogTitle": "Afspeellijstbestand importeren",
-    "linkLabel": "Link van een Deezer-afspeellijst",
-    "linkHint": "Alleen openbare afspeellijsten. Geen account nodig.",
-    "importLink": "Importeren",
     "working": "Bezig met importeren…",
     "result": {
       "imported_zero": "Geen nummers toegevoegd",
@@ -3985,11 +3974,7 @@
       "unsupported": "Dit bestand is geen afspeellijst die WaveFlow kan lezen (M3U, CSV of JSON).",
       "unreadable": "Het bestand kon niet worden gelezen.",
       "noTitleColumn": "De CSV heeft geen titelkolom. De eerste regel moet de kolommen benoemen, met minstens de titel.",
-      "empty": "De afspeellijst bevat geen items.",
-      "notALink": "Dit is geen link naar een Deezer-afspeellijst.",
-      "offline": "De offlinemodus staat aan.",
-      "notFound": "Deezer heeft geen openbare afspeellijst op deze link.",
-      "unreachable": "Deezer is niet bereikbaar."
+      "empty": "De afspeellijst bevat geen items."
     }
   },
   "viewError": {

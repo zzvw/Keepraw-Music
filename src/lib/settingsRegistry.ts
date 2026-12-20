@@ -712,15 +712,6 @@ export const SETTINGS = {
     false,
     "settings.wavesyncVpn.title",
   ),
-  /** On: the backend treats a missing row as on, which is the choice the
-   *  presence worker makes at boot. */
-  "integrations.discord_rpc": setting(
-    "integrations",
-    "app",
-    "bool",
-    true,
-    "settings.integrations.discord.title",
-  ),
   /** `0` is "never chosen": the rate then follows the format's own
    *  default, which is why the count compares against that instead.
    *  Listed ahead of the format, so a page reset puts the rate back to

@@ -97,25 +97,6 @@ export function lastfmLogout(): Promise<void> {
 }
 
 /**
- * Read the Discord Rich Presence opt-in flag. Returns `false` (off)
- * when the user has never enabled it.
- */
-export function getDiscordRpcEnabled(): Promise<boolean> {
-  return invoke<boolean>("get_discord_rpc_enabled");
-}
-
-/**
- * Flip the Discord Rich Presence flag. The backend updates its
- * persisted setting and notifies the running presence worker so the
- * Discord activity card appears or disappears immediately.
- */
-export function setDiscordRpcEnabled(enabled: boolean): Promise<void> {
-  return announceSettingWrite(
-    invoke<void>("set_discord_rpc_enabled", { enabled }),
-  );
-}
-
-/**
  * Read the native track-change notification opt-in flag. Returns
  * `false` (off) when never enabled — toast notifications are
  * intrusive and we require explicit opt-in.

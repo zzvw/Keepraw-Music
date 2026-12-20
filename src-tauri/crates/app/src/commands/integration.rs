@@ -21,11 +21,6 @@ use crate::{
 
 const LASTFM_KEY: &str = "app.lastfm_api_key";
 const LASTFM_SECRET: &str = "app.lastfm_api_secret";
-/// Discord Rich Presence opt-in flag. Stored in `app_setting` (shared
-/// across profiles) because users expect the toggle to follow them
-/// across profiles — it's a privacy-style preference, not a per-
-/// account integration like Last.fm scrobbling.
-const DISCORD_RPC_KEY: &str = "integrations.discord_rpc";
 
 fn now_ms() -> i64 {
     Utc::now().timestamp_millis()
@@ -407,43 +402,6 @@ pub async fn lastfm_logout(state: tauri::State<'_, AppState>) -> AppResult<()> {
     Ok(())
 }
 
-/// Return the current Discord Rich Presence opt-in flag. Defaults
-/// to `false` (off) when never configured.
-#[tauri::command]
-pub async fn get_discord_rpc_enabled(state: tauri::State<'_, AppState>) -> AppResult<bool> {
-    Ok(crate::discord_presence::read_enabled(&state.app_db).await)
-}
-
-/// Toggle Discord Rich Presence on / off. Persists to `app_setting`
-/// and immediately notifies the running presence worker so the
-/// activity card appears/disappears without waiting for the next
-/// track change.
-#[tauri::command]
-pub async fn set_discord_rpc_enabled(
-    app: tauri::AppHandle,
-    state: tauri::State<'_, AppState>,
-    enabled: bool,
-) -> AppResult<()> {
-    sqlx::query(
-        "INSERT INTO app_setting (key, value, value_type, updated_at)
-         VALUES (?, ?, 'bool', ?)
-         ON CONFLICT(key) DO UPDATE
-            SET value = excluded.value, updated_at = excluded.updated_at",
-    )
-    .bind(DISCORD_RPC_KEY)
-    .bind(if enabled { "true" } else { "false" })
-    .bind(now_ms())
-    .execute(&state.app_db)
-    .await?;
-
-    if let Some(presence) =
-        tauri::Manager::try_state::<crate::discord_presence::DiscordPresenceHandle>(&app)
-    {
-        presence.set_enabled(enabled);
-    }
-    Ok(())
-}
-
 /// Return the current track-change notification opt-in flag. Defaults
 /// to `false` (off) when never configured — toast notifications are
 /// intrusive and we want explicit opt-in rather than silent spam.
@@ -473,40 +431,6 @@ pub async fn set_notifications_track_change(
     .execute(&state.app_db)
     .await?;
     Ok(())
-}
-
-/// Look up the active profile's Last.fm session key, if any. Returns
-/// `(api_key, api_secret, session_key, username)` so the worker has
-/// every bit it needs to sign and post a scrobble in a single hop.
-pub async fn read_lastfm_credentials(
-    state: &AppState,
-) -> AppResult<Option<(String, String, String, String)>> {
-    let api_key = read_lastfm_api_key(state).await?;
-    let api_secret = read_lastfm_api_secret(state).await?;
-    let (Some(api_key), Some(api_secret)) = (api_key, api_secret) else {
-        return Ok(None);
-    };
-    let pool = match state.require_profile_pool().await {
-        Ok(p) => p,
-        Err(_) => return Ok(None),
-    };
-    let row: Option<(Option<String>, Vec<u8>)> = sqlx::query_as(
-        "SELECT username, token_encrypted FROM auth_credential WHERE provider = 'lastfm'",
-    )
-    .fetch_optional(&*pool)
-    .await?;
-    let Some((username, token_bytes)) = row else {
-        return Ok(None);
-    };
-    let session_key = match String::from_utf8(token_bytes) {
-        Ok(s) => s,
-        Err(_) => return Ok(None),
-    };
-    let username = username.unwrap_or_default();
-    if session_key.is_empty() {
-        return Ok(None);
-    }
-    Ok(Some((api_key, api_secret, session_key, username)))
 }
 
 // ── ListenBrainz ────────────────────────────────────────────────────
@@ -601,9 +525,7 @@ pub async fn listenbrainz_disconnect(state: tauri::State<'_, AppState>) -> AppRe
     Ok(())
 }
 
-/// Drop the ListenBrainz token and the queued listens. Shared by the
-/// disconnect command and the worker, which lands here when ListenBrainz
-/// stops accepting the token.
+/// Drop the ListenBrainz token and the queued listens.
 pub async fn forget_listenbrainz(pool: &sqlx::SqlitePool) -> Result<(), sqlx::Error> {
     // One transaction: a queue left behind without its token would sit
     // there with nothing to send it.
@@ -617,39 +539,8 @@ pub async fn forget_listenbrainz(pool: &sqlx::SqlitePool) -> Result<(), sqlx::Er
     tx.commit().await
 }
 
-/// Drop the ListenBrainz token **if it is still `token`**, and the queued
-/// listens with it. For a refusal: the request that saw the 401 may have
-/// left with a token the user has since replaced, and the refusal of the
-/// old one must not take the new one down. `true` when it dropped it.
-pub async fn forget_listenbrainz_token(
-    pool: &sqlx::SqlitePool,
-    token: &str,
-) -> Result<bool, sqlx::Error> {
-    // One transaction, like `forget_listenbrainz`; the queue goes only
-    // with the token it belonged to.
-    let mut tx = pool.begin().await?;
-    let gone = sqlx::query(
-        "DELETE FROM auth_credential
-          WHERE provider = 'listenbrainz' AND token_encrypted = ?",
-    )
-    .bind(token.as_bytes())
-    .execute(&mut *tx)
-    .await?
-    .rows_affected()
-        > 0;
-    if gone {
-        sqlx::query("DELETE FROM scrobble_queue WHERE provider = 'listenbrainz'")
-            .execute(&mut *tx)
-            .await?;
-    }
-    tx.commit().await?;
-    Ok(gone)
-}
-
 /// The ListenBrainz `(token, username)` stored in `pool`, if any. Takes
-/// the pool rather than resolving the active profile, so a caller that
-/// acts on the answer — forgets a refused token — acts on the same
-/// profile it read.
+/// the pool rather than resolving the active profile.
 pub async fn read_listenbrainz_credentials(
     pool: &sqlx::SqlitePool,
 ) -> AppResult<Option<(String, String)>> {

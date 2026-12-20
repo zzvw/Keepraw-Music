@@ -141,10 +141,6 @@
         "missingFields": "Giriş yapmak için dört alanı da doldur.",
         "signIn": "Giriş yap"
       },
-      "discord": {
-        "title": "Discord durumu",
-        "benefit": "Arkadaşlarına ne dinlediğini gösterir. Varsayılan olarak açık: istersen buradan kapatabilirsin."
-      },
       "server": {
         "title": "WaveFlow sunucusu",
         "benefit": "Bir WaveFlow sunucusunun kütüphanesini dinle ve bu kütüphaneyle eşitle.",
@@ -2179,10 +2175,6 @@
         "connect": "Giriş yap",
         "connecting": "Giriş yapılıyor…"
       },
-      "discord": {
-        "title": "Discord Rich Presence",
-        "subtitle": "Şu an çalan parçayı Discord profilinde göster"
-      },
       "dlna": {
         "title": "DLNA / UPnP sunucusu",
         "subtitle": "Kütüphaneni yerel ağdaki uyumlu amplifikatörlere ve cihazlara yayınla",
@@ -3968,9 +3960,6 @@
     "fromFile": "Bir dosyadan",
     "fromFileHint": "M3U, CSV veya JSON",
     "fileDialogTitle": "Çalma listesi dosyası içe aktar",
-    "linkLabel": "Deezer çalma listesi bağlantısı",
-    "linkHint": "Yalnızca herkese açık çalma listeleri. Hesap gerekmez.",
-    "importLink": "İçe aktar",
     "working": "İçe aktarılıyor…",
     "result": {
       "imported_zero": "Hiç parça eklenmedi",
@@ -3985,11 +3974,7 @@
       "unsupported": "Bu dosya WaveFlow'un okuyabildiği bir çalma listesi değil (M3U, CSV veya JSON).",
       "unreadable": "Dosya okunamadı.",
       "noTitleColumn": "CSV'de başlık sütunu yok. İlk satır sütunları adlandırmalı, en azından başlığı.",
-      "empty": "Çalma listesinde hiç kayıt yok.",
-      "notALink": "Bu bir Deezer çalma listesi bağlantısı değil.",
-      "offline": "Çevrimdışı mod açık.",
-      "notFound": "Deezer'da bu bağlantıda herkese açık bir çalma listesi yok.",
-      "unreachable": "Deezer'a ulaşılamadı."
+      "empty": "Çalma listesinde hiç kayıt yok."
     }
   },
   "viewError": {

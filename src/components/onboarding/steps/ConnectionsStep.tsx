@@ -10,17 +10,14 @@ import {
 } from "lucide-react";
 import { openUrl } from "../../../lib/tauri/external";
 import {
-  getDiscordRpcEnabled,
   getLastfmApiKey,
   getLastfmApiSecret,
   lastfmGetStatus,
   lastfmLogin,
-  setDiscordRpcEnabled,
   setLastfmApiKey,
   setLastfmApiSecret,
   type LastfmStatus,
 } from "../../../lib/tauri/integration";
-import { SETTINGS } from "../../../lib/settingsRegistry";
 import { getOfflineMode } from "../../../lib/tauri/offline";
 import { useEnrichmentSwitch } from "../../../hooks/useEnrichmentSettings";
 import { openView } from "../../../lib/discovery";
@@ -30,7 +27,6 @@ import { backendErrorText } from "../../../lib/backendError";
 
 /**
  * Connections: Last.fm (the sign-in Settings → Integrations has), the
- * Discord status (on unless turned off — shown so it can be), and the
  * WaveFlow server, whose setup lives in Settings.
  */
 export function ConnectionsStep({
@@ -45,34 +41,6 @@ export function ConnectionsStep({
 }) {
   const { t } = useTranslation();
 
-  const [discord, setDiscord] = useState<boolean | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    getDiscordRpcEnabled()
-      .then((on) => {
-        if (!cancelled) setDiscord(on);
-      })
-      .catch((err) => {
-        console.error("[Onboarding] read discord rpc failed", err);
-        if (!cancelled) {
-          setDiscord(SETTINGS["integrations.discord_rpc"].defaultValue);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  const toggleDiscord = () => {
-    if (discord == null) return;
-    onTouch();
-    const next = !discord;
-    setDiscord(next);
-    setDiscordRpcEnabled(next).catch((err) => {
-      console.error("[Onboarding] set discord rpc failed", err);
-      setDiscord(!next);
-    });
-  };
-
   return (
     <div>
       <StepHeading
@@ -82,19 +50,9 @@ export function ConnectionsStep({
       <div className="mt-7 grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
         <div className="grid min-w-0 grid-cols-1 gap-3">
           <LastfmCard onTouch={onTouch} />
-          <EnrichmentCard
-            onTouch={onTouch}
-          />
+          <EnrichmentCard onTouch={onTouch} />
         </div>
         <div className="grid min-w-0 grid-cols-1 gap-3">
-          <FeatureCard
-            art="discord"
-            title={t("onboarding.connections.discord.title")}
-            benefit={t("onboarding.connections.discord.benefit")}
-            checked={discord ?? false}
-            disabled={discord == null}
-            onToggle={toggleDiscord}
-          />
           <FeatureCard
             art="server"
             title={t("onboarding.connections.server.title")}
@@ -129,11 +87,7 @@ export function ConnectionsStep({
  * could not be reached — the card only presents, as the plugins do: a
  * pass would have nothing to ask.
  */
-function EnrichmentCard({
-  onTouch,
-}: {
-  onTouch: () => void;
-}) {
+function EnrichmentCard({ onTouch }: { onTouch: () => void }) {
   const { t } = useTranslation();
   const engine = useEnrichmentSwitch();
   const [offlineMode, setOfflineMode] = useState(false);

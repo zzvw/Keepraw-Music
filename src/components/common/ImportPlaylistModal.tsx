@@ -1,12 +1,11 @@
-import { useCallback, useId, useState } from "react";
+import { useCallback, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
-import { FileUp, Link2, ListMusic, Loader2, X } from "lucide-react";
+import { FileUp, ListMusic, Loader2, X } from "lucide-react";
 import { useModalA11y } from "../../hooks/useModalA11y";
 import { pickFile } from "../../lib/tauri/dialog";
 import {
-  importPlaylistDeezer,
   importPlaylistFile,
   playlistImportErrorKey,
   type ImportPlaylistResult,
@@ -20,9 +19,8 @@ interface ImportPlaylistModalProps {
 }
 
 /**
- * Bring a playlist in from elsewhere: a file (M3U, CSV, JSON) or a public
- * Deezer playlist's link. What the library holds becomes the playlist's
- * tracks; the rest is kept in its place as entries waiting for their track,
+ * Import a playlist from a local M3U, CSV or JSON file. What the library
+ * holds becomes the playlist's tracks; the rest is kept in its place as entries waiting for their track,
  * which a later scan fills in.
  *
  * The dialog stays open on the outcome so the user reads how much came in
@@ -34,14 +32,11 @@ export function ImportPlaylistModal({
   onImported,
 }: ImportPlaylistModalProps) {
   const { t } = useTranslation();
-  const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ImportPlaylistResult | null>(null);
-  const linkId = useId();
 
   const reset = useCallback(() => {
-    setLink("");
     setError(null);
     setResult(null);
   }, []);
@@ -83,15 +78,7 @@ export function ImportPlaylistModal({
     await run(() => importPlaylistFile(path));
   }, [busy, run, t]);
 
-  const handleLink = useCallback(async () => {
-    if (busy || link.trim() === "") return;
-    await run(() => importPlaylistDeezer(link.trim()));
-  }, [busy, link, run]);
-
   if (!isOpen) return null;
-
-  const inputClass =
-    "w-full px-3 py-2 rounded-lg text-sm bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500";
 
   // Portalled: see docs/architecture/invariants.md#overlays-must-be-portalled.
   return createPortal(
@@ -160,46 +147,6 @@ export function ImportPlaylistModal({
             </span>
           </span>
         </button>
-
-        <form
-          noValidate
-          className="mt-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void handleLink();
-          }}
-        >
-          <label
-            htmlFor={linkId}
-            className="block text-xs font-semibold tracking-wider uppercase text-zinc-500 mb-1"
-          >
-            {t("playlistImport.linkLabel")}
-          </label>
-          <div className="flex gap-2">
-            <input
-              id={linkId}
-              name="link"
-              type="url"
-              value={link}
-              onChange={(e) => setLink(e.currentTarget.value)}
-              placeholder="https://www.deezer.com/playlist/…"
-              spellCheck={false}
-              disabled={busy}
-              className={inputClass}
-            />
-            <button
-              type="submit"
-              disabled={busy || link.trim() === ""}
-              className="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-500 hover:bg-emerald-600 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
-            >
-              <Link2 size={14} aria-hidden="true" />
-              <span>{t("playlistImport.importLink")}</span>
-            </button>
-          </div>
-          <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-            {t("playlistImport.linkHint")}
-          </p>
-        </form>
 
         {busy && (
           <div

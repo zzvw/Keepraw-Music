@@ -21,7 +21,6 @@ export type FeatureArtKind =
   | "canvas"
   | "motionArtwork"
   | "lastfm"
-  | "discord"
   | "server"
   | "immersive"
   | "miniPlayer"
@@ -280,46 +279,6 @@ const SCENES: Record<FeatureArtKind, ReactNode> = {
           fill="var(--disc-accent)"
         />
       ))}
-    </>
-  ),
-  // A presence card with a live dot.
-  discord: (
-    <>
-      <rect
-        x="30"
-        y="24"
-        width="100"
-        height="42"
-        rx="10"
-        fill="currentColor"
-        opacity="0.14"
-      />
-      <circle cx="52" cy="45" r="11" fill="currentColor" opacity="0.4" />
-      <circle
-        className="fa-pulse"
-        cx="60"
-        cy="53"
-        r="4"
-        fill="var(--disc-accent)"
-      />
-      <rect
-        x="70"
-        y="36"
-        width="46"
-        height="6"
-        rx="3"
-        fill="currentColor"
-        opacity="0.5"
-      />
-      <rect
-        x="70"
-        y="49"
-        width="32"
-        height="5"
-        rx="2.5"
-        fill="currentColor"
-        opacity="0.3"
-      />
     </>
   ),
   // Two machines and what travels between them.

@@ -1,5 +1,4 @@
-//! Importing a playlist: from a file (M3U, CSV, JSON) or a public Deezer
-//! playlist.
+//! Importing a playlist from a local M3U, CSV or JSON file.
 //!
 //! Every source reads into the same entries (`waveflow_core::playlist_import`)
 //! and goes through the same matcher; what the library holds lands in
@@ -10,12 +9,9 @@
 use serde::Serialize;
 use tauri::Emitter;
 
-use waveflow_core::metadata::deezer::{DeezerClient, DeezerError};
-use waveflow_core::playlist_import::deezer_link::{self, DeezerLink};
 use waveflow_core::playlist_import::matching::{LibraryIndex, Wanted};
 use waveflow_core::playlist_import::{
-    csv, json, m3u, normalize_isrc, ImportEntry, ImportSource, ParseError, ParsedPlaylist,
-    MAX_ENTRIES,
+    csv, json, m3u, ImportEntry, ImportSource, ParseError, ParsedPlaylist,
 };
 use waveflow_core::repository::playlist::PlaylistDraft;
 use waveflow_core::repository::sqlite::playlist::insert_custom_conn;
@@ -32,10 +28,6 @@ pub const ERR_UNSUPPORTED_FILE: &str = "playlist-import: unsupported file";
 pub const ERR_UNREADABLE: &str = "playlist-import: unreadable";
 pub const ERR_NO_TITLE_COLUMN: &str = "playlist-import: no title column";
 pub const ERR_EMPTY: &str = "playlist-import: empty";
-pub const ERR_NOT_A_LINK: &str = "playlist-import: not a deezer playlist link";
-pub const ERR_OFFLINE: &str = "playlist-import: offline";
-pub const ERR_NOT_FOUND: &str = "playlist-import: not found";
-pub const ERR_UNREACHABLE: &str = "playlist-import: unreachable";
 
 /// The largest file read as a playlist. Ten thousand entries of a rich
 /// CSV export stay far below it; anything bigger is not a playlist, and
@@ -270,112 +262,6 @@ pub async fn import_playlist_file(
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| "Imported playlist".to_string());
     import_parsed(&state, source, fallback, parsed).await
-}
-
-/// Follow a Deezer share link to the playlist it names — through Deezer's
-/// hosts only, a handful of hops at most.
-async fn follow_share_link(url: &str) -> AppResult<u64> {
-    let client = reqwest::Client::builder()
-        .user_agent("WaveFlow/0.1")
-        .timeout(std::time::Duration::from_secs(10))
-        .redirect(reqwest::redirect::Policy::custom(|attempt| {
-            if attempt.previous().len() >= 5 {
-                attempt.error("too many redirects")
-            } else if deezer_link::is_deezer_host(attempt.url().as_str()) {
-                attempt.follow()
-            } else {
-                attempt.stop()
-            }
-        }))
-        .build()
-        .map_err(|e| AppError::Other(format!("http client build failed: {e}")))?;
-    let response = client.get(url).send().await.map_err(|e| {
-        AppError::Other(format!(
-            "{ERR_UNREACHABLE}: {}",
-            waveflow_core::error::describe_http_error(&e)
-        ))
-    })?;
-    match deezer_link::parse(response.url().as_str()) {
-        Some(DeezerLink::Playlist(id)) => Ok(id),
-        _ => Err(AppError::Other(format!(
-            "{ERR_NOT_A_LINK}: the share link does not lead to a playlist"
-        ))),
-    }
-}
-
-fn deezer_error(err: DeezerError) -> AppError {
-    // Deezer's in-band refusal is a missing or private playlist — unless
-    // it is the rate limiter, which means "try again in a moment".
-    let prefix = match &err {
-        DeezerError::Api(api) if !api.is_quota_exceeded() => ERR_NOT_FOUND,
-        _ => ERR_UNREACHABLE,
-    };
-    AppError::Other(format!("{prefix}: {err}"))
-}
-
-/// Import a public Deezer playlist from its link (or its id). No account
-/// is involved: the public API answers for a public playlist, and a
-/// private one is refused like a missing one.
-#[tauri::command]
-pub async fn import_playlist_deezer(
-    state: tauri::State<'_, AppState>,
-    link: String,
-) -> AppResult<ImportPlaylistResult> {
-    if crate::offline::is_offline() {
-        return Err(AppError::Other(format!(
-            "{ERR_OFFLINE}: offline mode is enabled"
-        )));
-    }
-    let id = match deezer_link::parse(&link) {
-        Some(DeezerLink::Playlist(id)) => id,
-        Some(DeezerLink::Share(url)) => follow_share_link(&url).await?,
-        None => {
-            return Err(AppError::Other(format!(
-                "{ERR_NOT_A_LINK}: {}",
-                link.trim()
-            )))
-        }
-    };
-    let client = DeezerClient::new();
-    let playlist = client.get_playlist(id).await.map_err(deezer_error)?;
-    // Page by page, paced: Deezer allows about 50 anonymous requests in 5
-    // seconds, and a long playlist is a hundred pages.
-    let mut tracks = Vec::new();
-    loop {
-        let (page, more) = client
-            .get_playlist_tracks_page(id, tracks.len())
-            .await
-            .map_err(deezer_error)?;
-        tracks.extend(page);
-        if !more || tracks.len() >= MAX_ENTRIES {
-            break;
-        }
-        tokio::time::sleep(std::time::Duration::from_millis(150)).await;
-    }
-    tracks.truncate(MAX_ENTRIES);
-    let entries: Vec<ImportEntry> = tracks
-        .into_iter()
-        .filter(|t| !t.title.trim().is_empty())
-        .map(|t| ImportEntry {
-            duration_ms: t.duration_ms(),
-            isrc: t.isrc.as_deref().and_then(normalize_isrc),
-            artist: t.artist.map(|a| a.name).filter(|n| !n.trim().is_empty()),
-            album: t
-                .album
-                .and_then(|a| a.title)
-                .filter(|n| !n.trim().is_empty()),
-            title: t.title,
-            locator: None,
-        })
-        .collect();
-    if entries.is_empty() {
-        return Err(parse_error(ParseError::Empty));
-    }
-    let parsed = ParsedPlaylist {
-        name: Some(playlist.title),
-        entries,
-    };
-    import_parsed(&state, ImportSource::Deezer, format!("Deezer {id}"), parsed).await
 }
 
 /// The placeholders of a playlist, in its order — `position` in the

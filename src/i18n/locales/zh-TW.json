@@ -141,10 +141,6 @@
         "missingFields": "請填寫全部四個欄位後再登入。",
         "signIn": "登入"
       },
-      "discord": {
-        "title": "Discord 狀態",
-        "benefit": "讓朋友看到你正在聽什麼。預設為開啟：如果不想要，可以在這裡關閉。"
-      },
       "server": {
         "title": "WaveFlow 伺服器",
         "benefit": "播放 WaveFlow 伺服器上的音樂庫，並與本機音樂庫保持同步。",
@@ -2147,10 +2143,6 @@
         "connect": "登入",
         "connecting": "正在登入…"
       },
-      "discord": {
-        "title": "Discord Rich Presence",
-        "subtitle": "在你的 Discord 個人檔案上顯示正在播放的曲目"
-      },
       "dlna": {
         "title": "DLNA / UPnP 伺服器",
         "subtitle": "將音樂庫串流到區域網路中相容的擴大機與裝置",
@@ -3965,9 +3957,6 @@
     "fromFile": "從檔案匯入",
     "fromFileHint": "M3U、CSV 或 JSON",
     "fileDialogTitle": "匯入播放清單檔案",
-    "linkLabel": "Deezer 播放清單連結",
-    "linkHint": "僅限公開播放清單，無需帳號。",
-    "importLink": "匯入",
     "working": "正在匯入…",
     "result": {
       "imported_zero": "未加入任何曲目",
@@ -3982,11 +3971,7 @@
       "unsupported": "此檔案不是 WaveFlow 能讀取的播放清單（M3U、CSV 或 JSON）。",
       "unreadable": "無法讀取該檔案。",
       "noTitleColumn": "CSV 沒有標題欄。第一列須列出欄位名稱，至少包含標題。",
-      "empty": "播放清單中沒有任何項目。",
-      "notALink": "這不是 Deezer 播放清單連結。",
-      "offline": "離線模式已開啟。",
-      "notFound": "Deezer 在此連結下沒有公開的播放清單。",
-      "unreachable": "無法連線到 Deezer。"
+      "empty": "播放清單中沒有任何項目。"
     }
   },
   "viewError": {

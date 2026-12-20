@@ -424,9 +424,7 @@ async fn send_load(
         })
 }
 
-/// The OS media overlay and the tray say what plays. Discord's card is cleared
-/// rather than updated: it is not a track, and what somebody listens to in a
-/// podcast is not announced for them.
+/// Update the OS media overlay and tray with the current episode.
 pub(crate) fn announce(app: &AppHandle, load: &EpisodeLoad) {
     if let Some(controls) = app.try_state::<crate::media_controls::MediaControlsHandle>() {
         controls.update_metadata(
@@ -437,9 +435,6 @@ pub(crate) fn announce(app: &AppHandle, load: &EpisodeLoad) {
             load.duration_ms as i64,
         );
         controls.update_playback(PlayerState::Playing, load.start_ms);
-    }
-    if let Some(presence) = app.try_state::<crate::discord_presence::DiscordPresenceHandle>() {
-        presence.clear();
     }
     if let Some(tray) = app.tray_by_id("waveflow") {
         let _ = tray.set_tooltip(Some(format!("{} — {}", load.title, load.channel)));

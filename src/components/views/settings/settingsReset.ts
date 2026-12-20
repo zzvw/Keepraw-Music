@@ -42,11 +42,9 @@ import {
 import {
   getBioLanguage,
   getBioSource,
-  getDiscordRpcEnabled,
   getNotificationsTrackChange,
   setBioLanguage,
   setBioSource,
-  setDiscordRpcEnabled,
   setNotificationsTrackChange,
 } from "../../../lib/tauri/integration";
 import {
@@ -1034,11 +1032,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
   "wavesync.allow_private_vpn": profileBool(
     "wavesync.allow_private_vpn",
     WAVESYNC_VPN_EVENT,
-  ),
-  "integrations.discord_rpc": command(
-    "integrations.discord_rpc",
-    getDiscordRpcEnabled,
-    setDiscordRpcEnabled,
   ),
   // Ahead of the format: its default is the one of the format in force,
   // which the format's own reset is about to turn off.

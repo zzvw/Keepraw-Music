@@ -182,7 +182,7 @@ pub async fn restart_current(app: &AppHandle) -> AppResult<()> {
 /// Seek the track to `ms`, for every surface (the player, MPD, the OS media
 /// overlay). On a WaveSync guest it is a request to the host, whose position
 /// is the session's: a seek of the guest's own would only be put back by its
-/// follower. Otherwise the engine seeks, and the overlay and Discord are told,
+/// follower. Otherwise the engine seeks, and the overlay is told,
 /// since a seek changes no playback state and no state hook fires.
 pub async fn seek(app: &AppHandle, ms: u64) -> AppResult<()> {
     if let Some(result) =
@@ -194,9 +194,6 @@ pub async fn seek(app: &AppHandle, ms: u64) -> AppResult<()> {
     engine.seek(ms)?;
     if let Some(controls) = app.try_state::<crate::media_controls::MediaControlsHandle>() {
         controls.update_playback(engine.shared().state(), ms);
-    }
-    if let Some(presence) = app.try_state::<crate::discord_presence::DiscordPresenceHandle>() {
-        presence.update_playback(engine.shared().state(), ms);
     }
     Ok(())
 }
@@ -435,7 +432,7 @@ pub async fn resume_last(app: &AppHandle) -> AppResult<()> {
 /// Hand a track to the decoder and tell every listener about it.
 ///
 /// This is the tail every action shares. `emit_track_changed` feeds the
-/// UI, the OS overlay and Discord; `emit_queue_changed` makes the queue
+/// UI, the OS overlay; `emit_queue_changed` makes the queue
 /// panel re-read. Skipping either leaves a surface showing the previous
 /// track, which is precisely the class of bug that duplicating this
 /// sequence kept producing.

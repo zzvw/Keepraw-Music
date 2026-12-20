@@ -544,8 +544,6 @@ export const SETTINGS_CATEGORIES = [
           "settings.integrations.lastfm.usernamePlaceholder",
           "settings.integrations.lastfm.passwordPlaceholder",
           "settings.integrations.lastfm.connect",
-          "settings.integrations.discord.title",
-          "settings.integrations.discord.subtitle",
         ],
       },
       {

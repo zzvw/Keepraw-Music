@@ -141,10 +141,6 @@
         "missingFields": "Preencha os quatro campos para entrar.",
         "signIn": "Entrar"
       },
-      "discord": {
-        "title": "Status no Discord",
-        "benefit": "Mostra aos seus amigos o que você está ouvindo. Ativado por padrão: desative aqui se preferir."
-      },
       "server": {
         "title": "Servidor WaveFlow",
         "benefit": "Ouça a biblioteca de um servidor WaveFlow e sincronize-a com esta.",
@@ -2245,10 +2241,6 @@
         "connect": "Entrar",
         "connecting": "Conectando…"
       },
-      "discord": {
-        "title": "Discord Rich Presence",
-        "subtitle": "Mostra a faixa que está tocando no seu perfil do Discord"
-      },
       "dlna": {
         "title": "Servidor DLNA / UPnP",
         "subtitle": "Transmite sua biblioteca para amplificadores e dispositivos compatíveis na rede local",
@@ -4098,9 +4090,6 @@
     "fromFile": "De um arquivo",
     "fromFileHint": "M3U, CSV ou JSON",
     "fileDialogTitle": "Importar um arquivo de playlist",
-    "linkLabel": "Link de uma playlist do Deezer",
-    "linkHint": "Apenas playlists públicas. Não precisa de conta.",
-    "importLink": "Importar",
     "working": "Importando…",
     "result": {
       "imported_zero": "Nenhuma faixa adicionada",
@@ -4118,11 +4107,7 @@
       "unsupported": "Este arquivo não é uma playlist que o WaveFlow consiga ler (M3U, CSV ou JSON).",
       "unreadable": "Não foi possível ler o arquivo.",
       "noTitleColumn": "O CSV não tem coluna de título. A primeira linha precisa nomear as colunas, com pelo menos o título.",
-      "empty": "A playlist não tem nenhuma entrada.",
-      "notALink": "Isto não é um link de playlist do Deezer.",
-      "offline": "O modo offline está ativado.",
-      "notFound": "O Deezer não tem nenhuma playlist pública neste link.",
-      "unreachable": "Não foi possível acessar o Deezer."
+      "empty": "A playlist não tem nenhuma entrada."
     }
   },
   "viewError": {

@@ -141,10 +141,6 @@
         "missingFields": "로그인하려면 네 항목을 모두 입력하세요.",
         "signIn": "로그인"
       },
-      "discord": {
-        "title": "Discord 상태",
-        "benefit": "지금 듣고 있는 음악을 친구들에게 보여 줍니다. 기본으로 켜져 있으니, 원하지 않으면 여기서 끄세요."
-      },
       "server": {
         "title": "WaveFlow 서버",
         "benefit": "WaveFlow 서버의 라이브러리를 재생하고, 이 라이브러리와 동기화합니다.",
@@ -2176,10 +2172,6 @@
         "connect": "로그인",
         "connecting": "로그인 중…"
       },
-      "discord": {
-        "title": "Discord Rich Presence",
-        "subtitle": "현재 재생 중인 곡을 Discord 프로필에 표시합니다"
-      },
       "dlna": {
         "title": "DLNA / UPnP 서버",
         "subtitle": "로컬 네트워크의 호환 앰프 및 기기로 라이브러리를 스트리밍하세요",
@@ -3965,9 +3957,6 @@
     "fromFile": "파일에서",
     "fromFileHint": "M3U, CSV 또는 JSON",
     "fileDialogTitle": "재생 목록 파일 가져오기",
-    "linkLabel": "Deezer 재생 목록 링크",
-    "linkHint": "공개 재생 목록만 가능합니다. 계정은 필요 없습니다.",
-    "importLink": "가져오기",
     "working": "가져오는 중…",
     "result": {
       "imported_zero": "추가된 곡이 없습니다",
@@ -3982,11 +3971,7 @@
       "unsupported": "이 파일은 WaveFlow가 읽을 수 있는 재생 목록(M3U, CSV, JSON)이 아닙니다.",
       "unreadable": "파일을 읽을 수 없습니다.",
       "noTitleColumn": "CSV에 제목 열이 없습니다. 첫 줄에 열 이름을 적고, 최소한 제목을 포함해야 합니다.",
-      "empty": "재생 목록에 항목이 없습니다.",
-      "notALink": "Deezer 재생 목록 링크가 아닙니다.",
-      "offline": "오프라인 모드가 켜져 있습니다.",
-      "notFound": "이 링크에는 Deezer 공개 재생 목록이 없습니다.",
-      "unreachable": "Deezer에 연결할 수 없습니다."
+      "empty": "재생 목록에 항목이 없습니다."
     }
   },
   "viewError": {

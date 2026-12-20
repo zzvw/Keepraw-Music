@@ -12,16 +12,12 @@ export interface TrackClip {
 }
 
 /** A library track's clip. Mirrors `commands::clip::LibraryTrackClip`. */
-export type LibraryTrackClip =
-  | ({ kind: "local" } & TrackClip)
-  | { kind: "share"; url: string; origin: ClipOrigin };
+export type LibraryTrackClip = { kind: "local" } & TrackClip;
 
 /**
  * The video named like the track — beside it, in a `Clips` folder beside
  * it, or the track's own file when it is a video. Looked up at each call,
- * on the disk or on the share the track lies on (#1133); `null` when there
- * is none. A clip on a share comes with the loopback address the webview
- * plays it from. A server track asks {@link getRemoteTrackClip}.
+ * on disk; `null` when there is none. A server track asks {@link getRemoteTrackClip}.
  */
 export function getTrackClip(
   trackId: number,
@@ -49,12 +45,9 @@ export function getRemoteTrackClip(
   });
 }
 
-/** Where an open clip plays from: a file on this machine, a file on a share
- *  through the loopback server, or the server through a ticket minted as it
- *  opens. */
+/** A local clip or a server clip ticketed when it opens. */
 export type ClipSource =
   | { kind: "local"; localPath: string }
-  | { kind: "share"; url: string }
   | { kind: "server"; remoteTrackId: string };
 
 /** The flag's writes in flight, one after the other. */

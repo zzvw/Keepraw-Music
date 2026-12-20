@@ -141,10 +141,6 @@
         "missingFields": "Isi keempat kolom untuk masuk.",
         "signIn": "Masuk"
       },
-      "discord": {
-        "title": "Status Discord",
-        "benefit": "Menunjukkan kepada teman-temanmu apa yang sedang kamu dengarkan. Aktif secara bawaan: matikan di sini jika kamu tidak mau."
-      },
       "server": {
         "title": "Server WaveFlow",
         "benefit": "Dengarkan pustaka server WaveFlow dan sinkronkan dengan pustaka ini.",
@@ -2176,10 +2172,6 @@
         "connect": "Masuk",
         "connecting": "Sedang masuk…"
       },
-      "discord": {
-        "title": "Discord Rich Presence",
-        "subtitle": "Tampilkan lagu yang sedang diputar di profil Discord-mu"
-      },
       "dlna": {
         "title": "Server DLNA / UPnP",
         "subtitle": "Alirkan pustakamu ke amplifier dan perangkat yang kompatibel di jaringan lokal",
@@ -3965,9 +3957,6 @@
     "fromFile": "Dari berkas",
     "fromFileHint": "M3U, CSV, atau JSON",
     "fileDialogTitle": "Impor berkas daftar putar",
-    "linkLabel": "Tautan daftar putar Deezer",
-    "linkHint": "Hanya daftar putar publik. Tidak perlu akun.",
-    "importLink": "Impor",
     "working": "Mengimpor…",
     "result": {
       "imported_zero": "Tidak ada lagu yang ditambahkan",
@@ -3982,11 +3971,7 @@
       "unsupported": "Berkas ini bukan daftar putar yang dapat dibaca WaveFlow (M3U, CSV, atau JSON).",
       "unreadable": "Berkas tidak dapat dibaca.",
       "noTitleColumn": "CSV tidak memiliki kolom judul. Baris pertamanya harus menamai kolom, setidaknya judul.",
-      "empty": "Daftar putar tidak memiliki entri.",
-      "notALink": "Ini bukan tautan daftar putar Deezer.",
-      "offline": "Mode luring aktif.",
-      "notFound": "Deezer tidak memiliki daftar putar publik di tautan ini.",
-      "unreachable": "Deezer tidak dapat dihubungi."
+      "empty": "Daftar putar tidak memiliki entri."
     }
   },
   "viewError": {

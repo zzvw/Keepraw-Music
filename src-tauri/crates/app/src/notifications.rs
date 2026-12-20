@@ -23,8 +23,7 @@ use tauri_plugin_notification::NotificationExt;
 pub const TRACK_CHANGE_KEY: &str = "notifications.track_change";
 
 /// Read the persisted opt-in flag from `app_setting`. Defaults to
-/// `false` (off) when the row is missing — opposite of Discord RPC's
-/// default because toast notifications are intrusive (Focus Assist,
+/// `false` (off) when the row is missing because toast notifications are intrusive (Focus Assist,
 /// Do Not Disturb on macOS, etc.) and we want the user to opt in
 /// rather than silently spam them on first launch.
 pub async fn read_enabled(app_db: &SqlitePool) -> bool {

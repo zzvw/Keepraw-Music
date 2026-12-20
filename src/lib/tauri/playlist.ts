@@ -338,22 +338,8 @@ export function playlistImportErrorKey(err: unknown): string | null {
     ["playlist-import: unreadable", "playlistImport.errors.unreadable"],
     ["playlist-import: no title column", "playlistImport.errors.noTitleColumn"],
     ["playlist-import: empty", "playlistImport.errors.empty"],
-    [
-      "playlist-import: not a deezer playlist link",
-      "playlistImport.errors.notALink",
-    ],
-    ["playlist-import: offline", "playlistImport.errors.offline"],
-    ["playlist-import: not found", "playlistImport.errors.notFound"],
-    ["playlist-import: unreachable", "playlistImport.errors.unreachable"],
   ];
   return known.find(([prefix]) => message.includes(prefix))?.[1] ?? null;
-}
-
-/** Import a public Deezer playlist from its link (or its id). */
-export function importPlaylistDeezer(
-  link: string,
-): Promise<ImportPlaylistResult> {
-  return invoke<ImportPlaylistResult>("import_playlist_deezer", { link });
 }
 
 /** The placeholders of a playlist, in its order. */

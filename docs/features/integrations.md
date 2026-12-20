@@ -81,59 +81,6 @@ Write commands: [`set_artist_bio_override`](../../src-tauri/crates/app/src/comma
 
 **ListenBrainz** ([`waveflow_core::metadata::listenbrainz`](../../src-tauri/crates/core/src/metadata/listenbrainz.rs)) needs only the user token from the ListenBrainz profile page, sent as `Authorization: Token …`. It is checked with `validate-token` before it is kept (`auth_credential`, provider `listenbrainz`), so a mistyped token fails in Settings rather than silently in the worker. A `401` later drops the token and its queue — the Settings card then shows it as disconnected; a `400` drops the one listen; `429` and server errors are retried. Like the other credentialed clients, it follows a redirect only inside the origin it asked (the token rides every request) and reads every answer, error bodies included, through the module's 2 MiB ceiling (#880).
 
-## Discord Rich Presence
-
-[`discord_presence.rs`](../../src-tauri/crates/app/src/discord_presence.rs) — speaks Discord's local IPC named pipe via the [`discord-rich-presence`](https://crates.io/crates/discord-rich-presence) crate (no network, no auth, no token). Architecture mirrors [`media_controls.rs`](../../src-tauri/crates/app/src/media_controls.rs): a dedicated thread owns the `DiscordIpcClient` (which is `!Send` on Windows because it wraps a Win32 pipe handle), with a `crossbeam-channel` carrying update messages from the player code.
-
-**Connecting.** On by default, but it never sits waiting for Discord: the thread connects when it has something to show — a track change, play, pause or seek — and a failed connect leaves it disconnected so the next of those retries, since Discord may have been opened in the meantime. Discord not running is the ordinary case, so only the **first** failure of a run is logged as a warning and the rest go to debug; a warning on every track read as a fault to anyone going through their logs (#750). A successful connect resets that, so Discord closing later is reported again, once.
-
-### Activity layout
-
-Spotify-style card under "Listening to WaveFlow":
-
-| Discord field                | Source                                                                                                                                                                                                                                                                                  |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                       | Hard-coded `"WaveFlow"` (required by Discord — without it the IPC accepts the payload silently and nothing renders).                                                                                                                                                                    |
-| `activity_type`              | `Listening` (= 2) so the header reads "Listening to WaveFlow" instead of "Playing WaveFlow".                                                                                                                                                                                            |
-| `details` (line 1)           | Track title.                                                                                                                                                                                                                                                                            |
-| `state` (line 2)             | Artist (album-only fallback when the artist tag is missing — Discord requires `state` ≥ 2 chars).                                                                                                                                                                                       |
-| `large_image`                | Deezer cover URL when available, otherwise the `waveflow_logo` asset key.                                                                                                                                                                                                               |
-| `large_text`                 | Album title (rendered inline by Discord as line 3).                                                                                                                                                                                                                                     |
-| `small_image` / `small_text` | `play` + "En lecture" while playing, `pause` + "En pause" while paused.                                                                                                                                                                                                                 |
-| `timestamps.start` / `.end`  | Computed from track duration + current position so Discord renders the `00:42 ─── 04:30` progress bar. **Only set while `Playing`** — leaving them on while paused makes Discord keep ticking the bar from the wall clock, which lies. Re-anchored on every play / seek / pause-resume. |
-| `buttons`                    | One button — **"Voir sur GitHub"** → `https://github.com/InstaZDLL/WaveFlow`. Clickable by anyone viewing the presence card; lets users discover the project directly from Discord.                                                                                                     |
-
-### Cover URL resolution
-
-Discord propagates `large_image` URLs to other users' clients, so local files / our `127.0.0.1` artwork shim are off-limits — only public HTTPS works.
-
-**Nothing is looked up unless the card is shown.** The one way in is [`DiscordPresenceHandle::cover_url_for`](../../src-tauri/crates/app/src/discord_presence.rs), which first asks the presence thread (`Msg::Probe`) whether the presence is on and Discord is connected — trying one connection when it is on and not connected yet, the same retry a push makes. Off, or with Discord closed, a new track costs no cache read and no request: the metadata is still handed to the thread, which only keeps it for when the presence is turned on. Until then every track change searched Deezer for an album cover nobody was going to see.
-
-When the card is shown, `resolve_cover_url` is two-stage:
-
-1. **Cache hit** — [`cached_cover_url`](../../src-tauri/crates/core/src/repository/sqlite/album.rs) joins `track → album → app.metadata_album` (the shared cache in `app.db`, attached to every profile pool) through the album's `deezer_id`. Cheap, no network. Its expiry is not checked: an address the cache once held is still an address. This read named `deezer_album`, a table [`app/20260427000000_rename_deezer_to_metadata.sql`](../../src-tauri/migrations/app/20260427000000_rename_deezer_to_metadata.sql) had renamed; the error was swallowed and every track went to stage 2. The core tests run it on both real migration sets, foreign keys on, `app.db` attached the way the app attaches it.
-2. **Cache miss** — skipped in offline mode. Otherwise call `commands::deezer::enrich_album_inner`, which serves its own fresh cache row or asks Deezer and links the album's `deezer_id`, so the next track of the album is a stage-1 hit. An album that comes back empty is not asked about again for an hour (`COVER_MISS_TTL`, process memory): a miss links nothing, so every track of it used to search again.
-
-The first track of an unenriched album takes ~1 s for the Deezer round-trip; following tracks are instant. Empty Deezer results fall back to the `waveflow_logo` asset key.
-
-### Lifecycle
-
-- **Default ON** — `read_enabled` returns `true` when `app_setting['integrations.discord_rpc']` is missing. Only an explicit toggle-off (writes the literal `"false"`) disables RPC. The UI toggle lives in `SettingsView` under "Intégrations".
-- **Boot** — `startup::setup` reads the persisted flag and spawns the worker. Discord IPC is **not** connected yet — the first connection attempt happens when the first track plays (its cover probe, then its `Msg::Metadata`). Keeps the named pipe free when the user never plays anything.
-- **Idle / Ended** — when the decoder transitions to `PlayerState::Idle` (Stop button) or `PlayerState::Ended` (queue exhausted), the worker calls `clear_activity` so the card disappears from the user's profile. Spotify-style: nothing playing → no presence.
-- **Pause** — the activity stays on screen with the `pause` badge and timestamps removed; same UX as Spotify pausing in the middle of a track.
-- **Discord restart** — `set_activity` failures drop the client back to `None`; the next push re-runs the handshake. No reconnect daemon needed — the next track-changed event triggers it organically.
-
-### Assets
-
-The Discord application (ID `1502611865698570291`) hosts three asset keys uploaded under "Rich Presence Art Assets":
-
-- `waveflow_logo` — fallback for tracks with no Deezer cover.
-- `play` — `small_image` while playing.
-- `pause` — `small_image` while paused.
-
-PNG sources live in [`assets/discord/png/`](../../assets/discord/png/), generated from the SVG sources in [`assets/discord/`](../../assets/discord/) via `bun scripts/build-discord-assets.mjs` (uses [`sharp`](https://sharp.pixelplumbing.com/) for SVG → 1024×1024 PNG conversion). Re-running the script after editing an SVG re-emits the PNGs ready to drop on the developer portal — Discord's CDN takes ~10 min to propagate updated assets.
-
 ## Native OS notifications
 
 [`notifications.rs`](../../src-tauri/crates/app/src/notifications.rs) — fires a single track-change toast via `tauri-plugin-notification`. Different axis from [`media_controls`](../../src-tauri/crates/app/src/media_controls/mod.rs): SMTC / MPRIS / MediaRemote drive the **OS media overlay** (lock screen, volume flyout, Now Playing widget), while a notification is a **transient toast**. Both can coexist and most desktop players ship both.

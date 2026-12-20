@@ -75,8 +75,7 @@ pub(crate) fn preflight_file_dialogs() {
 /// dev` lists its download of the plugin there too, before the app even
 /// starts). The plugin opens whatever file an `asset://` media URL names,
 /// by itself, without the asset protocol's scope. WaveFlow plays no media
-/// over the asset protocol on Linux (a local clip goes through
-/// `media_loopback`) and the bundler has no switch to leave the plugin
+/// over the asset protocol on Linux, and the bundler has no switch to leave the plugin
 /// out, so the app keeps GStreamer from ever finding it.
 ///
 /// GStreamer reads `GST_PLUGIN_PATH_1_0` in place of `GST_PLUGIN_PATH`

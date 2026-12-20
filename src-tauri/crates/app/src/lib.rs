@@ -12,7 +12,6 @@ mod backup_prompt;
 mod commands;
 mod db;
 mod desktop_lyrics;
-mod discord_presence;
 mod display_backend;
 mod dlna;
 mod error;
@@ -21,7 +20,6 @@ mod global_shortcuts;
 mod logging;
 mod main_window;
 mod media_controls;
-mod media_loopback;
 mod metadata_artwork;
 mod mpd;
 mod netlib;
@@ -48,7 +46,6 @@ mod remote_playback;
 // tree never touches them.
 #[cfg(feature = "sync_v2")]
 mod remote;
-mod scrobbler;
 mod skin_recovery;
 mod sleep_timer;
 mod smart_playlists;
@@ -289,7 +286,6 @@ pub fn run() {
             commands::playlist::add_source_to_playlist,
             commands::playlist::export_playlist_m3u,
             commands::playlist_import::import_playlist_file,
-            commands::playlist_import::import_playlist_deezer,
             commands::playlist_import::list_playlist_placeholders,
             commands::playlist_import::remove_playlist_placeholder,
             commands::playlist_cover::set_playlist_cover_from_file,
@@ -466,8 +462,6 @@ pub fn run() {
             commands::integration::listenbrainz_get_status,
             commands::integration::listenbrainz_connect,
             commands::integration::listenbrainz_disconnect,
-            commands::integration::get_discord_rpc_enabled,
-            commands::integration::set_discord_rpc_enabled,
             commands::integration::get_notifications_track_change,
             commands::integration::set_notifications_track_change,
             #[cfg(feature = "sync_v2")]
@@ -664,7 +658,6 @@ pub fn run() {
             commands::preferences::set_window_frame_colors,
             commands::library_media::get_clips_in_library,
             commands::library_media::set_clips_in_library,
-            commands::library_media::get_local_video_base_url,
             commands::preferences::get_mini_player_bounds,
             commands::preferences::set_mini_player_bounds,
             commands::preferences::clear_mini_player_bounds,

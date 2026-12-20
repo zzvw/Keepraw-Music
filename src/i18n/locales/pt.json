@@ -141,10 +141,6 @@
         "missingFields": "Preenche os quatro campos para iniciares sessão.",
         "signIn": "Iniciar sessão"
       },
-      "discord": {
-        "title": "Estado do Discord",
-        "benefit": "Mostra aos teus amigos o que estás a ouvir. Ativado por predefinição: desativa-o aqui se preferires."
-      },
       "server": {
         "title": "Servidor WaveFlow",
         "benefit": "Ouve a biblioteca de um servidor WaveFlow e sincroniza-a com esta.",
@@ -2243,10 +2239,6 @@
         "connect": "Iniciar sessão",
         "connecting": "A iniciar sessão…"
       },
-      "discord": {
-        "title": "Discord Rich Presence",
-        "subtitle": "Mostrar a faixa em reprodução no teu perfil do Discord"
-      },
       "dlna": {
         "title": "Servidor DLNA / UPnP",
         "subtitle": "Transmite a tua biblioteca para os amplificadores e dispositivos compatíveis na rede local",
@@ -4090,9 +4082,6 @@
     "fromFile": "A partir de um ficheiro",
     "fromFileHint": "M3U, CSV ou JSON",
     "fileDialogTitle": "Importar um ficheiro de lista de reprodução",
-    "linkLabel": "Ligação de uma lista de reprodução Deezer",
-    "linkHint": "Apenas listas públicas. Não é necessária uma conta.",
-    "importLink": "Importar",
     "working": "A importar…",
     "result": {
       "imported_zero": "Nenhuma faixa adicionada",
@@ -4110,11 +4099,7 @@
       "unsupported": "Este ficheiro não é uma lista de reprodução que o WaveFlow saiba ler (M3U, CSV ou JSON).",
       "unreadable": "Não foi possível ler o ficheiro.",
       "noTitleColumn": "O CSV não tem coluna de título. A primeira linha deve nomear as colunas, com pelo menos o título.",
-      "empty": "A lista de reprodução não tem nenhuma entrada.",
-      "notALink": "Isto não é uma ligação de lista de reprodução Deezer.",
-      "offline": "O modo offline está ativado.",
-      "notFound": "A Deezer não tem nenhuma lista pública nesta ligação.",
-      "unreachable": "Não foi possível contactar a Deezer."
+      "empty": "A lista de reprodução não tem nenhuma entrada."
     }
   },
   "viewError": {

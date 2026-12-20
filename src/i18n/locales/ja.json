@@ -141,10 +141,6 @@
         "missingFields": "ログインするには 4 つの項目をすべて入力してください。",
         "signIn": "ログイン"
       },
-      "discord": {
-        "title": "Discord ステータス",
-        "benefit": "今聴いている曲をフレンドに表示します。初期設定でオンになっています。不要ならここでオフにできます。"
-      },
       "server": {
         "title": "WaveFlow サーバー",
         "benefit": "WaveFlow サーバーのライブラリを再生し、このライブラリと同期します。",
@@ -2147,10 +2143,6 @@
         "connect": "ログイン",
         "connecting": "ログイン中…"
       },
-      "discord": {
-        "title": "Discord Rich Presence",
-        "subtitle": "再生中の曲を Discord プロフィールに表示"
-      },
       "dlna": {
         "title": "DLNA / UPnP サーバー",
         "subtitle": "ライブラリをローカルネットワーク上の対応アンプ・デバイスへ配信します",
@@ -3965,9 +3957,6 @@
     "fromFile": "ファイルから",
     "fromFileHint": "M3U、CSV、JSON",
     "fileDialogTitle": "プレイリストファイルをインポート",
-    "linkLabel": "Deezerプレイリストのリンク",
-    "linkHint": "公開プレイリストのみ。アカウントは不要です。",
-    "importLink": "インポート",
     "working": "インポート中…",
     "result": {
       "imported_zero": "追加された曲はありません",
@@ -3982,11 +3971,7 @@
       "unsupported": "このファイルはWaveFlowが読めるプレイリスト（M3U、CSV、JSON）ではありません。",
       "unreadable": "ファイルを読み込めませんでした。",
       "noTitleColumn": "CSVにタイトル列がありません。1行目で列名を指定し、少なくともタイトルを含めてください。",
-      "empty": "プレイリストに項目がありません。",
-      "notALink": "Deezerのプレイリストのリンクではありません。",
-      "offline": "オフラインモードがオンです。",
-      "notFound": "このリンクにDeezerの公開プレイリストはありません。",
-      "unreachable": "Deezerに接続できませんでした。"
+      "empty": "プレイリストに項目がありません。"
     }
   },
   "viewError": {

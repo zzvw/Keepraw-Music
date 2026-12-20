@@ -19,7 +19,6 @@ import {
   Copy,
   Eye,
   EyeOff,
-  Gamepad2,
   Network,
   Radio,
   Server,
@@ -28,7 +27,6 @@ import {
 
 interface IntegrationsSectionProps {
   activeProfile: Profile | null;
-  discordRpc: boolean;
   dlnaConfig: DlnaConfig;
   dlnaStatus: DlnaStatus | null;
   dlnaUrlCopied: boolean;
@@ -38,7 +36,6 @@ interface IntegrationsSectionProps {
   handleLastfmLogout: () => Promise<void>;
   handleMpdCopyAddress: () => void;
   handleSaveLastfmKey: () => Promise<void>;
-  handleToggleDiscordRpc: () => void;
   handleToggleDlna: () => void;
   handleToggleMpd: () => void;
   handleToggleOfflineMode: () => void;
@@ -88,7 +85,6 @@ interface IntegrationsSectionProps {
 
 export function IntegrationsSection({
   activeProfile,
-  discordRpc,
   dlnaConfig,
   dlnaStatus,
   dlnaUrlCopied,
@@ -98,7 +94,6 @@ export function IntegrationsSection({
   handleLastfmLogout,
   handleMpdCopyAddress,
   handleSaveLastfmKey,
-  handleToggleDiscordRpc,
   handleToggleDlna,
   handleToggleMpd,
   handleToggleOfflineMode,
@@ -358,28 +353,6 @@ export function IntegrationsSection({
                     the last one's status, half-typed token or error must
                     not show under the next. */}
         <ListenBrainzCard key={activeProfile?.id ?? "none"} />
-        <div className="settings-row flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <Gamepad2
-              size={16}
-              className="settings-row-icon"
-              aria-hidden="true"
-            />
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-white">
-                {t("settings.integrations.discord.title")}
-              </div>
-              <div className="text-xs settings-description">
-                {t("settings.integrations.discord.subtitle")}
-              </div>
-            </div>
-          </div>
-          <ToggleSwitch
-            enabled={discordRpc}
-            onToggle={handleToggleDiscordRpc}
-            label={t("settings.integrations.discord.title")}
-          />
-        </div>
       </SettingsGroup>
       <SettingsGroup id="remote" reveal={targetGroup === "remote"}>
         <RemoteServerCard />

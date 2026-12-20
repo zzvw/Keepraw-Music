@@ -5,13 +5,12 @@ import {
   getTrackClip,
   type ClipSource,
 } from "../lib/tauri/clip";
-import { isNetworkPath, useNetworkSourcesVersion } from "../lib/networkTracks";
 import type { Track } from "../lib/tauri/track";
 import { useProfile } from "./useProfile";
 
 /**
  * `track`'s music video (#1073), or `null`. A library track has one beside
- * its file, on this machine or on the share it lies on (#1133); a server
+ * its file on this machine; a server
  * track (RFC-029) has the one beside the local file it was reconciled with,
  * or the server's. A stream and a file opened without importing it have
  * none.
@@ -32,7 +31,6 @@ export function useTrackClip(
 ): ClipSource | null {
   const remoteId = track?.remote_id ?? null;
   const local = track !== null && remoteId === null && track.id >= 0;
-  const sourcesVersion = useNetworkSourcesVersion();
   return useClipLookup(
     local ? track.id : null,
     // The path too: a relinked or replaced file keeps its id, and its clip
@@ -40,10 +38,6 @@ export function useTrackClip(
     local ? track.file_path : null,
     remoteId,
     probe,
-    // A track on a share asks again when the sources change: the address
-    // of its clip is served only by the source instance that found it, and
-    // a share that was down when it was asked may answer now.
-    local && isNetworkPath(track.file_path) ? sourcesVersion : 0,
   );
 }
 
@@ -60,7 +54,6 @@ function useClipLookup(
   filePath: string | null,
   remoteTrackId: string | null,
   probe: boolean,
-  sourcesVersion = 0,
 ): ClipSource | null {
   const { activeProfile } = useProfile();
   const profileId = activeProfile?.id ?? null;
@@ -69,17 +62,13 @@ function useClipLookup(
     track: string;
     clip: ClipSource | null;
   } | null>(null);
-  // Which track the answer is about, and, with the sources' version, which
-  // asking it answers: a new version asks again but keeps showing the last
-  // answer about the same track until the new one lands, so the button does
-  // not blink at each change of a share's state.
   const track =
     trackId !== null
       ? `${profileId}:${trackId}:${filePath}`
       : remoteTrackId !== null
         ? `${profileId}:server:${remoteTrackId}:${probe}`
         : null;
-  const key = track === null ? null : `${track}:${sourcesVersion}`;
+  const key = track;
 
   useEffect(() => {
     if (key === null || track === null) return;
@@ -94,11 +83,7 @@ function useClipLookup(
                 : { kind: "server", remoteTrackId },
           )
         : getTrackClip(trackId as number).then((clip) =>
-            clip === null
-              ? null
-              : clip.kind === "share"
-                ? { kind: "share", url: clip.url }
-                : { kind: "local", localPath: clip.localPath },
+            clip === null ? null : { kind: "local", localPath: clip.localPath },
           );
     lookup
       .then((clip) => {

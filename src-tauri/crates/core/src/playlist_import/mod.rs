@@ -1,5 +1,4 @@
-//! Playlists brought in from elsewhere: an M3U, a CSV or JSON export, a
-//! public Deezer playlist.
+//! Playlists imported from a local M3U, CSV or JSON file.
 //!
 //! Every source is read into the same list of [`ImportEntry`], in the
 //! playlist's own order, and every entry goes through the same
@@ -11,11 +10,10 @@
 //! owns: it is not counted, not timed, not queued.
 //!
 //! Parsing is here, without a network or a filesystem, so the rules can be
-//! tested on their own; reading the file, fetching Deezer and writing the
+//! tested on their own; reading the file and writing the
 //! rows belong to the caller.
 
 pub mod csv;
-pub mod deezer_link;
 pub mod json;
 pub mod m3u;
 pub mod matching;

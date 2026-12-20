@@ -15,8 +15,8 @@ use crate::state::AppState;
 use crate::taskbar_buttons;
 use crate::watcher::WatcherManager;
 use crate::{
-    backup_prompt, commands, desktop_lyrics, discord_presence, dlna, global_shortcuts, launch_args,
-    logging, media_controls, mpd, render_mode, scrobbler, skin_recovery, tasks,
+    backup_prompt, commands, desktop_lyrics, dlna, global_shortcuts, launch_args, logging,
+    media_controls, mpd, render_mode, skin_recovery, tasks,
 };
 
 use super::resume_point::{current_resume_point, write_resume_point};
@@ -345,25 +345,6 @@ pub(crate) fn setup(
     // Registers from a task: the native backend runs each
     // registration on this thread, free once `setup` returns.
     global_shortcuts::init(app.handle(), global_shortcut_backend);
-
-    // Discord Rich Presence. Always spawn the worker thread —
-    // it stays idle until the user flips the opt-in toggle.
-    // Reading the persisted flag here means the activity is
-    // restored on the very next track-changed event without
-    // waiting for the Settings view to mount.
-    let initial_rpc_enabled = tauri::async_runtime::block_on(async {
-        let state = app.state::<AppState>();
-        discord_presence::read_enabled(&state.app_db).await
-    });
-    if let Some(presence) = discord_presence::init(initial_rpc_enabled) {
-        app.manage(presence);
-    }
-
-    // Last.fm scrobble worker. Polls scrobble_queue every 30 s
-    // and posts eligible items to track.scrobble; survives
-    // profile switches because it always reads the active
-    // profile's pool fresh per tick.
-    scrobbler::spawn(app.handle().clone());
 
     // Podcast refresh timer. Runs no timer while `podcasts.enabled` is off, and
     // never asks anybody for anything at startup: the six hours count from the

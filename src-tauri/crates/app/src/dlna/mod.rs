@@ -9,8 +9,7 @@
 //! # Architecture
 //!
 //! Same dedicated-thread + crossbeam-channel pattern as
-//! [`media_controls`](crate::media_controls) and
-//! [`discord_presence`](crate::discord_presence): a single
+//! [`media_controls`](crate::media_controls): a single
 //! [`DlnaServer`] handle ferries commands (`Start`, `Stop`,
 //! `Reconfigure`) to a worker that owns the tokio runtime and the
 //! axum + SSDP tasks. Lets the rest of the app keep a sync API even

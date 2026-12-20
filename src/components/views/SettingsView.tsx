@@ -58,14 +58,12 @@ import {
   type ReplayGainMode,
 } from "../../lib/tauri/player";
 import {
-  getDiscordRpcEnabled,
   getLastfmApiKey,
   getLastfmApiSecret,
   getNotificationsTrackChange,
   lastfmGetStatus,
   lastfmLogin,
   lastfmLogout,
-  setDiscordRpcEnabled,
   setLastfmApiKey,
   setLastfmApiSecret,
   setNotificationsTrackChange,
@@ -933,11 +931,6 @@ function SettingsViewContent({
   const [lastfmLoggingIn, setLastfmLoggingIn] = useState(false);
   const [lastfmLoginError, setLastfmLoginError] = useState<string | null>(null);
 
-  // Discord Rich Presence. Hydrated once at mount, flipped
-  // optimistically with rollback on failure.
-  const [discordRpc, setDiscordRpc] = useState<boolean>(
-    SETTINGS["integrations.discord_rpc"].defaultValue,
-  );
   // Native OS track-change toast — opt-in (default OFF). Persisted
   // app-wide in `app_setting['notifications.track_change']`.
   const [trackChangeNotif, setTrackChangeNotif] = useState<boolean>(
@@ -1135,26 +1128,12 @@ function SettingsViewContent({
   const [mpdGenerating, setMpdGenerating] = useState(false);
 
   useEffect(() => {
-    getDiscordRpcEnabled()
-      .then(setDiscordRpc)
-      .catch((err) =>
-        console.error("[SettingsView] get discord rpc failed", err),
-      );
     getNotificationsTrackChange()
       .then(setTrackChangeNotif)
       .catch((err) =>
         console.error("[SettingsView] get track-change notif failed", err),
       );
   }, []);
-
-  const handleToggleDiscordRpc = useCallback(() => {
-    const next = !discordRpc;
-    setDiscordRpc(next);
-    setDiscordRpcEnabled(next).catch((err) => {
-      console.error("[SettingsView] set discord rpc failed", err);
-      setDiscordRpc(!next);
-    });
-  }, [discordRpc]);
 
   const handleToggleTrackChangeNotif = useCallback(() => {
     const next = !trackChangeNotif;
@@ -1983,7 +1962,6 @@ function SettingsViewContent({
               {activeCategory === "integrations" && (
                 <IntegrationsSection
                   activeProfile={activeProfile}
-                  discordRpc={discordRpc}
                   dlnaConfig={dlnaConfig}
                   dlnaStatus={dlnaStatus}
                   dlnaUrlCopied={dlnaUrlCopied}
@@ -1993,7 +1971,6 @@ function SettingsViewContent({
                   handleLastfmLogout={handleLastfmLogout}
                   handleMpdCopyAddress={handleMpdCopyAddress}
                   handleSaveLastfmKey={handleSaveLastfmKey}
-                  handleToggleDiscordRpc={handleToggleDiscordRpc}
                   handleToggleDlna={handleToggleDlna}
                   handleToggleMpd={handleToggleMpd}
                   handleToggleOfflineMode={handleToggleOfflineMode}

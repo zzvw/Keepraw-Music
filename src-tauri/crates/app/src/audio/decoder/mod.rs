@@ -286,9 +286,6 @@ pub(super) fn transition_state(
         if let Some(controls) = app.try_state::<crate::media_controls::MediaControlsHandle>() {
             controls.update_playback(state, shared.current_position_ms());
         }
-        if let Some(presence) = app.try_state::<crate::discord_presence::DiscordPresenceHandle>() {
-            presence.update_playback(state, shared.current_position_ms());
-        }
     }
 }
 
