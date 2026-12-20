@@ -100,17 +100,9 @@
         "title": "Crossfade",
         "benefit": "Setiap lagu melebur ke lagu berikutnya selama {{seconds}} detik, tanpa jeda hening."
       },
-      "automix": {
-        "title": "AutoMix",
-        "benefit": "Menempatkan transisi tepat di ketukan kedua lagu, seperti DJ. Sekaligus mengaktifkan crossfade."
-      },
       "replaygain": {
         "title": "Volume seragam",
         "benefit": "ReplayGain menyamakan kenyaringan semua lagumu: tak perlu lagi bolak-balik mengatur volume."
-      },
-      "analysis": {
-        "title": "BPM dan nada dasar",
-        "benefit": "Menganalisis setiap lagu baru untuk Radio dan AutoMix. Berjalan di latar belakang setelah pemindaian."
       }
     },
     "lyrics": {
@@ -238,7 +230,6 @@
         "hiRes": "Hi-Res",
         "likedOnly": "Hanya yang disukai",
         "year": "Tahun (dari → sampai)",
-        "bpm": "BPM (dari → sampai)",
         "durationMin": "Durasi dalam menit (dari → sampai)",
         "format": "Format",
         "genres": "Genre"
@@ -254,7 +245,6 @@
     "profile": {
       "user": "Pengguna",
       "changeProfile": "Ganti profil",
-      "statistics": "Statistik",
       "settings": "Pengaturan",
       "feedback": "Masukan",
       "about": "Tentang",
@@ -286,68 +276,10 @@
       "recent": "Baru saja diputar",
       "playlists": "Daftar putar"
     },
-    "moodRadio": {
-      "title": "Mood Radio",
-      "subtitle": "Diurutkan menurut tempo, kenyaringan, dan genre",
-      "trackCount_one": "{{count}} lagu",
-      "trackCount_other": "{{count}} lagu",
-      "empty": "Belum cukup lagu yang dianalisis",
-      "loading": "Memulai…",
-      "focus": {
-        "title": "Fokus",
-        "subtitle": "Tempo tenang untuk berkonsentrasi"
-      },
-      "chill": {
-        "title": "Santai",
-        "subtitle": "Musik ringan untuk bersantai"
-      },
-      "workout": {
-        "title": "Olahraga",
-        "subtitle": "Tempo stabil untuk tetap bergerak"
-      },
-      "party": {
-        "title": "Pesta",
-        "subtitle": "Tempo untuk berdansa, energi tinggi"
-      },
-      "sleep": {
-        "title": "Tidur",
-        "subtitle": "Sangat pelan dan lembut untuk tertidur"
-      },
-      "coverage_one": "{{analysed}} dari {{count}} lagu dianalisis",
-      "coverage_other": "{{analysed}} dari {{count}} lagu dianalisis"
-    },
     "recentlyPlayed": {
       "title": "Baru saja diputar",
       "emptyTitle": "Belum ada yang diputar",
       "emptyDescription": "Putar sebuah lagu agar muncul di sini. Riwayat dengarmu akan terbentuk seiring kamu menjelajahi musik baru."
-    },
-    "suggestion": {
-      "label": "Saran hari ini",
-      "kind": {
-        "forgotten1": "Dulu favoritmu",
-        "forgotten2": "Favorit yang sedikit terlupakan",
-        "forgotten3": "Masih ingat yang ini?",
-        "vibe1": "Sesuai yang sedang kamu dengarkan",
-        "vibe2": "Pas dengan suasanamu",
-        "vibe3": "Selaras dengan musik yang kamu putar belakangan ini",
-        "unplayed1": "Belum pernah diputar",
-        "unplayed2": "Menunggu di pustakamu",
-        "unplayed3": "Dengarkan untuk pertama kali"
-      },
-      "reason": {
-        "forgotten1_other": "{{count}} kali diputar · terakhir {{date}}",
-        "forgotten2_other": "Kamu memutarnya {{count}} kali, terakhir {{date}}",
-        "vibe1": "Karena kamu sedang mendengarkan {{artist}}",
-        "vibe2": "Kalau kamu sedang suka {{artist}}, coba ini",
-        "vibe3": "Senada dengan {{artist}}",
-        "unplayedArtist1": "Dari {{artist}}, yang sering kamu dengarkan",
-        "unplayedArtist2": "Kamu suka {{artist}}, tapi belum memutar yang ini",
-        "unplayedNew1": "Ditambahkan {{date}}, belum pernah diputar",
-        "unplayedNew2": "Ada di pustakamu sejak {{date}}, belum juga diputar"
-      },
-      "play": "Putar",
-      "playAria": "Putar {{title}}, lalu lagu serupa",
-      "another": "Saran lain"
     },
     "recentlyAdded": {
       "title": "Baru ditambahkan"
@@ -380,13 +312,6 @@
       "name": "Era {{decade}}-an",
       "description": "Musikmu dari era {{decade}}-an"
     },
-    "wrapped": {
-      "eyebrow": "WaveFlow Wrapped",
-      "title": "Rangkumanmu untuk {{year}}",
-      "subtitle": "Artismu, waktu mendengarkanmu, tahunmu — dirangkum dalam beberapa slide.",
-      "cta": "Buka",
-      "dismiss": "Sembunyikan banner Wrapped"
-    },
     "seeAll": "Lihat semua",
     "fluid": {
       "resumeKicker": "Lanjutkan dari terakhir kali",
@@ -398,7 +323,6 @@
       "recentStrip": "Terakhir diputar",
       "remaining": "{{time}} tersisa",
       "radio": "Radio",
-      "hours": "{{count}} jam didengarkan",
       "moodStart": "Mulai radio",
       "tempo": "Tempo",
       "featuredKicker": "Kamu sering memutarnya lagi",
@@ -454,8 +378,7 @@
       "years": "Tahun",
       "folders": "Folder",
       "playlists": "Daftar putar",
-      "needs-attention": "Perlu diperbaiki",
-      "quality": "Kualitas"
+      "needs-attention": "Perlu diperbaiki"
     },
     "empty": {
       "tracks": {
@@ -700,48 +623,6 @@
       "moveDown": "Turunkan kolom {{column}}"
     },
     "trackOnUnreachableShare": "Folder berbagi jaringan tidak dapat dijangkau, dan lagu ini tidak ada di cache",
-    "quality": {
-      "progress": "{{measured}} dari {{lossless}} berkas lossless dianalisis",
-      "noLossless": "Tidak ada berkas lossless di pustaka: tidak ada yang diukur.",
-      "status": {
-        "running": "Menganalisis: {{current}} dari {{total}} berkas",
-        "starting": "Analisis sedang dimulai…",
-        "idle": "Tidak ada analisis yang berjalan. Berkas terakhir dianalisis pada {{when}}.",
-        "never": "Belum ada berkas lossless yang dianalisis."
-      },
-      "help": "Diukur dari audionya, bukan dibaca dari kontainer: tempat frekuensi tinggi berhenti. Setiap encoder lossy memotongnya, dan berkas lossless yang dibuat dari MP3 mempertahankan potongan itu, sekitar 16 kHz untuk MP3 128 kbps. “Tidak ada tanda sumber lossy” bukan bukti: encoder yang mempertahankan seluruh pita tidak meninggalkan apa pun untuk ditemukan.",
-      "helpVerdicts": "Berkas di atas 48 kHz yang frekuensi tingginya berhenti sebelum 30 kHz dibuat dari sumber CD atau 48 kHz. Berkas dianggap senyap jika tidak ada sampel yang melewati −60 dBFS: ambang pada puncak, bukan pada level setiap saat.",
-      "filters": "Saring menurut hasil analisis",
-      "all": "Semua berkas",
-      "verdicts": {
-        "lossy_source": "Kemungkinan dari berkas lossy",
-        "upsampled": "Kemungkinan di-upsample",
-        "silent": "Senyap",
-        "pending": "Menunggu analisis",
-        "consistent": "Tidak ada tanda sumber lossy",
-        "lossy": "Lossy",
-        "not_measured": "Tidak diukur"
-      },
-      "format": "Format",
-      "allFormats": "Semua format",
-      "column": {
-        "track": "Lagu",
-        "file": "Informasi berkas",
-        "highs": "Frekuensi tinggi berhenti di",
-        "verdict": "Hasil analisis audio"
-      },
-      "fullBand": "Pita penuh",
-      "khz": "{{value}} kHz",
-      "kbps": "{{value}} kbps",
-      "bits": "{{value}} bit",
-      "empty": "Tidak ada berkas di sini.",
-      "loadFailed": "Daftar tidak dapat dibaca.",
-      "analyseAgain": "Analisis lagi",
-      "confirmAnalyse": "Klik lagi: setiap berkas lossless didekode ulang",
-      "requested": "Analisis dimulai. Ikuti di bilah status.",
-      "alreadyRunning": "Analisis sudah berjalan.",
-      "requestFailed": "Analisis tidak dapat dimulai."
-    },
     "alphabetIndex": "Indeks alfabet"
   },
   "liked": {
@@ -786,156 +667,6 @@
     "count_other": "{{count}} lagu",
     "emptyTitle": "Belum ada lagu yang baru diputar",
     "emptyDescription": "Lagu yang kamu dengarkan akan muncul di sini secara otomatis."
-  },
-  "statistics": {
-    "title": "Statistik",
-    "emptyTitle": "Statistik belum tersedia",
-    "emptyDescription": "Putar beberapa lagu agar statistik mendengarmu mulai muncul di sini.",
-    "range": {
-      "label": "Periode",
-      "7d": "7 hari",
-      "30d": "30 hari",
-      "90d": "90 hari",
-      "1y": "1 tahun",
-      "all": "Sepanjang waktu"
-    },
-    "kpi": {
-      "totalPlays": "Pemutaran",
-      "totalTime": "Waktu mendengarkan",
-      "uniqueTracks": "Lagu unik",
-      "uniqueArtists_zero": "0 artis",
-      "uniqueArtists_one": "{{count}} artis",
-      "uniqueArtists_other": "{{count}} artis",
-      "completionRate": "Rasio didengar penuh"
-    },
-    "byDay": {
-      "title": "Aktivitas harian",
-      "empty": "Tidak ada pemutaran dalam periode ini."
-    },
-    "byHour": {
-      "title": "Jam puncak",
-      "empty": "Tidak ada pemutaran dalam periode ini.",
-      "tooltip": "Jam {{hour}} — {{plays}} pemutaran"
-    },
-    "topTracks": {
-      "title": "Lagu teratas",
-      "empty": "Belum ada lagu yang diputar."
-    },
-    "topArtists": {
-      "title": "Artis teratas",
-      "empty": "Belum ada artis yang diputar."
-    },
-    "topAlbums": {
-      "title": "Album teratas",
-      "empty": "Belum ada album yang diputar."
-    },
-    "heatmap": {
-      "title": "Aktivitas tahunan",
-      "empty": "Belum ada pemutaran dalam 12 bulan terakhir.",
-      "summary": "Mendengarkan selama {{time}} sepanjang tahun — {{plays}} pemutaran",
-      "less": "Kurang",
-      "more": "Lebih"
-    },
-    "plays_zero": "0 pemutaran",
-    "plays_one": "{{count}} pemutaran",
-    "plays_other": "{{count}} pemutaran",
-    "export": {
-      "label": "Ekspor statistik",
-      "action": "Ekspor",
-      "dialogTitle": "Ekspor statistik sebagai JSON"
-    },
-    "topGenres": {
-      "title": "Genre teratas",
-      "empty": "Belum ada genre yang didengarkan dalam periode ini."
-    }
-  },
-  "wrapped": {
-    "loading": "Menyusun tahunmu…",
-    "errorTitle": "Tidak dapat memuat Wrapped-mu",
-    "close": "Tutup",
-    "pause": "Jeda",
-    "resume": "Lanjutkan",
-    "prev": "Slide sebelumnya",
-    "next": "Slide berikutnya",
-    "yearPicker": "Pilih tahun",
-    "backToHome": "Kembali ke beranda",
-    "playsShort_zero": "0 pemutaran",
-    "playsShort_one": "{{count}} pemutaran",
-    "playsShort_other": "{{count}} pemutaran",
-    "empty": {
-      "title": "Belum ada riwayat mendengarkan",
-      "subtitle": "Putar beberapa lagu dan kembali nanti — Wrapped-mu akan terbentuk seiring kamu mendengarkan."
-    },
-    "intro": {
-      "eyebrow": "WaveFlow Wrapped",
-      "subtitle": "Tahunmu dalam musik."
-    },
-    "minutes": {
-      "eyebrow": "Kamu sudah mendengarkan",
-      "subtitle_zero": "0 menit musik",
-      "subtitle_one": "{{count}} menit musik",
-      "subtitle_other": "{{count}} menit musik"
-    },
-    "stats": {
-      "plays": "Pemutaran",
-      "tracks": "Lagu",
-      "artists": "Artis"
-    },
-    "topTracks": {
-      "title": "Lagu teratasmu"
-    },
-    "topArtists": {
-      "title": "Artis teratasmu"
-    },
-    "topAlbums": {
-      "title": "Album teratasmu"
-    },
-    "activeDay": {
-      "eyebrow": "Hari teraktifmu",
-      "subtitle": "{{duration}} mendengarkan, {{count}} lagu"
-    },
-    "mood": {
-      "eyebrow": "Rata-rata tempomu",
-      "subtitle": "Irama yang mewarnai tahunmu",
-      "loudness": "Rata-rata kenyaringan: {{lufs}} LUFS",
-      "energy": {
-        "chill": "Santai",
-        "warm": "Hangat",
-        "groove": "Groove",
-        "energetic": "Energik",
-        "fire": "Berapi-api"
-      }
-    },
-    "clock": {
-      "eyebrow": "Jam puncak mendengarkanmu",
-      "subtitle": "Puncak harimu"
-    },
-    "streak": {
-      "eyebrow": "Rentetan terpanjangmu",
-      "daysLabel_zero": "0 hari berturut-turut",
-      "daysLabel_one": "{{count}} hari berturut-turut",
-      "daysLabel_other": "{{count}} hari berturut-turut",
-      "range": "Dari {{start}} sampai {{end}}",
-      "daysShort": "hari berturut-turut"
-    },
-    "share": {
-      "open": "Bagikan",
-      "save": "Simpan sebagai PNG",
-      "copy": "Salin gambar",
-      "brand": "WaveFlow Wrapped",
-      "poweredBy": "Lokal · Privat"
-    },
-    "firstListen": {
-      "eyebrow": "Tahunmu dimulai dengan"
-    },
-    "months": {
-      "title": "Bulan demi bulan"
-    },
-    "outro": {
-      "title": "Terima kasih sudah mendengarkan dengan WaveFlow",
-      "subtitle": "Terus jelajahi musik — Wrapped-mu diperbarui secara langsung.",
-      "cta": "Kembali ke beranda"
-    }
   },
   "about": {
     "title": "Tentang",
@@ -1295,21 +1026,9 @@
     "sections": {
       "metadata": "Metadata",
       "audio": "Audio",
-      "analysis": "Analisis",
       "file": "Berkas",
       "credits": "Kredit"
     },
-    "bpm": "BPM",
-    "bpmUncertain": "{{bpm}} (tidak pasti)",
-    "energy": "Energi",
-    "analysedKey": "Nada dasar (analisis)",
-    "keyUncertain": "{{key}} (tidak pasti)",
-    "loudness": "Kenyaringan",
-    "replayGain": "ReplayGain",
-    "peak": "Puncak",
-    "analyze": "Analisis",
-    "reanalyze": "Analisis ulang",
-    "analyzing": "Menganalisis…",
     "year": "Tahun",
     "duration": "Durasi",
     "codec": "Kodek",
@@ -2188,16 +1907,6 @@
       "subtitle": "Periksa semua folder dan impor berkas baru",
       "action": "Pindai ulang"
     },
-    "analyze": {
-      "title": "Analisis pustaka",
-      "subtitle": "Hitung BPM, kenyaringan, dan puncak untuk lagu yang belum dianalisis",
-      "action": "Analisis",
-      "cancel": "Hentikan analisis",
-      "autoTitle": "Analisis otomatis",
-      "autoSubtitle": "Jalankan analisis di latar belakang setelah setiap pemindaian yang menambahkan lagu baru",
-      "failed_one": "{{count}} kegagalan",
-      "failed_other": "{{count}} kegagalan"
-    },
     "artistImages": {
       "title": "Gambar artis",
       "subtitle": "Unduh gambar artis dari Deezer",
@@ -2355,14 +2064,6 @@
       "title": "Crossfade pintar",
       "subtitle": "Otomatis melewati crossfade antara dua lagu dari album yang sama (cocok untuk album konsep dan set live)"
     },
-    "dynamicCrossfade": {
-      "title": "Crossfade dinamis",
-      "subtitle": "Menyesuaikan durasi crossfade dengan selisih tempo antarlagu (kembali ke crossfade tetap jika BPM tidak diketahui)"
-    },
-    "autoMix": {
-      "title": "AutoMix",
-      "subtitle": "Menyelaraskan crossfade dengan ketukan kedua lagu dan menghitung durasinya dalam ketukan, dalam batas waktu crossfade yang diatur; album diputar tanpa crossfade (kembali ke crossfade pintar jika tidak ada grid ketukan atau tempo terlalu berbeda)"
-    },
     "gapless": {
       "title": "Pemutaran gapless",
       "subtitle": "Rangkai lagu berturutan tanpa jeda hening singkat (cocok untuk album live dan konsep)"
@@ -2515,29 +2216,6 @@
         }
       }
     },
-    "wrappedBanner": {
-      "title": "Banner WaveFlow Wrapped",
-      "subtitle": "Banner rangkuman tahunan di layar beranda. Mode Otomatis menampilkannya selama musim Wrapped (1 Desember → 31 Januari).",
-      "legend": "Visibilitas banner Wrapped",
-      "seasonActive": "Musim Wrapped berlangsung — banner ditampilkan.",
-      "seasonIdle": "Di luar musim — banner akan kembali otomatis pada 1 Desember.",
-      "dismissed": "Kamu menutup rekap {{year}} dari Beranda.",
-      "showAgain": "Tampilkan lagi",
-      "modes": {
-        "auto": {
-          "label": "Otomatis",
-          "description": "Hanya muncul dari 1 Desember sampai 31 Januari."
-        },
-        "always": {
-          "label": "Selalu tampilkan",
-          "description": "Tetap tampilkan banner di beranda sepanjang tahun."
-        },
-        "never": {
-          "label": "Sembunyikan",
-          "description": "Jangan pernah tampilkan banner di beranda. Tampilan Wrapped tetap dapat diakses."
-        }
-      }
-    },
     "hiResBadge": {
       "title": "Lencana Hi-Res / DSD / Lossless",
       "subtitle": "Tampilkan lencana \"Hi-Res 24-bit\", \"DSD128\", atau \"Lossless\" (kualitas CD) di samping lagu yang memenuhi syarat dan di bawah nama artis di bilah pemutar. Aktif secara bawaan."
@@ -2615,11 +2293,6 @@
       "high": "Tinggi",
       "max": "Maksimum",
       "tapsValue": "Koefisien: {{value}}"
-    },
-    "statsKpis": {
-      "title": "Indikator statistik",
-      "subtitle": "Pilih indikator yang tampil di halaman Statistik. Hapus centang yang ingin kamu sembunyikan — misalnya rasio didengar penuh.",
-      "legend": "Visibilitas indikator statistik"
     },
     "immersiveView": {
       "title": "Tampilan imersif",
@@ -2779,7 +2452,6 @@
         "language": "Bahasa",
         "startup": "Proses mulai dan notifikasi",
         "scanning": "Impor dan pemindaian",
-        "analysis": "Analisis musik",
         "transitions": "Transisi lagu",
         "listening": "Perilaku pemutaran",
         "volume": "Volume",
@@ -2845,7 +2517,6 @@
         "lyricsDisplay": "Karaoke, perataan tengah, dan warna baris yang dinyanyikan",
         "desktopLyrics": "Satu baris lirik di atas jendela-jendelamu",
         "scanning": "Temukan berkas baru dan duplikat",
-        "analysis": "BPM, kenyaringan, dan puncak tiap lagu",
         "artwork": "Sampul album dan foto artis yang belum ada",
         "biographies": "Asal teks tentang artis",
         "connectivity": "Putus semua akses internet",
@@ -3180,7 +2851,6 @@
     "more_other": "{{count}} tugas lagi",
     "kinds": {
       "library_scan": "Pemindaian pustaka",
-      "analysis": "Analisis audio",
       "catalogue_mirror": "Salinan katalog",
       "reconcile": "Rekonsiliasi",
       "upload": "Unggah",
@@ -3189,7 +2859,6 @@
       "cache_move": "Memindahkan cache",
       "release_radar": "Release Radar",
       "tag_workshop": "Bengkel tag",
-      "clip_alignment": "Menyelaraskan lirik dengan video musik",
       "reconcile_bulk": "Menyalin melalui tautan server",
       "server_push": "Mengirim perubahan ke server",
       "server_copy": "Menyalin lagu berikutnya dari server"
@@ -3525,10 +3194,6 @@
       "tagWorkshop": {
         "title": "Bengkel tag",
         "hint": "Perbaiki tag satu album penuh sekaligus."
-      },
-      "wrapped": {
-        "title": "Wrapped",
-        "hint": "Setahun mendengarkan musik dalam beberapa kartu."
       }
     }
   },
@@ -3623,11 +3288,6 @@
         "body": "Navigasi di bilah samping, Beranda yang dirancang ulang, dan cahaya sampul di balik musik. Fluid, Liquid, Pulse, Editorial, dan Lounge adalah lima materialnya, sedangkan Studio mempertahankan tata letak yang kamu kenal.",
         "keywords": "Fluid|Liquid|Pulse|Editorial|Lounge|Studio"
       },
-      "automix": {
-        "title": "AutoMix, transisi tepat di ketukan",
-        "body": "AutoMix menempatkan setiap transisi pada ketukan kedua lagu, berdasarkan analisis musik kamu. Fitur ini perlu durasi crossfade, dan lagu yang belum dianalisis tetap memakai transisi biasa.",
-        "keywords": "Ketukan|Tempo|Crossfade|Transisi|Analisis|BPM"
-      },
       "lyricsEditor": {
         "title": "Editor lirik yang dibuat ulang",
         "body": "Tiga langkah: sunting, sinkronkan per baris atau per kata, lalu periksa hasilnya sebelum menyimpan. Tombol spasi menandai waktu saat lagu diputar, lengkap dengan penyanyi, vokal latar, dan terjemahan, dalam LRC, Enhanced LRC, atau TTML.",
@@ -3663,8 +3323,7 @@
     "goneTitle": "Video musik ini sudah tidak ada di server",
     "goneBody": "Server tidak lagi menemukan video ini: video telah dihapus atau dipindahkan sejak pemindaian terakhir. Lagu tetap dijeda di posisinya.",
     "unreachableTitle": "Server tidak merespons",
-    "unreachableBody": "Video musik tidak dapat diminta dari server. Coba lagi setelah server dapat dijangkau; lagu tetap dijeda di posisinya.",
-    "lyricsNotSynced": "Lirik ini tidak dapat diselaraskan dengan video ini, jadi tidak bergulir mengikutinya."
+    "unreachableBody": "Video musik tidak dapat diminta dari server. Coba lagi setelah server dapat dijangkau; lagu tetap dijeda di posisinya."
   },
   "errors": {
     "offline_server_sign_in": "Mode luring aktif: matikan untuk masuk ke server.",

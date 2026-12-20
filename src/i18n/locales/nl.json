@@ -100,17 +100,9 @@
         "title": "Crossfade",
         "benefit": "Elk nummer vloeit in {{seconds}} seconden over in het volgende, zonder stilte ertussen."
       },
-      "automix": {
-        "title": "AutoMix",
-        "benefit": "Legt de overgang op de beats van beide nummers, zoals een dj. Zet ook crossfade aan."
-      },
       "replaygain": {
         "title": "Gelijk volume",
         "benefit": "ReplayGain brengt al je nummers op hetzelfde geluidsniveau: nooit meer aan de volumeknop zitten."
-      },
-      "analysis": {
-        "title": "BPM en toonsoort",
-        "benefit": "Analyseert elk nieuw nummer voor Radio en AutoMix. Draait na de scan op de achtergrond."
       }
     },
     "lyrics": {
@@ -238,7 +230,6 @@
         "hiRes": "Hi-Res",
         "likedOnly": "Alleen favorieten",
         "year": "Jaar (van → tot)",
-        "bpm": "BPM (van → tot)",
         "durationMin": "Duur in minuten (van → tot)",
         "format": "Formaat",
         "genres": "Genres"
@@ -254,7 +245,6 @@
     "profile": {
       "user": "Gebruiker",
       "changeProfile": "Profiel wisselen",
-      "statistics": "Statistieken",
       "settings": "Instellingen",
       "feedback": "Feedback",
       "about": "Over",
@@ -286,70 +276,10 @@
       "recent": "Recent afgespeeld",
       "playlists": "Afspeellijsten"
     },
-    "moodRadio": {
-      "title": "Stemmingsradio",
-      "subtitle": "Gerangschikt op tempo, luidheid en genre",
-      "trackCount_one": "{{count}} nummer",
-      "trackCount_other": "{{count}} nummers",
-      "empty": "Niet genoeg geanalyseerde nummers",
-      "loading": "Wordt gestart…",
-      "focus": {
-        "title": "Focus",
-        "subtitle": "Rustige tempo's om je te concentreren"
-      },
-      "chill": {
-        "title": "Chill",
-        "subtitle": "Lichte muziek om te ontspannen"
-      },
-      "workout": {
-        "title": "Workout",
-        "subtitle": "Stabiel tempo om in beweging te blijven"
-      },
-      "party": {
-        "title": "Feest",
-        "subtitle": "Dansbare tempo's, vol energie"
-      },
-      "sleep": {
-        "title": "Slapen",
-        "subtitle": "Heel langzaam en zacht om in slaap te vallen"
-      },
-      "coverage_one": "{{analysed}} van {{count}} nummer geanalyseerd",
-      "coverage_other": "{{analysed}} van {{count}} nummers geanalyseerd"
-    },
     "recentlyPlayed": {
       "title": "Recent afgespeeld",
       "emptyTitle": "Nog niets afgespeeld",
       "emptyDescription": "Speel een nummer af om het hier te laten verschijnen. Je luistergeschiedenis groeit naarmate je nieuwe muziek ontdekt."
-    },
-    "suggestion": {
-      "label": "Suggestie van de dag",
-      "kind": {
-        "forgotten1": "Vroeger een favoriet",
-        "forgotten2": "Een bijna vergeten favoriet",
-        "forgotten3": "Weet je deze nog?",
-        "vibe1": "In lijn met wat je nu luistert",
-        "vibe2": "Precies jouw stemming",
-        "vibe3": "Past bij wat je nu draait",
-        "unplayed1": "Nog nooit beluisterd",
-        "unplayed2": "Wacht in je bibliotheek",
-        "unplayed3": "Een eerste luisterbeurt"
-      },
-      "reason": {
-        "forgotten1_one": "{{count}} keer beluisterd · laatst in {{date}}",
-        "forgotten1_other": "{{count}} keer beluisterd · laatst in {{date}}",
-        "forgotten2_one": "Je luisterde hem {{count}} keer, in {{date}}",
-        "forgotten2_other": "Je luisterde hem {{count}} keer, de laatste keer in {{date}}",
-        "vibe1": "Omdat je nu {{artist}} luistert",
-        "vibe2": "Als je {{artist}} nu leuk vindt, probeer dit",
-        "vibe3": "In de geest van {{artist}}",
-        "unplayedArtist1": "Van {{artist}}, die je vaak luistert",
-        "unplayedArtist2": "Je houdt van {{artist}}, maar deze heb je nog niet gehoord",
-        "unplayedNew1": "Toegevoegd op {{date}}, nog nooit beluisterd",
-        "unplayedNew2": "Sinds {{date}} in je bibliotheek, nog steeds niet beluisterd"
-      },
-      "play": "Afspelen",
-      "playAria": "{{title}} afspelen, daarna vergelijkbare nummers",
-      "another": "Andere suggestie"
     },
     "recentlyAdded": {
       "title": "Recent toegevoegd"
@@ -382,13 +312,6 @@
       "name": "Jaren {{decade}}",
       "description": "Je muziek uit de jaren {{decade}}"
     },
-    "wrapped": {
-      "eyebrow": "WaveFlow Wrapped",
-      "title": "Je jaaroverzicht {{year}}",
-      "subtitle": "Je artiesten, je minuten, je jaar — verteld in een paar slides.",
-      "cta": "Openen",
-      "dismiss": "Wrapped-banner verbergen"
-    },
     "seeAll": "Alles bekijken",
     "fluid": {
       "resumeKicker": "Ga verder waar je gebleven was",
@@ -400,7 +323,6 @@
       "recentStrip": "Laatst beluisterd",
       "remaining": "Nog {{time}}",
       "radio": "Radio",
-      "hours": "{{count}} u beluisterd",
       "moodStart": "Radio starten",
       "tempo": "Tempo",
       "featuredKicker": "Hier kom je steeds op terug",
@@ -456,8 +378,7 @@
       "years": "Jaren",
       "folders": "Mappen",
       "playlists": "Afspeellijsten",
-      "needs-attention": "Te verbeteren",
-      "quality": "Kwaliteit"
+      "needs-attention": "Te verbeteren"
     },
     "empty": {
       "tracks": {
@@ -702,48 +623,6 @@
       "moveDown": "Kolom {{column}} omlaag"
     },
     "trackOnUnreachableShare": "Netwerkshare onbereikbaar, en dit nummer staat niet in de cache",
-    "quality": {
-      "progress": "{{measured}} van {{lossless}} lossless bestanden geanalyseerd",
-      "noLossless": "Geen lossless bestand in de bibliotheek: er is niets te meten.",
-      "status": {
-        "running": "Analyse bezig: {{current}} van {{total}} bestanden",
-        "starting": "De analyse begint…",
-        "idle": "In rust. Laatste bestand geanalyseerd op {{when}}.",
-        "never": "Er is nog geen lossless bestand geanalyseerd."
-      },
-      "help": "Gemeten in de audio, niet afgelezen uit het bestandsformaat: waar de hoge frequenties worden afgekapt. Elke encoder met verlies kapt ze af, en een verliesvrij bestand dat van een MP3 is gemaakt behoudt die afkapping, rond 16 kHz bij een MP3 van 128 kbps. ‘Geen aanwijzing voor een bron met verlies’ is geen bewijs: een encoder die de volledige frequentieband behoudt, laat geen afkapping achter.",
-      "helpVerdicts": "Een bestand boven 48 kHz waarvan de hoge tonen vóór 30 kHz stoppen, is gemaakt van een cd- of 48 kHz-bron. Een bestand is stil als geen enkele sample boven −60 dBFS komt: een drempel op de piek, niet op het niveau van elk moment.",
-      "filters": "Filteren op oordeel",
-      "all": "Alle bestanden",
-      "verdicts": {
-        "lossy_source": "Waarschijnlijk afkomstig van een bestand met verlies",
-        "upsampled": "Waarschijnlijk opgesampled",
-        "silent": "Stil",
-        "pending": "Wacht op analyse",
-        "consistent": "Geen aanwijzing voor een bron met verlies",
-        "lossy": "Lossy",
-        "not_measured": "Niet gemeten"
-      },
-      "format": "Formaat",
-      "allFormats": "Alle formaten",
-      "column": {
-        "track": "Nummer",
-        "file": "Wat het bestand zegt",
-        "highs": "Hoge tonen stoppen bij",
-        "verdict": "Wat de audio zegt"
-      },
-      "fullBand": "Volledige frequentieband",
-      "khz": "{{value}} kHz",
-      "kbps": "{{value}} kbps",
-      "bits": "{{value}} bit",
-      "empty": "Hier staat geen bestand.",
-      "loadFailed": "De lijst kon niet worden gelezen.",
-      "analyseAgain": "Opnieuw analyseren",
-      "confirmAnalyse": "Klik nogmaals: elk lossless bestand wordt opnieuw gedecodeerd",
-      "requested": "Analyse gestart. Volg haar in de statusbalk.",
-      "alreadyRunning": "Er loopt al een analyse.",
-      "requestFailed": "De analyse kon niet worden gestart."
-    },
     "alphabetIndex": "Alfabetische index"
   },
   "liked": {
@@ -788,156 +667,6 @@
     "count_other": "{{count}} nummers",
     "emptyTitle": "Geen recente nummers",
     "emptyDescription": "Nummers die je beluistert verschijnen hier automatisch."
-  },
-  "statistics": {
-    "title": "Statistieken",
-    "emptyTitle": "Geen statistieken beschikbaar",
-    "emptyDescription": "Speel wat muziek af om je luisterstatistieken hier te zien verschijnen.",
-    "range": {
-      "label": "Periode",
-      "7d": "7 dagen",
-      "30d": "30 dagen",
-      "90d": "90 dagen",
-      "1y": "1 jaar",
-      "all": "Altijd"
-    },
-    "kpi": {
-      "totalPlays": "Luisterbeurten",
-      "totalTime": "Luistertijd",
-      "uniqueTracks": "Unieke nummers",
-      "uniqueArtists_zero": "0 artiesten",
-      "uniqueArtists_one": "{{count}} artiest",
-      "uniqueArtists_other": "{{count}} artiesten",
-      "completionRate": "Percentage volledig beluisterd"
-    },
-    "byDay": {
-      "title": "Dagelijkse activiteit",
-      "empty": "Geen luisteractiviteit in deze periode."
-    },
-    "byHour": {
-      "title": "Piekuren",
-      "empty": "Geen luisteractiviteit in deze periode.",
-      "tooltip": "{{hour}} uur — {{plays}} keer afgespeeld"
-    },
-    "topTracks": {
-      "title": "Topnummers",
-      "empty": "Geen nummers afgespeeld."
-    },
-    "topArtists": {
-      "title": "Topartiesten",
-      "empty": "Geen artiesten afgespeeld."
-    },
-    "topAlbums": {
-      "title": "Topalbums",
-      "empty": "Geen albums afgespeeld."
-    },
-    "heatmap": {
-      "title": "Jaaractiviteit",
-      "empty": "Nog niets beluisterd in de afgelopen 12 maanden.",
-      "summary": "{{time}} beluisterd dit jaar — {{plays}} keer afgespeeld",
-      "less": "Minder",
-      "more": "Meer"
-    },
-    "plays_zero": "0 luisterbeurten",
-    "plays_one": "{{count}} luisterbeurt",
-    "plays_other": "{{count}} luisterbeurten",
-    "export": {
-      "label": "Statistieken exporteren",
-      "action": "Exporteren",
-      "dialogTitle": "Statistieken als JSON exporteren"
-    },
-    "topGenres": {
-      "title": "Topgenres",
-      "empty": "Geen genres beluisterd in deze periode."
-    }
-  },
-  "wrapped": {
-    "loading": "Je jaar wordt samengesteld…",
-    "errorTitle": "Wrapped kon niet worden geladen",
-    "close": "Sluiten",
-    "pause": "Pauze",
-    "resume": "Hervatten",
-    "prev": "Vorige slide",
-    "next": "Volgende slide",
-    "yearPicker": "Kies een jaar",
-    "backToHome": "Terug naar start",
-    "playsShort_zero": "0 luisterbeurten",
-    "playsShort_one": "{{count}} luisterbeurt",
-    "playsShort_other": "{{count}} luisterbeurten",
-    "empty": {
-      "title": "Nog geen luistergeschiedenis",
-      "subtitle": "Speel wat nummers af en kom later terug — je Wrapped wordt opgebouwd terwijl je luistert."
-    },
-    "intro": {
-      "eyebrow": "WaveFlow Wrapped",
-      "subtitle": "Je jaar in muziek."
-    },
-    "minutes": {
-      "eyebrow": "Je hebt geluisterd naar",
-      "subtitle_zero": "0 minuten muziek",
-      "subtitle_one": "{{count}} minuut muziek",
-      "subtitle_other": "{{count}} minuten muziek"
-    },
-    "stats": {
-      "plays": "Luisterbeurten",
-      "tracks": "Nummers",
-      "artists": "Artiesten"
-    },
-    "topTracks": {
-      "title": "Je topnummers"
-    },
-    "topArtists": {
-      "title": "Je topartiesten"
-    },
-    "topAlbums": {
-      "title": "Je topalbums"
-    },
-    "activeDay": {
-      "eyebrow": "Je drukste dag",
-      "subtitle": "{{duration}} aan luistertijd, {{count}} nummers"
-    },
-    "mood": {
-      "eyebrow": "Je gemiddelde tempo",
-      "subtitle": "Het ritme dat je jaar kleurde",
-      "loudness": "Gemiddelde luidheid: {{lufs}} LUFS",
-      "energy": {
-        "chill": "Chill",
-        "warm": "Warm",
-        "groove": "Groove",
-        "energetic": "Energiek",
-        "fire": "Vurig"
-      }
-    },
-    "clock": {
-      "eyebrow": "Je piekuur",
-      "subtitle": "Het hoogtepunt van je dag"
-    },
-    "streak": {
-      "eyebrow": "Je langste reeks",
-      "daysLabel_zero": "0 dagen achter elkaar",
-      "daysLabel_one": "{{count}} dag achter elkaar",
-      "daysLabel_other": "{{count}} dagen achter elkaar",
-      "range": "Van {{start}} tot {{end}}",
-      "daysShort": "dagen achter elkaar"
-    },
-    "share": {
-      "open": "Delen",
-      "save": "Opslaan als PNG",
-      "copy": "Afbeelding kopiëren",
-      "brand": "WaveFlow Wrapped",
-      "poweredBy": "Lokaal · Privé"
-    },
-    "firstListen": {
-      "eyebrow": "Je jaar begon met"
-    },
-    "months": {
-      "title": "Maand voor maand"
-    },
-    "outro": {
-      "title": "Bedankt dat je met WaveFlow luistert",
-      "subtitle": "Blijf ontdekken — je Wrapped wordt in realtime bijgewerkt.",
-      "cta": "Terug naar start"
-    }
   },
   "about": {
     "title": "Over",
@@ -1298,21 +1027,9 @@
     "sections": {
       "metadata": "Metadata",
       "audio": "Audio",
-      "analysis": "Analyse",
       "file": "Bestand",
       "credits": "Credits"
     },
-    "bpm": "BPM",
-    "bpmUncertain": "{{bpm}} (onzeker)",
-    "energy": "Energie",
-    "analysedKey": "Toonsoort (analyse)",
-    "keyUncertain": "{{key}} (onzeker)",
-    "loudness": "Luidheid",
-    "replayGain": "ReplayGain",
-    "peak": "Piek",
-    "analyze": "Analyseren",
-    "reanalyze": "Opnieuw analyseren",
-    "analyzing": "Bezig met analyseren…",
     "year": "Jaar",
     "duration": "Duur",
     "codec": "Codec",
@@ -2191,16 +1908,6 @@
       "subtitle": "Controleer alle mappen en importeer nieuwe bestanden",
       "action": "Opnieuw scannen"
     },
-    "analyze": {
-      "title": "Bibliotheek analyseren",
-      "subtitle": "Bereken BPM, luidheid en piek voor niet-geanalyseerde nummers",
-      "action": "Analyseren",
-      "cancel": "Analyse stoppen",
-      "autoTitle": "Automatische analyse",
-      "autoSubtitle": "Voer de analyse op de achtergrond uit na elke scan die nieuwe nummers toevoegt",
-      "failed_one": "{{count}} fout",
-      "failed_other": "{{count}} fouten"
-    },
     "artistImages": {
       "title": "Artiestafbeeldingen",
       "subtitle": "Download artiestafbeeldingen van Deezer",
@@ -2358,14 +2065,6 @@
       "title": "Slimme crossfade",
       "subtitle": "Slaat automatisch de crossfade over tussen twee nummers van hetzelfde album (ideaal voor conceptalbums en livesets)"
     },
-    "dynamicCrossfade": {
-      "title": "Dynamische crossfade",
-      "subtitle": "Schaalt de crossfade-duur met het tempoverschil tussen nummers (valt terug op de vaste crossfade als BPM onbekend is)"
-    },
-    "autoMix": {
-      "title": "AutoMix",
-      "subtitle": "Legt de crossfade op de beats van beide nummers en telt de duur in beats, binnen de ingestelde crossfade-tijd; een album speelt door zonder overgang (valt terug op slimme crossfade zonder beatgrid of als de tempo's te ver uiteenliggen)"
-    },
     "gapless": {
       "title": "Naadloos afspelen",
       "subtitle": "Koppelt opeenvolgende nummers zonder microstiltes (ideaal voor live- en conceptalbums)"
@@ -2518,29 +2217,6 @@
         }
       }
     },
-    "wrappedBanner": {
-      "title": "WaveFlow Wrapped-banner",
-      "subtitle": "De jaaroverzichtbanner op het startscherm. De automatische modus toont hem tijdens het Wrapped-seizoen (1 december → 31 januari).",
-      "legend": "Zichtbaarheid van Wrapped-banner",
-      "seasonActive": "Wrapped-seizoen loopt — de banner is zichtbaar.",
-      "seasonIdle": "Buiten het seizoen — de banner komt automatisch terug op 1 december.",
-      "dismissed": "Je hebt het overzicht van {{year}} op Start gesloten.",
-      "showAgain": "Weer tonen",
-      "modes": {
-        "auto": {
-          "label": "Automatisch",
-          "description": "Alleen zichtbaar van 1 december tot 31 januari."
-        },
-        "always": {
-          "label": "Altijd tonen",
-          "description": "Houd de banner het hele jaar zichtbaar op de startpagina."
-        },
-        "never": {
-          "label": "Verbergen",
-          "description": "Toon de banner nooit op de startpagina. De Wrapped-weergave blijft bereikbaar."
-        }
-      }
-    },
     "hiResBadge": {
       "title": "Hi-Res / DSD / Lossless-badges",
       "subtitle": "Toon het label ‘Hi-Res 24-bit’, ‘DSD128’ of ‘Lossless’ (verliesvrij, cd-kwaliteit) naast nummers die ervoor in aanmerking komen en onder de artiestennaam in de afspeelbalk. Standaard aan."
@@ -2618,11 +2294,6 @@
       "high": "Hoog",
       "max": "Maximaal",
       "tapsValue": "Coëfficiënten: {{value}}"
-    },
-    "statsKpis": {
-      "title": "Statistiekindicatoren",
-      "subtitle": "Kies welke indicatoren op de pagina Statistieken verschijnen. Vink de indicatoren uit die je liever verbergt, zoals het percentage volledig beluisterd.",
-      "legend": "Zichtbaarheid van statistiekindicatoren"
     },
     "immersiveView": {
       "title": "Meeslepende weergave",
@@ -2782,7 +2453,6 @@
         "language": "Taal",
         "startup": "Opstarten en meldingen",
         "scanning": "Importeren en scannen",
-        "analysis": "Muziekanalyse",
         "transitions": "Overgangen tussen nummers",
         "listening": "Afspeelgedrag",
         "volume": "Volume",
@@ -2848,7 +2518,6 @@
         "lyricsDisplay": "Karaoke, centrering en kleur van de gezongen regel",
         "desktopLyrics": "Een regel songtekst boven je vensters",
         "scanning": "Nieuwe bestanden en duplicaten vinden",
-        "analysis": "BPM, luidheid en piek van elk nummer",
         "artwork": "Ontbrekende albumhoezen en artiestfoto's",
         "biographies": "Waar de teksten over artiesten vandaan komen",
         "connectivity": "Alle internettoegang afsluiten",
@@ -3183,7 +2852,6 @@
     "more_other": "Nog {{count}} taken",
     "kinds": {
       "library_scan": "Bibliotheekscan",
-      "analysis": "Audioanalyse",
       "catalogue_mirror": "Catalogus kopiëren",
       "reconcile": "Afstemming",
       "upload": "Uploaden",
@@ -3192,7 +2860,6 @@
       "cache_move": "Caches verplaatsen",
       "release_radar": "Release Radar",
       "tag_workshop": "Tagwerkplaats",
-      "clip_alignment": "Songtekst afstemmen op een videoclip",
       "reconcile_bulk": "Kopiëren via serverkoppelingen",
       "server_push": "Wijzigingen naar de server sturen",
       "server_copy": "Volgend nummer kopiëren van de server"
@@ -3528,10 +3195,6 @@
       "tagWorkshop": {
         "title": "Tagwerkplaats",
         "hint": "Verbeter de tags van een heel album in één keer."
-      },
-      "wrapped": {
-        "title": "Wrapped",
-        "hint": "Jouw luisterjaar in een paar kaarten."
       }
     }
   },
@@ -3626,11 +3289,6 @@
         "body": "Navigatie op een rail, een herdachte startpagina en het licht van de hoes achter de muziek. Fluid, Liquid, Pulse, Editorial en Lounge zijn de vijf materialen, en Studio houdt de indeling die je kent.",
         "keywords": "Fluid|Liquid|Pulse|Editorial|Lounge|Studio"
       },
-      "automix": {
-        "title": "AutoMix, overgangen op de tel",
-        "body": "AutoMix legt elke overgang op de tellen van beide nummers, op basis van de analyse van je muziek. Het heeft een overgangsduur nodig, en een nog niet geanalyseerd nummer houdt de gewone overgang.",
-        "keywords": "Tellen|Tempo|Crossfade|Overgangen|Analyse|BPM"
-      },
       "lyricsEditor": {
         "title": "Een helemaal vernieuwde songteksteditor",
         "body": "Drie stappen: bewerken, per regel of per woord synchroniseren en het resultaat controleren voor je opslaat. De spatiebalk zet de tijden terwijl het nummer speelt, met zangers, achtergrondzang en vertalingen, in LRC, Enhanced LRC of TTML.",
@@ -3666,8 +3324,7 @@
     "goneTitle": "Deze videoclip staat niet meer op de server",
     "goneBody": "De server kan deze video niet meer vinden: hij is sinds de laatste scan verwijderd of verplaatst. Het nummer blijft gepauzeerd op zijn positie.",
     "unreachableTitle": "De server reageert niet",
-    "unreachableBody": "De videoclip kon niet bij de server worden opgevraagd. Probeer het opnieuw zodra die bereikbaar is; het nummer blijft gepauzeerd op zijn positie.",
-    "lyricsNotSynced": "Deze songtekst kan niet op deze video worden afgestemd en scrolt daarom niet mee."
+    "unreachableBody": "De videoclip kon niet bij de server worden opgevraagd. Probeer het opnieuw zodra die bereikbaar is; het nummer blijft gepauzeerd op zijn positie."
   },
   "errors": {
     "offline_server_sign_in": "De offlinemodus staat aan: zet hem uit om bij de server in te loggen.",

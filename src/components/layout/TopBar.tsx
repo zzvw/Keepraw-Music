@@ -14,7 +14,6 @@ import {
   Sun,
   Moon,
   Users,
-  BarChart2,
   Settings,
   MessageSquare,
   Info,
@@ -200,8 +199,6 @@ export function TopBar({
     (filters.genre_ids?.length ?? 0) > 0 ||
     filters.year_min != null ||
     filters.year_max != null ||
-    filters.bpm_min != null ||
-    filters.bpm_max != null ||
     filters.duration_min_ms != null ||
     filters.duration_max_ms != null ||
     (filters.formats?.length ?? 0) > 0 ||
@@ -227,8 +224,6 @@ export function TopBar({
         (currentFilters.genre_ids?.length ?? 0) > 0 ||
         currentFilters.year_min != null ||
         currentFilters.year_max != null ||
-        currentFilters.bpm_min != null ||
-        currentFilters.bpm_max != null ||
         currentFilters.duration_min_ms != null ||
         currentFilters.duration_max_ms != null ||
         (currentFilters.formats?.length ?? 0) > 0 ||
@@ -721,18 +716,6 @@ export function TopBar({
                 />
               </FilterRow>
 
-              {/* BPM range */}
-              <FilterRow label={t("topbar.search.filters.bpm")}>
-                <RangeInput
-                  min={filters.bpm_min ?? null}
-                  max={filters.bpm_max ?? null}
-                  onMin={(v) => updateFilter("bpm_min", v)}
-                  onMax={(v) => updateFilter("bpm_max", v)}
-                  placeholderMin="40"
-                  placeholderMax="220"
-                />
-              </FilterRow>
-
               {/* Duration range (in minutes for ergonomics) */}
               <FilterRow label={t("topbar.search.filters.durationMin")}>
                 <RangeInput
@@ -1137,11 +1120,6 @@ export function TopBar({
                       onOpenProfileSelector();
                       setIsProfileOpen(false);
                     }}
-                  />
-                  <MenuActionItem
-                    icon={<BarChart2 size={16} />}
-                    label={t("topbar.profile.statistics")}
-                    onClick={() => handleMenuNav("statistics")}
                   />
                   <MenuActionItem
                     icon={<Settings size={16} />}

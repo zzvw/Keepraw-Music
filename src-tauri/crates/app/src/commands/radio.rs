@@ -5,15 +5,9 @@
 //!   - other tracks by the seed's primary artist (capped at 6),
 //!   - tracks by artists played in the same local listening sessions.
 //!
-//! When the seed track has a stored BPM in `track_analysis`, candidates
-//! are soft-filtered to a ±18 BPM window before fallback — keeps a
-//! chillout seed from suddenly switching to drum-and-bass. The filter
-//! only applies when at least 12 candidates survive it; otherwise we
-//! disable the constraint to avoid yielding a 5-track radio.
-//!
 //! Returns the ordered `Vec<i64>` of track IDs. The frontend hands this
 //! to `player_play_tracks` with `source_type = "radio"` so play_event
-//! rows get tagged correctly for stats.
+//! rows carry their local queue source.
 
 use std::collections::HashSet;
 
@@ -50,15 +44,6 @@ const POOL_FALLBACK_THRESHOLD: usize = 20;
 /// filler. Sourced from `play_event` aggregated by primary artist.
 const FALLBACK_ARTIST_COUNT: usize = 12;
 
-/// Half-window (BPM) around the seed track's tempo for soft filtering.
-/// ±18 keeps within the same "groove family" most of the time; small
-/// enough to feel intentional, wide enough not to starve the pool.
-const BPM_WINDOW: f64 = 18.0;
-
-/// Minimum number of survivors required before BPM filtering is
-/// allowed to take effect — below this we drop the constraint.
-const BPM_MIN_SURVIVORS: usize = 12;
-
 #[tauri::command]
 pub async fn start_radio(
     state: tauri::State<'_, AppState>,
@@ -69,18 +54,17 @@ pub async fn start_radio(
     // 1. Resolve the seed. Its artist can be missing (`primary_artist` is
     //    `ON DELETE SET NULL`, and a file may name none): the radio then
     //    has no artist to start from and goes straight to the fallback.
-    let row: Option<(Option<i64>, Option<f64>)> = sqlx::query_as(
+    let row: Option<Option<i64>> = sqlx::query_scalar(
         r#"
-        SELECT t.primary_artist, ta.bpm
+        SELECT t.primary_artist
           FROM track t
-          LEFT JOIN track_analysis ta ON ta.track_id = t.id
          WHERE t.id = ? AND t.is_available = 1
         "#,
     )
     .bind(seed_track_id)
     .fetch_optional(&*pool)
     .await?;
-    let (seed_artist_id, seed_bpm) =
+    let seed_artist_id =
         row.ok_or_else(|| AppError::Other(format!("seed track {seed_track_id} not found")))?;
 
     // 3. The candidate artists: the seed artist always included so the
@@ -117,26 +101,8 @@ pub async fn start_radio(
         }
     }
 
-    // 5. Apply the BPM soft filter when meaningful.
-    let filtered: Vec<TrackCandidate> = if let Some(bpm) = seed_bpm {
-        let lo = bpm - BPM_WINDOW;
-        let hi = bpm + BPM_WINDOW;
-        let in_window: Vec<TrackCandidate> = candidates
-            .iter()
-            .filter(|c| c.bpm.map(|b| b >= lo && b <= hi).unwrap_or(false))
-            .cloned()
-            .collect();
-        if in_window.len() >= BPM_MIN_SURVIVORS {
-            in_window
-        } else {
-            candidates
-        }
-    } else {
-        candidates
-    };
-
     // 6. Partition into seed-artist vs others, then assemble.
-    let (seed_artist_tracks, other_tracks): (Vec<_>, Vec<_>) = filtered
+    let (seed_artist_tracks, other_tracks): (Vec<_>, Vec<_>) = candidates
         .into_iter()
         .partition(|c| Some(c.primary_artist) == seed_artist_id);
 
@@ -179,7 +145,6 @@ pub async fn start_radio(
 struct TrackCandidate {
     track_id: i64,
     primary_artist: i64,
-    bpm: Option<f64>,
 }
 
 async fn pick_candidate_tracks(
@@ -199,10 +164,8 @@ async fn pick_candidate_tracks(
     let sql = format!(
         r#"
         SELECT t.id            AS track_id,
-               t.primary_artist AS primary_artist,
-               ta.bpm           AS bpm
+               t.primary_artist AS primary_artist
           FROM track t
-          LEFT JOIN track_analysis ta ON ta.track_id = t.id
           LEFT JOIN play_event pe     ON pe.track_id = t.id
          WHERE t.primary_artist IN ({placeholders})
            AND t.is_available = 1

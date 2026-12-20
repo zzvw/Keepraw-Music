@@ -111,12 +111,6 @@ const AboutView = retryableLazy(() =>
 const FeedbackView = retryableLazy(() =>
   import("../views/FeedbackView").then((module) => module.FeedbackView),
 );
-const StatisticsView = retryableLazy(() =>
-  import("../views/StatisticsView").then((module) => module.StatisticsView),
-);
-const WrappedView = retryableLazy(() =>
-  import("../views/WrappedView").then((module) => module.WrappedView),
-);
 const LikedView = retryableLazy(() =>
   import("../views/LikedView").then((module) => module.LikedView),
 );
@@ -141,7 +135,7 @@ const YearDetailView = retryableLazy(() =>
 // Each entry in the navigation history pairs a view id with its payload
 // (when relevant) so back/forward can restore the exact target the user
 // visited. Payload fields are optional so callers without a target (e.g.
-// the initial "home" entry, or navigating to "wrapped" without a year)
+// the initial "home" entry)
 // stay valid.
 type HistoryEntry =
   | { id: "home" }
@@ -168,10 +162,8 @@ type HistoryEntry =
   | { id: "tag-workshop"; request?: TagWorkshopRequest; opened?: number }
   | { id: "about"; changelog?: boolean; opened?: number }
   | { id: "feedback" }
-  | { id: "statistics" }
   | { id: "liked" }
   | { id: "recent" }
-  | { id: "wrapped"; year?: number | null }
   | { id: "playlist"; playlistId?: number | null }
   // not a local rowid — kept distinct from the local "playlist" entry.
   | { id: "album-detail"; albumId?: number | null }
@@ -194,7 +186,6 @@ const LIBRARY_TABS: readonly LibraryTab[] = [
   "playlists",
   "folders",
   "needs-attention",
-  "quality",
 ];
 
 function isLibraryTab(value: unknown): value is LibraryTab {
@@ -275,7 +266,7 @@ export function AppLayout() {
   // the window is revealed so there is no visible jump.
   useMainWindowBounds();
   // History entries carry their payload (album/artist/genre/playlist id,
-  // wrapped year) directly so back/forward restore the exact target the
+  // destination) directly so back/forward restore the exact target the
   // user visited — not whatever target was set most recently. Without
   // this, navigating album A → home → album B → back → back lands on
   // "album-detail" with activeAlbumId still pointing at B.
@@ -469,8 +460,6 @@ export function AppLayout() {
       void import("../views/ArtistDetailView");
       void import("../views/GenreDetailView");
       void import("../views/YearDetailView");
-      void import("../views/StatisticsView");
-      void import("../views/WrappedView");
       void import("../views/SettingsView");
       void import("../views/settings/sections").then((m) =>
         m.preloadSettingsSections(),
@@ -587,8 +576,6 @@ export function AppLayout() {
     currentEntry.id === "year-detail" ? currentEntry.year : undefined;
   const activePlaylistId =
     currentEntry.id === "playlist" ? (currentEntry.playlistId ?? null) : null;
-  const activeWrappedYear =
-    currentEntry.id === "wrapped" ? (currentEntry.year ?? null) : null;
   const activeWorkshop =
     currentEntry.id === "tag-workshop"
       ? {
@@ -800,12 +787,6 @@ export function AppLayout() {
     [pushEntry],
   );
 
-  const navigateToWrapped = useCallback(
-    (year: number | null) => {
-      pushEntry({ id: "wrapped", year });
-    },
-    [pushEntry],
-  );
 
   function renderView() {
     switch (activeView) {
@@ -814,17 +795,6 @@ export function AppLayout() {
           <HomeView
             onNavigate={setActiveView}
             onNavigateToPlaylists={() => navigateToLibraryTab("playlists")}
-            onNavigateToAlbum={navigateToAlbum}
-            onNavigateToArtist={navigateToArtist}
-            onNavigateToPlaylist={navigateToPlaylist}
-            onNavigateToWrapped={navigateToWrapped}
-          />
-        );
-      case "wrapped":
-        return (
-          <WrappedView
-            onNavigate={setActiveView}
-            initialYear={activeWrappedYear}
             onNavigateToAlbum={navigateToAlbum}
             onNavigateToArtist={navigateToArtist}
           />
@@ -881,14 +851,6 @@ export function AppLayout() {
         );
       case "feedback":
         return <FeedbackView onNavigate={setActiveView} />;
-      case "statistics":
-        return (
-          <StatisticsView
-            onNavigate={setActiveView}
-            onNavigateToAlbum={navigateToAlbum}
-            onNavigateToArtist={navigateToArtist}
-          />
-        );
       case "liked":
         return (
           <LikedView

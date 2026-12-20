@@ -213,7 +213,7 @@ pub async fn get_album_detail(
                t.file_path,
                t.bit_depth, t.sample_rate, t.codec,
                t.year, t.bitrate, t.channels, "#,
-        waveflow_core::effective_musical_key_sql!(),
+        "NULLIF(TRIM(t.musical_key), '')",
         r#" AS musical_key,
                t.file_size, t.added_at, t.rating,
                aw.hash AS artwork_hash, aw.format AS artwork_format
@@ -647,7 +647,7 @@ pub async fn get_genre_detail(
 /// binds. Both fragments are literals of this crate, never user input,
 /// which is what makes the assertion of safety true.
 pub(crate) fn detail_tracks_sql(join: &str, filter: &str) -> sqlx::AssertSqlSafe<String> {
-    let musical_key = waveflow_core::effective_musical_key_sql!();
+    let musical_key = "NULLIF(TRIM(t.musical_key), '')";
     sqlx::AssertSqlSafe(format!(
         r#"
         SELECT t.id, t.library_id, t.title,

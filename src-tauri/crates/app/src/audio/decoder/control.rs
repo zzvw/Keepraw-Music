@@ -523,8 +523,6 @@ fn take_next(
             source_id,
             replay_gain,
             same_album,
-            crossfade_ms,
-            automix_fade,
         } => {
             let same_path = pending_next
                 .as_ref()
@@ -566,23 +564,16 @@ fn take_next(
             shared
                 .pending_next_same_album
                 .store(same_album, Ordering::Release);
-            shared
-                .pending_next_crossfade_ms
-                .store(crossfade_ms, Ordering::Release);
-            shared.automix.set_plan(after, track_id, automix_fade);
         }
         _ => {}
     }
 }
 
-/// No next track prepared: no hints either, so the dynamic length or the
-/// album flag of one dropped never times or shapes the next transition.
+/// No next track prepared: clear its album hint.
 pub(super) fn clear_next_hints(shared: &SharedPlayback) {
     shared
         .pending_next_same_album
         .store(false, Ordering::Release);
-    shared.pending_next_crossfade_ms.store(0, Ordering::Release);
-    shared.automix.clear_plan();
 }
 
 /// Open the supplied next-track file into an [`ActiveStream`] and

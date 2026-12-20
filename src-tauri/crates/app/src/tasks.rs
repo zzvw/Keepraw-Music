@@ -67,7 +67,6 @@ const PROGRESS_THROTTLE: Duration = Duration::from_millis(250);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TaskKind {
     LibraryScan,
-    Analysis,
     Thumbnails,
     /// Files dropped on the window, copied into the folder WaveFlow
     /// manages under the user's music ([`crate::drop_import`]).
@@ -78,21 +77,16 @@ pub enum TaskKind {
     /// A tag workshop batch being written or undone
     /// ([`crate::commands::tag_workshop`]).
     TagWorkshop,
-    /// A track put on its music video, to follow its lyrics on the clip
-    /// ([`crate::commands::clip_align::align_track_clip`]): a full decode of both.
-    ClipAlignment,
 }
 
 impl TaskKind {
     pub fn slug(self) -> &'static str {
         match self {
             Self::LibraryScan => "library_scan",
-            Self::Analysis => "analysis",
             Self::Thumbnails => "thumbnails",
             Self::DropImport => "drop_import",
             Self::CacheMove => "cache_move",
             Self::TagWorkshop => "tag_workshop",
-            Self::ClipAlignment => "clip_alignment",
         }
     }
 }

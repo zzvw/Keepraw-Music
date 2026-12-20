@@ -620,10 +620,6 @@ fn a_monkeys_audio_file_cut_short_ends_with_its_last_whole_frame() {
         assert!(is_scannable_audio(&path), "what it holds still plays");
         let stream = probe_playable_stream(&path).expect("playable");
         assert_eq!(stream.duration_ms, expected_ms);
-        assert!(
-            crate::analysis::analyze_file(&path).is_ok(),
-            "cut at {cut_at}"
-        );
     }
 
     // A whole file is left to its header.

@@ -100,17 +100,9 @@
         "title": "Crossfade",
         "benefit": "Cada faixa funde-se na seguinte ao longo de {{seconds}} segundos, sem silêncio entre elas."
       },
-      "automix": {
-        "title": "AutoMix",
-        "benefit": "Coloca a transição nos tempos das duas faixas, como um DJ. Também ativa o crossfade."
-      },
       "replaygain": {
         "title": "Volume uniforme",
         "benefit": "O ReplayGain leva todas as tuas faixas ao mesmo nível sonoro: deixas de ter de mexer no volume."
-      },
-      "analysis": {
-        "title": "BPM e tonalidade",
-        "benefit": "Examina cada faixa nova para alimentar a Rádio e o AutoMix. Corre em segundo plano após a análise da biblioteca."
       }
     },
     "lyrics": {
@@ -245,7 +237,6 @@
         "hiRes": "Hi-Res",
         "likedOnly": "Apenas favoritos",
         "year": "Ano (de → a)",
-        "bpm": "BPM (de → a)",
         "durationMin": "Duração em minutos (de → a)",
         "format": "Formato",
         "genres": "Géneros"
@@ -261,7 +252,6 @@
     "profile": {
       "user": "Utilizador",
       "changeProfile": "Alterar o perfil",
-      "statistics": "Estatísticas",
       "settings": "Definições",
       "feedback": "Feedback",
       "about": "Sobre",
@@ -293,74 +283,10 @@
       "recent": "Reproduzidas recentemente",
       "playlists": "Listas de reprodução"
     },
-    "moodRadio": {
-      "title": "Rádio por humor",
-      "subtitle": "Ordenada por andamento, volume e género",
-      "trackCount_one": "{{count}} faixa",
-      "trackCount_other": "{{count}} faixas",
-      "trackCount_many": "{{count}} faixas",
-      "empty": "Não há faixas analisadas suficientes",
-      "loading": "A iniciar…",
-      "focus": {
-        "title": "Foco",
-        "subtitle": "Ritmos calmos para trabalho profundo"
-      },
-      "chill": {
-        "title": "Descontrair",
-        "subtitle": "Ambientes suaves para relaxar"
-      },
-      "workout": {
-        "title": "Treino",
-        "subtitle": "Ritmo constante para te mexeres"
-      },
-      "party": {
-        "title": "Festa",
-        "subtitle": "Ritmos dançantes, energia alta"
-      },
-      "sleep": {
-        "title": "Dormir",
-        "subtitle": "Muito lento e discreto para adormecer"
-      },
-      "coverage_one": "{{analysed}} de {{count}} faixa analisada",
-      "coverage_many": "{{analysed}} de {{count}} faixas analisadas",
-      "coverage_other": "{{analysed}} de {{count}} faixas analisadas"
-    },
     "recentlyPlayed": {
       "title": "Reproduzidas recentemente",
       "emptyTitle": "Nenhuma faixa ouvida",
       "emptyDescription": "Reproduz uma faixa para que apareça aqui. O teu histórico de reprodução vai-se construindo à medida que fazes novas descobertas."
-    },
-    "suggestion": {
-      "label": "Sugestão do dia",
-      "kind": {
-        "forgotten1": "Adoravas esta",
-        "forgotten2": "Uma favorita meio esquecida",
-        "forgotten3": "Lembras-te desta?",
-        "vibe1": "Na linha do que tens ouvido",
-        "vibe2": "Mesmo à tua medida",
-        "vibe3": "Em sintonia com o que ouves agora",
-        "unplayed1": "Ainda por ouvir",
-        "unplayed2": "À tua espera na biblioteca",
-        "unplayed3": "Uma primeira audição"
-      },
-      "reason": {
-        "forgotten1_one": "{{count}} reprodução · a última em {{date}}",
-        "forgotten1_other": "{{count}} reproduções · a última em {{date}}",
-        "forgotten1_many": "{{count}} reproduções · a última em {{date}}",
-        "forgotten2_one": "Ouviste-a {{count}} vez, em {{date}}",
-        "forgotten2_other": "Ouviste-a {{count}} vezes, a última em {{date}}",
-        "forgotten2_many": "Ouviste-a {{count}} vezes, a última em {{date}}",
-        "vibe1": "Porque tens ouvido {{artist}}",
-        "vibe2": "Se andas a gostar de {{artist}}, experimenta esta",
-        "vibe3": "No espírito de {{artist}}",
-        "unplayedArtist1": "De {{artist}}, que ouves muitas vezes",
-        "unplayedArtist2": "Gostas de {{artist}}, mas ainda não ouviste esta",
-        "unplayedNew1": "Adicionada a {{date}}, ainda por ouvir",
-        "unplayedNew2": "Na tua biblioteca desde {{date}}, ainda por ouvir"
-      },
-      "play": "Ouvir",
-      "playAria": "Ouvir {{title}} e depois faixas parecidas",
-      "another": "Outra sugestão"
     },
     "recentlyAdded": {
       "title": "Adicionadas recentemente"
@@ -394,13 +320,6 @@
       "name": "Anos {{decade}}",
       "description": "A tua música dos anos {{decade}}"
     },
-    "wrapped": {
-      "eyebrow": "WaveFlow Wrapped",
-      "title": "A tua retrospetiva {{year}}",
-      "subtitle": "Os teus artistas, os teus minutos, o teu ano — em alguns slides.",
-      "cta": "Abrir",
-      "dismiss": "Ocultar o banner Wrapped"
-    },
     "seeAll": "Ver tudo",
     "fluid": {
       "resumeKicker": "Retoma onde ficaste",
@@ -412,7 +331,6 @@
       "recentStrip": "Últimas audições",
       "remaining": "Faltam {{time}}",
       "radio": "Rádio",
-      "hours": "{{count}} h ouvidas",
       "moodStart": "Iniciar a rádio",
       "tempo": "Tempo",
       "featuredKicker": "Voltas sempre a este",
@@ -479,8 +397,7 @@
       "years": "Anos",
       "folders": "Pastas",
       "playlists": "Listas de reprodução",
-      "needs-attention": "A corrigir",
-      "quality": "Qualidade"
+      "needs-attention": "A corrigir"
     },
     "empty": {
       "tracks": {
@@ -737,48 +654,6 @@
       "moveDown": "Descer a coluna {{column}}"
     },
     "trackOnUnreachableShare": "Partilha de rede inacessível, e esta faixa não está na cache",
-    "quality": {
-      "progress": "{{measured}} de {{lossless}} ficheiros sem perdas analisados",
-      "noLossless": "Não há ficheiros sem perdas na biblioteca: não há nada para medir.",
-      "status": {
-        "running": "A analisar: {{current}} de {{total}} ficheiros",
-        "starting": "A análise está a começar…",
-        "idle": "Em repouso. Último ficheiro analisado a {{when}}.",
-        "never": "Ainda nenhum ficheiro sem perdas foi analisado."
-      },
-      "help": "Medido no áudio, não lido do contentor: onde terminam os agudos. Todo o codificador com perdas corta-os, e um ficheiro sem perdas feito a partir de um MP3 mantém o corte, perto dos 16 kHz num MP3 a 128 kbps. «Nenhum sinal de uma fonte com perdas» não é uma prova: um codificador que mantém a banda completa não deixa nada para encontrar.",
-      "helpVerdicts": "Um ficheiro acima de 48 kHz cujos agudos terminam antes dos 30 kHz foi feito a partir de uma fonte de CD ou de 48 kHz. Um ficheiro é silencioso quando nenhuma amostra passa de −60 dBFS: um limiar no pico, não no nível de cada instante.",
-      "filters": "Filtrar por veredicto",
-      "all": "Todos os ficheiros",
-      "verdicts": {
-        "lossy_source": "Provavelmente de um ficheiro com perdas",
-        "upsampled": "Provavelmente sobreamostrado",
-        "silent": "Silencioso",
-        "pending": "À espera de análise",
-        "consistent": "Nenhum sinal de uma fonte com perdas",
-        "lossy": "Com perdas",
-        "not_measured": "Não medido"
-      },
-      "format": "Formato",
-      "allFormats": "Todos os formatos",
-      "column": {
-        "track": "Faixa",
-        "file": "O que diz o ficheiro",
-        "highs": "Os agudos terminam em",
-        "verdict": "O que diz o áudio"
-      },
-      "fullBand": "Banda completa",
-      "khz": "{{value}} kHz",
-      "kbps": "{{value}} kbps",
-      "bits": "{{value}} bits",
-      "empty": "Nenhum ficheiro aqui.",
-      "loadFailed": "Não foi possível ler a lista.",
-      "analyseAgain": "Analisar de novo",
-      "confirmAnalyse": "Clica outra vez: cada ficheiro sem perdas é descodificado de novo",
-      "requested": "Análise iniciada. Acompanha-a na barra de estado.",
-      "alreadyRunning": "Já está a decorrer uma análise.",
-      "requestFailed": "Não foi possível iniciar a análise."
-    },
     "alphabetIndex": "Índice alfabético"
   },
   "liked": {
@@ -827,161 +702,6 @@
     "count_many": "{{count}} faixas",
     "emptyTitle": "Não há faixas recentes",
     "emptyDescription": "As faixas que ouvires aparecerão aqui automaticamente."
-  },
-  "statistics": {
-    "title": "Estatísticas",
-    "emptyTitle": "Não há estatísticas disponíveis",
-    "emptyDescription": "Ouve música para começares a ver as tuas estatísticas de audição aqui.",
-    "range": {
-      "label": "Período",
-      "7d": "7 dias",
-      "30d": "30 dias",
-      "90d": "90 dias",
-      "1y": "1 ano",
-      "all": "Tudo"
-    },
-    "kpi": {
-      "totalPlays": "Total de reproduções",
-      "totalTime": "Tempo de audição",
-      "uniqueTracks": "Faixas únicas",
-      "uniqueArtists_zero": "0 artistas",
-      "uniqueArtists_one": "{{count}} artista",
-      "uniqueArtists_other": "{{count}} artistas",
-      "uniqueArtists_many": "{{count}} artistas",
-      "completionRate": "Taxa de reprodução integral"
-    },
-    "byDay": {
-      "title": "Atividade diária",
-      "empty": "Não houve audições durante este período."
-    },
-    "byHour": {
-      "title": "Horários preferidos",
-      "empty": "Não houve audições durante este período.",
-      "tooltip": "{{hour}} h — {{plays}} reproduções"
-    },
-    "topTracks": {
-      "title": "Faixas mais ouvidas",
-      "empty": "Não foi ouvida nenhuma faixa."
-    },
-    "topArtists": {
-      "title": "Artistas mais ouvidos",
-      "empty": "Não foi ouvido nenhum artista."
-    },
-    "topAlbums": {
-      "title": "Álbuns mais ouvidos",
-      "empty": "Não foi ouvido nenhum álbum."
-    },
-    "heatmap": {
-      "title": "Atividade do ano",
-      "empty": "Ainda sem reproduções nos últimos 12 meses.",
-      "summary": "{{time}} de audição no ano — {{plays}} reproduções",
-      "less": "Menos",
-      "more": "Mais"
-    },
-    "plays_zero": "0 reproduções",
-    "plays_one": "{{count}} reprodução",
-    "plays_other": "{{count}} reproduções",
-    "plays_many": "{{count}} reproduções",
-    "export": {
-      "label": "Exportar estatísticas",
-      "action": "Exportar",
-      "dialogTitle": "Exportar estatísticas em JSON"
-    },
-    "topGenres": {
-      "title": "Géneros mais ouvidos",
-      "empty": "Nenhum género ouvido."
-    }
-  },
-  "wrapped": {
-    "loading": "A preparar o teu ano…",
-    "errorTitle": "Não foi possível carregar o teu Wrapped",
-    "close": "Fechar",
-    "pause": "Pausar",
-    "resume": "Retomar",
-    "prev": "Slide anterior",
-    "next": "Próximo slide",
-    "yearPicker": "Escolher um ano",
-    "backToHome": "Voltar ao início",
-    "playsShort_zero": "0 reproduções",
-    "playsShort_one": "{{count}} reprodução",
-    "playsShort_other": "{{count}} reproduções",
-    "playsShort_many": "{{count}} reproduções",
-    "empty": {
-      "title": "Ainda sem histórico",
-      "subtitle": "Ouve algumas faixas e volta mais tarde — o teu Wrapped constrói-se à medida que ouves."
-    },
-    "intro": {
-      "eyebrow": "WaveFlow Wrapped",
-      "subtitle": "O teu ano em música."
-    },
-    "minutes": {
-      "eyebrow": "Ouviste",
-      "subtitle_zero": "0 minutos de música",
-      "subtitle_one": "{{count}} minuto de música",
-      "subtitle_other": "{{count}} minutos de música",
-      "subtitle_many": "{{count}} minutos de música"
-    },
-    "stats": {
-      "plays": "Reproduções",
-      "tracks": "Faixas",
-      "artists": "Artistas"
-    },
-    "topTracks": {
-      "title": "As tuas faixas mais ouvidas"
-    },
-    "topArtists": {
-      "title": "Os teus artistas mais ouvidos"
-    },
-    "topAlbums": {
-      "title": "Os teus álbuns mais ouvidos"
-    },
-    "activeDay": {
-      "eyebrow": "O teu dia recorde",
-      "subtitle": "{{duration}} a ouvir, {{count}} faixas"
-    },
-    "mood": {
-      "eyebrow": "O teu tempo médio",
-      "subtitle": "O ritmo do teu ano",
-      "loudness": "Sonoridade média: {{lufs}} LUFS",
-      "energy": {
-        "chill": "Relaxante",
-        "warm": "Quente",
-        "groove": "Groove",
-        "energetic": "Energético",
-        "fire": "Intenso"
-      }
-    },
-    "clock": {
-      "eyebrow": "A tua hora de pico",
-      "subtitle": "O pico do teu dia"
-    },
-    "streak": {
-      "eyebrow": "A tua sequência mais longa",
-      "daysLabel_zero": "0 dias seguidos",
-      "daysLabel_one": "{{count}} dia seguido",
-      "daysLabel_other": "{{count}} dias seguidos",
-      "daysLabel_many": "{{count}} dias seguidos",
-      "range": "De {{start}} a {{end}}",
-      "daysShort": "dias seguidos"
-    },
-    "share": {
-      "open": "Partilhar",
-      "save": "Guardar como PNG",
-      "copy": "Copiar imagem",
-      "brand": "WaveFlow Wrapped",
-      "poweredBy": "Local · Privado"
-    },
-    "firstListen": {
-      "eyebrow": "O teu ano começou com"
-    },
-    "months": {
-      "title": "Mês a mês"
-    },
-    "outro": {
-      "title": "Obrigado por ouvires com o WaveFlow",
-      "subtitle": "Continua a explorar — o teu Wrapped atualiza-se em tempo real.",
-      "cta": "Voltar ao início"
-    }
   },
   "about": {
     "title": "Sobre",
@@ -1349,21 +1069,9 @@
     "sections": {
       "metadata": "Metadados",
       "audio": "Áudio",
-      "analysis": "Análise",
       "file": "Ficheiro",
       "credits": "Créditos"
     },
-    "bpm": "BPM",
-    "bpmUncertain": "{{bpm}} (incerto)",
-    "energy": "Energia",
-    "analysedKey": "Tonalidade (análise)",
-    "keyUncertain": "{{key}} (incerto)",
-    "loudness": "Sonoridade",
-    "replayGain": "ReplayGain",
-    "peak": "Pico",
-    "analyze": "Analisar",
-    "reanalyze": "Reanalisar",
-    "analyzing": "A analisar…",
     "year": "Ano",
     "duration": "Duração",
     "codec": "Códec",
@@ -2154,14 +1862,6 @@
       "title": "Crossfade inteligente",
       "subtitle": "Salta automaticamente o crossfade entre duas faixas do mesmo álbum (ideal para álbuns conceptuais e sets ao vivo)"
     },
-    "dynamicCrossfade": {
-      "title": "Crossfade dinâmico",
-      "subtitle": "Ajusta a duração da transição à diferença de andamento entre faixas (volta ao crossfade fixo se o BPM for desconhecido)"
-    },
-    "autoMix": {
-      "title": "AutoMix",
-      "subtitle": "Alinha o crossfade com as batidas das duas faixas e conta a sua duração em batidas, dentro do tempo de crossfade definido; um álbum toca sem transição (volta ao crossfade inteligente sem grelha de batidas ou quando os andamentos estão demasiado afastados)"
-    },
     "normalize": {
       "title": "Normalizar o volume",
       "subtitle": "Reduzir o volume das faixas demasiado altas para obter um nível uniforme"
@@ -2266,17 +1966,6 @@
       "title": "Voltar a analisar a biblioteca",
       "subtitle": "Revê todas as pastas e importa os novos ficheiros",
       "action": "Analisar novamente"
-    },
-    "analyze": {
-      "title": "Analisar a biblioteca",
-      "subtitle": "Calcular BPM, sonoridade e pico para faixas ainda não analisadas",
-      "action": "Analisar",
-      "cancel": "Parar análise",
-      "autoTitle": "Análise automática",
-      "autoSubtitle": "Executar a análise musical em segundo plano após cada análise de ficheiros que adicione novas faixas",
-      "failed_one": "{{count}} falha",
-      "failed_other": "{{count}} falhas",
-      "failed_many": "{{count}} falhas"
     },
     "artistImages": {
       "title": "Imagens de artistas",
@@ -2585,29 +2274,6 @@
         }
       }
     },
-    "wrappedBanner": {
-      "title": "Banner WaveFlow Wrapped",
-      "subtitle": "O banner de retrospetiva anual no ecrã inicial. O modo Automático mostra-o durante a época Wrapped (1 de dezembro → 31 de janeiro).",
-      "legend": "Visibilidade do banner Wrapped",
-      "seasonActive": "Época Wrapped em curso — o banner está visível.",
-      "seasonIdle": "Fora de época — o banner regressa automaticamente a 1 de dezembro.",
-      "dismissed": "Fechaste a retrospetiva de {{year}} no ecrã inicial.",
-      "showAgain": "Mostrar novamente",
-      "modes": {
-        "auto": {
-          "label": "Automático",
-          "description": "Visível apenas de 1 de dezembro a 31 de janeiro."
-        },
-        "always": {
-          "label": "Mostrar sempre",
-          "description": "Manter o banner visível no ecrã inicial todo o ano."
-        },
-        "never": {
-          "label": "Ocultar",
-          "description": "Nunca mostrar o banner no ecrã inicial. A vista Wrapped continua acessível."
-        }
-      }
-    },
     "hiResBadge": {
       "title": "Selos Hi-Res / DSD / Lossless",
       "subtitle": "Mostra o selo «Hi-Res 24-bit», «DSD128» ou «Lossless» (sem perda, qualidade de CD) ao lado das faixas elegíveis e sob o nome do artista na barra do leitor. Ativado por defeito."
@@ -2685,11 +2351,6 @@
       "high": "Alta",
       "max": "Máxima",
       "tapsValue": "Coeficientes: {{value}}"
-    },
-    "statsKpis": {
-      "title": "Indicadores de estatísticas",
-      "subtitle": "Escolhe os indicadores que aparecem na página de Estatísticas. Desmarca os que preferes ocultar, como a taxa de reprodução integral.",
-      "legend": "Visibilidade dos indicadores de estatísticas"
     },
     "immersiveView": {
       "title": "Vista imersiva",
@@ -2849,7 +2510,6 @@
         "language": "Idioma",
         "startup": "Arranque e notificações",
         "scanning": "Importação e análise de ficheiros",
-        "analysis": "Análise musical",
         "transitions": "Transições entre faixas",
         "listening": "Comportamento de reprodução",
         "volume": "Volume",
@@ -2915,7 +2575,6 @@
         "lyricsDisplay": "Karaoke, centragem e cor da linha cantada",
         "desktopLyrics": "Uma linha da letra por cima das tuas janelas",
         "scanning": "Encontrar ficheiros novos e duplicados",
-        "analysis": "BPM, sonoridade e pico de cada faixa",
         "artwork": "Capas de álbuns e fotos de artistas em falta",
         "biographies": "De onde vêm os textos sobre os artistas",
         "connectivity": "Cortar todo o acesso à Internet",
@@ -3256,7 +2915,6 @@
     "more_many": "Mais {{count}} tarefas",
     "kinds": {
       "library_scan": "Análise da biblioteca",
-      "analysis": "Análise de áudio",
       "catalogue_mirror": "Cópia do catálogo",
       "reconcile": "Reconciliação",
       "upload": "Envio",
@@ -3265,7 +2923,6 @@
       "cache_move": "A mover as caches",
       "release_radar": "Release Radar",
       "tag_workshop": "Oficina de etiquetas",
-      "clip_alignment": "Sincronização da letra com um videoclipe",
       "reconcile_bulk": "Cópia nas ligações ao servidor",
       "server_push": "Envio das alterações para o servidor",
       "server_copy": "Cópia da faixa seguinte a partir do servidor"
@@ -3629,10 +3286,6 @@
       "tagWorkshop": {
         "title": "Oficina de etiquetas",
         "hint": "Corrige as etiquetas de um álbum inteiro de uma só vez."
-      },
-      "wrapped": {
-        "title": "Wrapped",
-        "hint": "O teu ano de audições em poucos cartões."
       }
     }
   },
@@ -3727,11 +3380,6 @@
         "body": "Navegação numa barra lateral, um Início repensado e a luz da capa por trás da música. Fluid, Liquid, Pulse, Editorial e Lounge são os seus cinco materiais, e o Studio mantém a disposição que já conheces.",
         "keywords": "Fluid|Liquid|Pulse|Editorial|Lounge|Studio"
       },
-      "automix": {
-        "title": "AutoMix, transições no tempo certo",
-        "body": "O AutoMix coloca cada transição nas batidas das duas faixas, a partir da análise da tua música. Precisa de uma duração de transição, e uma faixa ainda não analisada mantém a transição habitual.",
-        "keywords": "Batidas|Tempo|Transição gradual|Transições|Análise|BPM"
-      },
       "lyricsEditor": {
         "title": "Um editor de letras refeito de raiz",
         "body": "Três passos: editar, sincronizar por linha ou por palavra e verificar o resultado antes de guardar. A barra de espaços marca os tempos enquanto a música toca, com cantores, coros e traduções, em LRC, LRC melhorado ou TTML.",
@@ -3767,8 +3415,7 @@
     "goneTitle": "Este videoclipe já não está no servidor",
     "goneBody": "O servidor já não encontra este vídeo: foi eliminado ou movido desde a última análise. A faixa fica em pausa na sua posição.",
     "unreachableTitle": "O servidor não responde",
-    "unreachableBody": "Não foi possível pedir o videoclipe ao servidor. Tente novamente quando estiver acessível; a faixa fica em pausa na sua posição.",
-    "lyricsNotSynced": "Esta letra não pode ser sincronizada com este vídeo, por isso não avança com ele."
+    "unreachableBody": "Não foi possível pedir o videoclipe ao servidor. Tente novamente quando estiver acessível; a faixa fica em pausa na sua posição."
   },
   "errors": {
     "offline_server_sign_in": "O modo offline está ativado: desative-o para iniciar sessão no servidor.",

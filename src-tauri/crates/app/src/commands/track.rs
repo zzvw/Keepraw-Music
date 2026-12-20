@@ -345,8 +345,6 @@ pub struct SearchFilters {
     pub genre_ids: Option<Vec<i64>>,
     pub year_min: Option<i64>,
     pub year_max: Option<i64>,
-    pub bpm_min: Option<f64>,
-    pub bpm_max: Option<f64>,
     pub duration_min_ms: Option<i64>,
     pub duration_max_ms: Option<i64>,
     pub formats: Option<Vec<String>>,
@@ -401,7 +399,7 @@ pub async fn search_tracks_advanced(
                 t.duration_ms, t.track_number, t.disc_number, t.year,\n\
                 t.bitrate, t.sample_rate, t.channels,\n\
                 t.bit_depth, t.codec, ",
-        waveflow_core::effective_musical_key_sql!(),
+        "NULLIF(TRIM(t.musical_key), '')",
         " AS musical_key,\n\
                 t.file_path, t.file_size, t.added_at,\n\
                 aw.hash   AS artwork_hash,\n\
@@ -428,7 +426,6 @@ pub async fn search_tracks_advanced(
     enum Bind {
         Str(String),
         Int(i64),
-        Real(f64),
     }
     let mut binds: Vec<Bind> = Vec::new();
 
@@ -468,21 +465,6 @@ pub async fn search_tracks_advanced(
     if let Some(y) = filters.year_max {
         sql.push_str("  AND COALESCE(t.year, al.year) <= ?\n");
         binds.push(Bind::Int(y));
-    }
-
-    if filters.bpm_min.is_some() || filters.bpm_max.is_some() {
-        // BPM is in track_analysis; require the row to exist when the
-        // user filters by tempo.
-        sql.push_str("  AND EXISTS (SELECT 1 FROM track_analysis ta WHERE ta.track_id = t.id\n");
-        if let Some(b) = filters.bpm_min {
-            sql.push_str("           AND ta.bpm >= ?\n");
-            binds.push(Bind::Real(b));
-        }
-        if let Some(b) = filters.bpm_max {
-            sql.push_str("           AND ta.bpm <= ?\n");
-            binds.push(Bind::Real(b));
-        }
-        sql.push_str("       )\n");
     }
 
     if let Some(d) = filters.duration_min_ms {
@@ -536,7 +518,6 @@ pub async fn search_tracks_advanced(
         q = match b {
             Bind::Str(s) => q.bind(s),
             Bind::Int(i) => q.bind(i),
-            Bind::Real(r) => q.bind(r),
         };
     }
     let rows = q.fetch_all(&*pool).await?;

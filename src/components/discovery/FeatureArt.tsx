@@ -14,9 +14,7 @@ import type { CSSProperties, ReactNode } from "react";
  */
 export type FeatureArtKind =
   | "crossfade"
-  | "automix"
   | "replaygain"
-  | "analysis"
   | "lyrics"
   | "canvas"
   | "motionArtwork"
@@ -28,7 +26,6 @@ export type FeatureArtKind =
   | "smartPlaylist"
   | "enrichment"
   | "tagWorkshop"
-  | "wrapped"
   | "fluidInterface"
   | "lyricsEditor"
   | "theater"
@@ -67,35 +64,6 @@ const SCENES: Record<FeatureArtKind, ReactNode> = {
     </>
   ),
   // Two rows of beats sliding until they line up.
-  automix: (
-    <>
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <rect
-          key={`a${i}`}
-          x={22 + i * 20}
-          y="26"
-          width="4"
-          height="14"
-          rx="2"
-          fill="currentColor"
-          opacity="0.55"
-        />
-      ))}
-      <g className="fa-slide">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <rect
-            key={`b${i}`}
-            x={22 + i * 20}
-            y="50"
-            width="4"
-            height="14"
-            rx="2"
-            fill="var(--disc-accent)"
-          />
-        ))}
-      </g>
-    </>
-  ),
   // Uneven levels settling on one line.
   replaygain: (
     <>
@@ -125,40 +93,6 @@ const SCENES: Record<FeatureArtKind, ReactNode> = {
     </>
   ),
   // A tempo pulse beside a turning key wheel.
-  analysis: (
-    <>
-      <circle
-        className="fa-pulse"
-        cx="52"
-        cy="45"
-        r="12"
-        fill="var(--disc-accent)"
-      />
-      <circle
-        cx="52"
-        cy="45"
-        r="22"
-        fill="none"
-        stroke="currentColor"
-        opacity="0.3"
-      />
-      <g className="fa-turn">
-        {Array.from({ length: 12 }, (_, i) => {
-          const a = (i / 12) * Math.PI * 2;
-          return (
-            <circle
-              key={i}
-              cx={112 + Math.cos(a) * 22}
-              cy={45 + Math.sin(a) * 22}
-              r={i === 0 ? 4 : 2.5}
-              fill={i === 0 ? "var(--disc-accent)" : "currentColor"}
-              opacity={i === 0 ? 1 : 0.45}
-            />
-          );
-        })}
-      </g>
-    </>
-  ),
   // Lines of text, the sung one filling word by word.
   lyrics: (
     <>
@@ -497,24 +431,6 @@ const SCENES: Record<FeatureArtKind, ReactNode> = {
     </>
   ),
   // The year's cards rising one over the other.
-  wrapped: (
-    <>
-      {[0, 1, 2].map((i) => (
-        <rect
-          key={i}
-          className="fa-row"
-          style={rowStyle(i * 0.3, i === 2 ? 1 : 0.25 + i * 0.15)}
-          x={44 + i * 14}
-          y={22 + i * 8}
-          width="46"
-          height="56"
-          rx="7"
-          fill={i === 2 ? "var(--disc-accent)" : "currentColor"}
-          opacity={i === 2 ? 1 : 0.25 + i * 0.15}
-        />
-      ))}
-    </>
-  ),
   // A window: the rail, a large cover, and tiles settling beside it.
   fluidInterface: (
     <>

@@ -11,7 +11,7 @@ use tokio::sync::mpsc::UnboundedSender;
 use waveflow_core::playback::stream::ActiveStream;
 
 use super::super::analytics::AnalyticsMsg;
-use super::super::crossfade::{MixWindow, AUTOMIX_ENTER_US};
+use super::super::crossfade::MixWindow;
 use super::super::engine::AudioCmd;
 use super::super::output::ring_reserve;
 use super::super::state::{PlayerState, SharedPlayback};
@@ -78,25 +78,15 @@ pub(super) fn play_track(
     // starts while speed != 1.0 would briefly resample at 1.0× and
     // then trigger a rebuild on the next speed_dirty cycle.
     stream.set_time_shift(shared.time_shift());
-    // How far before the asked position the primary's last seek landed:
-    // the clock counts from the position asked for, the audio from the
-    // packet that holds it. AutoMix places its fade on the track's own
-    // time and takes this off the clock.
-    let mut primary_slip_ms: u64 = 0;
     if initial_start_ms > 0 {
         // As any seek of the track playing ([`seek_file`]): a load
         // that resumes at a place (an output rebuild, the resume point at
         // launch) on a server stream that refuses the seek goes to its
         // library file, by time. Nothing has been read yet, so no series of
         // read retries is under way to forget.
-        match seek_file(&mut stream, initial_start_ms) {
-            Some(landed) => primary_slip_ms = initial_start_ms.saturating_sub(landed),
-            // Neither went there: the stream is where it was opened, at its
-            // start, and the clock says so rather than the place asked for.
-            None => {
-                reset_clock(shared, 0);
-                let _ = app.emit(EVENT_POSITION, PositionPayload { ms: 0 });
-            }
+        if seek_file(&mut stream, initial_start_ms).is_none() {
+            reset_clock(shared, 0);
+            let _ = app.emit(EVENT_POSITION, PositionPayload { ms: 0 });
         }
     }
 
@@ -113,12 +103,6 @@ pub(super) fn play_track(
     let mut next_requested = false;
     let mut mix_active = false;
     let mut mix_window = MixWindow::fixed(0);
-    // Whether the incoming track's resampler delay has been taken off its
-    // start (AutoMix): known once its first packet is decoded.
-    let mut incoming_delay_taken = false;
-    // Whether the analytics task has been asked for this primary's AutoMix
-    // cue.
-    let mut automix_cue_sent = false;
     // Whether the next track's disk has been woken for this primary
     // (`AnalyticsMsg::WakeNext`).
     let mut wake_sent = false;
@@ -234,13 +218,13 @@ pub(super) fn play_track(
                 // reader that failed (it could hang as the share does): the
                 // place is where the reopened file carries on from, and the
                 // clock goes back there, not to where the read failed.
-                let landed = match read_retry.as_mut().filter(|retry| !retry.incoming) {
+                match read_retry.as_mut().filter(|retry| !retry.incoming) {
                     Some(retry) => {
                         retry.heard_until_ms = None;
-                        stream.seek_when_reopened_ms(ms)
+                        stream.seek_when_reopened_ms(ms);
                     }
                     None => match seek_file(&mut stream, ms) {
-                        Some(landed) => landed,
+                        Some(_) => (),
                         None => {
                             // Neither the stream nor its file went there: the
                             // track plays on where it is, and the clock with it.
@@ -255,7 +239,6 @@ pub(super) fn play_track(
                         }
                     },
                 };
-                primary_slip_ms = ms.saturating_sub(landed);
                 reset_clock(shared, ms);
                 reset_resampler_for_seek(&mut stream, shared, dst_sample_rate, dst_channels);
                 stream.reset_decoder();
@@ -297,7 +280,7 @@ pub(super) fn play_track(
                 primary_resampled.clear();
                 primary_at_eof = false;
                 tail_drain = None;
-                primary_slip_ms = ms.saturating_sub(stream.seek_when_reopened_ms(ms));
+                stream.seek_when_reopened_ms(ms);
                 shared.rebase_clock(ms);
                 shared.seek_generation.fetch_add(1, Ordering::Release);
                 drain_ring_silent(producer, shared);
@@ -416,14 +399,13 @@ pub(super) fn play_track(
                 // for, and decoding to go on from where it had got to.
                 // Dropped all the same, that audio was skipped and the clock
                 // left behind by as much.
-                let Some(landed) = seek_file(&mut stream, ms) else {
+                let Some(_) = seek_file(&mut stream, ms) else {
                     continue;
                 };
                 primary_resampled.clear();
                 secondary_resampled.clear();
                 primary_at_eof = false;
                 tail_drain = None;
-                primary_slip_ms = ms.saturating_sub(landed);
                 shared.rebase_clock(ms);
                 shared.seek_generation.fetch_add(1, Ordering::Release);
                 stream.reset_decoder();
@@ -463,7 +445,7 @@ pub(super) fn play_track(
                     primary_resampled.clear();
                     primary_at_eof = false;
                     tail_drain = None;
-                    let Some(landed) = seek_file(&mut stream, a_ms) else {
+                    let Some(_) = seek_file(&mut stream, a_ms) else {
                         // The loop cannot go back to A: it is dropped rather
                         // than tried again at every packet past B, and the
                         // track plays on. Told to the views, as the command
@@ -473,7 +455,6 @@ pub(super) fn play_track(
                         crate::commands::player::clear_ab_loop(app, shared);
                         continue;
                     };
-                    primary_slip_ms = a_ms.saturating_sub(landed);
                     reset_clock(shared, a_ms);
                     reset_resampler_for_seek(&mut stream, shared, dst_sample_rate, dst_channels);
                     stream.reset_decoder();
@@ -499,55 +480,18 @@ pub(super) fn play_track(
         // sees `TrackEnded` — which is exactly the user-reported bug
         // ("sleep timer EOT still plays the next song").
         let sleep_armed = shared.pause_after_current_track.load(Ordering::Relaxed);
-        // The next track's disk, woken some time before the earliest the
-        // next track can be asked for (the crossfade's length and AutoMix's
-        // lead, or AutoMix's cue when it has placed one, which can come long
-        // before: a last beat well before the end), so that opening it then
-        // does not wait on a disk spinning up (`next_track::wake`). Whatever
-        // the transition: a plain advance opens it too.
         if !wake_sent && !mix_active && !sleep_armed && stream.duration_ms > 0 {
             let pos = shared.decoded_position_ms(queued_samples(producer));
-            let lead = super::super::next_track::WAKE_LEAD_MS;
-            let ahead = lead
-                + u64::from(shared.transition_crossfade_ms())
-                + super::super::next_track::AUTOMIX_PREFETCH_LEAD_MS;
-            // Under the same conditions as the AutoMix cue below.
-            let cue_near = shared.transition_automix()
-                && (stream.track_id > 0 || shared.followed.on.load(Ordering::Relaxed))
-                && shared
-                    .automix
-                    .prefetch_at_ms(stream.track_id)
-                    .is_some_and(|at| pos.saturating_add(lead) >= at);
-            if stream.duration_ms.saturating_sub(pos) <= ahead || cue_near {
+            let ahead = super::super::next_track::WAKE_LEAD_MS
+                + u64::from(shared.transition_crossfade_ms());
+            if stream.duration_ms.saturating_sub(pos) <= ahead {
                 let _ = analytics_tx.send(AnalyticsMsg::WakeNext);
                 wake_sent = true;
             }
         }
         if !mix_active && !sleep_armed && stream.duration_ms > 0 {
-            // Dynamic crossfade override (set by analytics PrefetchNext
-            // when both this and the next track have a known BPM).
-            // Falls back to the static `crossfade_ms` when 0.
-            let override_ms = shared.pending_next_crossfade_ms.load(Ordering::Relaxed) as u64;
-            let cf_ms = if override_ms > 0 {
-                override_ms
-            } else {
-                u64::from(shared.transition_crossfade_ms())
-            };
+            let cf_ms = u64::from(shared.transition_crossfade_ms());
             if cf_ms > 0 {
-                // AutoMix plans within the crossfade length, so it only
-                // acts while one is set. A library track only: the plan
-                // is made from its analysis row.
-                // A WaveSync guest's track has no row, and plays the
-                // host's plan.
-                let automix_on = shared.transition_automix()
-                    && (stream.track_id > 0 || shared.followed.on.load(Ordering::Relaxed));
-                if automix_on && !automix_cue_sent {
-                    let _ = analytics_tx.send(AnalyticsMsg::AutoMixCue {
-                        track_id: stream.track_id,
-                        duration_ms: stream.duration_ms,
-                    });
-                    automix_cue_sent = true;
-                }
                 // Effective fade window — never longer than half the
                 // track, so a 30 s clip with crossfade=12 s doesn't
                 // start mixing at the 18 s mark.
@@ -561,17 +505,7 @@ pub(super) fn play_track(
 
                 // Pre-fetch ~500 ms before the window starts so the
                 // file open + first packet decode have time to complete.
-                // AutoMix asks at its cue instead when that comes first:
-                // its fade can start before the usual window does.
-                let automix_cue_reached = automix_on
-                    && shared
-                        .automix
-                        .prefetch_at_ms(stream.track_id)
-                        .is_some_and(|at| pos >= at);
-                if !next_requested
-                    && pending_next.is_none()
-                    && (remaining <= effective_ms + 500 || automix_cue_reached)
-                {
+                if !next_requested && pending_next.is_none() && remaining <= effective_ms + 500 {
                     let _ = analytics_tx.send(AnalyticsMsg::PrefetchNext);
                     shared.next_wanted.store(true, Ordering::Release);
                     next_requested = true;
@@ -582,67 +516,12 @@ pub(super) fn play_track(
                 // mix and fall through to the gapless EOF swap below.
                 // The hint comes from analytics — set right before
                 // SetNextTrack lands — so we only consult it once
-                // pending_next is populated. AutoMix keeps the same
-                // rule: an album plays through without a fade.
+                // pending_next is populated.
                 let smart_skip = pending_next.is_some()
-                    && (shared.transition_smart() || automix_on)
+                    && shared.transition_smart()
                     && shared.pending_next_same_album.load(Ordering::Relaxed);
 
-                // AutoMix: a plan for this pair places the fade on the
-                // beats, and the plain trigger below waits for it.
-                let plan = if automix_on && !smart_skip {
-                    pending_next
-                        .as_ref()
-                        .and_then(|next| shared.automix.plan_for(stream.track_id, next.track_id))
-                } else {
-                    None
-                };
-                if let Some((fade_start_us, fade_end_us)) = plan {
-                    let now_us = pos.saturating_sub(primary_slip_ms) * 1000;
-                    // An armed A-B loop keeps the track: the mix, which no
-                    // loop interrupts, would play through B into the next
-                    // one, or end the track before a B past the fade. The
-                    // plan waits; one the loop outlasts is missed, and the
-                    // plain fade takes the transition.
-                    let looping = shared.ab_loop_armed().is_some();
-                    if !looping && now_us + AUTOMIX_ENTER_US >= fade_start_us {
-                        match MixWindow::automix(
-                            fade_start_us,
-                            fade_end_us,
-                            now_us,
-                            dst_sample_rate,
-                            shared.playback_speed(),
-                            stream.output_delay_frames(),
-                        ) {
-                            Some(window) => {
-                                tracing::info!(
-                                    track_id = stream.track_id,
-                                    fade_start_us,
-                                    fade_end_us,
-                                    now_us,
-                                    "automix: mixing on the beats"
-                                );
-                                mix_active = true;
-                                shared.mixing.store(true, Ordering::Release);
-                                mix_window = window;
-                                incoming_delay_taken = false;
-                                faded_track_ms = 0.0;
-                                shared.pending_next_crossfade_ms.store(0, Ordering::Release);
-                            }
-                            None => {
-                                // Already past the planned start (a seek
-                                // over it): the plain fade takes this one.
-                                tracing::info!(
-                                    track_id = stream.track_id,
-                                    fade_start_us,
-                                    now_us,
-                                    "automix: plan missed, plain crossfade"
-                                );
-                                shared.automix.clear_plan();
-                            }
-                        }
-                    }
-                } else if !smart_skip && pending_next.is_some() && remaining <= effective_ms {
+                if !smart_skip && pending_next.is_some() && remaining <= effective_ms {
                     mix_active = true;
                     shared.mixing.store(true, Ordering::Release);
                     faded_track_ms = 0.0;
@@ -651,9 +530,6 @@ pub(super) fn play_track(
                         dst_sample_rate,
                         shared.playback_speed(),
                     );
-                    // One-shot — consume the dynamic override so the
-                    // next prefetch starts from a clean slate.
-                    shared.pending_next_crossfade_ms.store(0, Ordering::Release);
                 }
             } else if shared.transition_gapless() {
                 // Gapless mode: prefetch the next track ~500 ms before
@@ -741,15 +617,6 @@ pub(super) fn play_track(
                         continue 'pkt;
                     }
                 }
-                // Its resampler exists from its first packet on, and puts
-                // its delay ahead of the track's first sample: start it
-                // that much earlier so the sample lands where planned.
-                // Nothing to move for the plain fade, which starts the
-                // incoming track on its first frame.
-                if !incoming_delay_taken {
-                    mix_window.start_incoming_earlier(secondary.output_delay_frames());
-                    incoming_delay_taken = true;
-                }
             }
 
             // Once the primary stream EOFs we must keep mixing — but
@@ -832,7 +699,7 @@ pub(super) fn play_track(
                         secondary_at_eof = false;
                         primary_resampled.clear();
                         secondary_resampled.clear();
-                        let Some(landed) = seek_file(&mut stream, ms) else {
+                        let Some(_) = seek_file(&mut stream, ms) else {
                             // Neither the stream nor its file went there: the
                             // track plays on where it is, and the clock with it.
                             let _ = app.emit(
@@ -844,7 +711,6 @@ pub(super) fn play_track(
                             last_position_emit = Instant::now();
                             continue;
                         };
-                        primary_slip_ms = ms.saturating_sub(landed);
                         wake_sent = false;
                         reset_clock(shared, ms);
                         reset_resampler_for_seek(
@@ -901,8 +767,6 @@ pub(super) fn play_track(
                 shared.mixing.store(false, Ordering::Release);
                 // The new primary plays from its first sample, and has not
                 // been asked about yet.
-                primary_slip_ms = 0;
-                automix_cue_sent = false;
                 wake_sent = false;
                 // The track fading in is now the one playing: its series
                 // goes with it, at the same place.
@@ -1003,8 +867,6 @@ pub(super) fn play_track(
                     next_requested = false;
                     mix_active = false;
                     shared.mixing.store(false, Ordering::Release);
-                    primary_slip_ms = 0;
-                    automix_cue_sent = false;
                     wake_sent = false;
                     spent_retry = [None, None];
                     shared.next_wanted.store(false, Ordering::Release);
@@ -1108,7 +970,7 @@ pub(super) fn play_track(
                 PushOutcome::Seek(ms) => {
                     primary_resampled.clear();
                     primary_at_eof = false;
-                    let Some(landed) = seek_file(&mut stream, ms) else {
+                    let Some(_) = seek_file(&mut stream, ms) else {
                         // Neither the stream nor its file went there: the
                         // track plays on where it is, and the clock with it.
                         let _ = app.emit(
@@ -1120,7 +982,6 @@ pub(super) fn play_track(
                         last_position_emit = Instant::now();
                         continue;
                     };
-                    primary_slip_ms = ms.saturating_sub(landed);
                     wake_sent = false;
                     reset_clock(shared, ms);
                     reset_resampler_for_seek(&mut stream, shared, dst_sample_rate, dst_channels);

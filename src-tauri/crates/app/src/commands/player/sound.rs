@@ -7,7 +7,6 @@ use std::sync::Arc;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
-use tokio::sync::RwLock;
 
 use crate::{
     audio::{
@@ -17,7 +16,7 @@ use crate::{
         AudioEngine,
     },
     error::AppResult,
-    state::{ActiveProfile, AppState},
+    state::AppState,
 };
 
 use super::*;
@@ -422,108 +421,6 @@ pub async fn player_get_smart_crossfade(
         .shared()
         .smart_crossfade_enabled
         .load(std::sync::atomic::Ordering::Relaxed))
-}
-
-/// Toggle dynamic (tempo-aware) crossfade. When ON, the analytics
-/// worker scales each upcoming fade by the BPM gap between the
-/// current and next tracks: similar tempos keep the full window
-/// (clean blend), large gaps shrink it so the rhythms don't clash.
-/// Falls through to the user's static `crossfade_ms` when either
-/// track has no stored BPM. Default OFF — opt-in via Settings.
-/// Persisted in `profile_setting['audio.dynamic_crossfade']`.
-#[tauri::command]
-pub async fn player_set_dynamic_crossfade(
-    state: tauri::State<'_, AppState>,
-    engine: tauri::State<'_, Arc<AudioEngine>>,
-    enabled: bool,
-    expected_profile_id: Option<i64>,
-) -> AppResult<()> {
-    save_then_apply(
-        &state.profile,
-        expected_profile_id,
-        &[bool_row("audio.dynamic_crossfade", enabled)],
-        || {
-            engine
-                .shared()
-                .dynamic_crossfade_enabled
-                .store(enabled, std::sync::atomic::Ordering::Release);
-            if !enabled {
-                // Drop any in-flight override so the next transition snaps
-                // back to the static crossfade immediately.
-                engine
-                    .shared()
-                    .pending_next_crossfade_ms
-                    .store(0, std::sync::atomic::Ordering::Release);
-            }
-            Ok(())
-        },
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn player_get_dynamic_crossfade(
-    engine: tauri::State<'_, Arc<AudioEngine>>,
-) -> AppResult<bool> {
-    Ok(engine
-        .shared()
-        .dynamic_crossfade_enabled
-        .load(std::sync::atomic::Ordering::Relaxed))
-}
-
-/// Toggle AutoMix: the crossfade placed on both tracks' beats, its length
-/// counted in beats within the crossfade setting, falling back to the
-/// smart crossfade when a track has no usable beat grid or the tempos are
-/// too far apart. Same-album transitions play through without a fade, as
-/// with smart crossfade. Default OFF. Persisted in
-/// `profile_setting['audio.automix']`.
-#[tauri::command]
-pub async fn player_set_automix(
-    state: tauri::State<'_, AppState>,
-    engine: tauri::State<'_, Arc<AudioEngine>>,
-    enabled: bool,
-    expected_profile_id: Option<i64>,
-) -> AppResult<()> {
-    set_automix(
-        &state.profile,
-        engine.shared(),
-        enabled,
-        expected_profile_id,
-    )
-    .await
-}
-
-/// [`player_set_automix`] on the profile slot and the shared playback
-/// state rather than on Tauri's managed state, so a test can drive it.
-pub(super) async fn set_automix(
-    profile: &RwLock<Option<ActiveProfile>>,
-    shared: &SharedPlayback,
-    enabled: bool,
-    expected_profile_id: Option<i64>,
-) -> AppResult<()> {
-    save_then_apply(
-        profile,
-        expected_profile_id,
-        &[bool_row("audio.automix", enabled)],
-        || {
-            let automix = &shared.automix;
-            automix
-                .enabled
-                .store(enabled, std::sync::atomic::Ordering::Release);
-            if !enabled {
-                // A plan already handed over would still be honoured: drop
-                // it so the next transition is the plain one at once.
-                automix.clear_plan();
-            }
-            Ok(())
-        },
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn player_get_automix(engine: tauri::State<'_, Arc<AudioEngine>>) -> AppResult<bool> {
-    Ok(engine.shared().automix.is_enabled())
 }
 
 /// Update the playback speed multiplier. Clamped to `[0.5, 2.0]` —

@@ -8,7 +8,7 @@ fn rows_keep_their_insertion_order() {
     let mut inner = Inner::default();
     for (id, kind) in [
         (1u64, TaskKind::LibraryScan),
-        (2, TaskKind::Analysis),
+        (2, TaskKind::DropImport),
         (3, TaskKind::Thumbnails),
     ] {
         inner.entries.insert(
@@ -43,12 +43,10 @@ fn rows_keep_their_insertion_order() {
 fn slugs_are_stable_and_distinct() {
     let all = [
         TaskKind::LibraryScan,
-        TaskKind::Analysis,
         TaskKind::Thumbnails,
         TaskKind::DropImport,
         TaskKind::CacheMove,
         TaskKind::TagWorkshop,
-        TaskKind::ClipAlignment,
     ];
     let mut seen = std::collections::HashSet::new();
     for kind in all {

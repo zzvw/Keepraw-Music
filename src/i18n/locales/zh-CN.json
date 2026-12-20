@@ -100,17 +100,9 @@
         "title": "交叉淡化",
         "benefit": "每首曲目会在 {{seconds}} 秒内与下一首交叉淡化，衔接时没有静音间隔。"
       },
-      "automix": {
-        "title": "AutoMix",
-        "benefit": "像 DJ 一样，让过渡落在两首曲目的节拍上。同时会开启交叉淡化。"
-      },
       "replaygain": {
         "title": "音量均衡",
         "benefit": "ReplayGain 会把所有曲目调整到相同响度，不用再频繁调节音量。"
-      },
-      "analysis": {
-        "title": "BPM 与调性",
-        "benefit": "分析每首新曲目，为电台和 AutoMix 提供数据。扫描完成后在后台运行。"
       }
     },
     "lyrics": {
@@ -238,7 +230,6 @@
         "hiRes": "Hi-Res",
         "likedOnly": "仅显示已喜欢",
         "year": "年份（从 → 到）",
-        "bpm": "BPM（从 → 到）",
         "durationMin": "时长（分钟）（从 → 到）",
         "format": "格式",
         "genres": "流派"
@@ -254,7 +245,6 @@
     "profile": {
       "user": "用户",
       "changeProfile": "切换个人资料",
-      "statistics": "统计数据",
       "settings": "设置",
       "feedback": "反馈",
       "about": "关于",
@@ -286,68 +276,10 @@
       "recent": "最近播放",
       "playlists": "播放列表"
     },
-    "moodRadio": {
-      "title": "心情电台",
-      "subtitle": "按速度、响度和流派排序",
-      "trackCount_one": "{{count}} 首",
-      "trackCount_other": "{{count}} 首",
-      "empty": "已分析曲目不足",
-      "loading": "启动中…",
-      "focus": {
-        "title": "专注",
-        "subtitle": "适合深度工作的平稳节奏"
-      },
-      "chill": {
-        "title": "放松",
-        "subtitle": "舒缓旋律，适合放松身心"
-      },
-      "workout": {
-        "title": "健身",
-        "subtitle": "用稳定节奏保持运动状态"
-      },
-      "party": {
-        "title": "派对",
-        "subtitle": "适合舞动的节奏，能量满满"
-      },
-      "sleep": {
-        "title": "睡眠",
-        "subtitle": "极慢而轻柔，帮助入睡"
-      },
-      "coverage_one": "已分析 {{count}} 首中的 {{analysed}} 首",
-      "coverage_other": "已分析 {{count}} 首中的 {{analysed}} 首"
-    },
     "recentlyPlayed": {
       "title": "最近播放",
       "emptyTitle": "尚未收听任何歌曲",
       "emptyDescription": "播放一首曲目后它会出现在这里。随着你不断探索，收听记录会逐渐累积。"
-    },
-    "suggestion": {
-      "label": "今日推荐",
-      "kind": {
-        "forgotten1": "曾经的最爱",
-        "forgotten2": "有点被遗忘的心头好",
-        "forgotten3": "还记得这首吗？",
-        "vibe1": "贴近你最近的口味",
-        "vibe2": "正合你的心情",
-        "vibe3": "和你最近听的风格相近",
-        "unplayed1": "从未播放",
-        "unplayed2": "在曲库里等你",
-        "unplayed3": "第一次聆听"
-      },
-      "reason": {
-        "forgotten1_other": "播放 {{count}} 次 · 上次播放于 {{date}}",
-        "forgotten2_other": "你听过 {{count}} 次，最近一次在 {{date}}",
-        "vibe1": "因为你最近在听 {{artist}}",
-        "vibe2": "如果你最近喜欢 {{artist}}，试试这首",
-        "vibe3": "延续 {{artist}} 的感觉",
-        "unplayedArtist1": "来自你常听的 {{artist}}",
-        "unplayedArtist2": "你喜欢 {{artist}}，但还没听过这首",
-        "unplayedNew1": "{{date}} 添加，尚未播放",
-        "unplayedNew2": "自 {{date}} 起就在曲库中，仍未播放"
-      },
-      "play": "播放",
-      "playAria": "播放《{{title}}》，然后播放相似曲目",
-      "another": "换一首"
     },
     "recentlyAdded": {
       "title": "最近添加"
@@ -380,13 +312,6 @@
       "name": "{{decade}} 年代",
       "description": "你的 {{decade}} 年代音乐"
     },
-    "wrapped": {
-      "eyebrow": "WaveFlow Wrapped",
-      "title": "你的 {{year}} 年度回顾",
-      "subtitle": "用几张幻灯片回顾你的艺人、收听时长和这一年。",
-      "cta": "打开",
-      "dismiss": "隐藏 Wrapped 横幅"
-    },
     "seeAll": "查看全部",
     "fluid": {
       "resumeKicker": "从上次停下的地方继续",
@@ -398,7 +323,6 @@
       "recentStrip": "最近播放",
       "remaining": "剩余 {{time}}",
       "radio": "电台",
-      "hours": "已聆听 {{count}} 小时",
       "moodStart": "播放电台",
       "tempo": "速度",
       "featuredKicker": "你总是回到这张专辑",
@@ -454,8 +378,7 @@
       "years": "年份",
       "folders": "文件夹",
       "playlists": "播放列表",
-      "needs-attention": "待修正",
-      "quality": "音质"
+      "needs-attention": "待修正"
     },
     "empty": {
       "tracks": {
@@ -700,48 +623,6 @@
       "moveDown": "下移“{{column}}”列"
     },
     "trackOnUnreachableShare": "无法访问网络共享，且此曲目不在缓存中",
-    "quality": {
-      "progress": "已分析 {{measured}} / {{lossless}} 个无损文件",
-      "noLossless": "音乐库中没有无损文件：没有可测量的内容。",
-      "status": {
-        "running": "正在分析：{{current}} / {{total}} 个文件",
-        "starting": "分析正在启动…",
-        "idle": "空闲。最后一次分析于 {{when}}。",
-        "never": "尚未分析任何无损文件。"
-      },
-      "help": "从音频本身测量，而不是读取容器信息：看高频在哪里截止。有损编码器都会切掉高频，由 MP3 转成的无损文件会保留这道截止，128 kbps 的 MP3 约在 16 kHz。“没有有损来源的迹象”并不是证明：保留全频带的编码器不会留下可查的痕迹。",
-      "helpVerdicts": "高于 48 kHz、但高频在 30 kHz 之前截止的文件，是由 CD 或 48 kHz 音源制作的。没有任何采样超过 −60 dBFS 的文件视为静音：阈值针对峰值，而不是每一时刻的电平。",
-      "filters": "按判定筛选",
-      "all": "所有文件",
-      "verdicts": {
-        "lossy_source": "可能来自有损文件",
-        "upsampled": "可能是升采样",
-        "silent": "静音",
-        "pending": "等待分析",
-        "consistent": "没有有损来源的迹象",
-        "lossy": "有损",
-        "not_measured": "未测量"
-      },
-      "format": "格式",
-      "allFormats": "所有格式",
-      "column": {
-        "track": "曲目",
-        "file": "文件标称",
-        "highs": "高频截止于",
-        "verdict": "音频判定"
-      },
-      "fullBand": "全频带",
-      "khz": "{{value}} kHz",
-      "kbps": "{{value}} kbps",
-      "bits": "{{value}} 位",
-      "empty": "这里没有文件。",
-      "loadFailed": "无法读取列表。",
-      "analyseAgain": "重新分析",
-      "confirmAnalyse": "再点一次：每个无损文件都会重新解码",
-      "requested": "分析已开始，可在状态栏查看进度。",
-      "alreadyRunning": "已有分析正在进行。",
-      "requestFailed": "无法开始分析。"
-    },
     "alphabetIndex": "字母索引"
   },
   "liked": {
@@ -786,156 +667,6 @@
     "count_other": "{{count}} 首曲目",
     "emptyTitle": "没有最近播放的曲目",
     "emptyDescription": "你收听过的曲目会自动显示在这里。"
-  },
-  "statistics": {
-    "title": "统计数据",
-    "emptyTitle": "暂无相关数据",
-    "emptyDescription": "播放音乐，你的收听数据就会显示在这里。",
-    "range": {
-      "label": "时间段",
-      "7d": "7 天",
-      "30d": "30 天",
-      "90d": "90 天",
-      "1y": "1 年",
-      "all": "全部"
-    },
-    "kpi": {
-      "totalPlays": "播放次数",
-      "totalTime": "收听时长",
-      "uniqueTracks": "不同曲目",
-      "uniqueArtists_zero": "0 位艺人",
-      "uniqueArtists_one": "{{count}} 位艺人",
-      "uniqueArtists_other": "{{count}} 位艺人",
-      "completionRate": "完整收听率"
-    },
-    "byDay": {
-      "title": "每日活动",
-      "empty": "该期间无收听记录。"
-    },
-    "byHour": {
-      "title": "收听高峰时段",
-      "empty": "该期间无收听记录。",
-      "tooltip": "{{hour}} 点——{{plays}} 次播放"
-    },
-    "topTracks": {
-      "title": "播放最多的曲目",
-      "empty": "未播放任何歌曲。"
-    },
-    "topArtists": {
-      "title": "最常听的艺人",
-      "empty": "未收听任何艺人。"
-    },
-    "topAlbums": {
-      "title": "最常听的专辑",
-      "empty": "尚未收听任何专辑。"
-    },
-    "heatmap": {
-      "title": "年度活动",
-      "empty": "过去 12 个月暂无收听记录。",
-      "summary": "全年收听 {{time}}——{{plays}} 次播放",
-      "less": "较少",
-      "more": "较多"
-    },
-    "plays_zero": "0 次播放",
-    "plays_one": "{{count}} 次播放",
-    "plays_other": "{{count}} 次播放",
-    "export": {
-      "label": "导出统计",
-      "action": "导出",
-      "dialogTitle": "将统计导出为 JSON"
-    },
-    "topGenres": {
-      "title": "最常听的流派",
-      "empty": "暂无已播放的流派。"
-    }
-  },
-  "wrapped": {
-    "loading": "正在生成你的年度回顾…",
-    "errorTitle": "无法加载 Wrapped",
-    "close": "关闭",
-    "pause": "暂停",
-    "resume": "继续",
-    "prev": "上一张",
-    "next": "下一张",
-    "yearPicker": "选择年份",
-    "backToHome": "返回首页",
-    "playsShort_zero": "0 次播放",
-    "playsShort_one": "{{count}} 次播放",
-    "playsShort_other": "{{count}} 次播放",
-    "empty": {
-      "title": "暂无收听记录",
-      "subtitle": "播放几首曲目后再回来——你的 Wrapped 会随着你的收听自动累积生成。"
-    },
-    "intro": {
-      "eyebrow": "WaveFlow Wrapped",
-      "subtitle": "回顾你的音乐之年。"
-    },
-    "minutes": {
-      "eyebrow": "你收听了",
-      "subtitle_zero": "0 分钟音乐",
-      "subtitle_one": "{{count}} 分钟音乐",
-      "subtitle_other": "{{count}} 分钟音乐"
-    },
-    "stats": {
-      "plays": "播放次数",
-      "tracks": "曲目",
-      "artists": "艺人"
-    },
-    "topTracks": {
-      "title": "你播放最多的曲目"
-    },
-    "topArtists": {
-      "title": "你最常听的艺人"
-    },
-    "topAlbums": {
-      "title": "你最常听的专辑"
-    },
-    "activeDay": {
-      "eyebrow": "你的高峰日",
-      "subtitle": "收听 {{duration}} · {{count}} 首曲目"
-    },
-    "mood": {
-      "eyebrow": "你的平均速度",
-      "subtitle": "陪伴你一年的节奏",
-      "loudness": "平均响度：{{lufs}} LUFS",
-      "energy": {
-        "chill": "舒缓",
-        "warm": "温暖",
-        "groove": "律动",
-        "energetic": "活力",
-        "fire": "火热"
-      }
-    },
-    "clock": {
-      "eyebrow": "你的收听高峰时段",
-      "subtitle": "一天中的高峰"
-    },
-    "streak": {
-      "eyebrow": "最长连续收听天数",
-      "daysLabel_zero": "连续 0 天",
-      "daysLabel_one": "连续 {{count}} 天",
-      "daysLabel_other": "连续 {{count}} 天",
-      "range": "{{start}} 至 {{end}}",
-      "daysShort": "连续天数"
-    },
-    "share": {
-      "open": "分享",
-      "save": "保存为 PNG",
-      "copy": "复制图片",
-      "brand": "WaveFlow Wrapped",
-      "poweredBy": "本地 · 私密"
-    },
-    "firstListen": {
-      "eyebrow": "你的一年从这首歌开始"
-    },
-    "months": {
-      "title": "逐月回顾"
-    },
-    "outro": {
-      "title": "感谢与 WaveFlow 一起聆听",
-      "subtitle": "继续探索——Wrapped 会实时更新。",
-      "cta": "返回首页"
-    }
   },
   "about": {
     "title": "关于",
@@ -1295,21 +1026,9 @@
     "sections": {
       "metadata": "元数据",
       "audio": "音频",
-      "analysis": "分析",
       "file": "文件",
       "credits": "制作人员"
     },
-    "bpm": "BPM",
-    "bpmUncertain": "{{bpm}}（不确定）",
-    "energy": "能量",
-    "analysedKey": "调性（分析）",
-    "keyUncertain": "{{key}}（不确定）",
-    "loudness": "响度",
-    "replayGain": "ReplayGain",
-    "peak": "峰值",
-    "analyze": "分析",
-    "reanalyze": "重新分析",
-    "analyzing": "分析中…",
     "year": "年份",
     "duration": "时长",
     "codec": "编解码器",
@@ -2058,14 +1777,6 @@
       "title": "交叉淡化",
       "subtitle": "歌曲之间无缝过渡"
     },
-    "dynamicCrossfade": {
-      "title": "动态交叉淡化",
-      "subtitle": "根据曲目间的速度差调整淡化时长（BPM 未知时回退至固定交叉淡化）"
-    },
-    "autoMix": {
-      "title": "AutoMix",
-      "subtitle": "将交叉淡化对齐到两首曲目的节拍，并在设定的交叉淡化时长内以节拍数计算其长度；同一专辑连续播放不淡化（缺少节拍网格或速度相差过大时回退至智能交叉淡化）"
-    },
     "normalize": {
       "title": "标准化音量",
       "subtitle": "降低音量过大曲目的音量，以保持整体音量一致"
@@ -2170,16 +1881,6 @@
       "title": "重新扫描音乐库",
       "subtitle": "重新扫描所有文件夹并导入新文件",
       "action": "重新扫描"
-    },
-    "analyze": {
-      "title": "分析音乐库",
-      "subtitle": "计算未分析曲目的 BPM、响度和峰值",
-      "action": "分析",
-      "cancel": "停止分析",
-      "autoTitle": "自动分析",
-      "autoSubtitle": "每次扫描并添加新曲目后，在后台运行分析",
-      "failed_one": "{{count}} 首分析失败",
-      "failed_other": "{{count}} 首分析失败"
     },
     "artistImages": {
       "title": "艺人图片",
@@ -2515,29 +2216,6 @@
         }
       }
     },
-    "wrappedBanner": {
-      "title": "WaveFlow Wrapped 横幅",
-      "subtitle": "首页上的年度回顾横幅。自动模式仅在 Wrapped 季（12 月 1 日 → 1 月 31 日）期间显示。",
-      "legend": "Wrapped 横幅可见性",
-      "seasonActive": "Wrapped 季正在进行——横幅已显示。",
-      "seasonIdle": "当前不在 Wrapped 季——横幅将在 12 月 1 日自动回归。",
-      "dismissed": "你已在首页关闭 {{year}} 年度回顾。",
-      "showAgain": "重新显示",
-      "modes": {
-        "auto": {
-          "label": "自动",
-          "description": "仅在 12 月 1 日至 1 月 31 日显示。"
-        },
-        "always": {
-          "label": "始终显示",
-          "description": "全年在首页上保留横幅。"
-        },
-        "never": {
-          "label": "隐藏",
-          "description": "永远不在首页显示横幅。Wrapped 页面仍可访问。"
-        }
-      }
-    },
     "hiResBadge": {
       "title": "Hi-Res / DSD / Lossless 标识",
       "subtitle": "在符合条件的曲目旁以及播放栏的艺人名称下方显示“Hi-Res 24-bit”、“DSD128”或“Lossless”（无损，CD 音质）标识。默认开启。"
@@ -2615,11 +2293,6 @@
       "high": "高",
       "max": "最高",
       "tapsValue": "抽头数：{{value}}"
-    },
-    "statsKpis": {
-      "title": "统计指标",
-      "subtitle": "选择在统计页面显示哪些指标。取消勾选你不想看到的指标——例如完整收听率。",
-      "legend": "统计指标可见性"
     },
     "immersiveView": {
       "title": "沉浸式视图",
@@ -2779,7 +2452,6 @@
         "language": "语言",
         "startup": "启动与通知",
         "scanning": "导入与扫描",
-        "analysis": "音乐分析",
         "transitions": "曲目过渡",
         "listening": "播放行为",
         "volume": "音量",
@@ -2845,7 +2517,6 @@
         "lyricsDisplay": "卡拉OK、居中与当前演唱行的颜色",
         "desktopLyrics": "在窗口上方显示一行歌词",
         "scanning": "查找新文件和重复项",
-        "analysis": "每首曲目的 BPM、响度和峰值",
         "artwork": "缺失的专辑封面和艺人照片",
         "biographies": "艺人介绍文字的来源",
         "connectivity": "切断所有互联网访问",
@@ -3180,7 +2851,6 @@
     "more_other": "另有 {{count}} 项",
     "kinds": {
       "library_scan": "扫描音乐库",
-      "analysis": "音频分析",
       "catalogue_mirror": "复制曲库",
       "reconcile": "比对",
       "upload": "上传",
@@ -3189,7 +2859,6 @@
       "cache_move": "正在移动缓存",
       "release_radar": "Release Radar",
       "tag_workshop": "标签工坊",
-      "clip_alignment": "将歌词与音乐视频对齐",
       "reconcile_bulk": "通过服务器关联复制",
       "server_push": "向服务器发送更改",
       "server_copy": "正在从服务器复制下一首曲目"
@@ -3525,10 +3194,6 @@
       "tagWorkshop": {
         "title": "标签工坊",
         "hint": "一次性修正整张专辑的标签。"
-      },
-      "wrapped": {
-        "title": "Wrapped",
-        "hint": "用几张卡片回顾你一年的聆听。"
       }
     }
   },
@@ -3623,11 +3288,6 @@
         "body": "侧边导航栏、重新设计的主页，以及音乐背后封面的光晕。Fluid、Liquid、Pulse、Editorial 和 Lounge 是它的五种材质，Studio 则保留你熟悉的布局。",
         "keywords": "Fluid|Liquid|Pulse|Editorial|Lounge|Studio"
       },
-      "automix": {
-        "title": "AutoMix，踩在节拍上的过渡",
-        "body": "AutoMix 根据音乐分析结果，把每次过渡对齐到两首曲目的节拍上。需要设置淡入淡出时长，尚未分析的曲目仍使用普通过渡。",
-        "keywords": "节拍|速度|淡入淡出|过渡|分析|BPM"
-      },
       "lyricsEditor": {
         "title": "全新打造的歌词编辑器",
         "body": "三个步骤：编辑、逐行或逐词同步、保存前检查效果。歌曲播放时用空格键打点，支持演唱者、和声与翻译，可保存为 LRC、增强型 LRC 或 TTML。",
@@ -3663,8 +3323,7 @@
     "goneTitle": "此音乐视频已不在服务器上",
     "goneBody": "服务器已找不到此视频：自上次扫描以来它已被删除或移动。曲目保持暂停在当前位置。",
     "unreachableTitle": "服务器没有响应",
-    "unreachableBody": "无法向服务器请求此音乐视频。请在服务器可访问后重试；曲目保持暂停在当前位置。",
-    "lyricsNotSynced": "这段歌词无法与此视频对齐，因此不会随视频滚动。"
+    "unreachableBody": "无法向服务器请求此音乐视频。请在服务器可访问后重试；曲目保持暂停在当前位置。"
   },
   "errors": {
     "offline_server_sign_in": "离线模式已开启，请关闭后再登录服务器。",

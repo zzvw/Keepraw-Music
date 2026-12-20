@@ -525,16 +525,4 @@ pub(crate) async fn restore_profile_audio_settings(
         .shared()
         .smart_crossfade_enabled
         .store(smart_crossfade, std::sync::atomic::Ordering::Release);
-    let dynamic_crossfade = read_bool_setting(pool, "audio.dynamic_crossfade", false).await;
-    engine
-        .shared()
-        .dynamic_crossfade_enabled
-        .store(dynamic_crossfade, std::sync::atomic::Ordering::Release);
-    // AutoMix, default OFF like the two above.
-    let automix = read_bool_setting(pool, "audio.automix", false).await;
-    engine
-        .shared()
-        .automix
-        .enabled
-        .store(automix, std::sync::atomic::Ordering::Release);
 }

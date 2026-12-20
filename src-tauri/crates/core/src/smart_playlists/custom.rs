@@ -421,7 +421,6 @@ fn migrate_legacy(raw: &RawCustomRules) -> RuleNode {
 #[cfg(feature = "sqlite")]
 enum BindValue {
     Int(i64),
-    Real(f64),
     Text(String),
 }
 
@@ -564,18 +563,7 @@ fn build_predicate_sql(pred: &Predicate, binds: &mut Vec<BindValue>, now_ms: i64
             binds.push(BindValue::Int(*value));
             "(t.year IS NOT NULL AND t.year <= ?)".to_string()
         }
-        Predicate::BpmMin { value } => {
-            binds.push(BindValue::Real(*value));
-            "EXISTS (SELECT 1 FROM track_analysis ana WHERE ana.track_id = t.id \
-             AND ana.bpm IS NOT NULL AND ana.bpm >= ?)"
-                .to_string()
-        }
-        Predicate::BpmMax { value } => {
-            binds.push(BindValue::Real(*value));
-            "EXISTS (SELECT 1 FROM track_analysis ana WHERE ana.track_id = t.id \
-             AND ana.bpm IS NOT NULL AND ana.bpm <= ?)"
-                .to_string()
-        }
+        Predicate::BpmMin { .. } | Predicate::BpmMax { .. } => "0".to_string(),
         Predicate::DurationMinMs { value } => {
             binds.push(BindValue::Int(*value));
             "t.duration_ms >= ?".to_string()
@@ -602,12 +590,7 @@ fn build_predicate_sql(pred: &Predicate, binds: &mut Vec<BindValue>, now_ms: i64
         Predicate::Liked => {
             "EXISTS (SELECT 1 FROM liked_track lt WHERE lt.track_id = t.id)".to_string()
         }
-        Predicate::FakeLossless => concat!(
-            "EXISTS (SELECT 1 FROM track_analysis ta WHERE ta.track_id = t.id AND ",
-            crate::probable_fake_lossless_sql!(),
-            ")"
-        )
-        .to_string(),
+        Predicate::FakeLossless => "0".to_string(),
         Predicate::RatingMin { value } => {
             binds.push(BindValue::Int((*value).clamp(1, 255)));
             "(t.rating IS NOT NULL AND t.rating >= ?)".to_string()
@@ -873,7 +856,6 @@ fn bind_all<'q, O>(
     for b in binds {
         q = match b {
             BindValue::Int(v) => q.bind(v),
-            BindValue::Real(v) => q.bind(v),
             BindValue::Text(v) => q.bind(v),
         };
     }

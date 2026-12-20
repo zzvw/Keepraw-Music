@@ -13,16 +13,6 @@ use waveflow_core::scanner::now_millis;
 /// body of [`scan_folder_inner`] — which every scan entry point routes
 /// through (`scan_folder`, `rescan_library`, `import_dropped`, the
 /// fs-watcher, the startup rescan in `startup/setup.rs`).
-///
-/// The background library analyzer reads this via [`scan_in_flight`]
-/// and parks itself while a scan is running: a scan is foreground (the
-/// user watches its progress toast), saturates every CPU core through
-/// the parallel extraction pipeline, and hammers the single SQLite
-/// writer. Letting the analyzer's CPU-heavy decode + per-track writes
-/// run through it both inflates the scan's wall-clock (a clean ~34 s
-/// AAC scan ballooned past a minute under a concurrent analysis pass —
-/// measured) and loses analysis rows to lock contention. See
-/// [`crate::commands::analysis::run_analyze_library`].
 static SCANS_IN_FLIGHT: AtomicU32 = AtomicU32::new(0);
 
 /// `true` while at least one library scan is walking + writing.

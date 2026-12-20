@@ -267,7 +267,7 @@ pub async fn update_library(
 
 /// Delete a library. The `ON DELETE CASCADE` on `library_folder` and
 /// `track` walks the transitive graph (tracks → track_artist / track_genre
-/// / lyrics / track_analysis / playlist_track / liked_track / play_event /
+/// / lyrics / playlist_track / liked_track / play_event /
 /// queue_item / scrobble_queue) so the caller only has to issue the one
 /// DELETE and the DB takes care of the rest.
 #[tauri::command]
@@ -469,9 +469,7 @@ pub async fn rescan_library(
     // Same rule as the import path below and the single-folder scan
     // in `commands/scan/`: a stop is not a cue to start the longest
     // job in the app.
-    if total.added > 0 && !total.cancelled {
-        crate::commands::analysis::maybe_auto_analyze(&app);
-    }
+    if total.added > 0 && !total.cancelled {}
     // After any finished rescan: see `scan::folder::scan_folder`.
     if !total.cancelled {}
 
@@ -678,9 +676,7 @@ pub async fn import_dropped(
     state.drain.notify();
     // Not after a stop: answering one with the library-wide analysis
     // sweep, the longest job in the app, is the opposite of what was asked.
-    if fresh && !summary.cancelled {
-        crate::commands::analysis::maybe_auto_analyze(&app);
-    }
+    if fresh && !summary.cancelled {}
     Ok(summary)
 }
 

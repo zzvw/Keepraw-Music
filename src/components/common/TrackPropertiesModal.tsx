@@ -15,7 +15,6 @@ import {
   Pencil,
   RotateCcw,
   Save,
-  Sparkles,
   TriangleAlert,
   X,
 } from "lucide-react";
@@ -54,11 +53,6 @@ import { pickFile } from "../../lib/tauri/dialog";
 import { useTrackUpdated } from "../../hooks/useTrackUpdated";
 import { useModalA11y } from "../../hooks/useModalA11y";
 import { formatMusicalKey } from "../../lib/musicalKey";
-import {
-  analyzeTrack,
-  getTrackAnalysis,
-  type TrackAnalysis,
-} from "../../lib/tauri/analysis";
 import { backendErrorText } from "../../lib/backendError";
 
 interface TrackPropertiesModalProps {
@@ -128,8 +122,6 @@ export function TrackPropertiesModal({
     ),
   );
 
-  const [analysis, setAnalysis] = useState<TrackAnalysis | null>(null);
-  const [analyzing, setAnalyzing] = useState(false);
 
   // Optimistic rating override — clicking a star paints the new value
   // immediately and rolls back if the backend rejects the write. Kept
@@ -268,25 +260,6 @@ export function TrackPropertiesModal({
     album_artist: "",
     composer: "",
   });
-
-  // Fetch the cached analysis whenever the dialog opens on a new
-  // track. The parent re-mounts this component (keyed on track.id)
-  // so we don't need a reset path here — every fresh mount starts
-  // with `analysis = null` and `analyzing = false`.
-  useEffect(() => {
-    if (!track) return;
-    let cancelled = false;
-    getTrackAnalysis(track.id)
-      .then((row) => {
-        if (!cancelled) setAnalysis(row);
-      })
-      .catch((err) =>
-        console.error("[TrackProperties] get_track_analysis failed", err),
-      );
-    return () => {
-      cancelled = true;
-    };
-  }, [track]);
 
   // Re-read with every refresh of the track, which is what the form is
   // hydrated from: a save of our own, a rating or a new cover all
@@ -481,19 +454,6 @@ export function TrackPropertiesModal({
   }, [track]);
 
   if (!track) return null;
-
-  const handleAnalyze = async () => {
-    if (analyzing) return;
-    setAnalyzing(true);
-    try {
-      const row = await analyzeTrack(track.id);
-      setAnalysis(row);
-    } catch (err) {
-      console.error("[TrackProperties] analyze_track failed", err);
-    } finally {
-      setAnalyzing(false);
-    }
-  };
 
   const handleSave = async () => {
     if (!track || saving || fileStamp == null) return;
@@ -897,7 +857,6 @@ export function TrackPropertiesModal({
                     bitDepth={track.bit_depth}
                     sampleRate={track.sample_rate}
                     codec={track.codec}
-                    probableFakeLossless={analysis?.probable_fake_lossless}
                     variant="inline"
                   />
                 </div>
@@ -1058,107 +1017,6 @@ export function TrackPropertiesModal({
               }
             />
           </Section>
-
-          <Section
-            title={t("trackProperties.sections.analysis")}
-            action={
-              <button
-                type="button"
-                onClick={handleAnalyze}
-                disabled={analyzing}
-                className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-1 rounded-md text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10 disabled:opacity-50 transition-colors"
-              >
-                <Sparkles size={12} />
-                <span>
-                  {analyzing
-                    ? t("trackProperties.analyzing")
-                    : analysis
-                      ? t("trackProperties.reanalyze")
-                      : t("trackProperties.analyze")}
-                </span>
-              </button>
-            }
-          >
-            <Row
-              label={t("trackProperties.bpm")}
-              value={
-                analysis?.bpm == null
-                  ? "—"
-                  : // Below the threshold the radios no longer take the
-                    // reading at face value (`TRUSTED_TEMPO` in mood.rs).
-                    analysis.bpm_confidence != null &&
-                      analysis.bpm_confidence < 0.4
-                    ? t("trackProperties.bpmUncertain", {
-                        bpm: Math.round(analysis.bpm),
-                      })
-                    : Math.round(analysis.bpm)
-              }
-            />
-            <Row
-              label={t("trackProperties.analysedKey")}
-              value={
-                analysis?.musical_key == null
-                  ? "—"
-                  : // Under 0.1 the reading is right about a third of
-                    // the time (measured; see `analysis/key.rs`).
-                    analysis.key_confidence != null &&
-                      analysis.key_confidence < 0.1
-                    ? t("trackProperties.keyUncertain", {
-                        key: formatMusicalKey(analysis.musical_key, t),
-                      })
-                    : formatMusicalKey(analysis.musical_key, t)
-              }
-            />
-            <Row
-              label={t("trackProperties.energy")}
-              value={
-                analysis?.energy != null
-                  ? `${Math.round(analysis.energy * 100)} / 100`
-                  : "—"
-              }
-            />
-            <Row
-              label={t("trackProperties.bandwidth")}
-              value={
-                !analysis?.bandwidth_measured
-                  ? "—"
-                  : analysis.cutoff_hz == null
-                    ? t("trackProperties.bandwidthFull")
-                    : t(
-                        analysis.probable_fake_lossless
-                          ? "trackProperties.bandwidthFake"
-                          : "trackProperties.bandwidthCutoff",
-                        {
-                          khz: new Intl.NumberFormat(i18n.resolvedLanguage, {
-                            minimumFractionDigits: 1,
-                            maximumFractionDigits: 1,
-                          }).format(analysis.cutoff_hz / 1000),
-                        },
-                      )
-              }
-            />
-            <Row
-              label={t("trackProperties.loudness")}
-              value={
-                analysis?.loudness_lufs != null
-                  ? `${analysis.loudness_lufs.toFixed(1)} LUFS`
-                  : "—"
-              }
-            />
-            <Row
-              label={t("trackProperties.replayGain")}
-              value={
-                analysis?.replay_gain_db != null
-                  ? `${analysis.replay_gain_db >= 0 ? "+" : ""}${analysis.replay_gain_db.toFixed(1)} dB`
-                  : "—"
-              }
-            />
-            <Row
-              label={t("trackProperties.peak")}
-              value={analysis?.peak != null ? analysis.peak.toFixed(3) : "—"}
-            />
-          </Section>
-
 
           <Section title={t("trackProperties.sections.file")}>
             <Row label={t("trackProperties.fileSize")} value={fileSizeMB} />

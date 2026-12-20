@@ -132,13 +132,6 @@ rusty_aac = "=2.3.0"
 # Resampling for playback (`playback` feature).
 rubato = { version = "5.0", optional = true }
 
-# FFT for the onset detector of the tempo and energy analysis (`analysis::rhythm`).
-realfft = "3"
-# The WebM / Matroska reader, for the sound of a music video only
-# (`audio_format::clip_probe`, read by `analysis::align`). A direct
-# dependency rather than symphonia's `mkv` feature, which would also put it
-# in `audio_format::probe` — the registry deciding what plays as a track.
-symphonia-format-mkv = "0.6"
 symphonia = { version = "0.6", default-features = false, features = [
     "mp3",
     "flac",
@@ -156,17 +149,6 @@ symphonia = { version = "0.6", default-features = false, features = [
     "all-meta",
 ] }
 
-# Smart-playlist cover rasterisation: `resvg` + `usvg` parse and
-# rasterise the On Repeat brand cover SVG; `tiny-skia` is the pixel
-# canvas they paint into. Same default-features-disabled tightening
-# the desktop already applies — the SVG is pure shapes + gradients,
-# no embedded raster or text.
-resvg = { version = "0.51", default-features = false }
-usvg = { version = "0.51", default-features = false }
-tiny-skia = "0.12"
-
-# Time stamps for the smart-playlist generators (`play_event.played_at`
-# arithmetic, deterministic seeds) and the audio analysis pipeline.
 chrono = { version = "0.4", features = ["serde"] }
 
 # Tag parser used by the scanner extract helpers (`crate::scanner::extract`).

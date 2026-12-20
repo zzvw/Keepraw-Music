@@ -70,46 +70,6 @@ fn grid_2x2_rejects_under_four_tiles() {
 }
 
 #[test]
-fn on_repeat_canvas_renders_with_opaque_background() {
-    let canvas = render_on_repeat_canvas().expect("render");
-    assert_eq!(canvas.width(), CANVAS_PX);
-    assert_eq!(canvas.height(), CANVAS_PX);
-
-    // Top-left should be the indigo gradient start (#240c47 → R≈36, B≈71)
-    // — significantly more blue than red, never near-black.
-    let tl = canvas.get_pixel(8, 8);
-    assert!(
-        tl[2] as i32 > tl[0] as i32,
-        "expected indigo (B > R) in top-left, got {tl:?}"
-    );
-    assert!(tl[2] > 40, "top-left looks too dark: {tl:?}");
-
-    // Bottom-right should be the gradient end (#0d041a) — basically
-    // black-ish, well below the top-left brightness.
-    let br = canvas.get_pixel(CANVAS_PX - 8, CANVAS_PX - 8);
-    let br_sum = br[0] as u32 + br[1] as u32 + br[2] as u32;
-    assert!(
-        br_sum < 100,
-        "expected near-black bottom-right gradient, got {br:?}"
-    );
-
-    // The horizontal slice through the ring centre must contain at
-    // least one strongly pink pixel from the bezier infinity loop
-    // (gradient start is #ff3377). Anti-aliasing + glow means we
-    // can't pin a specific x, so we scan the row.
-    let ring_y = CANVAS_PX / 2; // loop is centred vertically (viewBox y=250)
-    let mut max_red = 0_u8;
-    for x in 0..CANVAS_PX {
-        let p = canvas.get_pixel(x, ring_y);
-        max_red = max_red.max(p[0]);
-    }
-    assert!(
-        max_red > 200,
-        "expected at least one pink ring pixel on row {ring_y}, max red was {max_red}"
-    );
-}
-
-#[test]
 fn gradient_darkens_bottom_not_top() {
     let mut canvas = solid(CANVAS_PX, CANVAS_PX, [200, 200, 200]);
     apply_bottom_gradient(&mut canvas);

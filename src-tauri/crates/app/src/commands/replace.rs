@@ -437,24 +437,6 @@ pub async fn replace_track_file(
         }));
     }
 
-    // The old measurements describe the old file — a fake-lossless verdict
-    // above all. Dropped only now that the new file is in: a rollback
-    // above keeps them. The sweep measures the new one.
-    match sqlx::query("DELETE FROM track_analysis WHERE track_id = ?")
-        .bind(track_id)
-        .execute(&*pool)
-        .await
-    {
-        // With automatic analysis on, the new file is measured now rather
-        // than at the next startup.
-        Ok(_) => crate::commands::analysis::maybe_auto_analyze(&app),
-        // The swap stands: stale measurements are re-taken by the next
-        // analysis of the track, a lost file would not be.
-        Err(err) => {
-            tracing::warn!(track_id, %err, "could not drop the replaced file's analysis");
-        }
-    }
-
     // 5. Only now does the old file leave.
     let aside = swap.aside.clone();
     let trashed = crate::trash::on_trash_thread(move || crate::trash::move_one(&aside))

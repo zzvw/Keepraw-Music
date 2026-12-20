@@ -7,18 +7,12 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { Sparkles, X } from "lucide-react";
 import type { ViewId } from "../../../../types";
 import { useProfile } from "../../../../hooks/useProfile";
 import { useLibrary } from "../../../../hooks/useLibrary";
 import { usePlayer } from "../../../../hooks/usePlayer";
-import { usePlaylist } from "../../../../hooks/usePlaylist";
-import { useWrappedBannerVisibility } from "../../../../hooks/useWrappedBannerVisibility";
 import { useSkin } from "../../../../hooks/useSkin";
 import { useProfileStats } from "../../../../hooks/useProfileStats";
-import { regenerateAllSmartPlaylists } from "../../../../lib/tauri/smart_playlists";
-import { smartPlaylistKind } from "../../../../lib/tauri/playlist";
-import { availableWrappedYears } from "../../../../lib/tauri/wrapped";
 import {
   listAlbums,
   listRecentPlays,
@@ -26,22 +20,14 @@ import {
   type RecentPlay,
 } from "../../../../lib/tauri/browse";
 import {
-  statsOverview,
-  statsTopAlbums,
-  type TopAlbumRow,
-} from "../../../../lib/tauri/stats";
-import {
   playerGetQueue,
   playerJumpToIndex,
   type QueueTrackPayload,
 } from "../../../../lib/tauri/player";
 import { recentPlayToTrack } from "../recentPlayToTrack";
-import { MoodRadioGrid } from "../MoodRadioGrid";
 import { FirstStepsCard } from "../../../discovery/FirstStepsCard";
 import { EditorialMasthead } from "../EditorialMasthead";
 import { ListeningCanvas, type StripAlbum } from "./ListeningCanvas";
-import { SuggestionOfTheDay } from "./SuggestionOfTheDay";
-import { ForYouMosaic } from "./ForYouMosaic";
 import { RecentlyAdded } from "./RecentlyAdded";
 import { ListeningHistory } from "./ListeningHistory";
 import { coverUrl } from "./format";
@@ -52,8 +38,6 @@ interface FluidHomeProps {
   onNavigateToPlaylists: () => void;
   onNavigateToAlbum: (albumId: number) => void;
   onNavigateToArtist: (artistId: number) => void;
-  onNavigateToPlaylist: (playlistId: number) => void;
-  onNavigateToWrapped: (year: number | null) => void;
 }
 
 const RECENT_LIMIT = 16;
@@ -61,20 +45,10 @@ const ALBUMS_LIMIT = 9;
 
 const rise = (i: number): CSSProperties => ({ ["--i" as string]: i });
 
-/**
- * The Home page under the Fluid skin: what you were listening to, what
- * we suggest today, what mood you are in, what we picked for you, what
- * is new, what you played. Six sections, five layout families — a split
- * canvas, two bands, a mosaic, a shelf, a list. Same data sources as the classic Home, plus
- * the queue (for "up next"), the all-time top album (for the featured
- * tile) and the listening total (for the counters line).
- */
 export function FluidHome({
   onNavigate,
   onNavigateToAlbum,
   onNavigateToArtist,
-  onNavigateToPlaylist,
-  onNavigateToWrapped,
 }: FluidHomeProps) {
   const { t } = useTranslation();
   const { skin } = useSkin();
@@ -88,21 +62,15 @@ export function FluidHome({
     togglePlayback,
     playTracks,
   } = usePlayer();
-  const { playlists, refresh: refreshPlaylists } = usePlaylist();
 
   const [recentPlays, setRecentPlays] = useState<RecentPlay[]>([]);
   const [recentPlaysLoading, setRecentPlaysLoading] = useState(true);
   const [recentAlbums, setRecentAlbums] = useState<AlbumRow[]>([]);
   const [recentAlbumsLoading, setRecentAlbumsLoading] = useState(true);
-  const [featured, setFeatured] = useState<TopAlbumRow | null>(null);
   const { liked_count: likedCount } = useProfileStats();
-  const [listenedMs, setListenedMs] = useState(0);
   const [queue, setQueue] = useState<QueueTrackPayload[]>([]);
   // Absolute index of `queue[0]` in the player's queue, for the jump.
   const [queueBase, setQueueBase] = useState(0);
-  const [isRegenerating, setIsRegenerating] = useState(false);
-  const [wrappedYears, setWrappedYears] = useState<number[]>([]);
-  const wrappedBanner = useWrappedBannerVisibility();
 
   const profileId = activeProfile?.id;
   const hasLibrary = libraries.length > 0;
@@ -119,21 +87,6 @@ export function FluidHome({
       .finally(() => {
         if (!cancelled) setRecentPlaysLoading(false);
       });
-    statsOverview("all")
-      .then((o) => {
-        if (!cancelled) setListenedMs(o.total_ms);
-      })
-      .catch((err) => console.error("[FluidHome] stats overview", err));
-    statsTopAlbums("all", 1)
-      .then((rows) => {
-        if (!cancelled) setFeatured(rows[0] ?? null);
-      })
-      .catch((err) => console.error("[FluidHome] top albums", err));
-    availableWrappedYears()
-      .then((years) => {
-        if (!cancelled) setWrappedYears(years);
-      })
-      .catch((err) => console.error("[FluidHome] wrapped years", err));
     return () => {
       cancelled = true;
     };
@@ -192,36 +145,6 @@ export function FluidHome({
     };
   }, [profileId]);
 
-  const smartPlaylists = useMemo(
-    () =>
-      playlists.filter(
-        (p) => p.is_smart === 1 && smartPlaylistKind(p)?.kind !== "custom",
-      ),
-    [playlists],
-  );
-
-  const handleRegenerateMixes = useCallback(async () => {
-    if (isRegenerating) return;
-    setIsRegenerating(true);
-    try {
-      await regenerateAllSmartPlaylists({
-        genre_name: t("home.genreMix.name", { name: "{name}" }),
-        genre_description: t("home.genreMix.description", { name: "{name}" }),
-        decade_name: t("home.decadeMix.name", { decade: "{decade}" }),
-        decade_description: t("home.decadeMix.description", {
-          decade: "{decade}",
-        }),
-        artist_name: t("home.artistMix.name", { name: "{name}" }),
-        artist_description: t("home.artistMix.description", { name: "{name}" }),
-      });
-      await refreshPlaylists();
-    } catch (err) {
-      console.error("[FluidHome] regenerate smart playlists failed", err);
-    } finally {
-      setIsRegenerating(false);
-    }
-  }, [isRegenerating, refreshPlaylists, t]);
-
   // The canvas is about the playing track, or the last played one when
   // nothing is loaded (a fresh launch): "Lire" then starts it.
   const lastPlayed = recentPlays[0] ?? null;
@@ -270,7 +193,6 @@ export function FluidHome({
     t("sidebar.library.tracksCount", { count: totalTracks }),
     t("sidebar.library.popover.albums", { count: totalAlbums }),
     t("home.fluid.liked", { count: likedCount }),
-    t("home.fluid.hours", { count: Math.round(listenedMs / 3_600_000) }),
   ];
 
   // The broadsheet masthead over the canvas: a piece of the preset, not
@@ -304,65 +226,10 @@ export function FluidHome({
         />
       </div>
 
-      {/* Suggestion of the day — one track and why. Renders nothing
-          while it loads and when the library has nothing to suggest, so
-          it carries its own stagger wrapper rather than leaving an
-          empty one in the stack. */}
-      <SuggestionOfTheDay
-        onNavigateToArtist={onNavigateToArtist}
-        style={rise(1)}
-      />
-
       {/* First steps — the features worth finding, ticked as they are
           used. Renders nothing once closed or complete. */}
       <div className="fe-rise empty:hidden" style={rise(2)}>
         <FirstStepsCard />
-      </div>
-
-      {wrappedYears.length > 0 && wrappedBanner.shouldShow(wrappedYears[0]) && (
-        <div className="fe-rise" style={rise(2)}>
-          <div className="relative flex items-center gap-5 rounded-[1.125rem] bg-[var(--fe-surface)] px-6 py-5">
-            <Sparkles size={22} className="fe-accent shrink-0" />
-            <button
-              type="button"
-              onClick={() => onNavigateToWrapped(wrappedYears[0])}
-              className="min-w-0 flex-1 text-start"
-            >
-              <span className="fe-label block">
-                {t("home.wrapped.eyebrow")}
-              </span>
-              <span className="fe-title fe-ink mt-1 block text-[1.25rem]">
-                {t("home.wrapped.title", { year: wrappedYears[0] })}
-              </span>
-              <span className="fe-ink-3 mt-0.5 block text-[0.8125rem]">
-                {t("home.wrapped.subtitle")}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => wrappedBanner.dismissYear(wrappedYears[0])}
-              aria-label={t("home.wrapped.dismiss")}
-              className="fe-icon-btn shrink-0"
-            >
-              <X size={16} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="fe-rise" style={rise(3)}>
-        <MoodRadioGrid />
-      </div>
-
-      <div className="fe-rise" style={rise(4)}>
-        <ForYouMosaic
-          featured={featured}
-          smartPlaylists={smartPlaylists}
-          isRegenerating={isRegenerating}
-          onRegenerate={handleRegenerateMixes}
-          onNavigateToAlbum={onNavigateToAlbum}
-          onNavigateToPlaylist={onNavigateToPlaylist}
-        />
       </div>
 
       {hasLibrary && (

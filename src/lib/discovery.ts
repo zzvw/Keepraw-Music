@@ -26,7 +26,6 @@ export const DISCOVERIES = [
   "desktopLyrics",
   "smartPlaylist",
   "tagWorkshop",
-  "wrapped",
 ] as const;
 
 export type DiscoveryId = (typeof DISCOVERIES)[number];

@@ -89,11 +89,6 @@ pub enum AnalyticsMsg {
     /// queue's next track, so a disk gone to sleep is awake by the time the
     /// decoder opens it ([`super::next_track::wake`]).
     WakeNext,
-    /// Sent by the decoder when a library track starts playing with
-    /// AutoMix on: work out from its beats when to ask for the next track
-    /// (`SharedPlayback::automix`'s cue), early enough for a fade placed
-    /// on its last beats.
-    AutoMixCue { track_id: i64, duration_ms: u64 },
     /// A finite non-library stream reached EOF (`track_id < 0`). No
     /// `play_event` — there is no library row — but if a remote play
     /// queue is active this drives its auto-advance. Radio is infinite
@@ -391,34 +386,6 @@ async fn handle_message(
                 super::next_track::wake(next.file_path);
             }
         }
-        AnalyticsMsg::AutoMixCue {
-            track_id,
-            duration_ms,
-        } => {
-            let engine = app.state::<Arc<AudioEngine>>();
-            let shared = engine.shared();
-            let cap_ms = u64::from(shared.crossfade_ms.load(Ordering::Relaxed));
-            let beats = super::next_track::stored_beats(&pool, *track_id).await;
-            let earliest = beats.as_deref().and_then(|beats| {
-                waveflow_core::automix::earliest_fade_start_ms(
-                    waveflow_core::automix::TrackBeats {
-                        beats,
-                        duration_ms: *duration_ms,
-                    },
-                    cap_ms,
-                )
-            });
-            // No cue for a track without a usable grid, nor an old one
-            // left for its id: the next track is asked for at the usual
-            // moment, and the plan will fall back.
-            match earliest {
-                Some(at) => shared.automix.set_cue(
-                    *track_id,
-                    at.saturating_sub(super::next_track::AUTOMIX_PREFETCH_LEAD_MS),
-                ),
-                None => shared.automix.clear_cue(*track_id),
-            }
-        }
         AnalyticsMsg::CrossfadeStarted {
             finished_track_id,
             finished_listened_ms,
@@ -462,51 +429,6 @@ async fn handle_message(
 
 /// Insert a row into `play_event`. Best-effort: errors are logged
 /// and swallowed so analytics never blocks playback.
-/// A tempo as `track_analysis` stores it: the BPM and how far to trust it.
-pub(crate) type StoredTempo = (Option<f64>, Option<f64>);
-
-/// The dynamic crossfade window for a transition, or 0 to keep the
-/// user's static one.
-///
-/// Both tempos must be trusted ([`waveflow_core::mood::is_trusted`]): a
-/// tempo read an octave out made a 170 BPM track look 85 BPM away from
-/// its 170 BPM neighbour and cut the fade to its shortest. Rows from
-/// before tempo confidence existed are not trusted either; the sweep
-/// re-measures them. The tiers themselves are unchanged.
-pub(crate) fn dynamic_crossfade_ms(
-    base_ms: u32,
-    current: Option<StoredTempo>,
-    next: Option<StoredTempo>,
-) -> u32 {
-    let trusted = |tempo: Option<StoredTempo>| match tempo {
-        Some((Some(bpm), confidence))
-            if bpm > 0.0 && waveflow_core::mood::is_trusted(confidence) =>
-        {
-            Some(bpm)
-        }
-        _ => None,
-    };
-    let (Some(a), Some(b)) = (trusted(current), trusted(next)) else {
-        return 0;
-    };
-    let diff = (a - b).abs();
-    // Tiers chosen by ear — fade length scales with how much the rhythms
-    // would fight during the overlap. The 1500 ms floor keeps it musical
-    // (not a perceived cut) when the user has a long base crossfade
-    // configured.
-    let factor = if diff <= 8.0 {
-        1.0
-    } else if diff <= 20.0 {
-        0.75
-    } else if diff <= 40.0 {
-        0.5
-    } else {
-        0.3
-    };
-    let scaled = (base_ms as f64 * factor).round() as u32;
-    scaled.max(1500.min(base_ms))
-}
-
 pub(crate) async fn insert_play_event(
     pool: &sqlx::SqlitePool,
     track_id: i64,
@@ -561,9 +483,6 @@ pub(crate) async fn insert_play_event(
 fn overtaken_since_end(shared: &crate::audio::state::SharedPlayback, loaded: u64) -> bool {
     shared.published_load_intent.load(Ordering::Acquire) > loaded
 }
-
-#[cfg(test)]
-mod dynamic_crossfade_tests;
 
 #[cfg(test)]
 mod ended_cursor_tests;

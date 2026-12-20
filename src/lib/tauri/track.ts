@@ -249,8 +249,6 @@ export interface SearchFilters {
   genre_ids?: number[] | null;
   year_min?: number | null;
   year_max?: number | null;
-  bpm_min?: number | null;
-  bpm_max?: number | null;
   duration_min_ms?: number | null;
   duration_max_ms?: number | null;
   formats?: string[] | null;

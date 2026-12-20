@@ -14,7 +14,6 @@ import { Artwork } from "../common/Artwork";
 import { NowPlayingTitleLink } from "./NowPlayingTitleLink";
 import { ArtistLink } from "../common/ArtistLink";
 import { HiResBadge } from "../common/HiResBadge";
-import { useProbableFakeLossless } from "../../hooks/useProbableFakeLossless";
 import { MarqueeText } from "../common/MarqueeText";
 import { isStreamTrack } from "../../lib/playerSources";
 import { PlaybackControls } from "./PlaybackControls";
@@ -79,7 +78,6 @@ export function PlayerBar({
   const { likedIds, toggleLike } = useLikedTracks(currentTrack?.id);
   // Read once per track, here, for both places that badge the file: the
   // label under the artist and the audio-quality strip.
-  const probableFakeLossless = useProbableFakeLossless(currentTrack?.id);
 
   const isLiked = currentTrack != null && likedIds.has(currentTrack.id);
 
@@ -166,7 +164,6 @@ export function PlayerBar({
                   bitDepth={currentTrack.bit_depth}
                   sampleRate={currentTrack.sample_rate}
                   codec={currentTrack.codec}
-                  probableFakeLossless={probableFakeLossless}
                   variant="text"
                 />
               )}
@@ -338,7 +335,6 @@ export function PlayerBar({
         {layout.showAudioQualityFooter && (
           <AudioQualityFooter
             track={currentTrack ?? null}
-            probableFakeLossless={probableFakeLossless}
           />
         )}
       </footer>

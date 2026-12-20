@@ -100,17 +100,9 @@
         "title": "Crossfade",
         "benefit": "Each track fades into the next over {{seconds}} seconds, with no silence in between."
       },
-      "automix": {
-        "title": "AutoMix",
-        "benefit": "Lands the fade on both tracks' beats, like a DJ. Turns crossfade on too."
-      },
       "replaygain": {
         "title": "Even volume",
         "benefit": "ReplayGain brings every track to the same loudness, so you stop reaching for the volume."
-      },
-      "analysis": {
-        "title": "BPM and key",
-        "benefit": "Analyses each new track to feed the Radio and AutoMix. Runs in the background after the scan."
       }
     },
     "lyrics": {
@@ -238,7 +230,6 @@
         "hiRes": "Hi-Res",
         "likedOnly": "Liked only",
         "year": "Year (from → to)",
-        "bpm": "BPM (from → to)",
         "durationMin": "Duration in minutes (from → to)",
         "format": "Format",
         "genres": "Genres"
@@ -254,7 +245,6 @@
     "profile": {
       "user": "User",
       "changeProfile": "Change profile",
-      "statistics": "Statistics",
       "settings": "Settings",
       "feedback": "Feedback",
       "about": "About",
@@ -286,70 +276,10 @@
       "recent": "Recently played",
       "playlists": "Playlists"
     },
-    "moodRadio": {
-      "title": "Mood radio",
-      "subtitle": "Ranked by tempo, loudness and genre",
-      "trackCount_one": "{{count}} track",
-      "trackCount_other": "{{count}} tracks",
-      "empty": "Not enough analysed tracks",
-      "loading": "Starting…",
-      "focus": {
-        "title": "Focus",
-        "subtitle": "Calm tempos for deep work"
-      },
-      "chill": {
-        "title": "Chill",
-        "subtitle": "Easy listening for winding down"
-      },
-      "workout": {
-        "title": "Workout",
-        "subtitle": "Steady pace to keep moving"
-      },
-      "party": {
-        "title": "Party",
-        "subtitle": "Danceable tempos, high energy"
-      },
-      "sleep": {
-        "title": "Sleep",
-        "subtitle": "Very slow and quiet for falling asleep"
-      },
-      "coverage_one": "{{analysed}} of {{count}} track analysed",
-      "coverage_other": "{{analysed}} of {{count}} tracks analysed"
-    },
     "recentlyPlayed": {
       "title": "Recently played",
       "emptyTitle": "Nothing played yet",
       "emptyDescription": "Play a track to have it appear here. Your listening history builds up as you discover new music."
-    },
-    "suggestion": {
-      "label": "Suggestion of the day",
-      "kind": {
-        "forgotten1": "You used to love this",
-        "forgotten2": "A favourite you've drifted from",
-        "forgotten3": "Remember this one?",
-        "vibe1": "In your current groove",
-        "vibe2": "Right in your mood",
-        "vibe3": "In tune with what you play now",
-        "unplayed1": "Never played",
-        "unplayed2": "Waiting in your library",
-        "unplayed3": "A first listen"
-      },
-      "reason": {
-        "forgotten1_one": "{{count}} play · last played in {{date}}",
-        "forgotten1_other": "{{count}} plays · last played in {{date}}",
-        "forgotten2_one": "You played it {{count}} time, the last in {{date}}",
-        "forgotten2_other": "You played it {{count}} times, the last in {{date}}",
-        "vibe1": "Because you've been playing {{artist}}",
-        "vibe2": "If you're into {{artist}} lately, try this",
-        "vibe3": "In the spirit of {{artist}}",
-        "unplayedArtist1": "By {{artist}}, whom you play often",
-        "unplayedArtist2": "You love {{artist}}, but haven't played this one yet",
-        "unplayedNew1": "Added {{date}}, never played yet",
-        "unplayedNew2": "In your library since {{date}}, still unplayed"
-      },
-      "play": "Play",
-      "playAria": "Play {{title}}, then similar tracks",
-      "another": "Another suggestion"
     },
     "recentlyAdded": {
       "title": "Recently added"
@@ -382,13 +312,6 @@
       "name": "The {{decade}}s",
       "description": "Your music from the {{decade}}s"
     },
-    "wrapped": {
-      "eyebrow": "WaveFlow Wrapped",
-      "title": "Your {{year}} recap",
-      "subtitle": "Your artists, your minutes, your year — told in a few slides.",
-      "cta": "Open",
-      "dismiss": "Hide the Wrapped banner"
-    },
     "seeAll": "See all",
     "fluid": {
       "resumeKicker": "Pick up where you left off",
@@ -400,7 +323,6 @@
       "recentStrip": "Last played",
       "remaining": "{{time}} left",
       "radio": "Radio",
-      "hours": "{{count}} h listened",
       "moodStart": "Start the radio",
       "tempo": "Tempo",
       "featuredKicker": "You keep coming back to it",
@@ -456,8 +378,7 @@
       "years": "Years",
       "folders": "Folders",
       "playlists": "Playlists",
-      "needs-attention": "Needs attention",
-      "quality": "Quality"
+      "needs-attention": "Needs attention"
     },
     "empty": {
       "tracks": {
@@ -702,48 +623,6 @@
       "moveDown": "Move the {{column}} column down"
     },
     "trackOnUnreachableShare": "Network share unreachable, and this track is not cached",
-    "quality": {
-      "progress": "{{measured}} of {{lossless}} lossless files analysed",
-      "noLossless": "No lossless file in the library: there is nothing to measure.",
-      "status": {
-        "running": "Analysing: {{current}} of {{total}} files",
-        "starting": "The analysis is starting…",
-        "idle": "Idle. Last file analysed {{when}}.",
-        "never": "No lossless file has been analysed yet."
-      },
-      "help": "Measured from the audio, not read from the container: where the highs stop. Every lossy encoder cuts them, and a lossless file made from an MP3 keeps the cut, around 16 kHz for a 128 kbps MP3. “No sign of a lossy source” is not proof: an encoder that keeps the full band leaves nothing to find.",
-      "helpVerdicts": "A file above 48 kHz whose highs stop by 30 kHz was made from a CD or 48 kHz source. A file is silent when no sample rises above −60 dBFS: a test on the peak, not on the level of each moment.",
-      "filters": "Filter by verdict",
-      "all": "All files",
-      "verdicts": {
-        "lossy_source": "Probably from a lossy file",
-        "upsampled": "Probably upsampled",
-        "silent": "Silent",
-        "pending": "Waiting for analysis",
-        "consistent": "No sign of a lossy source",
-        "lossy": "Lossy",
-        "not_measured": "Not measured"
-      },
-      "format": "Format",
-      "allFormats": "All formats",
-      "column": {
-        "track": "Track",
-        "file": "What the file says",
-        "highs": "Highs stop at",
-        "verdict": "What the audio says"
-      },
-      "fullBand": "Full band",
-      "khz": "{{value}} kHz",
-      "kbps": "{{value}} kbps",
-      "bits": "{{value}} bit",
-      "empty": "No file here.",
-      "loadFailed": "The list could not be read.",
-      "analyseAgain": "Analyse again",
-      "confirmAnalyse": "Click again: every lossless file is decoded again",
-      "requested": "Analysis started. Follow it in the status bar.",
-      "alreadyRunning": "An analysis is already running.",
-      "requestFailed": "The analysis could not be started."
-    },
     "alphabetIndex": "Alphabetical index"
   },
   "liked": {
@@ -788,156 +667,6 @@
     "count_other": "{{count}} tracks",
     "emptyTitle": "No recent tracks",
     "emptyDescription": "Tracks you listen to will appear here automatically."
-  },
-  "statistics": {
-    "title": "Statistics",
-    "emptyTitle": "No statistics available",
-    "emptyDescription": "Play some music to start seeing your listening stats appear here.",
-    "range": {
-      "label": "Period",
-      "7d": "7 days",
-      "30d": "30 days",
-      "90d": "90 days",
-      "1y": "1 year",
-      "all": "All time"
-    },
-    "kpi": {
-      "totalPlays": "Plays",
-      "totalTime": "Listening time",
-      "uniqueTracks": "Unique tracks",
-      "uniqueArtists_zero": "0 artists",
-      "uniqueArtists_one": "{{count}} artist",
-      "uniqueArtists_other": "{{count}} artists",
-      "completionRate": "Full-listen rate"
-    },
-    "byDay": {
-      "title": "Daily activity",
-      "empty": "No listening during this period."
-    },
-    "byHour": {
-      "title": "Peak hours",
-      "empty": "No listening during this period.",
-      "tooltip": "{{hour}}h — {{plays}} plays"
-    },
-    "topTracks": {
-      "title": "Top tracks",
-      "empty": "No tracks played."
-    },
-    "topArtists": {
-      "title": "Top artists",
-      "empty": "No artists played."
-    },
-    "topAlbums": {
-      "title": "Top albums",
-      "empty": "No albums played."
-    },
-    "heatmap": {
-      "title": "Yearly activity",
-      "empty": "No listening yet over the past 12 months.",
-      "summary": "{{time}} listened over the year — {{plays}} plays",
-      "less": "Less",
-      "more": "More"
-    },
-    "plays_zero": "0 plays",
-    "plays_one": "{{count}} play",
-    "plays_other": "{{count}} plays",
-    "export": {
-      "label": "Export statistics",
-      "action": "Export",
-      "dialogTitle": "Export statistics as JSON"
-    },
-    "topGenres": {
-      "title": "Top genres",
-      "empty": "No genres listened to in this period."
-    }
-  },
-  "wrapped": {
-    "loading": "Building your year…",
-    "errorTitle": "Couldn't load your Wrapped",
-    "close": "Close",
-    "pause": "Pause",
-    "resume": "Resume",
-    "prev": "Previous slide",
-    "next": "Next slide",
-    "yearPicker": "Pick a year",
-    "backToHome": "Back to home",
-    "playsShort_zero": "0 plays",
-    "playsShort_one": "{{count}} play",
-    "playsShort_other": "{{count}} plays",
-    "empty": {
-      "title": "No listening history yet",
-      "subtitle": "Play some tracks and come back later — your Wrapped builds itself as you listen."
-    },
-    "intro": {
-      "eyebrow": "WaveFlow Wrapped",
-      "subtitle": "Your year in music."
-    },
-    "minutes": {
-      "eyebrow": "You listened to",
-      "subtitle_zero": "0 minutes of music",
-      "subtitle_one": "{{count}} minute of music",
-      "subtitle_other": "{{count}} minutes of music"
-    },
-    "stats": {
-      "plays": "Plays",
-      "tracks": "Tracks",
-      "artists": "Artists"
-    },
-    "topTracks": {
-      "title": "Your top tracks"
-    },
-    "topArtists": {
-      "title": "Your top artists"
-    },
-    "topAlbums": {
-      "title": "Your top albums"
-    },
-    "activeDay": {
-      "eyebrow": "Your peak day",
-      "subtitle": "{{duration}} of listening, {{count}} tracks"
-    },
-    "mood": {
-      "eyebrow": "Your average tempo",
-      "subtitle": "The rhythm that drove your year",
-      "loudness": "Average loudness: {{lufs}} LUFS",
-      "energy": {
-        "chill": "Chill",
-        "warm": "Warm",
-        "groove": "Groove",
-        "energetic": "Energetic",
-        "fire": "Fire"
-      }
-    },
-    "clock": {
-      "eyebrow": "Your peak listening hour",
-      "subtitle": "The peak of your day"
-    },
-    "streak": {
-      "eyebrow": "Your longest streak",
-      "daysLabel_zero": "0 days in a row",
-      "daysLabel_one": "{{count}} day in a row",
-      "daysLabel_other": "{{count}} days in a row",
-      "range": "From {{start}} to {{end}}",
-      "daysShort": "days in a row"
-    },
-    "share": {
-      "open": "Share",
-      "save": "Save as PNG",
-      "copy": "Copy image",
-      "brand": "WaveFlow Wrapped",
-      "poweredBy": "Local · Private"
-    },
-    "firstListen": {
-      "eyebrow": "Your year started with"
-    },
-    "months": {
-      "title": "Month by month"
-    },
-    "outro": {
-      "title": "Thanks for listening with WaveFlow",
-      "subtitle": "Keep exploring — your Wrapped updates in real time.",
-      "cta": "Back to home"
-    }
   },
   "about": {
     "title": "About",
@@ -1298,21 +1027,9 @@
     "sections": {
       "metadata": "Metadata",
       "audio": "Audio",
-      "analysis": "Analysis",
       "file": "File",
       "credits": "Credits"
     },
-    "bpm": "BPM",
-    "bpmUncertain": "{{bpm}} (uncertain)",
-    "energy": "Energy",
-    "analysedKey": "Key (analysis)",
-    "keyUncertain": "{{key}} (uncertain)",
-    "loudness": "Loudness",
-    "replayGain": "ReplayGain",
-    "peak": "Peak",
-    "analyze": "Analyse",
-    "reanalyze": "Re-analyse",
-    "analyzing": "Analysing…",
     "year": "Year",
     "duration": "Duration",
     "codec": "Codec",
@@ -2191,16 +1908,6 @@
       "subtitle": "Review all folders and import new files",
       "action": "Rescan"
     },
-    "analyze": {
-      "title": "Analyse the library",
-      "subtitle": "Compute BPM, loudness and peak for non-analysed tracks",
-      "action": "Analyse",
-      "cancel": "Stop analysis",
-      "autoTitle": "Automatic analysis",
-      "autoSubtitle": "Run analysis in the background after each scan that adds new tracks",
-      "failed_one": "{{count}} failure",
-      "failed_other": "{{count}} failures"
-    },
     "artistImages": {
       "title": "Artist images",
       "subtitle": "Download the artist images from Deezer",
@@ -2358,14 +2065,6 @@
       "title": "Smart crossfade",
       "subtitle": "Automatically skip the fade between two tracks from the same album (great for concept records and live sets)"
     },
-    "dynamicCrossfade": {
-      "title": "Dynamic crossfade",
-      "subtitle": "Scales fade duration with the tempo gap between tracks (falls back to the fixed crossfade when BPM is unknown)"
-    },
-    "autoMix": {
-      "title": "AutoMix",
-      "subtitle": "Lines the crossfade up on both tracks' beats and counts its length in beats, within the crossfade time set; an album plays through without a fade (falls back to smart crossfade without a beat grid or when the tempos are too far apart)"
-    },
     "gapless": {
       "title": "Gapless playback",
       "subtitle": "Chain consecutive tracks with no micro-silence (great for live and concept albums)"
@@ -2518,29 +2217,6 @@
         }
       }
     },
-    "wrappedBanner": {
-      "title": "WaveFlow Wrapped banner",
-      "subtitle": "The year-in-review banner on the home screen. Auto mode shows it during Wrapped season (December 1 → January 31).",
-      "legend": "Wrapped banner visibility",
-      "seasonActive": "Wrapped season is live — the banner is showing.",
-      "seasonIdle": "Off-season — the banner returns automatically on December 1.",
-      "dismissed": "You closed the {{year}} recap from Home.",
-      "showAgain": "Show it again",
-      "modes": {
-        "auto": {
-          "label": "Automatic",
-          "description": "Only visible from December 1 through January 31."
-        },
-        "always": {
-          "label": "Always show",
-          "description": "Keep the banner pinned to the home screen all year."
-        },
-        "never": {
-          "label": "Hide",
-          "description": "Never show the banner on the home screen. The Wrapped view itself stays reachable."
-        }
-      }
-    },
     "hiResBadge": {
       "title": "Hi-Res / DSD / Lossless badges",
       "subtitle": "Show the “Hi-Res 24-bit”, “DSD128” or “Lossless” (CD quality) pill next to qualifying tracks and under the artist name in the player bar. On by default."
@@ -2618,11 +2294,6 @@
       "high": "High",
       "max": "Maximum",
       "tapsValue": "Taps: {{value}}"
-    },
-    "statsKpis": {
-      "title": "Statistics indicators",
-      "subtitle": "Choose which indicators appear on the Statistics page. Uncheck any you'd rather hide — like the full-listen rate.",
-      "legend": "Statistics indicators visibility"
     },
     "immersiveView": {
       "title": "Immersive view",
@@ -2782,7 +2453,6 @@
         "language": "Language",
         "startup": "Startup and notifications",
         "scanning": "Import and scanning",
-        "analysis": "Music analysis",
         "transitions": "Track transitions",
         "listening": "Listening behaviour",
         "volume": "Volume",
@@ -2848,7 +2518,6 @@
         "lyricsDisplay": "Karaoke, centring and the colour of the sung line",
         "desktopLyrics": "A line of lyrics over your windows",
         "scanning": "Find new files and duplicates",
-        "analysis": "BPM, loudness and peak of each track",
         "artwork": "Missing album covers and artist photos",
         "biographies": "Where artist texts come from",
         "connectivity": "Cut off all internet access",
@@ -3183,7 +2852,6 @@
     "more_other": "{{count}} more tasks",
     "kinds": {
       "library_scan": "Library scan",
-      "analysis": "Audio analysis",
       "catalogue_mirror": "Catalogue copy",
       "reconcile": "Reconciliation",
       "upload": "Upload",
@@ -3192,7 +2860,6 @@
       "cache_move": "Moving the caches",
       "release_radar": "Release Radar",
       "tag_workshop": "Tag workshop",
-      "clip_alignment": "Matching lyrics to a music video",
       "reconcile_bulk": "Copying across server links",
       "server_push": "Sending changes to the server",
       "server_copy": "Copying the next track from the server"
@@ -3528,10 +3195,6 @@
       "tagWorkshop": {
         "title": "Tag workshop",
         "hint": "Fix a whole album's tags in one go."
-      },
-      "wrapped": {
-        "title": "Wrapped",
-        "hint": "Your year of listening in a few cards."
       }
     }
   },
@@ -3626,11 +3289,6 @@
         "body": "Navigation on a rail, a rethought Home, the light of the cover behind the music. Fluid, Liquid, Pulse, Editorial and Lounge are its five materials, and Studio keeps the layout you know.",
         "keywords": "Fluid|Liquid|Pulse|Editorial|Lounge|Studio"
       },
-      "automix": {
-        "title": "AutoMix, fades placed on the beat",
-        "body": "AutoMix lands each transition on the beats of both tracks, from the analysis of your music. It needs a crossfade length, and a track not analysed yet keeps the usual fade.",
-        "keywords": "Beats|Tempo|Crossfade|Transitions|Analysis|BPM"
-      },
       "lyricsEditor": {
         "title": "A lyrics editor rebuilt from scratch",
         "body": "Three steps: edit, sync by line or by word, and check the result before saving. The space bar stamps the timing while the song plays, with singers, backing vocals and translations, in LRC, Enhanced LRC or TTML.",
@@ -3666,8 +3324,7 @@
     "goneTitle": "This music video is no longer on the server",
     "goneBody": "The server can no longer find this video: it was deleted or moved since its last scan. The track stays paused at its position.",
     "unreachableTitle": "The server is not responding",
-    "unreachableBody": "The music video could not be requested from the server. Try again once it can be reached; the track stays paused at its position.",
-    "lyricsNotSynced": "These lyrics can't be matched to this video, so they don't scroll with it."
+    "unreachableBody": "The music video could not be requested from the server. Try again once it can be reached; the track stays paused at its position."
   },
   "errors": {
     "offline_server_sign_in": "Offline mode is on: turn it off to sign in to the server.",

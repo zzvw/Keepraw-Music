@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -12,12 +11,8 @@ import {
   Heart,
   Clock,
   ListMusic,
-  Sparkles,
-  RefreshCw,
-  X,
   Loader2,
 } from "lucide-react";
-import { useWrappedBannerVisibility } from "../../hooks/useWrappedBannerVisibility";
 import type { ViewId } from "../../types";
 import { EmptyState } from "../common/EmptyState";
 import { Artwork } from "../common/Artwork";
@@ -27,10 +22,6 @@ import { useLibrary } from "../../hooks/useLibrary";
 import { usePlayer } from "../../hooks/usePlayer";
 import { usePlaylist } from "../../hooks/usePlaylist";
 import { pickFolder } from "../../lib/tauri/dialog";
-import { regenerateAllSmartPlaylists } from "../../lib/tauri/smart_playlists";
-import { smartFamilyStyle, smartPlaylistKind } from "../../lib/tauri/playlist";
-import { availableWrappedYears } from "../../lib/tauri/wrapped";
-import { resolveRemoteImage } from "../../lib/tauri/artwork";
 import { useSkin } from "../../hooks/useSkin";
 import { useProfileStats } from "../../hooks/useProfileStats";
 import {
@@ -39,8 +30,6 @@ import {
   type AlbumRow,
   type RecentPlay,
 } from "../../lib/tauri/browse";
-import { MoodRadioGrid } from "./home/MoodRadioGrid";
-import { HomeSuggestionCard } from "./home/HomeSuggestionCard";
 import { FluidHome } from "./home/fluid/FluidHome";
 import { FirstStepsCard } from "../discovery/FirstStepsCard";
 import { recentPlayToTrack } from "./home/recentPlayToTrack";
@@ -53,8 +42,6 @@ interface HomeViewProps {
   onNavigateToPlaylists: () => void;
   onNavigateToAlbum: (albumId: number) => void;
   onNavigateToArtist: (artistId: number) => void;
-  onNavigateToPlaylist: (playlistId: number) => void;
-  onNavigateToWrapped: (year: number | null) => void;
 }
 
 const RECENT_LIMIT = 12;
@@ -80,9 +67,7 @@ function getGreetingKey(): "morning" | "afternoon" | "evening" | "night" {
 }
 
 /**
- * The Home page. The Fluid skin composes it differently (a listening
- * canvas, a mood spectrum, an editorial mosaic) and loads its own data,
- * so the branch happens here, above every hook of the classic view.
+ * The Fluid home loads its own data, independently of the classic view.
  */
 export function HomeView(props: HomeViewProps) {
   const { skin } = useSkin();
@@ -95,8 +80,6 @@ function ClassicHomeView({
   onNavigateToPlaylists,
   onNavigateToAlbum,
   onNavigateToArtist,
-  onNavigateToPlaylist,
-  onNavigateToWrapped,
 }: HomeViewProps) {
   const { t, i18n } = useTranslation();
   const { activeProfile } = useProfile();
@@ -108,74 +91,18 @@ function ClassicHomeView({
     importFolder,
   } = useLibrary();
   const { playTracks, playbackState, currentTrack } = usePlayer();
-  const {
-    playlists,
-    isLoading: playlistsLoading,
-    refresh: refreshPlaylists,
-  } = usePlaylist();
-  const [isRegenerating, setIsRegenerating] = useState(false);
+  const { playlists } = usePlaylist();
 
-  // Smart playlists are stored in the same `playlist` table as user
-  // playlists; the only thing distinguishing them in the UI is the
-  // `is_smart` flag. Filter here so the "Made for you" carousel only
-  // shows the auto-generated ones — user playlists keep their dedicated
-  // sidebar list.
-  // The user's own rule-based playlists are smart too, but they are not
-  // "made for you": they stay in the sidebar, as the user's.
-  const smartPlaylists = useMemo(
-    () =>
-      playlists.filter(
-        (p) => p.is_smart === 1 && smartPlaylistKind(p)?.kind !== "custom",
-      ),
-    [playlists],
-  );
-
-  // The other half, and what the Playlists card counts. It links to the
-  // library's Playlists tab, which shows the user's own only — the smart
-  // ones live in "Made for you" above — so counting all of them made the
-  // card promise a number the page it opens does not show.
   const userPlaylists = useMemo(
     () => playlists.filter((p) => p.is_smart === 0),
     [playlists],
   );
-
-  const handleRegenerateMixes = useCallback(async () => {
-    if (isRegenerating) return;
-    setIsRegenerating(true);
-    try {
-      // Single round-trip regenerates Daily Mix slots + On Repeat so
-      // the whole "Made for you" carousel refreshes together — the
-      // frontend doesn't need to know about the family split.
-      // The mixes are named in the interface's language; `{name}` and
-      // `{decade}` go through as text for the backend to fill in.
-      await regenerateAllSmartPlaylists({
-        genre_name: t("home.genreMix.name", { name: "{name}" }),
-        genre_description: t("home.genreMix.description", { name: "{name}" }),
-        decade_name: t("home.decadeMix.name", { decade: "{decade}" }),
-        decade_description: t("home.decadeMix.description", {
-          decade: "{decade}",
-        }),
-        artist_name: t("home.artistMix.name", { name: "{name}" }),
-        artist_description: t("home.artistMix.description", { name: "{name}" }),
-      });
-      await refreshPlaylists();
-    } catch (err) {
-      // Non-fatal — empty libraries / not enough listening data return
-      // empty payloads rather than throw, so a hard error here means a
-      // SQL or filesystem issue worth surfacing in the console.
-      console.error("[HomeView] regenerate smart playlists failed", err);
-    } finally {
-      setIsRegenerating(false);
-    }
-  }, [isRegenerating, refreshPlaylists, t]);
 
   const { liked_count: likedCount, recent_plays_count: recentCount } =
     useProfileStats();
   const [recentPlays, setRecentPlays] = useState<RecentPlay[]>([]);
   const [recentAlbums, setRecentAlbums] = useState<AlbumRow[]>([]);
   const [isImporting, setIsImporting] = useState(false);
-  const [wrappedYears, setWrappedYears] = useState<number[]>([]);
-  const wrappedBanner = useWrappedBannerVisibility();
   // Per-section loading flags — start true so each carousel paints a
   // skeleton on first render rather than flashing its (large) empty
   // state for the duration of the first SQL fetch.
@@ -188,21 +115,6 @@ function ClassicHomeView({
     [libraries],
   );
   const hasLibrary = libraries.length > 0;
-
-  // Wrapped years — refresh whenever the profile changes; the list is
-  // cheap (one DISTINCT over play_event) so we don't bother caching
-  // across the session.
-  useEffect(() => {
-    let cancelled = false;
-    availableWrappedYears()
-      .then((years) => {
-        if (!cancelled) setWrappedYears(years);
-      })
-      .catch((err) => console.error("[HomeView] wrapped years failed", err));
-    return () => {
-      cancelled = true;
-    };
-  }, [activeProfile?.id, playbackState]);
 
   // Recent plays carousel — same trigger as the dedicated RecentView so
   // the home tile updates in lockstep with the full history page.
@@ -371,153 +283,9 @@ function ClassicHomeView({
         </div>
       </div>
 
-      {/* Suggestion of the day — one track and why: a forgotten
-          favourite, one in line with the recent listening, or one never
-          played. Hidden when the library has nothing to suggest. */}
-      <HomeSuggestionCard />
-
-      {/* Daily Mix — generated from listening history. Hidden when the
-          user has too few play_events for a meaningful split (the
-          backend returns an empty list and skips re-generation in that
-          case); the regen button stays available so the section
-          re-appears as soon as enough listening data piles up. */}
-      <section>
-        <SectionHeading
-          title={t("home.dailyMix.title", "Pour vous")}
-          action={
-            <button
-              type="button"
-              onClick={handleRegenerateMixes}
-              disabled={isRegenerating}
-              className={STUDIO_TEXT_ACTION}
-            >
-              {isRegenerating ? (
-                <Loader2 size={14} className="animate-spin" />
-              ) : (
-                <RefreshCw size={14} />
-              )}
-              {isRegenerating
-                ? t("home.dailyMix.regenerating", "Génération…")
-                : t("home.dailyMix.regenerate", "Régénérer")}
-            </button>
-          }
-        />
-        {smartPlaylists.length === 0 && playlistsLoading ? (
-          <HomeGridSkeleton label={t("home.dailyMix.title", "Pour vous")} />
-        ) : smartPlaylists.length === 0 ? (
-          <div className="flex min-h-32 items-center justify-center rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-            <EmptyState
-              icon={<Sparkles size={28} />}
-              title={t("home.dailyMix.emptyTitle")}
-              description={t("home.dailyMix.emptyDescription")}
-              size="sm"
-            />
-          </div>
-        ) : (
-          <div className={STUDIO_GRID}>
-            {smartPlaylists.map((pl) => {
-              const cover = resolveRemoteImage(pl.cover_path, null);
-              // The family names the mix under its title; the cover is
-              // its only colour.
-              const style = smartFamilyStyle(smartPlaylistKind(pl));
-              return (
-                <button
-                  key={`smart-${pl.id}`}
-                  type="button"
-                  onClick={() => onNavigateToPlaylist(pl.id)}
-                  className={STUDIO_TILE}
-                >
-                  <span className="relative block aspect-square w-full overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                    {cover ? (
-                      <img
-                        src={cover}
-                        alt=""
-                        className="absolute inset-0 h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <span className="absolute inset-0 flex items-center justify-center text-zinc-400 dark:text-zinc-500">
-                        <Sparkles size={28} aria-hidden="true" />
-                      </span>
-                    )}
-                  </span>
-                  <span className="mt-2.5 block min-w-0">
-                    <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                      {pl.name}
-                    </span>
-                    <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
-                      {t(style.labelKey)}
-                      <span aria-hidden="true"> · </span>
-                      <span className="tabular-nums">
-                        {t("home.dailyMix.trackCount", {
-                          count: pl.track_count,
-                        })}
-                      </span>
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
       {/* First steps — the features worth finding, ticked as they are
           used. Renders nothing once closed or complete. */}
       <FirstStepsCard />
-
-      {/* Wrapped year-in-review banner — gated by
-          `useWrappedBannerVisibility`: hidden by default and auto-
-          surfaces during the Wrapped season (Dec 1 → Jan 31). Users
-          can force it on, force it off, or dismiss it for the current
-          recap year from the close button below. */}
-      {wrappedYears.length > 0 && wrappedBanner.shouldShow(wrappedYears[0]) && (
-        <div className="relative rounded-xl border border-zinc-200 bg-white transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700">
-          <button
-            type="button"
-            onClick={() => onNavigateToWrapped(wrappedYears[0])}
-            className="flex w-full items-center gap-4 rounded-xl p-4 pe-14 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-          >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <Sparkles size={20} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-emerald-600 dark:text-emerald-400">
-                {t("home.wrapped.eyebrow")}
-              </span>
-              <span className="block truncate text-base font-semibold text-zinc-900 dark:text-white">
-                {t("home.wrapped.title", { year: wrappedYears[0] })}
-              </span>
-              <span className="block truncate text-sm text-zinc-500 dark:text-zinc-400">
-                {t("home.wrapped.subtitle")}
-              </span>
-            </span>
-            {/* The visibility sits on its own box: the button style carries
-                `inline-flex`, which would compete with `hidden` on one element. */}
-            <span className="hidden md:inline-flex">
-              <span className={STUDIO_BUTTON_SECONDARY}>
-                {t("home.wrapped.cta")}
-              </span>
-            </span>
-          </button>
-          {/* Dismiss button — persists the year so the banner stays
-              hidden until the next recap year is available. Sits beside
-              the navigate trigger, not inside it. */}
-          <button
-            type="button"
-            onClick={() => wrappedBanner.dismissYear(wrappedYears[0])}
-            aria-label={t("home.wrapped.dismiss")}
-            className="absolute end-3 top-3 rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-white/5 dark:hover:text-zinc-200"
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
-        </div>
-      )}
-
-      {/* Mood radios — BPM/loudness-filtered queues. Hidden entirely
-          when the library has zero analysed tracks (component decides
-          internally so HomeView stays declarative). */}
-      <MoodRadioGrid />
 
       {/* Récemment joués */}
       <section>

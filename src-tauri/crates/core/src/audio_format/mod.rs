@@ -63,24 +63,6 @@ fn register_track_formats(probe: &mut Probe) {
 /// The probe a music video's sound is read through: [`probe`]'s readers,
 /// and WebM / Matroska, the container of most clips.
 ///
-/// Only for a clip, never for a track (`analysis::align` reads a clip's
-/// sound to put the track's lyrics on it). What plays as a track is decided
-/// by [`probe`] alone: a Matroska reader there would make every reader of
-/// the library — playback, the analysis, the scanner — open a container the
-/// library never lists, from inputs as hostile as a podcast enclosure.
-pub fn clip_probe() -> &'static Probe {
-    static PROBE: OnceLock<Probe> = OnceLock::new();
-    PROBE.get_or_init(|| {
-        let mut probe = Probe::default();
-        register_track_formats(&mut probe);
-        probe.register_format::<symphonia_format_mkv::MkvReader<'_>>();
-        probe
-    })
-}
-
-/// How long the file at `path` really plays, when it is a WavPack or Monkey's
-/// Audio file cut short of the length its header announces. lofty reads that
-/// header and repeats it. `None` for everything else, a whole file included.
 pub fn held_duration_ms(path: &std::path::Path) -> Option<i64> {
     let extension = path.extension()?.to_str()?;
     if extension.eq_ignore_ascii_case("wv") {

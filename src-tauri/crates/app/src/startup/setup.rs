@@ -106,7 +106,6 @@ pub(crate) fn setup(
         tracing::warn!(%err, "profile pictures: could not be checked against their rows");
     }
     app.manage(desktop_lyrics::DesktopLyricsState::default());
-    app.manage(commands::clip_align::ClipAlignJobs::default());
 
     // Artwork reaches the webview through `convertFileSrc`, which
     // the asset protocol gates on the static scope in
@@ -260,11 +259,6 @@ pub(crate) fn setup(
         .unwrap_or(false);
         if !enabled {
             refresh_window();
-            // No scan to wait for: rows measured by an older
-            // analysis version are re-measured now, or a library
-            // that gains no file would never reach the current
-            // one (`maybe_auto_analyze` honours the toggle).
-            commands::analysis::maybe_auto_analyze(&scan_handle);
             return;
         }
         let artwork_dir = state.paths.profile_artwork_dir(profile_id);
@@ -277,8 +271,6 @@ pub(crate) fn setup(
                 Err(err) => {
                     tracing::warn!(%err, "scan-on-start: list folders failed");
                     refresh_window();
-                    // The scan cannot run; the re-measure still can.
-                    commands::analysis::maybe_auto_analyze(&scan_handle);
                     return;
                 }
             };
@@ -296,10 +288,6 @@ pub(crate) fn setup(
             }
         }
         refresh_window();
-        // After the walk, not before it: a sweep started during the
-        // scan would make this one a no-op (one sweep at a time), and
-        // a scan that added nothing triggers none of its own.
-        commands::analysis::maybe_auto_analyze(&scan_handle);
     });
 
     // OS media controls (SMTC / MPRIS / MediaRemote) via

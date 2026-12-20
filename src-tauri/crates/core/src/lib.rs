@@ -12,16 +12,13 @@
 
 pub mod album_completeness;
 pub mod album_playback;
-pub mod analysis;
 pub mod artwork;
 pub mod atomic_write;
 pub mod audio_format;
-pub mod automix;
 pub mod domain;
 pub mod enrichment;
 pub mod error;
 pub mod handoff;
-pub mod home_suggestion;
 pub mod inventory;
 pub mod lyrics;
 pub mod markup;

@@ -99,7 +99,7 @@ impl Drop for BusyGuard {
 }
 
 fn is_core_busy(err: &CoreError) -> bool {
-    matches!(err, CoreError::Database(e) if crate::commands::analysis::is_busy(e))
+    matches!(err, CoreError::Database(e) if waveflow_core::smart_playlists::custom::is_busy(e))
 }
 
 /// Run `write` in a transaction, retried on a busy database; `write` is
@@ -172,7 +172,7 @@ fn now_ms() -> i64 {
 fn is_busy(err: &AppError) -> bool {
     match err {
         AppError::Database(e) | AppError::Core(CoreError::Database(e)) => {
-            crate::commands::analysis::is_busy(e)
+            waveflow_core::smart_playlists::custom::is_busy(e)
         }
         _ => false,
     }

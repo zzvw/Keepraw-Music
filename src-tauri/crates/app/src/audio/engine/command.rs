@@ -81,8 +81,7 @@ pub enum AudioCmd {
         source_id: Option<i64>,
         /// What is known about this track's loudness: the gain in dB
         /// on the ReplayGain 2.0 scale and the linear peak, from the
-        /// file's own tags when it has them and from `track_analysis`
-        /// otherwise. `TrackGain::default()` carries neither, and the
+        /// file's own tags. `TrackGain::default()` carries neither, and the
         /// decoder then applies the user's fallback gain instead of
         /// leaving the signal untouched. Lookup is done at command
         /// time so the decoder thread stays out of the SQLite path.
@@ -154,11 +153,8 @@ pub enum AudioCmd {
         /// The transition's hints, worked out for this pair and stored by
         /// the decoder with the stream, so a replaced next never keeps the
         /// hints of the one it replaced: the same-album flag (smart
-        /// crossfade, AutoMix), the dynamic crossfade length (0 for the
-        /// static one) and the AutoMix fade `(start_us, end_us)`.
+        /// crossfade).
         same_album: bool,
-        crossfade_ms: u32,
-        automix_fade: Option<(u64, u64)>,
     },
     /// The queue no longer has a track after `after`: drop the one the
     /// decoder prepared for it, if any, and let the track end on its own.

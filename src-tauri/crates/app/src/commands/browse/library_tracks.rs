@@ -243,7 +243,7 @@ pub(super) fn library_tracks_sql(order_clause: &str) -> String {
 /// holds `AND ...` fragments whose values are bound, and its `?`
 /// placeholders bind *after* the library filter's two.
 pub(crate) fn library_tracks_sql_where(extra_where: &str, order_clause: &str) -> String {
-    let musical_key = waveflow_core::effective_musical_key_sql!();
+    let musical_key = "NULLIF(TRIM(t.musical_key), '')";
     format!(
         r#"
         SELECT source, id, library_id, title, album_id, album_title, artist_id, artist_name,

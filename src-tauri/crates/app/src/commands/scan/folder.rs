@@ -82,9 +82,7 @@ pub async fn scan_folder(
     // and that sweep is the longest job in the app (a full Symphonia
     // decode of every track; issue #286). Same rule as the import
     // path in `commands/library.rs`.
-    if summary.added > 0 && !summary.cancelled {
-        crate::commands::analysis::maybe_auto_analyze(&app);
-    }
+    if summary.added > 0 && !summary.cancelled {}
     // Any scan, not only one that added files: a rewritten file loses
     // the genre the enrichment engine filled, and its pass fills it back.
     if !summary.cancelled {}

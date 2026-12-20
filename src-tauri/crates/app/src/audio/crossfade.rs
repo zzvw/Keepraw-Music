@@ -17,20 +17,6 @@ pub fn equal_power_gains(t: f32) -> (f32, f32) {
     (angle.cos(), angle.sin())
 }
 
-/// How long before an AutoMix fade starts the decoder enters the mix, in
-/// microseconds of the outgoing track. The mix is entered between two
-/// packets, never on the planned frame itself; until that frame the
-/// outgoing track plays alone through the mix at full gain. Half a second
-/// is a few packets of any codec, and short enough that a seek or an A-B
-/// jump just before the fade still finds the track playing normally.
-pub const AUTOMIX_ENTER_US: u64 = 500_000;
-
-/// One crossfade, in output frames counted from the first one mixed.
-///
-/// A fixed crossfade ramps from its first frame. An AutoMix one is
-/// entered a little early ([`AUTOMIX_ENTER_US`]) and lands its ramp and
-/// the incoming track's first frame on the frames its plan placed on the
-/// beats ([`MixWindow::automix`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MixWindow {
     /// Frames of the outgoing track alone, at full gain, before the ramp.
@@ -63,50 +49,6 @@ impl MixWindow {
     pub fn over_track_time(fade_ms: u64, rate: u32, speed: f32) -> Self {
         let frames = (fade_ms * u64::from(rate)) / 1000;
         Self::fixed((frames as f64 / f64::from(speed.max(0.01))).round() as u64)
-    }
-
-    /// An AutoMix plan, from where the outgoing track stands.
-    ///
-    /// `now_us` is the outgoing track's position as the clock counts it
-    /// for the next frame the decoder produces: the frames written since
-    /// the clock started, so with its resampler's delay in
-    /// (`primary_delay`, output frames) — a source frame comes out that
-    /// many frames after the count says. The plan's times are the track's
-    /// own. `fade_start_us` is where the incoming track starts, the ramp
-    /// with it; `fade_end_us` where it ends.
-    ///
-    /// The incoming track's own resampler delay is not known before its
-    /// first packet: [`Self::start_incoming_earlier`] takes it then.
-    ///
-    /// `None` when the fade should already have started.
-    pub fn automix(
-        fade_start_us: u64,
-        fade_end_us: u64,
-        now_us: u64,
-        rate: u32,
-        speed: f32,
-        primary_delay: u64,
-    ) -> Option<Self> {
-        if fade_start_us < now_us || fade_end_us <= fade_start_us {
-            return None;
-        }
-        let frames = |us: u64| {
-            (us as f64 / 1e6 * f64::from(rate) / f64::from(speed.max(0.01))).round() as u64
-        };
-        let lead = frames(fade_start_us - now_us) + primary_delay;
-        Some(Self {
-            lead,
-            incoming_at: lead,
-            fade: frames(fade_end_us - fade_start_us).max(1),
-            written: 0,
-        })
-    }
-
-    /// Start the incoming track `frames` earlier: its resampler puts that
-    /// many frames of delay ahead of its first sample. Never before what
-    /// has already been mixed.
-    pub fn start_incoming_earlier(&mut self, frames: u64) {
-        self.incoming_at = self.incoming_at.saturating_sub(frames).max(self.written);
     }
 
     /// Frames in the whole window, lead included.
@@ -222,6 +164,3 @@ pub fn crossfade_mix_frames(
 
 #[cfg(test)]
 mod tests;
-
-#[cfg(test)]
-mod alignment_tests;

@@ -22,7 +22,6 @@ const ART: Record<DiscoveryId, FeatureArtKind> = {
   desktopLyrics: "desktopLyrics",
   smartPlaylist: "smartPlaylist",
   tagWorkshop: "tagWorkshop",
-  wrapped: "wrapped",
 };
 
 /**
@@ -83,9 +82,6 @@ export function FirstStepsCard() {
             openTagWorkshop({ source: { kind: "album", album_id: albumId } });
           return;
         }
-        case "wrapped":
-          openView({ view: "wrapped" });
-          return;
       }
     } catch (err) {
       console.error(`[FirstSteps] ${id} failed`, err);

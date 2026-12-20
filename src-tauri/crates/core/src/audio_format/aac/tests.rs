@@ -178,7 +178,6 @@ fn the_scanner_and_the_analysis_read_what_playback_plays() {
     let probed = probe_playable_stream(&path).unwrap();
     assert_eq!(probed.channels, Some(6));
     assert_eq!(probed.codec.as_deref(), Some("AAC"));
-    assert!(crate::analysis::analyze_file(&path).is_ok());
 }
 
 /// The count lofty gets wrong on this family: it reads 7 for 7.1 and 2 for
@@ -340,7 +339,6 @@ fn xhe_aac_is_refused_everywhere_with_a_reason() {
     assert!(reason.contains("cannot decode"), "{reason}");
     assert!(reason.contains("xHE-AAC"), "{reason}");
     assert!(probe_playable_stream(&path).is_none());
-    assert!(crate::analysis::analyze_file(&path).is_err());
 }
 
 /// lofty goes by content, so the check has to: the name says nothing.
@@ -461,14 +459,6 @@ fn a_format_change_mid_stream_is_announced_once() {
     }
     assert_eq!(announced, 1);
     assert_eq!(counts, [3, 7]);
-}
-
-/// The analysis is sized by the first packet's format and cannot follow a
-/// change: it keeps what it measured instead of failing the whole file.
-#[test]
-fn the_analysis_keeps_what_it_measured_when_the_format_changes() {
-    let dir = tempfile::tempdir().unwrap();
-    assert!(crate::analysis::analyze_file(&format_change_file(dir.path())).is_ok());
 }
 
 #[test]

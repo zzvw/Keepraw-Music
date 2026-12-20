@@ -489,9 +489,7 @@ async fn run_scan(app: &AppHandle, folder_id: i64, library_id: i64) {
             // starting the analysis sweep. A watcher rescan registers
             // the same cancellable `LibraryScan` task a manual one
             // does, so it is stoppable exactly the same way.
-            if summary.added > 0 && !summary.cancelled {
-                crate::commands::analysis::maybe_auto_analyze(app);
-            }
+            if summary.added > 0 && !summary.cancelled {}
             // A watched file that changed is one the scanner rewrote,
             // and with it the genre the enrichment engine had filled.
             if !summary.cancelled {}

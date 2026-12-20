@@ -10,21 +10,7 @@ import {
 } from "lucide-react";
 import { useModalA11y } from "../../hooks/useModalA11y";
 import { usePlayer } from "../../hooks/usePlayer";
-import { useTrackLyrics, type TrackLyrics } from "../../hooks/useTrackLyrics";
-import {
-  useClipLyricsSync,
-  type ClipLyricsSync,
-} from "../../hooks/useClipLyricsSync";
-import { LyricsClockContext } from "../../hooks/useLyricsClock";
-import { lineAsPlainText } from "../../lib/tauri/lyrics";
-import {
-  useLyricsLocalization,
-  type LyricsLocalizationMode,
-} from "../../hooks/useLyricsLocalization";
-import {
-  availableLocalizations,
-  effectiveLocalizationMode,
-} from "../../lib/lyricsLocalization";
+import { useTrackLyrics } from "../../hooks/useTrackLyrics";
 import {
   IMMERSIVE_PREF_KEYS,
   IMMERSIVE_PREFS_EVENT,
@@ -157,31 +143,8 @@ export function ImmersiveView({
   const theater = theaterOverride ?? theaterMode;
   const openClip = useOpenClip();
   const clipShown = openClip !== null;
-  // The track's music video, when one is open over it: whether its lyrics
-  // can follow it, and the clock they follow — the song's moment in the
-  // clip, not the paused track's position. Aligned only while the clip
-  // plays in the frame with the lyrics shown beside it, which is known
-  // further down, once the lyrics and the panel are: kept in state and
-  // updated during the render that learns it.
-  const [alignWanted, setAlignWanted] = useState(false);
-  const clipSync = useClipLyricsSync(currentTrack, alignWanted);
-  const lyrics = useTrackLyrics({ clock: clipSync.clock });
-  // The reading the lines are drawn with (the panel header's toggle), so
-  // the unfollowed text keeps the translation or romanization the synced
-  // lines show.
-  const { mode: storedLocalization } = useLyricsLocalization();
-  // What the lyrics surfaces draw: followed on the clip, or shown without
-  // being followed when no mapping is trusted (yet).
-  const shownLyrics = lyricsBesideClip(
-    lyrics,
-    clipSync.sync,
-    clipSync.seekToSong,
-    storedLocalization,
-  );
+  const lyrics = useTrackLyrics();
   const trackClip = useTrackClip(currentTrack);
-  const lyricsNotice =
-    clipSync.sync.status === "unsynced" ? t("clip.lyricsNotSynced") : null;
-
 
   // Escape close + focus trap. Only mounted while open → pass `true`.
   const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
@@ -239,7 +202,7 @@ export function ImmersiveView({
       lyrics.payload.content.trim() !== "" &&
       lyrics.error == null);
   const clipBesideLyrics =
-    clipSync.sync.status !== "none" && clipHasLyrics && !narrow;
+    openClip?.trackId === currentTrack?.id && openClip !== null && clipHasLyrics && !narrow;
   const clipFramed =
     clipBesideLyrics && openClip !== null && expandedClip !== openClip.session;
   // Two genuinely distinct interfaces, chosen by the merged pref (and
@@ -317,12 +280,6 @@ export function ImmersiveView({
     activeTab === "lyrics" &&
     shownAnywayFor !== songKey;
   const panelShown = panelOpen && !autoHidden;
-  // Aligned only while the lyrics are on screen beside the framed clip:
-  // enlarged, the clip covers them; with the panel closed or another tab
-  // chosen, nothing shows them. Turning false cancels a request in flight.
-  const lyricsBesideFrame = clipFramed && panelShown && activeTab === "lyrics";
-  if (alignWanted !== lyricsBesideFrame) setAlignWanted(lyricsBesideFrame);
-
   const togglePanel = () => {
     // Hidden for want of lyrics, whatever the user's own toggle says: one
     // press shows it, not two.
@@ -574,10 +531,7 @@ export function ImmersiveView({
 
       {/* Foreground. Inert while a music video covers it (#1073): out of
           reach of Tab and of the pointer, so nothing unseen can be pressed.
-          The lyrics in it follow the clip's clock while one plays beside
-          them (`LyricsClockContext`: the karaoke fill and the held notes
-          read it too). */}
-      <LyricsClockContext.Provider value={clipSync.clock}>
+      */}
         <div
           inert={clipShown && !clipFramed}
           className={`relative h-full flex flex-col text-white${FADE_IN}`}
@@ -661,7 +615,7 @@ export function ImmersiveView({
                 lyricLines={
                   lyrics.isFetching ? [] : shareableLyricLines(lyrics)
                 }
-                activeLyricIndex={shownLyrics.activeIndex}
+                activeLyricIndex={lyrics.activeIndex}
               />
             )}
             <button
@@ -732,8 +686,7 @@ export function ImmersiveView({
               >
                 <ImmersiveSidePanel
                   track={currentTrack}
-                  lyrics={shownLyrics}
-                  lyricsNotice={lyricsNotice}
+                  lyrics={lyrics}
                   activeTab={activeTab}
                   onTabChange={setActiveTab}
                   buttonBarRef={panelBelow ? undefined : buttonBarRef}
@@ -745,34 +698,32 @@ export function ImmersiveView({
               <div className="min-w-0 flex-1">
                 <ImmersiveLyricsColumn
                   track={currentTrack}
-                  payload={shownLyrics.payload}
-                  lrcLines={shownLyrics.lrcLines}
-                  isSynced={shownLyrics.isSynced}
-                  activeIndex={shownLyrics.activeIndex}
-                  activeWordIndex={shownLyrics.activeWordIndex}
+                  payload={lyrics.payload}
+                  lrcLines={lyrics.lrcLines}
+                  isSynced={lyrics.isSynced}
+                  activeIndex={lyrics.activeIndex}
+                  activeWordIndex={lyrics.activeWordIndex}
                   activeBackgroundWordIndex={
-                    shownLyrics.activeBackgroundWordIndex
+                    lyrics.activeBackgroundWordIndex
                   }
-                  overlapIndex={shownLyrics.overlapIndex}
-                  overlapWordIndex={shownLyrics.overlapWordIndex}
+                  overlapIndex={lyrics.overlapIndex}
+                  overlapWordIndex={lyrics.overlapWordIndex}
                   overlapBackgroundWordIndex={
-                    shownLyrics.overlapBackgroundWordIndex
+                    lyrics.overlapBackgroundWordIndex
                   }
-                  activeInterlude={shownLyrics.activeInterlude}
-                  isFetching={shownLyrics.isFetching}
-                  error={shownLyrics.error}
-                  staticText={shownLyrics.staticText}
-                  onSeek={shownLyrics.seekToLine}
-                  onImport={() => void shownLyrics.importLyrics()}
-                  onRefetch={() => void shownLyrics.refetch()}
+                  activeInterlude={lyrics.activeInterlude}
+                  isFetching={lyrics.isFetching}
+                  error={lyrics.error}
+                  staticText={lyrics.staticText}
+                  onSeek={lyrics.seekToLine}
+                  onImport={() => void lyrics.importLyrics()}
+                  onRefetch={() => void lyrics.refetch()}
                   onCoverClick={toggleClassicLyrics}
-                  notice={lyricsNotice}
                 />
               </div>
             )}
           </div>
         </div>
-      </LyricsClockContext.Provider>
 
       {/* A track's music video enlarged (#1073), over everything above and
           outside the theater zoom — unless it plays in the hero beside its
@@ -793,51 +744,4 @@ export function ImmersiveView({
 
     </div>
   );
-}
-
-/**
- * The lyrics as drawn beside the track's music video. Followed on the clip
- * (`synced`: the lines are the song's, the clock is the clip's, and a line
- * picked seeks the clip, the track waiting paused under it); shown and not
- * followed while there is no mapping to trust — every line as plain text
- * with the reading the synced lines would show, none lit, nothing scrolled
- * to. With no clip of the track, as they are.
- */
-function lyricsBesideClip(
-  lyrics: TrackLyrics,
-  sync: ClipLyricsSync,
-  seekToSong: (songMs: number) => void,
-  storedLocalization: LyricsLocalizationMode,
-): TrackLyrics {
-  if (sync.status === "none") return lyrics;
-  if (sync.status === "synced") {
-    return { ...lyrics, seekToLine: (line) => seekToSong(line.timeMs) };
-  }
-  if (!lyrics.isSynced) return lyrics;
-  return {
-    ...lyrics,
-    isSynced: false,
-    staticText: plainTextWithReading(lyrics.lrcLines, storedLocalization),
-    activeIndex: -1,
-    activeWordIndex: -1,
-    activeLine: undefined,
-    activeBackgroundWordIndex: -1,
-    overlapIndex: -1,
-    overlapWordIndex: -1,
-    overlapBackgroundWordIndex: -1,
-    activeInterlude: null,
-  };
-}
-
-/** Every line as plain text, each with the reading the synced lines would
- *  show (the stored mode, as far as these lines carry it). */
-function plainTextWithReading(
-  lines: TrackLyrics["lrcLines"],
-  stored: LyricsLocalizationMode,
-): string {
-  const reading = effectiveLocalizationMode(
-    stored,
-    availableLocalizations(lines),
-  );
-  return lines.map((line) => lineAsPlainText(line, reading)).join("\n");
 }

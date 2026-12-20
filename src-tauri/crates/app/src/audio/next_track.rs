@@ -31,14 +31,8 @@ use super::engine::AudioCmd;
 use super::state::SharedPlayback;
 use super::AudioEngine;
 use crate::error::AppResult;
-use crate::queue::{self, QueueTrack, RepeatMode};
+use crate::queue::{self, RepeatMode};
 use crate::state::AppState;
-
-/// How long before the earliest start of an AutoMix fade the next track
-/// is asked for: time to open it and plan the transition, and the half
-/// second the decoder enters the mix ahead of its start
-/// ([`super::crossfade::AUTOMIX_ENTER_US`]).
-pub const AUTOMIX_PREFETCH_LEAD_MS: u64 = 2_000;
 
 /// Send the decoder the queue's next track after the one playing, with
 /// the transition's hints, or `ClearNextTrack` when the queue has none.
@@ -104,39 +98,6 @@ pub async fn send_next(
         (Some(a), Some(b)) if a == b
     );
 
-    // Dynamic crossfade hint: scale the fade by the tempo gap so
-    // similar-tempo transitions get the full window (clean blend) while
-    // large gaps snap quickly (no time for the rhythms to clash). When
-    // either tempo is unknown or not trusted, the override stays 0 so the
-    // decoder falls back to the user-configured static crossfade.
-    let base_ms = shared.crossfade_ms.load(Ordering::Relaxed);
-    let mut crossfade_ms: u32 = 0;
-    if shared.dynamic_crossfade_enabled.load(Ordering::Relaxed) && base_ms > 0 {
-        let tempo = |id: i64| async move {
-            sqlx::query_as::<_, (Option<f64>, Option<f64>)>(
-                "SELECT bpm, bpm_confidence FROM track_analysis WHERE track_id = ?",
-            )
-            .bind(id)
-            .fetch_optional(pool)
-            .await
-            .ok()
-            .flatten()
-        };
-        crossfade_ms = super::analytics::dynamic_crossfade_ms(
-            base_ms,
-            tempo(current_id).await,
-            tempo(track.id).await,
-        );
-    }
-
-    // AutoMix plan: the fade placed on both tracks' beats. None — the
-    // switch off, an album playing through, a fallback — and the decoder
-    // makes the fade it makes without AutoMix.
-    let mut automix_fade = None;
-    if shared.automix.is_enabled() && !same_album && base_ms > 0 {
-        automix_fade = automix_plan(pool, current_id, &track, u64::from(base_ms)).await;
-    }
-
     send(AudioCmd::SetNextTrack {
         after: current_id,
         path,
@@ -149,8 +110,6 @@ pub async fn send_next(
         source_id: None,
         replay_gain,
         same_album,
-        crossfade_ms,
-        automix_fade,
     });
     Ok(())
 }
@@ -293,76 +252,6 @@ pub fn wake(path: String) {
     if let Err(err) = spawned {
         WAKING.store(false, Ordering::Release);
         tracing::warn!(%err, "next track: wake thread failed");
-    }
-}
-
-/// A track's beat list as the analysis stored it, in seconds. `None` when
-/// it has none (not analysed, analysed before beats were stored, or no
-/// tempo) or the row cannot be read.
-pub async fn stored_beats(pool: &SqlitePool, track_id: i64) -> Option<Vec<f64>> {
-    let bytes: Option<Vec<u8>> =
-        sqlx::query_scalar("SELECT beats FROM track_analysis WHERE track_id = ?")
-            .bind(track_id)
-            .fetch_optional(pool)
-            .await
-            .ok()
-            .flatten()
-            .flatten();
-    waveflow_core::analysis::beats::decode(&bytes?)
-}
-
-/// The AutoMix fade from `current_id` into `next`, as the decoder takes
-/// it: `(fade_start_us, fade_end_us)` in the outgoing track's time.
-/// `None` when either track has no grid or the plan falls back, which is
-/// logged with its reason.
-async fn automix_plan(
-    pool: &SqlitePool,
-    current_id: i64,
-    next: &QueueTrack,
-    cap_ms: u64,
-) -> Option<(u64, u64)> {
-    use waveflow_core::automix::{plan, TrackBeats};
-    let current_ms: Option<i64> = sqlx::query_scalar("SELECT duration_ms FROM track WHERE id = ?")
-        .bind(current_id)
-        .fetch_optional(pool)
-        .await
-        .ok()
-        .flatten();
-    let out_beats = stored_beats(pool, current_id).await.unwrap_or_default();
-    let in_beats = stored_beats(pool, next.id).await.unwrap_or_default();
-    let result = plan(
-        TrackBeats {
-            beats: &out_beats,
-            duration_ms: current_ms.unwrap_or(0).max(0) as u64,
-        },
-        TrackBeats {
-            beats: &in_beats,
-            duration_ms: next.duration_ms.max(0) as u64,
-        },
-        cap_ms,
-    );
-    match result {
-        Ok(p) => {
-            tracing::info!(
-                from = current_id,
-                to = next.id,
-                beats = p.beats,
-                fold = p.fold,
-                ratio = p.ratio,
-                drift_ms = p.max_drift_ms,
-                "automix: transition planned"
-            );
-            Some((p.fade_start_us, p.fade_end_us))
-        }
-        Err(reason) => {
-            tracing::info!(
-                from = current_id,
-                to = next.id,
-                ?reason,
-                "automix: falling back"
-            );
-            None
-        }
     }
 }
 

@@ -302,7 +302,7 @@ pub struct SharedPlayback {
     pub crossfade_ms: AtomicU32,
     /// When `true`, the decoder thread multiplies decoded samples by
     /// each track's ReplayGain factor — read from the file's own tags
-    /// when it has them, from `track_analysis` otherwise.
+    /// when present.
     /// Toggled from the Settings "Apply ReplayGain" switch.
     pub replaygain_enabled: AtomicBool,
     /// Pre-amp added to every track's gain, in dB, as `f32` bits.
@@ -401,27 +401,6 @@ pub struct SharedPlayback {
     /// next track handed over, a replacement included, writes it again,
     /// so a stale value can't bleed into another transition.
     pub pending_next_same_album: AtomicBool,
-    /// When `true` AND a crossfade window is configured, the analytics
-    /// worker scales the upcoming fade duration by the tempo gap
-    /// between the current and next tracks. Similar BPM → keep the
-    /// full window (mixes blend cleanly); large BPM gap → shrink the
-    /// window so the transition snaps before the rhythms can clash.
-    /// Persisted in `profile_setting['audio.dynamic_crossfade']`,
-    /// default OFF — opt-in like smart crossfade.
-    pub dynamic_crossfade_enabled: AtomicBool,
-    /// One-shot crossfade override in ms, worked out by the analytics
-    /// worker when dynamic crossfade is armed and stored by the decoder
-    /// from the `SetNextTrack` that carries it.
-    /// `0` = no override (decoder falls back to `crossfade_ms`).
-    /// Cleared by the decoder the instant the mix actually starts so
-    /// it can't bleed into the transition after.
-    pub pending_next_crossfade_ms: AtomicU32,
-    /// AutoMix: the switch, and the cue and plan the analytics task
-    /// leaves for the decoder. See [`super::automix`].
-    pub automix: super::automix::AutoMixShared,
-    /// A WaveSync guest's way of changing tracks: the host's, taken for the
-    /// length of a session in place of this machine's own settings, which
-    /// are left as they are (RFC-010 lot 5).
     pub followed: FollowedTransition,
     /// Set by the decoder when it asks for the next track (`PrefetchNext`),
     /// cleared when a track starts: while it is set, a queue change sends
@@ -514,7 +493,6 @@ pub struct FollowedTransition {
     pub gapless: AtomicBool,
     pub crossfade_ms: AtomicU32,
     pub smart: AtomicBool,
-    pub automix: AtomicBool,
 }
 
 impl SharedPlayback {
@@ -543,15 +521,6 @@ impl SharedPlayback {
             self.followed.smart.load(Ordering::Relaxed)
         } else {
             self.smart_crossfade_enabled.load(Ordering::Relaxed)
-        }
-    }
-
-    /// AutoMix, the host's while following one.
-    pub fn transition_automix(&self) -> bool {
-        if self.followed.on.load(Ordering::Relaxed) {
-            self.followed.automix.load(Ordering::Relaxed)
-        } else {
-            self.automix.is_enabled()
         }
     }
 
@@ -600,9 +569,6 @@ impl SharedPlayback {
             loop_b_ms: AtomicU64::new(0),
             smart_crossfade_enabled: AtomicBool::new(false),
             pending_next_same_album: AtomicBool::new(false),
-            dynamic_crossfade_enabled: AtomicBool::new(false),
-            pending_next_crossfade_ms: AtomicU32::new(0),
-            automix: super::automix::AutoMixShared::new(),
             followed: FollowedTransition::default(),
             next_wanted: AtomicBool::new(false),
             mixing: AtomicBool::new(false),

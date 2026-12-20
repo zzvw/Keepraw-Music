@@ -334,11 +334,8 @@ const PREDICATE_GROUPS: { key: string; options: PredicateOption[] }[] = [
     options: [
       { kind: "format", key: "format" },
       { kind: "hi_res", key: "hiRes" },
-      { kind: "fake_lossless", key: "fakeLossless" },
       { kind: "sample_rate_min", key: "sampleRateMin" },
       { kind: "bit_depth_min", key: "bitDepthMin" },
-      { kind: "bpm_min", key: "bpmMin" },
-      { kind: "bpm_max", key: "bpmMax" },
       { kind: "duration_min_ms", key: "durationMinMs" },
       { kind: "duration_max_ms", key: "durationMaxMs" },
     ],

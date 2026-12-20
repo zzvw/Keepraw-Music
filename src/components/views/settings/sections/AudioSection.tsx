@@ -21,9 +21,8 @@ import { UnderstandingAudioCard } from "../UnderstandingAudioCard";
 import { ToggleSwitch } from "../ToggleSwitch";
 import {
   AudioWaveform,
-  ChevronsRight,
-  Disc3,
   Gauge,
+  ChevronsRight,
   Headphones,
   Shuffle,
   Sparkles,
@@ -32,23 +31,17 @@ import {
 } from "lucide-react";
 
 interface AudioSectionProps {
-  autoMix: boolean;
-  autoMixHydrated: boolean;
   crossfadeSec: number;
   dopPlatformSupported: boolean;
   dsdDop: boolean;
   dsdTaps: 256 | 1024 | 2048;
-  dynamicCrossfade: boolean;
-  dynamicCrossfadeHydrated: boolean;
   gapless: boolean;
   handleCrossfadeChange: (sec: number) => void;
   handleReplayGainFallbackChange: (value: number) => void;
   handleReplayGainModeChange: (next: ReplayGainMode) => void;
   handleReplayGainPreampChange: (value: number) => void;
   handleSetDsdPrecision: (next: 256 | 1024 | 2048) => void;
-  handleToggleAutoMix: () => void;
   handleToggleDsdDop: () => void;
-  handleToggleDynamicCrossfade: () => void;
   handleToggleGapless: () => void;
   handleToggleMatchSourceRate: () => void;
   handleToggleMono: () => void;
@@ -72,23 +65,17 @@ interface AudioSectionProps {
 }
 
 export function AudioSection({
-  autoMix,
-  autoMixHydrated,
   crossfadeSec,
   dopPlatformSupported,
   dsdDop,
   dsdTaps,
-  dynamicCrossfade,
-  dynamicCrossfadeHydrated,
   gapless,
   handleCrossfadeChange,
   handleReplayGainFallbackChange,
   handleReplayGainModeChange,
   handleReplayGainPreampChange,
   handleSetDsdPrecision,
-  handleToggleAutoMix,
   handleToggleDsdDop,
-  handleToggleDynamicCrossfade,
   handleToggleGapless,
   handleToggleMatchSourceRate,
   handleToggleMono,
@@ -302,52 +289,6 @@ export function AudioSection({
               onToggle={handleToggleSmartCrossfade}
               disabled={!smartCrossfadeHydrated}
               label={t("settings.smartCrossfade.title")}
-            />
-          </div>
-          <div className="settings-row flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Gauge
-                size={16}
-                className="settings-row-icon"
-                aria-hidden="true"
-              />
-              <div>
-                <div className="text-sm font-medium text-zinc-900 dark:text-white">
-                  {t("settings.dynamicCrossfade.title")}
-                </div>
-                <div className="text-xs settings-description">
-                  {t("settings.dynamicCrossfade.subtitle")}
-                </div>
-              </div>
-            </div>
-            <ToggleSwitch
-              enabled={dynamicCrossfade}
-              onToggle={handleToggleDynamicCrossfade}
-              disabled={!dynamicCrossfadeHydrated}
-              label={t("settings.dynamicCrossfade.title")}
-            />
-          </div>
-          <div className="settings-row flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Disc3
-                size={16}
-                className="settings-row-icon"
-                aria-hidden="true"
-              />
-              <div>
-                <div className="text-sm font-medium text-zinc-900 dark:text-white">
-                  {t("settings.autoMix.title")}
-                </div>
-                <div className="text-xs settings-description">
-                  {t("settings.autoMix.subtitle")}
-                </div>
-              </div>
-            </div>
-            <ToggleSwitch
-              enabled={autoMix}
-              onToggle={handleToggleAutoMix}
-              disabled={!autoMixHydrated}
-              label={t("settings.autoMix.title")}
             />
           </div>
         </div>

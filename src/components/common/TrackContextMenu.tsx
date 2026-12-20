@@ -29,7 +29,6 @@ import type { Playlist } from "../../lib/tauri/playlist";
 import { resolvePlaylistColor } from "../../lib/playlistVisuals";
 import { PlaylistIcon } from "../../lib/PlaylistIcon";
 import { isNetworkPath } from "../../lib/networkTracks";
-import { TrackMoodSubmenu } from "./TrackMoodSubmenu";
 import { openTagWorkshop } from "../../lib/tagWorkshop";
 import { useTrackClip } from "../../hooks/useTrackClip";
 import { usePlayer } from "../../hooks/usePlayer";
@@ -285,10 +284,6 @@ export function TrackContextMenu({
         </ContextMenuSub>
       )}
 
-      {/* A server track plays under a sentinel id no mood can store. */}
-      {(
-        <TrackMoodSubmenu trackId={track.id} onClose={onClose} />
-      )}
 
       {currentPlaylistId != null && onRemoveFromPlaylist != null && (
         <ContextMenuItem

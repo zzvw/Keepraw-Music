@@ -71,19 +71,6 @@ export const WHATS_NEW_RELEASES: WhatsNewRelease[] = [
         },
       },
       {
-        id: "automix",
-        art: "automix",
-        color: "#6366f1",
-        action: {
-          kind: "view",
-          request: {
-            view: "settings",
-            settingsCategory: "playback",
-            settingsGroup: "transitions",
-          },
-        },
-      },
-      {
         id: "lyricsEditor",
         art: "lyricsEditor",
         color: "#ec4899",

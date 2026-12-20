@@ -17,11 +17,9 @@ import { ScrollTitlesCard } from "../ScrollTitlesCard";
 import { SettingsCategoryHeader } from "../SettingsCategoryHeader";
 import { SettingsGroup } from "../SettingsGroup";
 import { SkinPickerCard } from "../SkinPickerCard";
-import { StatsKpiVisibilityCard } from "../StatsKpiVisibilityCard";
 import { ThemePickerCard } from "../ThemePickerCard";
 import { WindowBoundsCard } from "../WindowBoundsCard";
 import { WindowChromeCard } from "../WindowChromeCard";
-import { WrappedBannerCard } from "../WrappedBannerCard";
 import { XwaylandCard } from "../XwaylandCard";
 import { ZoomIn } from "lucide-react";
 
@@ -119,8 +117,6 @@ export function AppearanceSection({
       <SettingsGroup id="pages" reveal={targetGroup === "pages"}>
         <ArtistHeroCard />
         <DetailRatingColumnCard />
-        <StatsKpiVisibilityCard />
-        <WrappedBannerCard />
       </SettingsGroup>
     </section>
   );

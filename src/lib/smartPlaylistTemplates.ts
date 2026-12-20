@@ -6,7 +6,7 @@ import type { CustomRules } from "./tauri/smart_playlists";
  *
  * The blank editor is an empty `all` group, which is a correct starting
  * point and a useless one: it matches the whole library and shows
- * nothing about what a rule can express. These six do, and between them
+ * nothing about what a rule can express. These templates do, and between them
  * they use most of the vocabulary — a window, a play count, a negation,
  * a bound pair — so picking one and editing it teaches the editor
  * faster than the editor does.
@@ -105,20 +105,6 @@ export const RULE_TEMPLATES: RuleTemplate[] = [
       },
       sort: "added_desc",
       limit: null,
-    },
-  },
-  {
-    key: "upTempo",
-    rules: {
-      tree: {
-        type: "all",
-        children: [
-          { type: "leaf", predicate: { kind: "bpm_min", value: 120 } },
-          { type: "leaf", predicate: { kind: "bpm_max", value: 180 } },
-        ],
-      },
-      sort: "random",
-      limit: 50,
     },
   },
 ];

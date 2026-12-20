@@ -100,17 +100,9 @@
         "title": "クロスフェード",
         "benefit": "各曲が {{seconds}} 秒かけて次の曲へと溶け込み、曲間の無音がなくなります。"
       },
-      "automix": {
-        "title": "AutoMix",
-        "benefit": "DJ のように、両方の曲のビートに合わせてフェードします。クロスフェードも同時にオンになります。"
-      },
       "replaygain": {
         "title": "音量をそろえる",
         "benefit": "ReplayGain がすべての曲を同じ音量感にそろえるので、そのたびに音量を調整する必要がなくなります。"
-      },
-      "analysis": {
-        "title": "BPM とキー",
-        "benefit": "新しい曲を 1 曲ずつ解析し、ラジオと AutoMix に活用します。スキャン後にバックグラウンドで実行されます。"
       }
     },
     "lyrics": {
@@ -238,7 +230,6 @@
         "hiRes": "ハイレゾ",
         "likedOnly": "「いいね」した曲のみ",
         "year": "年（下限 → 上限）",
-        "bpm": "BPM（下限 → 上限）",
         "durationMin": "再生時間（分・下限 → 上限）",
         "format": "フォーマット",
         "genres": "ジャンル"
@@ -254,7 +245,6 @@
     "profile": {
       "user": "ユーザー",
       "changeProfile": "プロフィールを変更する",
-      "statistics": "統計",
       "settings": "設定",
       "feedback": "フィードバック",
       "about": "WaveFlow について",
@@ -286,68 +276,10 @@
       "recent": "最近再生した曲",
       "playlists": "プレイリスト"
     },
-    "moodRadio": {
-      "title": "ムードラジオ",
-      "subtitle": "テンポ、音量、ジャンルに基づいて選曲",
-      "trackCount_one": "{{count}}曲",
-      "trackCount_other": "{{count}}曲",
-      "empty": "解析済み楽曲が不足しています",
-      "loading": "開始中…",
-      "focus": {
-        "title": "集中",
-        "subtitle": "落ち着いたテンポで深く集中"
-      },
-      "chill": {
-        "title": "チル",
-        "subtitle": "リラックス向けの穏やかなムード"
-      },
-      "workout": {
-        "title": "ワークアウト",
-        "subtitle": "動き続けるための一定のテンポ"
-      },
-      "party": {
-        "title": "パーティー",
-        "subtitle": "踊れるテンポでエネルギッシュに"
-      },
-      "sleep": {
-        "title": "睡眠",
-        "subtitle": "入眠用のとてもゆっくりで静かな曲"
-      },
-      "coverage_one": "{{count}}曲中 {{analysed}}曲を解析済み",
-      "coverage_other": "{{count}}曲中 {{analysed}}曲を解析済み"
-    },
     "recentlyPlayed": {
       "title": "最近再生した曲",
       "emptyTitle": "再生した曲はありません",
       "emptyDescription": "曲を再生するとここに表示されます。新しい曲を見つけるたびに、再生履歴が蓄積されていきます。"
-    },
-    "suggestion": {
-      "label": "今日のおすすめ",
-      "kind": {
-        "forgotten1": "以前のお気に入り",
-        "forgotten2": "少し忘れていたお気に入り",
-        "forgotten3": "この曲、覚えていますか？",
-        "vibe1": "最近の傾向に近い曲",
-        "vibe2": "今の気分にぴったり",
-        "vibe3": "最近よく聴く音楽と同じ雰囲気",
-        "unplayed1": "まだ聴いていない曲",
-        "unplayed2": "ライブラリで待っている曲",
-        "unplayed3": "はじめて聴く一曲"
-      },
-      "reason": {
-        "forgotten1_other": "{{count}} 回再生 · 最後は {{date}}",
-        "forgotten2_other": "これまで {{count}} 回再生、最後は {{date}}",
-        "vibe1": "最近 {{artist}} をよく聴いているので",
-        "vibe2": "最近 {{artist}} が気に入っているなら、こちらもどうぞ",
-        "vibe3": "{{artist}} に通じる雰囲気",
-        "unplayedArtist1": "よく聴く {{artist}} の曲",
-        "unplayedArtist2": "{{artist}} は好きでも、この曲はまだ聴いていません",
-        "unplayedNew1": "{{date}} に追加、まだ再生していません",
-        "unplayedNew2": "{{date}} からライブラリにあり、まだ再生していません"
-      },
-      "play": "再生",
-      "playAria": "{{title}} を再生し、続けて似た曲を再生",
-      "another": "別の提案"
     },
     "recentlyAdded": {
       "title": "最近追加された曲"
@@ -380,13 +312,6 @@
       "name": "{{decade}}年代",
       "description": "あなたの{{decade}}年代の音楽"
     },
-    "wrapped": {
-      "eyebrow": "WaveFlow Wrapped",
-      "title": "{{year}}年の振り返り",
-      "subtitle": "よく聴いたアーティスト、聴いた時間、あなたの1年を数枚のスライドで。",
-      "cta": "開く",
-      "dismiss": "Wrapped バナーを隠す"
-    },
     "seeAll": "すべて表示",
     "fluid": {
       "resumeKicker": "前回の続きから",
@@ -398,7 +323,6 @@
       "recentStrip": "最近聴いた",
       "remaining": "残り {{time}}",
       "radio": "ラジオ",
-      "hours": "{{count}} 時間再生",
       "moodStart": "ラジオを開始",
       "tempo": "テンポ",
       "featuredKicker": "何度も聴き返している",
@@ -454,8 +378,7 @@
       "years": "年",
       "folders": "フォルダ",
       "playlists": "プレイリスト",
-      "needs-attention": "要確認",
-      "quality": "音質"
+      "needs-attention": "要確認"
     },
     "empty": {
       "tracks": {
@@ -700,48 +623,6 @@
       "moveDown": "{{column}} 列を下へ"
     },
     "trackOnUnreachableShare": "ネットワーク共有に接続できず、この曲はキャッシュにありません",
-    "quality": {
-      "progress": "ロスレスファイル {{lossless}} 件中 {{measured}} 件を解析済み",
-      "noLossless": "ライブラリにロスレスファイルがありません。測定するものはありません。",
-      "status": {
-        "running": "解析中：{{total}} 件中 {{current}} 件",
-        "starting": "解析を開始しています…",
-        "idle": "待機中。最後の解析：{{when}}",
-        "never": "まだロスレスファイルは解析されていません。"
-      },
-      "help": "コンテナから読むのではなく、音声そのものから測定します。測るのは高音域がどの周波数でカットされているかです。非可逆エンコーダーは必ず高音域をカットし、MP3 から作ったロスレスファイルにはそのカットが残ります（128 kbps の MP3 なら約 16 kHz）。「非可逆ソースの兆候なし」は証明ではありません。全帯域を残すエンコーダーは手がかりを残しません。",
-      "helpVerdicts": "48 kHz を超えるのに高音域が 30 kHz 以下でカットされているファイルは、CD または 48 kHz の音源から作られています。どのサンプルも −60 dBFS を超えないファイルは無音とみなします。瞬間ごとのレベルではなく、ピークに対するしきい値です。",
-      "filters": "判定で絞り込む",
-      "all": "すべてのファイル",
-      "verdicts": {
-        "lossy_source": "非可逆ファイル由来の可能性",
-        "upsampled": "アップサンプリングの可能性",
-        "silent": "無音",
-        "pending": "解析待ち",
-        "consistent": "非可逆ソースの兆候なし",
-        "lossy": "非可逆",
-        "not_measured": "未測定"
-      },
-      "format": "形式",
-      "allFormats": "すべての形式",
-      "column": {
-        "track": "曲",
-        "file": "ファイルの表示",
-        "highs": "高音の上限",
-        "verdict": "音声の判定"
-      },
-      "fullBand": "全帯域",
-      "khz": "{{value}} kHz",
-      "kbps": "{{value}} kbps",
-      "bits": "{{value}} bit",
-      "empty": "ここにはファイルがありません。",
-      "loadFailed": "一覧を読み込めませんでした。",
-      "analyseAgain": "再解析",
-      "confirmAnalyse": "もう一度クリック：すべてのロスレスファイルを再デコードします",
-      "requested": "解析を開始しました。ステータスバーで進行を確認できます。",
-      "alreadyRunning": "すでに解析が実行中です。",
-      "requestFailed": "解析を開始できませんでした。"
-    },
     "alphabetIndex": "アルファベット索引"
   },
   "liked": {
@@ -786,156 +667,6 @@
     "count_other": "{{count}}曲",
     "emptyTitle": "最近再生した曲はありません",
     "emptyDescription": "聴いた曲がここに自動的に表示されます。"
-  },
-  "statistics": {
-    "title": "統計",
-    "emptyTitle": "統計データはありません",
-    "emptyDescription": "音楽を再生すると、ここに再生統計が表示されます。",
-    "range": {
-      "label": "期間",
-      "7d": "7日間",
-      "30d": "30日間",
-      "90d": "90日間",
-      "1y": "1年",
-      "all": "全期間"
-    },
-    "kpi": {
-      "totalPlays": "総再生回数",
-      "totalTime": "再生時間",
-      "uniqueTracks": "再生した曲数",
-      "uniqueArtists_zero": "0組",
-      "uniqueArtists_one": "{{count}}組",
-      "uniqueArtists_other": "{{count}}組",
-      "completionRate": "完聴率"
-    },
-    "byDay": {
-      "title": "1日あたりの活動量",
-      "empty": "この期間の再生データはありません。"
-    },
-    "byHour": {
-      "title": "よく聴く時間帯",
-      "empty": "この期間の再生データはありません。",
-      "tooltip": "{{hour}}時 — {{plays}}回再生"
-    },
-    "topTracks": {
-      "title": "再生数の多い曲",
-      "empty": "再生された曲はありません。"
-    },
-    "topArtists": {
-      "title": "再生数の多いアーティスト",
-      "empty": "再生したアーティストはいません。"
-    },
-    "topAlbums": {
-      "title": "再生数の多いアルバム",
-      "empty": "再生したアルバムはありません。"
-    },
-    "heatmap": {
-      "title": "年間アクティビティ",
-      "empty": "過去12か月間の再生はまだありません。",
-      "summary": "年間で{{time}}聴取 — {{plays}}回再生",
-      "less": "少ない",
-      "more": "多い"
-    },
-    "plays_zero": "0回再生",
-    "plays_one": "{{count}}回再生",
-    "plays_other": "{{count}}回再生",
-    "export": {
-      "label": "統計をエクスポート",
-      "action": "エクスポート",
-      "dialogTitle": "統計をJSONでエクスポート"
-    },
-    "topGenres": {
-      "title": "再生数の多いジャンル",
-      "empty": "再生されたジャンルがありません。"
-    }
-  },
-  "wrapped": {
-    "loading": "あなたの1年を準備中…",
-    "errorTitle": "Wrappedを読み込めませんでした",
-    "close": "閉じる",
-    "pause": "一時停止",
-    "resume": "再開",
-    "prev": "前のスライド",
-    "next": "次のスライド",
-    "yearPicker": "年を選択",
-    "backToHome": "ホームへ戻る",
-    "playsShort_zero": "0回再生",
-    "playsShort_one": "{{count}}回再生",
-    "playsShort_other": "{{count}}回再生",
-    "empty": {
-      "title": "まだ履歴がありません",
-      "subtitle": "曲を再生してから、また後で確認してください。聴くほど Wrapped が充実していきます。"
-    },
-    "intro": {
-      "eyebrow": "WaveFlow Wrapped",
-      "subtitle": "音楽で振り返る1年。"
-    },
-    "minutes": {
-      "eyebrow": "あなたが聴いた時間",
-      "subtitle_zero": "0分の音楽",
-      "subtitle_one": "{{count}}分の音楽",
-      "subtitle_other": "{{count}}分の音楽"
-    },
-    "stats": {
-      "plays": "再生",
-      "tracks": "曲",
-      "artists": "アーティスト"
-    },
-    "topTracks": {
-      "title": "よく聴いた曲"
-    },
-    "topArtists": {
-      "title": "よく聴いたアーティスト"
-    },
-    "topAlbums": {
-      "title": "よく聴いたアルバム"
-    },
-    "activeDay": {
-      "eyebrow": "最も聴いた日",
-      "subtitle": "{{count}}曲を{{duration}}再生"
-    },
-    "mood": {
-      "eyebrow": "平均BPM",
-      "subtitle": "あなたの1年を彩ったリズム",
-      "loudness": "平均ラウドネス：{{lufs}} LUFS",
-      "energy": {
-        "chill": "チル",
-        "warm": "ウォーム",
-        "groove": "グルーヴ",
-        "energetic": "エネルギッシュ",
-        "fire": "熱狂"
-      }
-    },
-    "clock": {
-      "eyebrow": "最もよく聴いた時間帯",
-      "subtitle": "1日のピーク"
-    },
-    "streak": {
-      "eyebrow": "最長連続日数",
-      "daysLabel_zero": "0日連続",
-      "daysLabel_one": "{{count}}日連続",
-      "daysLabel_other": "{{count}}日連続",
-      "range": "{{start}}〜{{end}}",
-      "daysShort": "日連続"
-    },
-    "share": {
-      "open": "共有",
-      "save": "PNGとして保存",
-      "copy": "画像をコピー",
-      "brand": "WaveFlow Wrapped",
-      "poweredBy": "ローカル · プライベート"
-    },
-    "firstListen": {
-      "eyebrow": "1年の最初の曲"
-    },
-    "months": {
-      "title": "月別"
-    },
-    "outro": {
-      "title": "WaveFlow で音楽を聴いてくれてありがとう",
-      "subtitle": "これからも音楽との出会いを楽しみましょう。Wrapped はリアルタイムで更新されます。",
-      "cta": "ホームへ戻る"
-    }
   },
   "about": {
     "title": "WaveFlow について",
@@ -1295,21 +1026,9 @@
     "sections": {
       "metadata": "メタデータ",
       "audio": "オーディオ",
-      "analysis": "解析",
       "file": "ファイル",
       "credits": "クレジット"
     },
-    "bpm": "BPM",
-    "bpmUncertain": "{{bpm}}（不確か）",
-    "energy": "エネルギー",
-    "analysedKey": "キー（解析）",
-    "keyUncertain": "{{key}}（不確か）",
-    "loudness": "ラウドネス",
-    "replayGain": "ReplayGain",
-    "peak": "ピーク",
-    "analyze": "解析する",
-    "reanalyze": "再解析する",
-    "analyzing": "解析中…",
     "year": "年",
     "duration": "再生時間",
     "codec": "コーデック",
@@ -2058,14 +1777,6 @@
       "title": "クロスフェード",
       "subtitle": "曲間のスムーズな切り替え"
     },
-    "dynamicCrossfade": {
-      "title": "ダイナミッククロスフェード",
-      "subtitle": "曲間のテンポ差に合わせてフェード時間を自動調整します（BPMが不明な場合は固定クロスフェードに戻ります）"
-    },
-    "autoMix": {
-      "title": "AutoMix",
-      "subtitle": "両曲のビートにクロスフェードを合わせ、その長さを設定したクロスフェード時間内のビート数で決めます。アルバムはフェードなしで続けて再生します（ビートグリッドがない場合やテンポが離れすぎている場合はスマートクロスフェードに戻ります）"
-    },
     "normalize": {
       "title": "音量のノーマライズ",
       "subtitle": "音量が大きすぎる曲を抑え、全体の音量感をそろえます"
@@ -2170,16 +1881,6 @@
       "title": "ライブラリを再スキャンする",
       "subtitle": "すべてのフォルダを再スキャンし、新しいファイルをインポートします",
       "action": "再スキャン"
-    },
-    "analyze": {
-      "title": "ライブラリを解析する",
-      "subtitle": "未解析の楽曲について、BPM、ラウドネス、ピーク値を算出します",
-      "action": "解析する",
-      "cancel": "解析を停止",
-      "autoTitle": "自動解析",
-      "autoSubtitle": "新しい曲が追加されるスキャンが終了するたびに、バックグラウンドで解析を実行します",
-      "failed_one": "{{count}}件失敗",
-      "failed_other": "{{count}}件失敗"
     },
     "artistImages": {
       "title": "アーティストの画像",
@@ -2515,29 +2216,6 @@
         }
       }
     },
-    "wrappedBanner": {
-      "title": "WaveFlow Wrapped バナー",
-      "subtitle": "ホーム画面の年間まとめバナーです。自動モードでは Wrapped シーズン（12月1日 → 1月31日）中だけ表示されます。",
-      "legend": "Wrapped バナーの表示",
-      "seasonActive": "Wrapped シーズン中 — バナーを表示しています。",
-      "seasonIdle": "シーズン外 — バナーは12月1日に自動的に戻ります。",
-      "dismissed": "{{year}} 年のまとめはホームで閉じられています。",
-      "showAgain": "もう一度表示",
-      "modes": {
-        "auto": {
-          "label": "自動",
-          "description": "12月1日から1月31日までのみ表示します。"
-        },
-        "always": {
-          "label": "常に表示",
-          "description": "バナーをホーム画面に1年中表示します。"
-        },
-        "never": {
-          "label": "非表示",
-          "description": "ホーム画面にバナーを表示しません。Wrapped ページには引き続きアクセスできます。"
-        }
-      }
-    },
     "hiResBadge": {
       "title": "Hi-Res / DSD / Lossless バッジ",
       "subtitle": "対象となる曲の横と、プレーヤーバーのアーティスト名の下に「Hi-Res 24-bit」「DSD128」または「Lossless」（ロスレス、CD 品質）のラベルを表示します。既定はオン。"
@@ -2615,11 +2293,6 @@
       "high": "高精度",
       "max": "最高精度",
       "tapsValue": "タップ数: {{value}}"
-    },
-    "statsKpis": {
-      "title": "統計指標",
-      "subtitle": "統計ページに表示する指標を選びます。非表示にしたい指標のチェックを外してください（例：完聴率）。",
-      "legend": "統計指標の表示"
     },
     "immersiveView": {
       "title": "没入ビュー",
@@ -2779,7 +2452,6 @@
         "language": "言語",
         "startup": "起動と通知",
         "scanning": "インポートとスキャン",
-        "analysis": "音楽の解析",
         "transitions": "曲のつなぎ",
         "listening": "再生時の動作",
         "volume": "音量",
@@ -2845,7 +2517,6 @@
         "lyricsDisplay": "カラオケ、中央揃え、歌唱中の行の色",
         "desktopLyrics": "ウィンドウの上に歌詞を 1 行表示",
         "scanning": "新しいファイルと重複を検出",
-        "analysis": "各曲の BPM、ラウドネス、ピーク",
         "artwork": "不足しているアルバムジャケットとアーティスト写真",
         "biographies": "アーティスト紹介文の取得元",
         "connectivity": "インターネットへのアクセスをすべて遮断",
@@ -3180,7 +2851,6 @@
     "more_other": "他 {{count}}件",
     "kinds": {
       "library_scan": "ライブラリのスキャン",
-      "analysis": "オーディオ解析",
       "catalogue_mirror": "カタログのコピー",
       "reconcile": "照合",
       "upload": "アップロード",
@@ -3189,7 +2859,6 @@
       "cache_move": "キャッシュを移動中",
       "release_radar": "Release Radar",
       "tag_workshop": "タグ工房",
-      "clip_alignment": "歌詞をミュージックビデオに合わせています",
       "reconcile_bulk": "サーバーリンクへのコピー",
       "server_push": "変更をサーバーへ送信",
       "server_copy": "次の曲をサーバーからコピー中"
@@ -3525,10 +3194,6 @@
       "tagWorkshop": {
         "title": "タグ工房",
         "hint": "アルバム全体のタグを一度に修正。"
-      },
-      "wrapped": {
-        "title": "Wrapped",
-        "hint": "1 年間のリスニングを数枚のカードで。"
       }
     }
   },
@@ -3623,11 +3288,6 @@
         "body": "サイドのレールによるナビゲーション、見直されたホーム、音楽の後ろに広がるジャケットの光。Fluid、Liquid、Pulse、Editorial、Lounge の 5 つの質感があり、Studio ではこれまでのレイアウトをそのまま使えます。",
         "keywords": "Fluid|Liquid|Pulse|Editorial|Lounge|Studio"
       },
-      "automix": {
-        "title": "AutoMix、拍に合わせたクロスフェード",
-        "body": "AutoMix は音楽の解析をもとに、各トランジションを 2 曲の拍に合わせます。クロスフェードの長さの設定が必要で、まだ解析していない曲は通常のフェードのままです。",
-        "keywords": "拍|テンポ|クロスフェード|トランジション|解析|BPM"
-      },
       "lyricsEditor": {
         "title": "一から作り直した歌詞エディタ",
         "body": "編集、行または単語ごとの同期、保存前の確認の 3 ステップです。曲の再生中にスペースキーでタイミングを打ち込めます。歌い手、コーラス、翻訳にも対応し、LRC、拡張 LRC、TTML で保存できます。",
@@ -3663,8 +3323,7 @@
     "goneTitle": "このミュージックビデオはサーバー上にありません",
     "goneBody": "サーバーがこの動画を見つけられません。前回のスキャン以降に削除または移動されました。トラックは現在の位置で一時停止したままです。",
     "unreachableTitle": "サーバーが応答しません",
-    "unreachableBody": "サーバーにミュージックビデオを要求できませんでした。接続できるようになったら再試行してください。トラックは現在の位置で一時停止したままです。",
-    "lyricsNotSynced": "この歌詞はこのビデオに合わせられないため、再生に合わせてスクロールしません。"
+    "unreachableBody": "サーバーにミュージックビデオを要求できませんでした。接続できるようになったら再試行してください。トラックは現在の位置で一時停止したままです。"
   },
   "errors": {
     "offline_server_sign_in": "オフラインモードが有効です。サーバーにログインするにはオフにしてください。",

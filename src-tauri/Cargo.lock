@@ -4786,18 +4786,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "symphonia-format-mkv"
-version = "0.6.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d015c5c0558864665894b3f4cbd95e10abb01b9c868e751c72670f326a56360e"
-dependencies = [
- "lazy_static",
- "log",
- "symphonia-common",
- "symphonia-core",
-]
-
-[[package]]
 name = "symphonia-format-ogg"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6170,8 +6158,6 @@ dependencies = [
  "lofty",
  "opusic-sys",
  "pinyin",
- "realfft",
- "resvg",
  "roxmltree",
  "rubato",
  "rusty_aac",
@@ -6179,15 +6165,12 @@ dependencies = [
  "serde_json",
  "sqlx",
  "symphonia",
- "symphonia-format-mkv",
  "tempfile",
  "thiserror 2.0.21",
- "tiny-skia",
  "tokio",
  "tracing",
  "unicode-normalization",
  "url",
- "usvg",
  "uuid",
  "wavicle",
  "windows-sys 0.101.0",

@@ -7,10 +7,8 @@ export type ViewId =
   | "settings"
   | "about"
   | "feedback"
-  | "statistics"
   | "liked"
   | "recent"
-  | "wrapped"
   | "album-detail"
   | "artist-detail"
   | "genre-detail"
@@ -40,8 +38,7 @@ export type LibraryTab =
   // The "needs attention" inventory (#589) and the measured quality of
   // the files. Last, because they are the two tabs that answer a
   // question about the library rather than listing part of it.
-  | "needs-attention"
-  | "quality";
+  | "needs-attention";
 
 export interface NavItemProps {
   icon?: ReactNode;

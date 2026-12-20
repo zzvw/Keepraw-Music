@@ -100,17 +100,9 @@
         "title": "Çapraz geçiş",
         "benefit": "Her parça {{seconds}} saniye içinde bir sonrakine karışır, araya sessizlik girmez."
       },
-      "automix": {
-        "title": "AutoMix",
-        "benefit": "Geçişi iki parçanın vuruşlarına denk getirir, tıpkı bir DJ gibi. Çapraz geçişi de açar."
-      },
       "replaygain": {
         "title": "Eşit ses düzeyi",
         "benefit": "ReplayGain tüm parçalarını aynı ses düzeyine getirir: artık sürekli sesi açıp kısman gerekmez."
-      },
-      "analysis": {
-        "title": "BPM ve ton",
-        "benefit": "Radyo ve AutoMix'i beslemek için her yeni parçayı analiz eder. Taramadan sonra arka planda çalışır."
       }
     },
     "lyrics": {
@@ -238,7 +230,6 @@
         "hiRes": "Hi-Res",
         "likedOnly": "Yalnızca beğenilenler",
         "year": "Yıl (başlangıç → bitiş)",
-        "bpm": "BPM (başlangıç → bitiş)",
         "durationMin": "Dakika cinsinden süre (başlangıç → bitiş)",
         "format": "Biçim",
         "genres": "Türler"
@@ -254,7 +245,6 @@
     "profile": {
       "user": "Kullanıcı",
       "changeProfile": "Profili değiştir",
-      "statistics": "İstatistikler",
       "settings": "Ayarlar",
       "feedback": "Geri bildirim",
       "about": "Hakkında",
@@ -286,70 +276,10 @@
       "recent": "Son çalınanlar",
       "playlists": "Çalma listeleri"
     },
-    "moodRadio": {
-      "title": "Ruh Hali Radyosu",
-      "subtitle": "Tempo, ses düzeyi ve türe göre sıralanır",
-      "trackCount_one": "{{count}} parça",
-      "trackCount_other": "{{count}} parça",
-      "empty": "Yeterli analiz edilmiş parça yok",
-      "loading": "Başlatılıyor…",
-      "focus": {
-        "title": "Odak",
-        "subtitle": "Odaklanmak için sakin tempolar"
-      },
-      "chill": {
-        "title": "Rahatlama",
-        "subtitle": "Rahatlamak için hafif müzikler"
-      },
-      "workout": {
-        "title": "Antrenman",
-        "subtitle": "Hareketi sürdürmek için düzenli tempo"
-      },
-      "party": {
-        "title": "Parti",
-        "subtitle": "Dans ettiren tempolar, yüksek enerji"
-      },
-      "sleep": {
-        "title": "Uyku",
-        "subtitle": "Uyumak için çok yavaş ve sessiz"
-      },
-      "coverage_one": "{{count}} parçadan {{analysed}} tanesi analiz edildi",
-      "coverage_other": "{{count}} parçadan {{analysed}} tanesi analiz edildi"
-    },
     "recentlyPlayed": {
       "title": "Son çalınanlar",
       "emptyTitle": "Henüz hiçbir şey çalınmadı",
       "emptyDescription": "Bir parça çal, burada görünsün. Yeni müzikler keşfettikçe dinleme geçmişin birikir."
-    },
-    "suggestion": {
-      "label": "Günün önerisi",
-      "kind": {
-        "forgotten1": "Bir zamanlar favorindi",
-        "forgotten2": "Biraz unutulmuş bir favori",
-        "forgotten3": "Bunu hatırladın mı?",
-        "vibe1": "Son dinlediklerine uygun",
-        "vibe2": "Tam senin havanda",
-        "vibe3": "Şu sıralar dinlediklerinle uyumlu",
-        "unplayed1": "Hiç dinlenmedi",
-        "unplayed2": "Kütüphanende seni bekliyor",
-        "unplayed3": "İlk kez dinle"
-      },
-      "reason": {
-        "forgotten1_one": "{{count}} dinleme · en son {{date}}",
-        "forgotten1_other": "{{count}} dinleme · en son {{date}}",
-        "forgotten2_one": "{{count}} kez dinledin, en son {{date}}",
-        "forgotten2_other": "{{count}} kez dinledin, en son {{date}}",
-        "vibe1": "Son zamanlarda {{artist}} dinlediğin için",
-        "vibe2": "Bu aralar {{artist}} hoşuna gidiyorsa bunu dene",
-        "vibe3": "{{artist}} havasında",
-        "unplayedArtist1": "Sık dinlediğin sanatçı: {{artist}}",
-        "unplayedArtist2": "{{artist}} sevdiğin bir sanatçı ama bunu henüz dinlemedin",
-        "unplayedNew1": "{{date}} tarihinde eklendi, henüz dinlenmedi",
-        "unplayedNew2": "{{date}} tarihinden beri kütüphanende, hâlâ dinlenmedi"
-      },
-      "play": "Dinle",
-      "playAria": "{{title}} parçasını, ardından benzerlerini çal",
-      "another": "Başka öneri"
     },
     "recentlyAdded": {
       "title": "Son eklenenler"
@@ -382,13 +312,6 @@
       "name": "{{decade}} ile başlayan on yıl",
       "description": "{{decade}} ile başlayan on yıldan müziklerin"
     },
-    "wrapped": {
-      "eyebrow": "WaveFlow Wrapped",
-      "title": "{{year}} özetin",
-      "subtitle": "Sanatçıların, dinleme süren ve yılın — birkaç slaytta anlatılıyor.",
-      "cta": "Aç",
-      "dismiss": "Wrapped afişini gizle"
-    },
     "seeAll": "Tümünü gör",
     "fluid": {
       "resumeKicker": "Kaldığın yerden devam et",
@@ -400,7 +323,6 @@
       "recentStrip": "Son dinlenenler",
       "remaining": "{{time}} kaldı",
       "radio": "Radyo",
-      "hours": "{{count}} sa dinlendi",
       "moodStart": "Radyoyu başlat",
       "tempo": "Tempo",
       "featuredKicker": "Hep buna dönüyorsun",
@@ -456,8 +378,7 @@
       "years": "Yıllar",
       "folders": "Klasörler",
       "playlists": "Çalma listeleri",
-      "needs-attention": "Düzeltilecekler",
-      "quality": "Kalite"
+      "needs-attention": "Düzeltilecekler"
     },
     "empty": {
       "tracks": {
@@ -702,48 +623,6 @@
       "moveDown": "{{column}} sütununu aşağı taşı"
     },
     "trackOnUnreachableShare": "Ağ paylaşımına erişilemiyor ve bu parça önbellekte değil",
-    "quality": {
-      "progress": "{{lossless}} kayıpsız dosyadan {{measured}} tanesi analiz edildi",
-      "noLossless": "Kütüphanede kayıpsız dosya yok: ölçülecek bir şey yok.",
-      "status": {
-        "running": "Analiz ediliyor: {{total}} dosyadan {{current}}",
-        "starting": "Analiz başlıyor…",
-        "idle": "Boşta. Son dosya {{when}} tarihinde analiz edildi.",
-        "never": "Henüz hiçbir kayıpsız dosya analiz edilmedi."
-      },
-      "help": "Kapsayıcıdan okunmaz, sesin kendisinden ölçülür: tizlerin nerede durduğu. Her kayıplı kodlayıcı onları keser ve bir MP3’ten yapılmış kayıpsız dosya bu kesimi korur; 128 kbps bir MP3’te yaklaşık 16 kHz. “Kayıplı bir kaynak izi yok” bir kanıt değildir: tüm bandı koruyan bir kodlayıcı bulunacak bir iz bırakmaz.",
-      "helpVerdicts": "Tizleri 30 kHz’den önce duran 48 kHz üstü bir dosya, CD ya da 48 kHz bir kaynaktan yapılmıştır. Hiçbir örnek −60 dBFS’yi aşmıyorsa dosya sessizdir: eşik her anın seviyesine değil, tepe değerine uygulanır.",
-      "filters": "Karara göre süz",
-      "all": "Tüm dosyalar",
-      "verdicts": {
-        "lossy_source": "Muhtemelen kayıplı bir dosyadan",
-        "upsampled": "Muhtemelen üst örneklenmiş",
-        "silent": "Sessiz",
-        "pending": "Analiz bekleniyor",
-        "consistent": "Kayıplı bir kaynak izi yok",
-        "lossy": "Kayıplı",
-        "not_measured": "Ölçülmedi"
-      },
-      "format": "Biçim",
-      "allFormats": "Tüm biçimler",
-      "column": {
-        "track": "Parça",
-        "file": "Dosyanın söylediği",
-        "highs": "Tizlerin durduğu yer",
-        "verdict": "Sesin söylediği"
-      },
-      "fullBand": "Tam bant",
-      "khz": "{{value}} kHz",
-      "kbps": "{{value}} kbps",
-      "bits": "{{value}} bit",
-      "empty": "Burada dosya yok.",
-      "loadFailed": "Liste okunamadı.",
-      "analyseAgain": "Yeniden analiz et",
-      "confirmAnalyse": "Yeniden tıkla: her kayıpsız dosya yeniden çözülür",
-      "requested": "Analiz başladı. Durum çubuğundan izle.",
-      "alreadyRunning": "Zaten bir analiz sürüyor.",
-      "requestFailed": "Analiz başlatılamadı."
-    },
     "alphabetIndex": "Alfabetik dizin"
   },
   "liked": {
@@ -788,156 +667,6 @@
     "count_other": "{{count}} parça",
     "emptyTitle": "Son çalınan parça yok",
     "emptyDescription": "Dinlediğin parçalar burada otomatik olarak görünür."
-  },
-  "statistics": {
-    "title": "İstatistikler",
-    "emptyTitle": "İstatistik mevcut değil",
-    "emptyDescription": "Dinleme istatistiklerinin burada görünmeye başlaması için biraz müzik çal.",
-    "range": {
-      "label": "Dönem",
-      "7d": "7 gün",
-      "30d": "30 gün",
-      "90d": "90 gün",
-      "1y": "1 yıl",
-      "all": "Tüm zamanlar"
-    },
-    "kpi": {
-      "totalPlays": "Oynatmalar",
-      "totalTime": "Dinleme süresi",
-      "uniqueTracks": "Benzersiz parçalar",
-      "uniqueArtists_zero": "0 sanatçı",
-      "uniqueArtists_one": "{{count}} sanatçı",
-      "uniqueArtists_other": "{{count}} sanatçı",
-      "completionRate": "Tam dinleme oranı"
-    },
-    "byDay": {
-      "title": "Günlük etkinlik",
-      "empty": "Bu dönemde dinleme yok."
-    },
-    "byHour": {
-      "title": "Yoğun saatler",
-      "empty": "Bu dönemde dinleme yok.",
-      "tooltip": "{{hour}}. saat — {{plays}} oynatma"
-    },
-    "topTracks": {
-      "title": "En çok dinlenen parçalar",
-      "empty": "Hiç parça çalınmadı."
-    },
-    "topArtists": {
-      "title": "En çok dinlenen sanatçılar",
-      "empty": "Hiç sanatçı dinlenmedi."
-    },
-    "topAlbums": {
-      "title": "En çok dinlenen albümler",
-      "empty": "Hiç albüm dinlenmedi."
-    },
-    "heatmap": {
-      "title": "Yıllık etkinlik",
-      "empty": "Son 12 ayda henüz dinleme yok.",
-      "summary": "Yıl boyunca {{time}} dinlendi — {{plays}} oynatma",
-      "less": "Daha az",
-      "more": "Daha fazla"
-    },
-    "plays_zero": "0 oynatma",
-    "plays_one": "{{count}} oynatma",
-    "plays_other": "{{count}} oynatma",
-    "export": {
-      "label": "İstatistikleri dışa aktar",
-      "action": "Dışa aktar",
-      "dialogTitle": "İstatistikleri JSON olarak dışa aktar"
-    },
-    "topGenres": {
-      "title": "En çok dinlenen türler",
-      "empty": "Bu dönemde tür dinlenmedi."
-    }
-  },
-  "wrapped": {
-    "loading": "Yılın hazırlanıyor…",
-    "errorTitle": "Wrapped yüklenemedi",
-    "close": "Kapat",
-    "pause": "Duraklat",
-    "resume": "Devam et",
-    "prev": "Önceki slayt",
-    "next": "Sonraki slayt",
-    "yearPicker": "Yıl seç",
-    "backToHome": "Ana sayfaya dön",
-    "playsShort_zero": "0 oynatma",
-    "playsShort_one": "{{count}} oynatma",
-    "playsShort_other": "{{count}} oynatma",
-    "empty": {
-      "title": "Henüz dinleme geçmişi yok",
-      "subtitle": "Birkaç parça çal ve sonra geri dön — Wrapped, dinledikçe kendi kendine oluşur."
-    },
-    "intro": {
-      "eyebrow": "WaveFlow Wrapped",
-      "subtitle": "Müzikle dolu yılın."
-    },
-    "minutes": {
-      "eyebrow": "Dinleme süren",
-      "subtitle_zero": "0 dakika",
-      "subtitle_one": "{{count}} dakika",
-      "subtitle_other": "{{count}} dakika"
-    },
-    "stats": {
-      "plays": "Oynatmalar",
-      "tracks": "Parçalar",
-      "artists": "Sanatçılar"
-    },
-    "topTracks": {
-      "title": "En çok dinlediğin parçalar"
-    },
-    "topArtists": {
-      "title": "En çok dinlediğin sanatçılar"
-    },
-    "topAlbums": {
-      "title": "En çok dinlediğin albümler"
-    },
-    "activeDay": {
-      "eyebrow": "En aktif günün",
-      "subtitle": "{{duration}} dinleme, {{count}} parça"
-    },
-    "mood": {
-      "eyebrow": "Ortalama tempon",
-      "subtitle": "Yılına eşlik eden ritim",
-      "loudness": "Ortalama ses yüksekliği: {{lufs}} LUFS",
-      "energy": {
-        "chill": "Rahatlatıcı",
-        "warm": "Sıcak",
-        "groove": "Ritmik",
-        "energetic": "Enerjik",
-        "fire": "Ateşli"
-      }
-    },
-    "clock": {
-      "eyebrow": "Yoğun dinleme saatin",
-      "subtitle": "Gününün zirvesi"
-    },
-    "streak": {
-      "eyebrow": "En uzun dinleme serin",
-      "daysLabel_zero": "0 gün üst üste",
-      "daysLabel_one": "{{count}} gün üst üste",
-      "daysLabel_other": "{{count}} gün üst üste",
-      "range": "{{start}} - {{end}}",
-      "daysShort": "gün üst üste"
-    },
-    "share": {
-      "open": "Paylaş",
-      "save": "PNG olarak kaydet",
-      "copy": "Görseli kopyala",
-      "brand": "WaveFlow Wrapped",
-      "poweredBy": "Yerel · Özel"
-    },
-    "firstListen": {
-      "eyebrow": "Yılın şununla başladı"
-    },
-    "months": {
-      "title": "Ay ay"
-    },
-    "outro": {
-      "title": "WaveFlow ile dinlediğin için teşekkürler",
-      "subtitle": "Keşfetmeye devam et — Wrapped'in gerçek zamanlı olarak güncellenir.",
-      "cta": "Ana sayfaya dön"
-    }
   },
   "about": {
     "title": "Hakkında",
@@ -1298,21 +1027,9 @@
     "sections": {
       "metadata": "Üst veri",
       "audio": "Ses",
-      "analysis": "Analiz",
       "file": "Dosya",
       "credits": "Katkıda bulunanlar"
     },
-    "bpm": "BPM",
-    "bpmUncertain": "{{bpm}} (belirsiz)",
-    "energy": "Enerji",
-    "analysedKey": "Ton (analiz)",
-    "keyUncertain": "{{key}} (belirsiz)",
-    "loudness": "Ses yüksekliği",
-    "replayGain": "ReplayGain",
-    "peak": "Tepe",
-    "analyze": "Analiz et",
-    "reanalyze": "Yeniden analiz et",
-    "analyzing": "Analiz ediliyor…",
     "year": "Yıl",
     "duration": "Süre",
     "codec": "Kodek",
@@ -2191,16 +1908,6 @@
       "subtitle": "Tüm klasörleri gözden geçir ve yeni dosyaları içe aktar",
       "action": "Yeniden tara"
     },
-    "analyze": {
-      "title": "Kütüphaneyi analiz et",
-      "subtitle": "Analiz edilmemiş parçalar için BPM, ses yüksekliği ve tepe hesapla",
-      "action": "Analiz et",
-      "cancel": "Analizi durdur",
-      "autoTitle": "Otomatik analiz",
-      "autoSubtitle": "Yeni parça ekleyen her taramadan sonra arka planda analiz çalıştır",
-      "failed_one": "{{count}} hata",
-      "failed_other": "{{count}} hata"
-    },
     "artistImages": {
       "title": "Sanatçı görselleri",
       "subtitle": "Sanatçı görsellerini Deezer'dan indirir",
@@ -2358,14 +2065,6 @@
       "title": "Akıllı çapraz geçiş",
       "subtitle": "Aynı albümün iki parçası arasındaki çapraz geçişi otomatik olarak atlar (konsept albümler ve canlı setler için harika)"
     },
-    "dynamicCrossfade": {
-      "title": "Dinamik çapraz geçiş",
-      "subtitle": "Çapraz geçiş süresini parçalar arasındaki tempo farkına göre ölçeklendirir (BPM bilinmiyorsa sabit çapraz geçişe geri döner)"
-    },
-    "autoMix": {
-      "title": "AutoMix",
-      "subtitle": "Çapraz geçişi iki parçanın vuruşlarına hizalar ve süresini ayarlanan çapraz geçiş süresi içinde vuruş sayısıyla belirler; bir albüm geçişsiz çalar (vuruş ızgarası yoksa veya tempolar çok farklıysa akıllı çapraz geçişe döner)"
-    },
     "gapless": {
       "title": "Aralıksız oynatma",
       "subtitle": "Ardışık parçaları mikro sessizlik olmadan birbirine bağlar (canlı ve konsept albümler için idealdir)"
@@ -2518,29 +2217,6 @@
         }
       }
     },
-    "wrappedBanner": {
-      "title": "WaveFlow Wrapped afişi",
-      "subtitle": "Ana ekrandaki yıllık özet afişi. Otomatik mod, Wrapped sezonu boyunca (1 Aralık → 31 Ocak) gösterir.",
-      "legend": "Wrapped afişi görünürlüğü",
-      "seasonActive": "Wrapped sezonu sürüyor — afiş görünür durumda.",
-      "seasonIdle": "Sezon dışı — afiş 1 Aralık'ta otomatik olarak geri dönecek.",
-      "dismissed": "{{year}} özetini Ana sayfadan kapattın.",
-      "showAgain": "Yeniden göster",
-      "modes": {
-        "auto": {
-          "label": "Otomatik",
-          "description": "Yalnızca 1 Aralık ile 31 Ocak arasında görünür."
-        },
-        "always": {
-          "label": "Her zaman göster",
-          "description": "Afişi ana ekranda tüm yıl boyunca görünür tut."
-        },
-        "never": {
-          "label": "Gizle",
-          "description": "Afişi ana ekranda asla gösterme. Wrapped görünümüne yine de erişilebilir."
-        }
-      }
-    },
     "hiResBadge": {
       "title": "Hi-Res / DSD / Lossless rozetleri",
       "subtitle": "Uygun parçaların yanında ve çalar çubuğunda sanatçı adının altında “Hi-Res 24-bit”, “DSD128” veya “Lossless” (kayıpsız, CD kalitesi) rozetini gösterir. Varsayılan olarak açık."
@@ -2618,11 +2294,6 @@
       "high": "Yüksek",
       "max": "Maksimum",
       "tapsValue": "Katsayı: {{value}}"
-    },
-    "statsKpis": {
-      "title": "İstatistik göstergeleri",
-      "subtitle": "İstatistikler sayfasında hangi göstergelerin görüneceğini seç. Gizlemek istediklerinin işaretini kaldır — örneğin tam dinleme oranı.",
-      "legend": "İstatistik göstergelerinin görünürlüğü"
     },
     "immersiveView": {
       "title": "Sürükleyici görünüm",
@@ -2782,7 +2453,6 @@
         "language": "Dil",
         "startup": "Başlangıç ve bildirimler",
         "scanning": "İçe aktarma ve tarama",
-        "analysis": "Müzik analizi",
         "transitions": "Parça geçişleri",
         "listening": "Oynatma davranışı",
         "volume": "Ses düzeyi",
@@ -2848,7 +2518,6 @@
         "lyricsDisplay": "Karaoke, ortalama ve söylenen satırın rengi",
         "desktopLyrics": "Pencerelerinin üzerinde bir satır şarkı sözü",
         "scanning": "Yeni dosyaları ve yinelenenleri bul",
-        "analysis": "Her parçanın BPM, ses yüksekliği ve tepe değeri",
         "artwork": "Eksik albüm kapakları ve sanatçı fotoğrafları",
         "biographies": "Sanatçı metinlerinin kaynağı",
         "connectivity": "Tüm internet erişimini kes",
@@ -3183,7 +2852,6 @@
     "more_other": "{{count}} görev daha",
     "kinds": {
       "library_scan": "Kütüphane taraması",
-      "analysis": "Ses analizi",
       "catalogue_mirror": "Katalog kopyası",
       "reconcile": "Eşleştirme",
       "upload": "Yükleme",
@@ -3192,7 +2860,6 @@
       "cache_move": "Önbellekler taşınıyor",
       "release_radar": "Release Radar",
       "tag_workshop": "Etiket atölyesi",
-      "clip_alignment": "Şarkı sözleri bir klibe eşleştiriliyor",
       "reconcile_bulk": "Sunucu bağlantılarında kopyalama",
       "server_push": "Değişiklikleri sunucuya gönderme",
       "server_copy": "Sonraki parça sunucudan kopyalanıyor"
@@ -3528,10 +3195,6 @@
       "tagWorkshop": {
         "title": "Etiket atölyesi",
         "hint": "Bütün bir albümün etiketlerini tek seferde düzelt."
-      },
-      "wrapped": {
-        "title": "Wrapped",
-        "hint": "Dinleme yılın, birkaç kartta."
       }
     }
   },
@@ -3626,11 +3289,6 @@
         "body": "Yan çubukta gezinme, yeniden düşünülmüş bir Ana sayfa ve müziğin arkasında kapağın ışığı. Fluid, Liquid, Pulse, Editorial ve Lounge beş malzemesidir; Studio ise bildiğin düzeni korur.",
         "keywords": "Fluid|Liquid|Pulse|Editorial|Lounge|Studio"
       },
-      "automix": {
-        "title": "AutoMix, vuruşa oturan geçişler",
-        "body": "AutoMix, müziğinin analizine dayanarak her geçişi iki parçanın vuruşlarına yerleştirir. Bir geçiş süresi gerekir; henüz analiz edilmemiş bir parça olağan geçişini korur.",
-        "keywords": "Vuruşlar|Tempo|Geçiş|Geçişler|Analiz|BPM"
-      },
       "lyricsEditor": {
         "title": "Baştan yapılmış bir söz düzenleyici",
         "body": "Üç adım: düzenle, satır veya sözcük bazında eşitle, kaydetmeden önce sonucu kontrol et. Şarkı çalarken boşluk tuşu zamanları işaretler; söyleyenler, arka vokaller ve çevirilerle birlikte LRC, Enhanced LRC veya TTML olarak.",
@@ -3666,8 +3324,7 @@
     "goneTitle": "Bu müzik videosu artık sunucuda değil",
     "goneBody": "Sunucu bu videoyu artık bulamıyor: son taramadan bu yana silinmiş veya taşınmış. Parça bulunduğu konumda duraklatılmış olarak kalır.",
     "unreachableTitle": "Sunucu yanıt vermiyor",
-    "unreachableBody": "Müzik videosu sunucudan istenemedi. Sunucuya yeniden ulaşılabildiğinde tekrar deneyin; parça bulunduğu konumda duraklatılmış olarak kalır.",
-    "lyricsNotSynced": "Bu şarkı sözleri bu videoyla eşleştirilemiyor, bu yüzden videoyla birlikte kaymıyor."
+    "unreachableBody": "Müzik videosu sunucudan istenemedi. Sunucuya yeniden ulaşılabildiğinde tekrar deneyin; parça bulunduğu konumda duraklatılmış olarak kalır."
   },
   "errors": {
     "offline_server_sign_in": "Çevrimdışı mod açık: sunucuya giriş yapmak için kapatın.",

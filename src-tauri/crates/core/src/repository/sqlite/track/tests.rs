@@ -64,7 +64,7 @@ async fn fixture_pool() -> SqlitePool {
                  position INTEGER NOT NULL DEFAULT 0,
                  PRIMARY KEY (track_id, artist_id, role)
              );
-             -- What `effective_musical_key_sql!` reads.
+             -- Legacy analysis data.
              CREATE TABLE track_analysis (
                  track_id INTEGER PRIMARY KEY,
                  musical_key TEXT
@@ -112,10 +112,9 @@ async fn seed(pool: &SqlitePool) {
     .unwrap();
 }
 
-/// The key a track shows is its tag's, and the analysis's only when
-/// the tag is missing or blank.
+/// Legacy analysis rows do not supply a missing key tag.
 #[tokio::test]
-async fn a_tagged_key_wins_over_the_analysed_one() {
+async fn only_the_tag_supplies_the_key() {
     let pool = fixture_pool().await;
     seed(&pool).await;
     sqlx::raw_sql(
@@ -130,11 +129,6 @@ async fn a_tagged_key_wins_over_the_analysed_one() {
     let repo = SqliteTrackRepository::new(pool.clone());
     let key = |row: Option<TrackRow>| row.unwrap().musical_key;
     assert_eq!(key(repo.get(1).await.unwrap()).as_deref(), Some("8A"));
-    assert_eq!(key(repo.get(2).await.unwrap()).as_deref(), Some("Ebm"));
-    sqlx::raw_sql("DELETE FROM track_analysis WHERE track_id = 2;")
-        .execute(&pool)
-        .await
-        .unwrap();
     assert_eq!(key(repo.get(2).await.unwrap()), None);
 }
 

@@ -70,14 +70,8 @@ import { pickFile, pickSaveFile } from "../../lib/tauri/dialog";
 import {
   getSmartCrossfade,
   setSmartCrossfade,
-  getDynamicCrossfade,
-  setDynamicCrossfade,
-  getAutoMix,
-  setAutoMix,
 } from "../../lib/tauri/smartCrossfade";
-import { listen } from "@tauri-apps/api/event";
 import { useLibrary } from "../../hooks/useLibrary";
-import { useTasks } from "../../hooks/useTasks";
 import { useProfile } from "../../hooks/useProfile";
 import { usePageScroll } from "../../hooks/usePageScroll";
 import { useProfileScopedToggle } from "../../hooks/useProfileScopedToggle";
@@ -306,54 +300,6 @@ function SettingsViewContent({
       // localStorage unavailable — not worth surfacing.
     }
   }, []);
-  // Whether a sweep is running, and how far it is, come from the task
-  // registry, which outlives this view: a flag of our own was lost on
-  // the way to another page and back, and a bar we cleared ourselves
-  // stayed full once the view that would have cleared it had gone.
-  // `isStartingAnalysis` only covers the moment between the click and
-  // the task registering.
-  const tasks = useTasks();
-  const analysisTask = tasks.find((task) => task.kind === "analysis");
-  const [isStartingAnalysis, setIsStartingAnalysis] = useState(false);
-  const isAnalyzingLib = isStartingAnalysis || analysisTask != null;
-  // Failures are not in the registry; the sweep's own event carries them.
-  const [analyzeFailed, setAnalyzeFailed] = useState(0);
-  const [autoAnalyze, setAutoAnalyzeState] = useState<boolean>(
-    SETTINGS["audio.auto_analyze"].defaultValue,
-  );
-
-  // Hydrate the auto-analyze flag once at mount. The setter below
-  // handles flips optimistically + rollback on failure so the toggle
-  // never feels laggy.
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const { getAutoAnalyze } = await import("../../lib/tauri/analysis");
-        const v = await getAutoAnalyze();
-        if (!cancelled) setAutoAnalyzeState(v);
-      } catch (err) {
-        console.error("[SettingsView] get auto_analyze failed", err);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const handleToggleAutoAnalyze = useCallback(() => {
-    const next = !autoAnalyze;
-    setAutoAnalyzeState(next);
-    void (async () => {
-      try {
-        const { setAutoAnalyze } = await import("../../lib/tauri/analysis");
-        await setAutoAnalyze(next);
-      } catch (err) {
-        console.error("[SettingsView] set auto_analyze failed", err);
-        setAutoAnalyzeState(!next);
-      }
-    })();
-  }, [autoAnalyze]);
   const { activeProfile, refresh: refreshProfiles } = useProfile();
   const [isRescanning, setIsRescanning] = useState(false);
   const [autoStart, setAutoStart] = useState<boolean>(
@@ -562,54 +508,6 @@ function SettingsViewContent({
       console.error("[SettingsView] rescan failed", err);
     } finally {
       setIsRescanning(false);
-    }
-  };
-
-  // `analysis:progress` for the failure count, which the task registry
-  // does not carry.
-  useEffect(() => {
-    let unlisten: (() => void) | null = null;
-    listen<{
-      processed: number;
-      total: number;
-      current_track_id: number | null;
-      failed: number;
-    }>("analysis:progress", (event) => {
-      setAnalyzeFailed(event.payload.failed);
-    })
-      .then((un) => {
-        unlisten = un;
-      })
-      .catch(() => {});
-    return () => {
-      if (unlisten) unlisten();
-    };
-  }, []);
-
-  const handleAnalyzeLibrary = async () => {
-    if (isAnalyzingLib) return;
-    setIsStartingAnalysis(true);
-    setAnalyzeFailed(0);
-    try {
-      const { analyzeLibrary } = await import("../../lib/tauri/analysis");
-      await analyzeLibrary();
-    } catch (err) {
-      console.error("[SettingsView] analyze library failed", err);
-    } finally {
-      setIsStartingAnalysis(false);
-    }
-  };
-
-  const handleCancelAnalyzeLibrary = async () => {
-    try {
-      const { cancelLibraryAnalysis } =
-        await import("../../lib/tauri/analysis");
-      await cancelLibraryAnalysis();
-      // Nothing to flip here: the backend exits at the next track
-      // boundary, and the task leaving the registry is what turns the
-      // button back, whichever view started the sweep.
-    } catch (err) {
-      console.error("[SettingsView] cancel analyze library failed", err);
     }
   };
 
@@ -1187,26 +1085,6 @@ function SettingsViewContent({
     fallback: SETTINGS["audio.smart_crossfade"].defaultValue,
   });
 
-  const {
-    enabled: dynamicCrossfade,
-    hydrated: dynamicCrossfadeHydrated,
-    toggle: handleToggleDynamicCrossfade,
-  } = useProfileScopedToggle(getDynamicCrossfade, setDynamicCrossfade, {
-    label: "SettingsView dynamic crossfade",
-    fallback: SETTINGS["audio.dynamic_crossfade"].defaultValue,
-  });
-
-  // AutoMix — the crossfade placed on both tracks' beats. Same engine
-  // toggle lifecycle as the two above.
-  const {
-    enabled: autoMix,
-    hydrated: autoMixHydrated,
-    toggle: handleToggleAutoMix,
-  } = useProfileScopedToggle(getAutoMix, setAutoMix, {
-    label: "SettingsView automix",
-    fallback: SETTINGS["audio.automix"].defaultValue,
-  });
-
   const handleToggleGapless = useCallback(() => {
     const next = !gapless;
     const profileId = activeProfile?.id;
@@ -1456,14 +1334,10 @@ function SettingsViewContent({
               )}
               {activeCategory === "playback" && (
                 <AudioSection
-                  autoMix={autoMix}
-                  autoMixHydrated={autoMixHydrated}
                   crossfadeSec={crossfadeSec}
                   dopPlatformSupported={dopPlatformSupported}
                   dsdDop={dsdDop}
                   dsdTaps={dsdTaps}
-                  dynamicCrossfade={dynamicCrossfade}
-                  dynamicCrossfadeHydrated={dynamicCrossfadeHydrated}
                   gapless={gapless}
                   handleCrossfadeChange={handleCrossfadeChange}
                   handleReplayGainFallbackChange={
@@ -1472,9 +1346,7 @@ function SettingsViewContent({
                   handleReplayGainModeChange={handleReplayGainModeChange}
                   handleReplayGainPreampChange={handleReplayGainPreampChange}
                   handleSetDsdPrecision={handleSetDsdPrecision}
-                  handleToggleAutoMix={handleToggleAutoMix}
                   handleToggleDsdDop={handleToggleDsdDop}
-                  handleToggleDynamicCrossfade={handleToggleDynamicCrossfade}
                   handleToggleGapless={handleToggleGapless}
                   handleToggleMatchSourceRate={handleToggleMatchSourceRate}
                   handleToggleMono={handleToggleMono}
@@ -1504,18 +1376,11 @@ function SettingsViewContent({
               )}
               {activeCategory === "library" && (
                 <LibrarySection
-                  analysisTask={analysisTask}
-                  analyzeFailed={analyzeFailed}
-                  autoAnalyze={autoAnalyze}
-                  handleAnalyzeLibrary={handleAnalyzeLibrary}
-                  handleCancelAnalyzeLibrary={handleCancelAnalyzeLibrary}
                   handleRescan={handleRescan}
                   handleRescanLocalArtistImages={handleRescanLocalArtistImages}
-                  handleToggleAutoAnalyze={handleToggleAutoAnalyze}
                   handleToggleIgnoreArticles={handleToggleIgnoreArticles}
                   handleToggleScanOnStart={handleToggleScanOnStart}
                   ignoreArticles={ignoreArticles}
-                  isAnalyzingLib={isAnalyzingLib}
                   isRescanning={isRescanning}
                   isRescanningLocalArtists={isRescanningLocalArtists}
                   libraries={libraries}

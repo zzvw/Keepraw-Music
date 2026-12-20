@@ -124,69 +124,6 @@ pub fn build_daily_mix_cover(image_paths: &[PathBuf], metadata_dir: &Path) -> Co
     build_composite_cover(image_paths, metadata_dir)
 }
 
-/// Render a deterministic brand cover for a smart-playlist family that
-/// has no per-track imagery (e.g. On Repeat — a fixed visual identity,
-/// not a contact-sheet of the user's library). The output is a 640×640
-/// JPEG with a diagonal gradient and a stylised infinity-loop motif —
-/// no text, since the family label and playlist name render below the
-/// tile on the Home view anyway.
-///
-/// Identical inputs always produce the same JPEG bytes (and therefore
-/// the same blake3 hash), so a regen pass against an unchanged family
-/// dedupes against the existing file in the shared cache instead of
-/// piling up orphans.
-pub fn build_on_repeat_cover(metadata_dir: &Path) -> CoreResult<String> {
-    let canvas = render_on_repeat_canvas()?;
-    let bytes = encode_jpeg(&canvas)?;
-    let hash = blake3::hash(&bytes).to_hex().to_string();
-    let out = metadata_artwork::path_for_hash(metadata_dir, &hash);
-    crate::atomic_write::store_content_addressed(&out, &bytes)
-        .map_err(|e| CoreError::Audio(format!("smart cover write: {e}")))?;
-    Ok(hash)
-}
-
-/// Embedded SVG used as the On Repeat brand cover. Held as text (not a
-/// pre-rasterised PNG) so the source of truth stays editable in any vector
-/// tool, and resvg gets to anti-alias the bezier infinity loop + the
-/// gaussian glow at the target resolution. Strictly shape + gradient +
-/// filter primitives — no `<text>` so we keep the locale-agnostic
-/// guarantee and the dependency tree stays font-free.
-const ON_REPEAT_SVG: &str = include_str!("on_repeat.svg");
-
-/// Rasterise [`ON_REPEAT_SVG`] into a 640×640 RGB canvas via resvg. The
-/// SVG declares a 500-px viewBox so resvg autoscales to fill the canvas
-/// without us touching coordinates. Errors are converted to CoreError so
-/// they ladder through the existing cover pipeline.
-fn render_on_repeat_canvas() -> CoreResult<RgbImage> {
-    let tree = usvg::Tree::from_str(
-        ON_REPEAT_SVG,
-        &usvg::Options::default(),
-        &usvg::Resolvers::default(),
-    )
-    .map_err(|e| CoreError::Audio(format!("on repeat: parse SVG: {e}")))?;
-    let svg_size = tree.size();
-    let scale = CANVAS_PX as f32 / svg_size.width().max(svg_size.height());
-    let mut pixmap = tiny_skia::Pixmap::new(CANVAS_PX, CANVAS_PX)
-        .ok_or_else(|| CoreError::Audio("on repeat: allocate pixmap".into()))?;
-    resvg::render(
-        &tree,
-        tiny_skia::Transform::from_scale(scale, scale),
-        &mut pixmap.as_mut(),
-    );
-    // tiny-skia stores RGBA premultiplied. The SVG background `<rect>` is
-    // fully opaque end-to-end, so every pixel ends with alpha=255 and we
-    // can copy RGB straight across without un-premultiplying — asserted
-    // by `on_repeat_canvas_renders_with_opaque_background` below.
-    let data = pixmap.data();
-    let mut canvas: RgbImage = ImageBuffer::new(CANVAS_PX, CANVAS_PX);
-    for (i, chunk) in data.chunks_exact(4).enumerate() {
-        let x = (i as u32) % CANVAS_PX;
-        let y = (i as u32) / CANVAS_PX;
-        canvas.put_pixel(x, y, Rgb([chunk[0], chunk[1], chunk[2]]));
-    }
-    Ok(canvas)
-}
-
 /// Slice the canvas into N equal vertical strips, centre-crop each source
 /// image to fill its strip, and paint into the output buffer. Errors when
 /// `strips` is empty so callers never silently render an all-black square

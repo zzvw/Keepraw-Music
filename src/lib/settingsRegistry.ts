@@ -2,8 +2,6 @@ import type { SettingsCategory } from "../components/views/settings/settingsCata
 import type { CoverAction } from "../hooks/usePlayerBarLayout";
 import type { DesktopLyricsStyle } from "../hooks/useDesktopLyricsStyle";
 import type { LyricsHighlightId } from "../hooks/useLyricsHighlightColor";
-import type { StatsKpiId } from "../hooks/useHiddenKpis";
-import type { WrappedBannerMode } from "../hooks/useWrappedBannerVisibility";
 import { DEFAULT_ACCENT_CHOICE, type AccentChoice } from "./accent";
 import { DEFAULT_CONTRAST_MODE, type ContrastMode } from "./contrast";
 import { DEFAULT_EFFECTS_LEVEL, type EffectsLevel } from "./effects";
@@ -172,13 +170,6 @@ export const SETTINGS = {
     true,
     "settings.sortIgnoreArticles.title",
   ),
-  "audio.auto_analyze": setting(
-    "library",
-    "profile",
-    "bool",
-    false,
-    "settings.analyze.autoTitle",
-  ),
   // ---- Audio ---------------------------------------------------------
   "audio.gapless": setting(
     "playback",
@@ -200,20 +191,6 @@ export const SETTINGS = {
     "bool",
     false,
     "settings.smartCrossfade.title",
-  ),
-  "audio.dynamic_crossfade": setting(
-    "playback",
-    "profile",
-    "bool",
-    false,
-    "settings.dynamicCrossfade.title",
-  ),
-  "audio.automix": setting(
-    "playback",
-    "profile",
-    "bool",
-    false,
-    "settings.autoMix.title",
   ),
   "audio.pause_on_device_loss": setting(
     "playback",
@@ -536,20 +513,6 @@ export const SETTINGS = {
     "bool",
     false,
     "settings.detailRatingColumn.title",
-  ),
-  "stats.hidden_kpis": setting<readonly StatsKpiId[]>(
-    "appearance",
-    "profile",
-    "json",
-    [],
-    "settings.statsKpis.title",
-  ),
-  "wrapped.banner_visibility": setting<WrappedBannerMode>(
-    "appearance",
-    "profile",
-    "string",
-    "auto",
-    "settings.wrappedBanner.title",
   ),
 
   // ---- Lyrics --------------------------------------------------------

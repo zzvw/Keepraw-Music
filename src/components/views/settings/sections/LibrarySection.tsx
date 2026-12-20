@@ -1,5 +1,4 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { TaskSnapshot } from "../../../../lib/tauri/tasks";
 import type { Library } from "../../../../lib/tauri/library";
 import { useTranslation } from "react-i18next";
 import { SettingsCategoryHeader } from "../SettingsCategoryHeader";
@@ -12,23 +11,14 @@ import {
   Loader2,
   RefreshCcw,
   ScanLine,
-  Sparkles,
-  Square,
 } from "lucide-react";
 
 interface LibrarySectionProps {
-  analysisTask: TaskSnapshot | undefined;
-  analyzeFailed: number;
-  autoAnalyze: boolean;
-  handleAnalyzeLibrary: () => Promise<void>;
-  handleCancelAnalyzeLibrary: () => Promise<void>;
   handleRescan: () => Promise<void>;
   handleRescanLocalArtistImages: () => Promise<void>;
-  handleToggleAutoAnalyze: () => void;
   handleToggleIgnoreArticles: () => void;
   handleToggleScanOnStart: () => void;
   ignoreArticles: boolean;
-  isAnalyzingLib: boolean;
   isRescanning: boolean;
   isRescanningLocalArtists: boolean;
   libraries: Library[];
@@ -40,18 +30,11 @@ interface LibrarySectionProps {
 }
 
 export function LibrarySection({
-  analysisTask,
-  analyzeFailed,
-  autoAnalyze,
-  handleAnalyzeLibrary,
-  handleCancelAnalyzeLibrary,
   handleRescan,
   handleRescanLocalArtistImages,
-  handleToggleAutoAnalyze,
   handleToggleIgnoreArticles,
   handleToggleScanOnStart,
   ignoreArticles,
-  isAnalyzingLib,
   isRescanning,
   isRescanningLocalArtists,
   libraries,
@@ -164,120 +147,6 @@ export function LibrarySection({
             <Copy size={14} aria-hidden="true" />
             <span>{t("settings.duplicates.action")}</span>
           </button>
-        </div>
-      </SettingsGroup>
-      <SettingsGroup id="analysis" reveal={targetGroup === "analysis"}>
-        <div className="settings-block">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Sparkles
-                size={16}
-                className="settings-row-icon"
-                aria-hidden="true"
-              />
-              <div>
-                <div className="text-sm font-medium text-zinc-900 dark:text-white">
-                  {t("settings.analyze.title")}
-                </div>
-                <div className="text-xs settings-description">
-                  {t("settings.analyze.subtitle")}
-                </div>
-              </div>
-            </div>
-            {isAnalyzingLib ? (
-              // Mid-run: swap the Analyze button out for a Stop
-              // button so the user can recover from a long-running
-              // sweep that's saturating their CPU (issue #286).
-              // The backend `cancel_library_analysis` flips a flag
-              // the worker loop checks at every track boundary —
-              // the click resolves quickly but the loop only exits
-              // after the current decode finishes (single track
-              // delay is acceptable; aborting mid-decode would
-              // require restructuring `analyze_file` for cancel
-              // tokens, deferred).
-              <button
-                type="button"
-                onClick={handleCancelAnalyzeLibrary}
-                className="flex items-center space-x-2 px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 text-sm font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-              >
-                <Square size={14} aria-hidden="true" />
-                <span>{t("settings.analyze.cancel")}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleAnalyzeLibrary}
-                disabled={libraries.length === 0}
-                className="flex items-center space-x-2 px-4 py-2 rounded-xl border border-zinc-200 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Sparkles size={14} aria-hidden="true" />
-                <span>{t("settings.analyze.action")}</span>
-              </button>
-            )}
-          </div>
-          {/* Auto-analyze toggle: when on, every scan that
-                adds new tracks fires the analyzer in the
-                background. Sits inside the same card so users
-                see it as a related option rather than a
-                disconnected setting. */}
-          <div className="mt-3 ms-9 flex items-center justify-between">
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-white">
-                {t("settings.analyze.autoTitle")}
-              </div>
-              <div className="text-xs settings-description">
-                {t("settings.analyze.autoSubtitle")}
-              </div>
-            </div>
-            <ToggleSwitch
-              enabled={autoAnalyze}
-              onToggle={handleToggleAutoAnalyze}
-              label={t("settings.analyze.autoTitle")}
-            />
-          </div>
-          {/* Progress strip — shown while the sweep runs, whoever
-                started it (this card, or the automatic analysis after a
-                scan). */}
-          {analysisTask && (
-            <div className="mt-3 ms-9">
-              <div className="flex justify-between text-[11px] text-zinc-500 mb-1">
-                {/* "a / b" left to right in every language. */}
-                <span dir="ltr">
-                  {analysisTask.total > 0
-                    ? `${analysisTask.current} / ${analysisTask.total}`
-                    : analysisTask.current}
-                </span>
-                {analyzeFailed > 0 && (
-                  <span className="text-rose-500">
-                    {t("settings.analyze.failed", {
-                      count: analyzeFailed,
-                    })}
-                  </span>
-                )}
-              </div>
-              <div className="h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
-                {/* Until the sweep has counted its queue the total
-                        is 0, "unknown": a pulsing third, as in the task
-                        bar, rather than an empty bar that reads as stuck. */}
-                <div
-                  className={
-                    analysisTask.total > 0
-                      ? "h-full bg-emerald-500 transition-all duration-200"
-                      : "h-full w-1/3 bg-emerald-500 opacity-70 motion-safe:animate-pulse"
-                  }
-                  style={
-                    analysisTask.total > 0
-                      ? {
-                          width: `${Math.round(
-                            (analysisTask.current / analysisTask.total) * 100,
-                          )}%`,
-                        }
-                      : undefined
-                  }
-                />
-              </div>
-            </div>
-          )}
         </div>
       </SettingsGroup>
       <SettingsGroup id="artwork" reveal={targetGroup === "artwork"}>

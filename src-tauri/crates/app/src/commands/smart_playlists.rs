@@ -1,92 +1,15 @@
 //! Frontend-facing entry points for the smart-playlist engine.
 //!
-//! Kept thin on purpose — the heavy lifting lives in
-//! [`crate::smart_playlists::generator`] so it stays unit-testable without a
-//! Tauri runtime.
-
 use crate::commands::playlist_cover;
 use crate::error::{AppError, AppResult};
 use crate::smart_playlists::{
     custom::{self, CustomRules},
-    generator, on_repeat,
-    themed::{self, MixLabels},
-    PathsContext, SmartPlaylistRules,
+    SmartPlaylistRules,
 };
 use crate::state::AppState;
 
-/// Build the path bundle the smart-playlist generators expect from
-/// the desktop's `AppPaths`. The clones are cheap (`PathBuf` is just
-/// a `Vec<u8>` under the hood) and centralising the construction
-/// here keeps every regen call site one line shorter.
-fn paths_ctx(state: &AppState, profile_id: i64) -> PathsContext {
-    PathsContext {
-        metadata_artwork_dir: state.paths.metadata_artwork_dir.clone(),
-        app_db_path: state.paths.app_db.clone(),
-        profile_artwork_dir: state.paths.profile_artwork_dir(profile_id),
-    }
-}
 use serde::Deserialize;
 use tauri::{AppHandle, Emitter, Manager};
-
-/// Regenerate every Daily Mix slot from the active profile's listening
-/// history. Returns the playlist ids in slot order so the frontend can
-/// optimistically refresh and navigate to the first one.
-#[tauri::command]
-pub async fn regenerate_daily_mixes(state: tauri::State<'_, AppState>) -> AppResult<Vec<i64>> {
-    let (pool, profile_id) = state.require_profile_snapshot().await?;
-    let ctx = paths_ctx(&state, profile_id);
-    Ok(generator::regenerate_daily_mixes(&pool, &ctx, profile_id).await?)
-}
-
-/// Regenerate the active profile's On Repeat playlist from the last
-/// 30 days of listening history. Returns the playlist id, or `null`
-/// when there's not enough data to materialize anything (the previous
-/// row, if any, is cleaned up in that case).
-#[tauri::command]
-pub async fn regenerate_on_repeat(state: tauri::State<'_, AppState>) -> AppResult<Option<i64>> {
-    let (pool, profile_id) = state.require_profile_snapshot().await?;
-    let ctx = paths_ctx(&state, profile_id);
-    Ok(on_repeat::regenerate_on_repeat(&pool, &ctx).await?)
-}
-
-/// One-shot regen for every built-in smart-playlist family (Daily Mix
-/// slots, On Repeat, Release Radar, the artist, genre and decade mixes). The frontend's
-/// "Regenerate" button calls this so the user gets the whole "Made for
-/// you" surface refreshed in a single click without having to know about
-/// the family split.
-#[derive(Debug, serde::Serialize)]
-pub struct RegenerateAllSmartPlaylistsOutput {
-    pub daily_mix_ids: Vec<i64>,
-    pub on_repeat_id: Option<i64>,
-    pub artist_mix_ids: Vec<i64>,
-    pub genre_mix_ids: Vec<i64>,
-    pub decade_mix_ids: Vec<i64>,
-}
-
-/// `labels` carries the words around the artist, genre and decade mixes'
-/// names,
-/// in the user's language: the backend knows the genre and the decade,
-/// not the language the interface speaks.
-#[tauri::command]
-pub async fn regenerate_all_smart_playlists(
-    state: tauri::State<'_, AppState>,
-    labels: MixLabels,
-) -> AppResult<RegenerateAllSmartPlaylistsOutput> {
-    let (pool, profile_id) = state.require_profile_snapshot().await?;
-    let ctx = paths_ctx(&state, profile_id);
-    let daily_mix_ids = generator::regenerate_daily_mixes(&pool, &ctx, profile_id).await?;
-    let on_repeat_id = on_repeat::regenerate_on_repeat(&pool, &ctx).await?;
-    let artist_mix_ids = themed::regenerate_artist_mixes(&pool, &ctx, profile_id, &labels).await?;
-    let genre_mix_ids = themed::regenerate_genre_mixes(&pool, &ctx, profile_id, &labels).await?;
-    let decade_mix_ids = themed::regenerate_decade_mixes(&pool, &ctx, profile_id, &labels).await?;
-    Ok(RegenerateAllSmartPlaylistsOutput {
-        daily_mix_ids,
-        on_repeat_id,
-        artist_mix_ids,
-        genre_mix_ids,
-        decade_mix_ids,
-    })
-}
 
 #[derive(Debug, Deserialize)]
 pub struct CustomSmartPlaylistInput {
@@ -414,6 +337,3 @@ fn parse_custom_rules(raw: Option<&str>) -> AppResult<CustomRules> {
         Err(e) => Err(AppError::Other(format!("invalid smart_rules JSON: {e}"))),
     }
 }
-
-#[cfg(test)]
-mod themed_tests;

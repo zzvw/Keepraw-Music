@@ -75,14 +75,9 @@ import {
   type EqSnapshot,
 } from "../../../lib/tauri/eq";
 import {
-  getAutoMix,
-  getDynamicCrossfade,
   getSmartCrossfade,
-  setAutoMix,
-  setDynamicCrossfade,
   setSmartCrossfade,
 } from "../../../lib/tauri/smartCrossfade";
-import { getAutoAnalyze, setAutoAnalyze } from "../../../lib/tauri/analysis";
 import {
   getLyricsDefaultDestination,
   setLyricsDefaultDestination,
@@ -131,11 +126,6 @@ import {
 } from "../../../hooks/useDesktopLyricsStyle";
 import { ARTIST_HERO_EVENT } from "../../../hooks/useArtistHero";
 import { DETAIL_RATING_COLUMN_EVENT } from "../../../hooks/useDetailRatingColumn";
-import { HIDDEN_KPIS_EVENT, parseHidden } from "../../../hooks/useHiddenKpis";
-import {
-  parseMode as parseWrappedBannerMode,
-  WRAPPED_BANNER_EVENT,
-} from "../../../hooks/useWrappedBannerVisibility";
 import { FULLSCREEN_LYRICS_CENTERING_EVENT } from "../../../hooks/useFullscreenLyricsCentering";
 import { ESTIMATED_KARAOKE_EVENT } from "../../../hooks/useEstimatedKaraoke";
 import { HELD_NOTE_GLOW_EVENT } from "../../../hooks/useHeldNoteGlow";
@@ -217,11 +207,6 @@ interface SettingAccessor {
 
 function sameValue(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
-}
-
-/** Lists the backend treats as sets — order is not a change. */
-function sameMembers(a: readonly string[], b: readonly string[]): boolean {
-  return sameValue([...a].sort(), [...b].sort());
 }
 
 function near(a: number, b: number, tolerance = 1e-6): boolean {
@@ -540,11 +525,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
     getSortIgnoreArticles,
     setSortIgnoreArticles,
   ),
-  "audio.auto_analyze": command(
-    "audio.auto_analyze",
-    getAutoAnalyze,
-    setAutoAnalyze,
-  ),
   // The backend's timer wakes on the write itself, and a running pass reads the
   // switch before each channel, so turning it off here needs nothing more.
   // The engine reads its switch when a pass starts, not during one: a
@@ -565,12 +545,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
     getSmartCrossfade,
     inProfile(setSmartCrossfade),
   ),
-  "audio.dynamic_crossfade": command(
-    "audio.dynamic_crossfade",
-    getDynamicCrossfade,
-    inProfile(setDynamicCrossfade),
-  ),
-  "audio.automix": command("audio.automix", getAutoMix, inProfile(setAutoMix)),
   "audio.pause_on_device_loss": command(
     "audio.pause_on_device_loss",
     async (reads) => (await reads.audio()).pause_on_device_loss,
@@ -820,19 +794,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
     "ui.whats_new_button",
     WHATS_NEW_BUTTON_EVENT,
   ),
-  "stats.hidden_kpis": profileRow("stats.hidden_kpis", {
-    parse: parseHidden,
-    serialize: (ids) => JSON.stringify(ids),
-    valueType: "json",
-    event: HIDDEN_KPIS_EVENT,
-    same: sameMembers,
-  }),
-  "wrapped.banner_visibility": profileRow("wrapped.banner_visibility", {
-    parse: parseWrappedBannerMode,
-    serialize: (value) => value,
-    valueType: "string",
-    event: WRAPPED_BANNER_EVENT,
-  }),
 
   // ---- Lyrics --------------------------------------------------------
   "lyrics.default_destination": command(
