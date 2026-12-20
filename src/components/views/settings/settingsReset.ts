@@ -20,10 +20,6 @@ import { useSkin } from "../../../hooks/useSkin";
 import { useTheme } from "../../../hooks/useTheme";
 import { parseBoolean } from "../../../hooks/useProfileSetting";
 import {
-  WHATS_NEW_AUTO_OPEN_EVENT,
-  WHATS_NEW_BUTTON_EVENT,
-} from "../../../hooks/useWhatsNew";
-import {
   getProfileSetting,
   setProfileSetting,
 } from "../../../lib/tauri/profile";
@@ -753,14 +749,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
   "ui.detail_rating_column": profileBool(
     "ui.detail_rating_column",
     DETAIL_RATING_COLUMN_EVENT,
-  ),
-  "ui.whats_new_auto_open": profileBool(
-    "ui.whats_new_auto_open",
-    WHATS_NEW_AUTO_OPEN_EVENT,
-  ),
-  "ui.whats_new_button": profileBool(
-    "ui.whats_new_button",
-    WHATS_NEW_BUTTON_EVENT,
   ),
 
   // ---- Lyrics --------------------------------------------------------

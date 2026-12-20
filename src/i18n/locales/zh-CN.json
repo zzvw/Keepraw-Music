@@ -246,7 +246,6 @@
       "user": "用户",
       "changeProfile": "切换个人资料",
       "settings": "设置",
-      "feedback": "反馈",
       "about": "关于",
       "quit": "退出应用程序"
     },
@@ -681,8 +680,7 @@
       "backend": "后端（Rust）",
       "audio": "音频",
       "shortcuts": "键盘快捷键",
-      "credits": "鸣谢",
-      "changelog": "更新日志"
+      "credits": "鸣谢"
     },
     "shortcuts": {
       "playPause": "播放/暂停",
@@ -697,24 +695,6 @@
     "credits": {
       "text": "满怀热情地设计与开发。基于开源技术构建。",
       "icons": "图标由 Lucide、Phosphor、Mynaui 和 Iconify 提供。"
-    },
-    "changelog": {
-      "loading": "加载中…",
-      "empty": "暂无记录",
-      "expand": "显示其余 {{count}} 条",
-      "collapse": "收起",
-      "breaking": "重大变更"
-    }
-  },
-  "feedback": {
-    "title": "反馈",
-    "hero": {
-      "title": "请帮助我们改进 Keepraw Music",
-      "description": "发现了问题、有改进想法，或者只是想分享反馈？我们会阅读每一条消息，并认真考虑你的建议。"
-    },
-    "contact": {
-      "section": "联系我们",
-      "subtitle": "无论是发现问题、提出建议还是有疑问——我们都会认真阅读每一条留言"
     }
   },
   "player": {
@@ -2696,19 +2676,6 @@
       "subtitle": "重新了解播放栏上每个图标的用途。",
       "action": "开始"
     },
-    "whatsNew": {
-      "title": "新功能",
-      "subtitle": "再看一遍此版本的变化。",
-      "action": "打开",
-      "autoOpen": {
-        "title": "更新后显示新功能",
-        "subtitle": "首次打开有新内容的版本时，面板会打开一次。"
-      },
-      "button": {
-        "title": "顶部栏的新功能按钮",
-        "subtitle": "隐藏后，仍可在此处和“关于”中打开面板。"
-      }
-    },
     "networkLibrary": {
       "title": "网络共享（WebDAV、SMB）",
       "subtitle": "直接读取共享，无需系统挂载。Keepraw Music 只读取：共享上的文件绝不会被修改。",
@@ -3231,54 +3198,6 @@
       "immersive": {
         "title": "沉浸式视图",
         "body": "大幅封面配上歌词，全屏呈现。"
-      }
-    }
-  },
-  "whatsNew": {
-    "title": "{{version}} 新功能",
-    "pageOf": "第 {{current}} 页，共 {{total}} 页",
-    "goToPage": "前往第 {{page}} 页",
-    "close": "关闭新功能",
-    "previous": "上一页",
-    "next": "下一页",
-    "done": "完成",
-    "try": "试一试",
-    "addMusic": "添加音乐",
-    "openLibrary": "打开音乐库",
-    "dontShow": "启动时不再显示",
-    "history": "完整历史",
-    "open": "新功能",
-    "openUnseen": "新功能，尚未查看",
-    "needs": {
-      "library": "需要先在音乐库中添加音乐。",
-      "track": "播放音乐库中的一首曲目，即可在编辑器中打开它的歌词。",
-      "startsPlayback": "当前没有播放内容：试用时会随机播放你的音乐库。"
-    },
-    "pages": {
-      "fluidInterface": {
-        "title": "全新界面，五种材质",
-        "body": "侧边导航栏、重新设计的主页，以及音乐背后封面的光晕。Fluid、Liquid、Pulse、Editorial 和 Lounge 是它的五种材质，Studio 则保留你熟悉的布局。",
-        "keywords": "Fluid|Liquid|Pulse|Editorial|Lounge|Studio"
-      },
-      "lyricsEditor": {
-        "title": "全新打造的歌词编辑器",
-        "body": "三个步骤：编辑、逐行或逐词同步、保存前检查效果。歌曲播放时用空格键打点，支持演唱者、和声与翻译，可保存为 LRC、增强型 LRC 或 TTML。",
-        "keywords": "逐词|同步|LRC|TTML|演唱者|翻译"
-      },
-      "theater": {
-        "title": "影院模式",
-        "body": "专为远距离观看的屏幕打造的沉浸式视图：全屏显示，所有内容随窗口缩放，控件和指针几秒后隐藏，音乐播放期间屏幕保持常亮。",
-        "keywords": "全屏|电视|大字号|隐藏控件|屏幕常亮"
-      },
-      "tagWorkshop": {
-        "title": "标签工坊",
-        "body": "在一张表格中处理专辑、文件夹或所选曲目的标签：填充、查找替换、编号，或以 MusicBrainz 发行版为起点。每项更改都先预览，确认前不会写入，每批操作都可撤销。试用时会打开正在播放的专辑或最近添加的专辑。",
-        "keywords": "批量|正则表达式|编号|MusicBrainz|预览|撤销"
-      },
-      "playlistImport": {
-        "title": "导入你的播放列表",
-        "body": "支持 M3U、CSV、JSON 文件，或公开的 Deezer 播放列表链接。你没有的曲目会保留位置，等它们进入音乐库后自动补上。",
-        "keywords": "M3U|CSV|JSON|Deezer|ISRC|缺失曲目"
       }
     }
   },

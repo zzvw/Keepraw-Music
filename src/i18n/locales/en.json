@@ -246,7 +246,6 @@
       "user": "User",
       "changeProfile": "Change profile",
       "settings": "Settings",
-      "feedback": "Feedback",
       "about": "About",
       "quit": "Quit app"
     },
@@ -681,7 +680,6 @@
       "backend": "Backend (Rust)",
       "audio": "Audio",
       "shortcuts": "Keyboard shortcuts",
-      "changelog": "Changelog",
       "credits": "Credits"
     },
     "shortcuts": {
@@ -694,27 +692,9 @@
         "space": "Space"
       }
     },
-    "changelog": {
-      "loading": "Loading…",
-      "empty": "No entries available",
-      "expand": "Show {{count}} more entries",
-      "collapse": "Show less",
-      "breaking": "Breaking"
-    },
     "credits": {
       "text": "Designed and developed with passion. Built using open-source technologies.",
       "icons": "Icons by Lucide, Phosphor, Mynaui, and Iconify."
-    }
-  },
-  "feedback": {
-    "title": "Feedback",
-    "hero": {
-      "title": "Help us improve Keepraw Music",
-      "description": "Spotted a bug, have an idea for improvement, or want to share your thoughts? We read every message and take your suggestions into account."
-    },
-    "contact": {
-      "section": "Contact us",
-      "subtitle": "Bug, suggestion or question — we read every message"
     }
   },
   "player": {
@@ -2697,19 +2677,6 @@
       "subtitle": "Go over what each icon of the player bar does.",
       "action": "Start"
     },
-    "whatsNew": {
-      "title": "What's new",
-      "subtitle": "See again what changed in this version.",
-      "action": "Open",
-      "autoOpen": {
-        "title": "Show what's new after an update",
-        "subtitle": "The panel opens once, the first time a version with something new is opened."
-      },
-      "button": {
-        "title": "What's new button in the top bar",
-        "subtitle": "When hidden, the panel stays reachable here and from About."
-      }
-    },
     "networkLibrary": {
       "title": "Network shares (WebDAV, SMB)",
       "subtitle": "Read a share directly, without the system mounting it. Keepraw Music only reads: files there are never changed.",
@@ -3232,54 +3199,6 @@
       "immersive": {
         "title": "Immersive view",
         "body": "The cover up large and the lyrics, full screen."
-      }
-    }
-  },
-  "whatsNew": {
-    "title": "What's new in {{version}}",
-    "pageOf": "Page {{current}} of {{total}}",
-    "goToPage": "Go to page {{page}}",
-    "close": "Close what's new",
-    "previous": "Previous",
-    "next": "Next",
-    "done": "Done",
-    "try": "Try it",
-    "addMusic": "Add music",
-    "openLibrary": "Open the library",
-    "dontShow": "Don't show at startup",
-    "history": "Full history",
-    "open": "What's new",
-    "openUnseen": "What's new, not seen yet",
-    "needs": {
-      "library": "This needs some music in your library first.",
-      "track": "Play a track from your library to open the editor on its lyrics.",
-      "startsPlayback": "Nothing is playing: trying it starts your library on shuffle."
-    },
-    "pages": {
-      "fluidInterface": {
-        "title": "A new interface in five materials",
-        "body": "Navigation on a rail, a rethought Home, the light of the cover behind the music. Fluid, Liquid, Pulse, Editorial and Lounge are its five materials, and Studio keeps the layout you know.",
-        "keywords": "Fluid|Liquid|Pulse|Editorial|Lounge|Studio"
-      },
-      "lyricsEditor": {
-        "title": "A lyrics editor rebuilt from scratch",
-        "body": "Three steps: edit, sync by line or by word, and check the result before saving. The space bar stamps the timing while the song plays, with singers, backing vocals and translations, in LRC, Enhanced LRC or TTML.",
-        "keywords": "Word by word|Sync|LRC|TTML|Singers|Translations"
-      },
-      "theater": {
-        "title": "Theatre mode",
-        "body": "The immersive view for a screen seen from across the room: fullscreen, everything scaled to the window, controls and pointer fading after a few seconds, and the display kept on while the music plays.",
-        "keywords": "Fullscreen|TV|Large type|No controls|Display on"
-      },
-      "tagWorkshop": {
-        "title": "The tag workshop",
-        "body": "The tags of an album, a folder or a selection in one table: fill, find and replace, number, or start from a MusicBrainz release. Nothing is written before a preview of every change, and every batch can be undone. Trying it opens the album playing, or the last one added.",
-        "keywords": "Batches|Regex|Numbering|MusicBrainz|Preview|Undo"
-      },
-      "playlistImport": {
-        "title": "Bring your playlists in",
-        "body": "An M3U, CSV or JSON file, or the link to a public Deezer playlist. Tracks you don't have keep their place, and slip in by themselves once they reach your library.",
-        "keywords": "M3U|CSV|JSON|Deezer|ISRC|Missing tracks"
       }
     }
   },

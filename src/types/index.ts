@@ -6,7 +6,6 @@ export type ViewId =
   | "playlist"
   | "settings"
   | "about"
-  | "feedback"
   | "liked"
   | "recent"
   | "album-detail"

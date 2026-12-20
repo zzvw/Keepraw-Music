@@ -112,8 +112,6 @@ export interface OpenViewRequest {
   settingsCategory?: SettingsCategory;
   /** With a category: the group of it to scroll to. */
   settingsGroup?: SettingsGroupId;
-  /** With `view: "about"`: scroll to the changelog. */
-  aboutChangelog?: boolean;
 }
 
 export function openView(request: OpenViewRequest): void {
@@ -159,13 +157,6 @@ export const START_PLAYER_TOUR_EVENT = "keepraw:start-player-tour";
 
 export function startPlayerTour(): void {
   window.dispatchEvent(new CustomEvent(START_PLAYER_TOUR_EVENT));
-}
-
-/** Ask the layout to open the "What's new" panel. */
-export const OPEN_WHATS_NEW_EVENT = "keepraw:open-whats-new";
-
-export function openWhatsNew(): void {
-  window.dispatchEvent(new CustomEvent(OPEN_WHATS_NEW_EVENT));
 }
 
 /** Ask the sidebar to open the playlist import dialog, which it owns. */

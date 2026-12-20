@@ -7,7 +7,6 @@ pub mod app_info;
 pub mod artist_overrides;
 pub mod artist_split;
 pub mod browse;
-pub mod changelog;
 pub mod clip;
 pub mod deezer;
 pub mod diagnostics;

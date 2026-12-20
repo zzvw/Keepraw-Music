@@ -8,9 +8,7 @@ import type { CSSProperties, ReactNode } from "react";
  * The motion stops under `prefers-reduced-motion` and under the reduced
  * visual effects level, and each scene still reads standing still.
  *
- * Shared by the onboarding, the Home's first steps and the "What's new"
- * panel, whose large illustration (`FeatureHero`) draws one at the centre:
- * a kind names an idea, not a screen.
+ * Shared by onboarding and Home's first steps: a kind names an idea, not a screen.
  */
 export type FeatureArtKind =
   | "crossfade"
