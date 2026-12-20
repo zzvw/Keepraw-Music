@@ -23,10 +23,13 @@ export interface ArtworkPaths {
 export function resolveArtwork(
   paths: ArtworkPaths,
   size: ArtworkSize,
+  highDpi = window.devicePixelRatio > 1,
 ): string | null {
   const orderByRequested: Array<keyof ArtworkPaths> =
     size === "1x"
-      ? ["x1", "x2"]
+      ? highDpi
+        ? ["x2", "x1"]
+        : ["x1", "x2"]
       : size === "2x"
         ? ["x2", "x1"]
         : ["full", "x2", "x1", "remoteUrl"];

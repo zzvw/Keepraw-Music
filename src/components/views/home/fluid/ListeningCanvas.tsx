@@ -265,7 +265,7 @@ export function ListeningCanvas({
           />
           {strip.length > 0 && (
             <ul
-              className="absolute -bottom-5 -start-10 flex items-end gap-2 lg:-start-14"
+              className="fe-canvas__strip absolute -bottom-5 start-0 flex max-w-full items-end gap-2"
               aria-label={t("home.fluid.recentStrip")}
             >
               {strip.map((a, i) => {
@@ -273,6 +273,7 @@ export function ListeningCanvas({
                 return (
                   <li
                     key={a.albumId}
+                    className="min-w-0"
                     style={{
                       marginBottom: `${(strip.length - 1 - i) * 0.35}rem`,
                     }}
@@ -292,7 +293,7 @@ export function ListeningCanvas({
                         path2x={a.artwork_path_2x}
                         size="2x"
                         alt=""
-                        className={`fe-tile h-14 w-14 ring-1 ring-black/40 ${active ? "ring-2 ring-[var(--fe-accent)]!" : ""}`}
+                        className={`fe-tile aspect-square w-14 max-w-full ring-1 ring-black/40 ${active ? "ring-2 ring-[var(--fe-accent)]!" : ""}`}
                         iconSize={18}
                         rounded="lg"
                       />

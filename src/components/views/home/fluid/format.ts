@@ -44,7 +44,7 @@ export function qualityTag(
   return codec;
 }
 
-/** The cover a blurred copy is drawn from: the 128 px thumbnail when
+/** The cover a blurred copy is drawn from: the larger thumbnail when
  *  there is one — a blur keeps no detail, and it decodes faster than the
  *  full file. */
 export function blurSourceUrl(row: {

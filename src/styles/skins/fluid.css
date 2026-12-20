@@ -347,7 +347,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   column-gap: 2rem;
   align-items: start;
 }
@@ -359,7 +359,7 @@
 :root[data-layout="fluid"] .fe-canvas__aura {
   position: absolute;
   inset-block: -7rem -4rem;
-  inset-inline: -10rem -6rem;
+  inset-inline: -10rem 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
@@ -381,11 +381,6 @@
   );
   animation: fe-fade-in 900ms var(--fe-ease) both;
 }
-:root[data-layout="fluid"] .fe-canvas__text,
-:root[data-layout="fluid"] .fe-canvas__queue,
-:root[data-layout="fluid"] .fe-canvas__art {
-  grid-column: span 12;
-}
 :root[data-layout="fluid"] .fe-canvas__resume {
   margin-top: 1.75rem;
 }
@@ -397,21 +392,25 @@
   justify-self: start;
 }
 @container (min-width: 43rem) {
+  :root[data-layout="fluid"] .fe-canvas {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
   :root[data-layout="fluid"] .fe-canvas__text,
   :root[data-layout="fluid"] .fe-canvas__queue {
-    grid-column: span 7;
+    grid-column: 1;
   }
-  /* The strip of recent records hangs 3.5 rem off the artwork's start
-     edge, 1.5 rem past the column gap: the queue's durations stop
-     short of it rather than sitting under it. */
+  /* Keep queue durations clear of the artwork strip's overhang. */
   :root[data-layout="fluid"] .fe-canvas__queue {
     padding-inline-end: 2rem;
   }
   :root[data-layout="fluid"] .fe-canvas__art {
-    grid-column: 8 / span 5;
+    grid-column: 2;
     grid-row: 1 / span 2;
     margin-top: 0;
     justify-self: end;
+  }
+  :root[data-layout="fluid"] .fe-canvas__strip {
+    inset-inline-start: -2.5rem;
   }
 }
 @container (min-width: 82rem) {
@@ -438,6 +437,9 @@
   :root[data-layout="fluid"] .fe-canvas__art {
     grid-column: 3;
     grid-row: 1;
+  }
+  :root[data-layout="fluid"] .fe-canvas__strip {
+    inset-inline-start: -3.5rem;
   }
 }
 

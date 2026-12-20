@@ -1186,7 +1186,7 @@ select:not([multiple], [size]:not([size="1"])) {
 
 @media (max-width: 500px) {
   [data-topbar],
-  :root[data-layout="fluid"] [data-topbar],
+  :root[data-layout="fluid"] header[data-topbar],
   :root[data-skin="studio"] [data-topbar] {
     flex-wrap: wrap;
     height: auto !important;

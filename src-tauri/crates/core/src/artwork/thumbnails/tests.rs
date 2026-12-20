@@ -7,8 +7,17 @@ fn thumbnails_land_whole_and_leave_no_partial() {
     image::RgbaImage::from_pixel(300, 200, image::Rgba([200, 40, 90, 255]))
         .save(&source)
         .unwrap();
+    image::RgbImage::from_pixel(128, 128, image::Rgb([200, 40, 90]))
+        .save(thumbnail_path(dir.path(), "abc", THUMB_MEDIUM))
+        .unwrap();
 
-    generate_thumbnails(&source, dir.path(), "abc").unwrap();
+    std::thread::scope(|scope| {
+        let base = dir.path();
+        let source = &source;
+        for _ in 0..4 {
+            scope.spawn(move || generate_thumbnails(source, base, "abc").unwrap());
+        }
+    });
 
     for size in [THUMB_SMALL, THUMB_MEDIUM] {
         let thumb = image::open(thumbnail_path(dir.path(), "abc", size)).unwrap();

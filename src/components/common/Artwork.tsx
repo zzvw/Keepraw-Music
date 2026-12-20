@@ -1,7 +1,15 @@
-import { useMemo, type ComponentType } from "react";
+import { useMemo, useSyncExternalStore, type ComponentType } from "react";
 import { Disc, type LucideProps } from "lucide-react";
 import { resolveArtwork, type ArtworkSize } from "../../lib/tauri/artwork";
 import { FadeInImage } from "./FadeInImage";
+
+const highDpiQuery = window.matchMedia("(resolution > 1dppx)");
+const getHighDpi = () => window.devicePixelRatio > 1;
+function subscribeToDpi(onChange: () => void) {
+  highDpiQuery.addEventListener("change", onChange);
+  return () => highDpiQuery.removeEventListener("change", onChange);
+}
+const ignoreDpi = () => () => {};
 
 interface ArtworkProps {
   /**
@@ -11,7 +19,7 @@ interface ArtworkProps {
   path: string | null;
   /** Pre-resized 64×64 variant from the thumbnails pipeline. */
   path1x?: string | null;
-  /** Pre-resized 128×128 variant from the thumbnails pipeline. */
+  /** Larger pre-resized thumbnail (up to 256×256). */
   path2x?: string | null;
   /**
    * Optional remote URL fallback (e.g. Deezer CDN) used only when no
@@ -60,6 +68,10 @@ export function Artwork({
   rounded = "lg",
   placeholderIcon: PlaceholderIcon = Disc,
 }: ArtworkProps) {
+  const highDpi = useSyncExternalStore(
+    size === "1x" ? subscribeToDpi : ignoreDpi,
+    getHighDpi,
+  );
   const src = useMemo(
     () =>
       resolveArtwork(
@@ -70,8 +82,9 @@ export function Artwork({
           remoteUrl: remoteUrl ?? null,
         },
         size,
+        highDpi,
       ),
-    [path, path1x, path2x, remoteUrl, size],
+    [path, path1x, path2x, remoteUrl, size, highDpi],
   );
   const radiusClass = {
     md: "rounded-md",
