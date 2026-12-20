@@ -40,17 +40,8 @@ impl AudioEngine {
         // separate WASAPI Exclusive opt-in, so DoP rides it — if the user
         // hasn't enabled exclusive, drop the DoP request up-front rather
         // than tear the output down and rebuild it just to fall back to
-        // PCM on every DSD track. On Linux / macOS the DoP toggle itself
-        // engages the exclusive path (raw `hw:` / hog mode), so nothing
-        // else gates it. On any other platform DoP can't run at all.
-        #[cfg(target_os = "windows")]
+        // PCM on every DSD track.
         let exclusive_available = self.exclusive_output.load(Ordering::Relaxed);
-        // Linux (raw `hw:`) and macOS (CoreAudio hog mode) engage the
-        // exclusive path from the DoP toggle itself — no separate opt-in.
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
-        let exclusive_available = true;
-        #[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
-        let exclusive_available = false;
         // The gate is DoP's alone: a rate request (#600) is only ever
         // made when an exclusive stream is already open, and it is a
         // preference rather than a format the platform has to support.

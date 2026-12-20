@@ -3,7 +3,7 @@
   Keepraw Music is offered for
   each audio format it plays and made the default for none: Tauri's own
   `bundle.fileAssociations` would advertise each extension's default class,
-  and is declared for macOS only, in tauri.macos.conf.json.
+  which is not desired here.
 
   The MSI installs per user, so everything goes under HKCU. Windows
   Installer removes these values on uninstall and leaves the keys other
@@ -17,8 +17,6 @@
   main binary, `keepraw-music.exe` (the Cargo binary, not the product name); a
   change to any of them in tauri.conf.json has to be made here too.
 
-  Keep the formats in step with tauri.macos.conf.json, the
-  Linux desktop template and the Flatpak desktop entry.
 -->
 <?if $(sys.BUILDARCH)="x86"?>
     <?define Win64 = "no" ?>

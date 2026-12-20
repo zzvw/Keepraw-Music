@@ -8,7 +8,7 @@
 #
 # Bumping it: change the channel here, then the `toolchain:` input of the
 # workflows that install Rust — .github/workflows/ci.yml, codeql.yml,
-# release.yml, release-please-lockfile-build.yml, test-appimage.yml and
+# release.yml, release-please-lockfile-build.yml and
 # windows-signing-check.yml.
 # They name the version rather than reading this file so a runner installs
 # exactly one toolchain instead of downloading a second on first use.

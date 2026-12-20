@@ -42,7 +42,7 @@ jobs:
     if: >-
       startsWith(github.head_ref, 'release-please--') &&
       github.event.pull_request.user.login == 'github-actions[bot]'
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - name: Checkout PR branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
@@ -59,20 +59,6 @@ jobs:
         with:
           workspaces: src-tauri -> target
           key: release-please-lockfile
-
-      - name: Install Linux system deps (for cargo check)
-        # cargo check on src-tauri still needs the webkit / soup
-        # headers to resolve the dep graph even though we're not
-        # actually building anything.
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libwebkit2gtk-4.1-dev \
-            libsoup-3.0-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            libasound2-dev \
-            pkg-config cmake
 
       - name: Refresh Cargo.lock against bumped Cargo.toml
         run: cargo check --manifest-path src-tauri/Cargo.toml --workspace --all-targets
@@ -93,6 +79,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
         run: |
           mkdir -p artifact
           cp src-tauri/Cargo.lock artifact/Cargo.lock

@@ -1,9 +1,0 @@
-{
-  "app": {
-    "security": {
-      "csp": {
-        "media-src": ["'self'", "blob:"]
-      }
-    }
-  }
-}

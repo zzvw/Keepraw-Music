@@ -10,7 +10,6 @@
     "frontendDist": "../../../dist"
   },
   "app": {
-    "macOSPrivateApi": true,
     "windows": [
       {
         "label": "main",
@@ -71,13 +70,13 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["msi"],
     "createUpdaterArtifacts": false,
     "publisher": "Keepraw",
     "copyright": "Copyright © 2026 InstaZDLL and Keepraw. Licensed under GPL-3.0-only.",
     "category": "Music",
     "shortDescription": "Local-first music player with Hi-Res audio and word-synced lyrics.",
-    "longDescription": "Keepraw Music is an offline desktop music player for Windows, macOS and Linux. It scans your music folders, organizes tracks by album, artist and genre, and plays them through a real-time audio engine. It supports local cover art, local lyrics, playlists and tag editing, with no account or streaming service.",
+    "longDescription": "Keepraw Music is an offline desktop music player for Windows. It scans your music folders, organizes tracks by album, artist and genre, and plays them through a real-time audio engine. It supports local cover art, local lyrics, playlists and tag editing, with no account or streaming service.",
     "homepage": "https://github.com/zzvw/Keepraw-Music",
     "licenseFile": "../../../LICENSE",
     "icon": [
@@ -85,13 +84,10 @@
       "icons/64x64.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
-      "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "macOS": {
-      "entitlements": "keepraw-music.entitlements"
-    },
     "windows": {
+      "webviewInstallMode": { "type": "skip" },
       "wix": {
         "template": "windows/per-user.wxs",
         "upgradeCode": "2630f405-6cf3-5112-bd62-e5116ef67fae",
@@ -101,17 +97,6 @@
         "componentRefs": [
           "KeeprawOpenWith"
         ]
-      }
-    },
-    "linux": {
-      "appimage": {
-        "bundleMediaFramework": true
-      },
-      "deb": {
-        "desktopTemplate": "linux/keepraw-music.desktop"
-      },
-      "rpm": {
-        "desktopTemplate": "linux/keepraw-music.desktop"
       }
     }
   }

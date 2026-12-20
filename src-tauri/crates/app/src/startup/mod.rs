@@ -12,9 +12,5 @@ mod setup;
 mod window;
 
 pub(crate) use events::{on_run_event, on_second_instance, on_window_event};
-#[cfg(target_os = "linux")]
-pub(crate) use preflight::{
-    preflight_appimage_gstreamer, preflight_file_dialogs, preflight_gstreamer_asset_plugin,
-};
 pub(crate) use preflight::{preflight_render_mode, preflight_schema_guard};
 pub(crate) use setup::setup;

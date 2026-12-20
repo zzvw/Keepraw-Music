@@ -50,8 +50,6 @@ use tauri::{AppHandle, Manager};
 use crate::audio::{AudioEngine, PlayerState};
 use crate::queue::RepeatMode;
 
-#[cfg(target_os = "linux")]
-mod mpris;
 #[cfg(target_os = "windows")]
 mod smtc;
 
@@ -203,7 +201,6 @@ impl MediaControlsHandle {
 }
 
 /// The platform's media controls, as the controls thread drives them.
-#[cfg(not(target_os = "linux"))]
 struct Backend {
     controls: souvlaki::MediaControls,
     /// Shuffle and repeat on the same SMTC session. `None` when the
@@ -213,16 +210,8 @@ struct Backend {
     options: Option<smtc::Options>,
 }
 
-#[cfg(target_os = "linux")]
-struct Backend(mpris::Mpris);
-
-#[cfg(not(target_os = "linux"))]
 type BackendError = souvlaki::Error;
 
-#[cfg(target_os = "linux")]
-type BackendError = zbus::Error;
-
-#[cfg(not(target_os = "linux"))]
 impl Backend {
     fn start(hwnd: Option<*mut std::ffi::c_void>, app: AppHandle) -> Option<Self> {
         let config = souvlaki::PlatformConfig {
@@ -316,22 +305,11 @@ impl Backend {
                 tracing::warn!(%err, "media_controls: set_options");
             }
         }
-        // souvlaki's shuffle command, and no repeat one.
-        #[cfg(target_os = "macos")]
-        {
-            let _ = repeat;
-            if let Err(err) = self.controls.set_shuffle(Some(shuffle)) {
-                tracing::warn!(?err, "media_controls: set_shuffle");
-            }
-        }
-        #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-        let _ = (shuffle, repeat);
     }
 }
 
 /// souvlaki's events in our vocabulary. `None` for what the player does
 /// not handle (volume, raise, quit, open URI).
-#[cfg(not(target_os = "linux"))]
 fn from_souvlaki(event: souvlaki::MediaControlEvent) -> Option<ControlEvent> {
     use souvlaki::{MediaControlEvent as E, MediaPosition, SeekDirection};
     let signed = |direction: SeekDirection, ms: i64| match direction {
@@ -356,95 +334,6 @@ fn from_souvlaki(event: souvlaki::MediaControlEvent) -> Option<ControlEvent> {
         E::SetShuffle(on) => ControlEvent::SetShuffle(on),
         _ => return None,
     })
-}
-
-#[cfg(target_os = "linux")]
-impl Backend {
-    fn start(_hwnd: Option<*mut std::ffi::c_void>, app: AppHandle) -> Option<Self> {
-        let handler: mpris::Handler = Arc::new(move |request| {
-            handle_event(from_mpris(request), app.clone());
-        });
-        match mpris::Mpris::start("keepraw-music", "Keepraw Music", handler) {
-            Ok(mpris) => Some(Self(mpris)),
-            Err(err) => {
-                tracing::warn!(%err, "media_controls: init failed");
-                None
-            }
-        }
-    }
-
-    fn set_metadata(&mut self, cached: &CachedMetadata) {
-        let metadata = mpris::Metadata {
-            title: Some(cached.title.clone()),
-            artist: cached.artist.clone(),
-            album: cached.album.clone(),
-            art_url: cached.cover_url.clone(),
-            length_us: (cached.duration_ms > 0).then(|| cached.duration_ms.saturating_mul(1_000)),
-        };
-        if let Err(err) = self.0.set_metadata(metadata) {
-            tracing::warn!(%err, "media_controls: set_metadata");
-        }
-    }
-
-    fn set_playback(&mut self, state: PlayerState, position_ms: u64) -> Result<(), BackendError> {
-        let status = match state {
-            PlayerState::Playing => mpris::Status::Playing,
-            PlayerState::Paused => mpris::Status::Paused,
-            // Idle / Loading / Ended → Stopped. Loading is a brief
-            // transition; the next Playing event lands within ~50 ms.
-            _ => mpris::Status::Stopped,
-        };
-        let position_us = i64::try_from(position_ms)
-            .unwrap_or(i64::MAX)
-            .saturating_mul(1_000);
-        self.0.set_playback(status, position_us)
-    }
-
-    fn set_options(&mut self, shuffle: bool, repeat: RepeatMode) {
-        if let Err(err) = self.0.set_options(shuffle, loop_status(repeat)) {
-            tracing::warn!(%err, "media_controls: set_options");
-        }
-    }
-}
-
-/// Keepraw Music's repeat modes as MPRIS names them. One to one: the two
-/// vocabularies describe the same three behaviours.
-#[cfg(target_os = "linux")]
-fn loop_status(repeat: RepeatMode) -> mpris::LoopStatus {
-    match repeat {
-        RepeatMode::Off => mpris::LoopStatus::None,
-        RepeatMode::All => mpris::LoopStatus::Playlist,
-        RepeatMode::One => mpris::LoopStatus::Track,
-    }
-}
-
-#[cfg(target_os = "linux")]
-fn repeat_mode(status: mpris::LoopStatus) -> RepeatMode {
-    match status {
-        mpris::LoopStatus::None => RepeatMode::Off,
-        mpris::LoopStatus::Playlist => RepeatMode::All,
-        mpris::LoopStatus::Track => RepeatMode::One,
-    }
-}
-
-#[cfg(target_os = "linux")]
-fn from_mpris(request: mpris::Request) -> ControlEvent {
-    use mpris::Request as R;
-    match request {
-        R::Play => ControlEvent::Play,
-        R::Pause => ControlEvent::Pause,
-        R::PlayPause => ControlEvent::Toggle,
-        R::Stop => ControlEvent::Stop,
-        R::Next => ControlEvent::Next,
-        R::Previous => ControlEvent::Previous,
-        R::Seek(offset_us) => ControlEvent::SeekBy(offset_us / 1_000),
-        // `mpris` drops a negative position before it gets here.
-        R::SetPosition(position_us) => {
-            ControlEvent::SetPosition(Duration::from_micros(position_us.max(0) as u64))
-        }
-        R::SetShuffle(on) => ControlEvent::SetShuffle(on),
-        R::SetLoopStatus(status) => ControlEvent::SetRepeat(repeat_mode(status)),
-    }
 }
 
 /// Re-publish the live position, read from the engine rather than
@@ -666,47 +555,4 @@ fn windows_cover_passes_the_unescaped_local_path_to_souvlaki() {
         Some(r"file://C:\Music Library\封面 #1.jpg")
     );
     assert_eq!(build_cover_url(None), None);
-}
-
-#[cfg(all(test, target_os = "linux"))]
-mod tests {
-    use super::*;
-
-    /// Each repeat mode has exactly one `LoopStatus`, and back: a mode
-    /// set from the widget is the one the widget then shows.
-    #[test]
-    fn repeat_modes_and_loop_statuses_map_one_to_one() {
-        let pairs = [
-            (RepeatMode::Off, mpris::LoopStatus::None),
-            (RepeatMode::All, mpris::LoopStatus::Playlist),
-            (RepeatMode::One, mpris::LoopStatus::Track),
-        ];
-        for (mode, status) in pairs {
-            assert_eq!(loop_status(mode), status);
-            assert_eq!(repeat_mode(status), mode);
-        }
-    }
-
-    #[test]
-    fn mpris_requests_become_player_events() {
-        use mpris::Request as R;
-        assert_eq!(
-            from_mpris(R::SetShuffle(true)),
-            ControlEvent::SetShuffle(true)
-        );
-        assert_eq!(
-            from_mpris(R::SetLoopStatus(mpris::LoopStatus::Track)),
-            ControlEvent::SetRepeat(RepeatMode::One)
-        );
-        assert_eq!(from_mpris(R::PlayPause), ControlEvent::Toggle);
-        // Microseconds on the bus, milliseconds in the player, the sign kept.
-        assert_eq!(
-            from_mpris(R::Seek(-5_000_000)),
-            ControlEvent::SeekBy(-5_000)
-        );
-        assert_eq!(
-            from_mpris(R::SetPosition(12_345_000)),
-            ControlEvent::SetPosition(Duration::from_millis(12_345))
-        );
-    }
 }

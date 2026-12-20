@@ -28,12 +28,6 @@ body:
       options:
         - Windows 10
         - Windows 11
-        - macOS (Intel)
-        - macOS (Apple Silicon)
-        - Linux (Ubuntu / Debian-based)
-        - Linux (Fedora / RHEL-based)
-        - Linux (Arch-based)
-        - Linux (other distro)
         - Other (specify in the repro section)
     validations:
       required: true
@@ -44,16 +38,7 @@ body:
       label: How did you install Keepraw Music?
       options:
         - winget
-        - GitHub Releases (NSIS .exe)
         - GitHub Releases (.msi)
-        - macOS install script (GitHub Releases DMG)
-        - GitHub Releases (.dmg)
-        - AUR (keepraw-music-bin)
-        - COPR (dnf)
-        - APT repository (wave-flow)
-        - GitHub Releases (.deb)
-        - GitHub Releases (.rpm)
-        - GitHub Releases (.AppImage)
         - Built from source
         - Other (specify in the repro section)
     validations:

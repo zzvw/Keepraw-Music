@@ -2,7 +2,7 @@
 
 Keepraw Music 基于 [WaveFlow](https://github.com/InstaZDLL/WaveFlow)（© InstaZDLL，GPL-3.0-only）修改。修改版权：Copyright (C) 2026 Keepraw，同样以 GPL-3.0-only 许可。参见 [LICENSE](LICENSE)、[NOTICE](NOTICE) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。
 
-Keepraw Music 是面向 Windows、macOS 和 Linux 的离线桌面音乐播放器，主要在 Windows WebView2 上开发和验证。不需要账号，不连接音乐服务，无遥测和广告。
+Keepraw Music 是面向 Windows 的离线桌面音乐播放器，使用系统 WebView2。不需要账号，不连接音乐服务，无遥测和广告。
 
 ## 功能
 
@@ -20,7 +20,7 @@ Keepraw Music 是面向 Windows、macOS 和 Linux 的离线桌面音乐播放器
 ```sh
 bun install --frozen-lockfile
 bun run tauri dev
-bun run tauri build # Windows 默认只构建 MSI
+bun run tauri build # 只构建 MSI
 ```
 
 新版本使用标识符 `com.keepraw.music` 和独立的应用数据目录，不迁移或读写上游的应用数据目录。隐私说明见 [PRIVACY.md](PRIVACY.md)；问题和建议可到 [项目仓库](https://github.com/zzvw/Keepraw-Music) 反馈。

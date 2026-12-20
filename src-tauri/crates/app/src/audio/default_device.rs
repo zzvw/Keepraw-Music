@@ -12,27 +12,6 @@
 //! the truth about which endpoint that was; "follow the OS default"
 //! still followed nothing.
 //!
-//! This module is the subscription, one implementation per platform:
-//!
-//! - **Windows** — `IMMNotificationClient` registered on the
-//!   `IMMDeviceEnumerator`: a default change filtered to the render /
-//!   console role, plus an endpoint added or turned `ACTIVE`.
-//! - **macOS** — HAL property listeners on
-//!   `kAudioHardwarePropertyDefaultOutputDevice` and
-//!   `kAudioHardwarePropertyDevices`.
-//! - **Linux** — no follow: PipeWire and PulseAudio move a running
-//!   stream to the new default sink themselves, and our stream is one
-//!   of their clients (cpal opens the `default` ALSA alias). Measured on
-//!   PipeWire 1.6 (#1158): a default picked in the system settings moves
-//!   the stream at once, with nothing for us to do.
-//!
-//!   The same move is why a device going away never reaches us there:
-//!   unplugging the sink under the stream moves it too, without a single
-//!   error on the ALSA side, so the device-loss recovery never ran and
-//!   `audio.pause_on_device_loss` did nothing. Linux therefore starts
-//!   `audio::sink_watch` instead, which asks the sound server whether
-//!   the device under our stream is gone.
-//!
 //! The second kind of event is for a pinned device. Every open path
 //! falls back to the default when the pin is no longer enumerated, and
 //! keeps the pin as the request; a Bluetooth headset that drops and
@@ -42,7 +21,7 @@
 //! playing. With nothing pinned, an arrival is ignored: it moves no
 //! default.
 //!
-//! **Neither listener rebuilds anything itself.** Both hand the event to
+//! The listener hands the event to
 //! [`super::output::schedule_default_device_follow`], which puts it
 //! through the same rebuild gate the device-loss recovery uses: one
 //! physical change can fire several notifications, and our own reopen
@@ -65,22 +44,6 @@ use tauri::AppHandle;
 pub fn spawn(app: AppHandle) {
     #[cfg(target_os = "windows")]
     windows_impl::spawn(app);
-
-    #[cfg(target_os = "macos")]
-    macos_impl::spawn(app);
-
-    // See the module doc: the sound server already moves the stream on
-    // Linux, so what is watched there is the device going away.
-    #[cfg(target_os = "linux")]
-    super::sink_watch::spawn(app);
-
-    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
-    {
-        // Bind the parameter so the signature stays identical across
-        // platforms.
-        let _ = app;
-        tracing::debug!("default-device watcher: not available on this platform");
-    }
 }
 
 #[cfg(target_os = "windows")]
@@ -238,131 +201,5 @@ mod windows_impl {
         if let Err(err) = spawned {
             tracing::warn!(%err, "default-device watcher: thread spawn failed");
         }
-    }
-}
-
-#[cfg(target_os = "macos")]
-mod macos_impl {
-    use std::ffi::c_void;
-    use std::panic::{catch_unwind, AssertUnwindSafe};
-    use std::ptr::NonNull;
-
-    use objc2_core_audio::{
-        kAudioHardwarePropertyDefaultOutputDevice, kAudioHardwarePropertyDevices,
-        kAudioObjectPropertyElementMain, kAudioObjectPropertyScopeGlobal, kAudioObjectSystemObject,
-        AudioObjectAddPropertyListener, AudioObjectID, AudioObjectPropertyAddress,
-        AudioObjectPropertyListenerProc, AudioObjectPropertySelector,
-    };
-    use tauri::AppHandle;
-
-    use crate::audio::engine::OutputEvent;
-
-    pub(super) fn spawn(app: AppHandle) {
-        // Leaked on purpose. The listeners are never removed (see the
-        // module doc), so the client data they dereference has to
-        // outlive every scope we could tie it to — anything else would
-        // hand CoreAudio a dangling pointer somewhere in the shutdown.
-        // Both listeners share it.
-        let client: *mut c_void = Box::into_raw(Box::new(app)).cast();
-
-        let default_status = add_listener(
-            kAudioHardwarePropertyDefaultOutputDevice,
-            Some(on_default_output_changed),
-            client,
-        );
-        if default_status == 0 {
-            tracing::info!("following the OS default output device (CoreAudio HAL listener)");
-        } else {
-            tracing::warn!(
-                status = default_status,
-                "default-device watcher: HAL listener refused; not following the OS default"
-            );
-        }
-        // The device list, for a pinned device that comes back (#1165).
-        let devices_status = add_listener(
-            kAudioHardwarePropertyDevices,
-            Some(on_devices_changed),
-            client,
-        );
-        if devices_status != 0 {
-            tracing::warn!(
-                status = devices_status,
-                "device-list watcher: HAL listener refused; a returning pinned device                  will not be reopened on its own"
-            );
-        }
-
-        if default_status != 0 && devices_status != 0 {
-            // Take the box back: no listener will ever be called, so
-            // nothing needs the pointer.
-            // SAFETY: the pointer comes from `Box::into_raw` just above
-            // and was never handed out, both registrations having failed.
-            drop(unsafe { Box::from_raw(client.cast::<AppHandle>()) });
-        }
-    }
-
-    /// Register `listener` for one property of the system object.
-    fn add_listener(
-        selector: AudioObjectPropertySelector,
-        listener: AudioObjectPropertyListenerProc,
-        client: *mut c_void,
-    ) -> i32 {
-        let address = AudioObjectPropertyAddress {
-            mSelector: selector,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain,
-        };
-        // SAFETY: `address` is read during the call only; the listener
-        // matches the signature CoreAudio expects; `client` points at a
-        // leaked `AppHandle` that lives as long as the process.
-        unsafe {
-            AudioObjectAddPropertyListener(
-                kAudioObjectSystemObject as AudioObjectID,
-                NonNull::from(&address),
-                listener,
-                client,
-            )
-        }
-    }
-
-    /// Hand `event` to the engine from a HAL thread.
-    ///
-    /// Unwinding from here would cross back into CoreAudio's own C
-    /// frames, so a panic is caught instead of propagated.
-    fn schedule(client: *mut c_void, event: OutputEvent) {
-        let _ = catch_unwind(AssertUnwindSafe(|| {
-            // SAFETY: `client` is the leaked `AppHandle` from `spawn`,
-            // which is never freed while a listener is registered.
-            let app = unsafe { &*client.cast::<AppHandle>() };
-            tracing::debug!(?event, "output device change from the HAL");
-            crate::audio::output::schedule_default_device_follow(app, event);
-        }));
-    }
-
-    /// Called by the HAL on one of its own threads.
-    ///
-    /// The addresses are ignored: the listener is registered for a
-    /// single property, and the work it schedules re-reads the default
-    /// anyway, so there is nothing to learn from the array.
-    unsafe extern "C-unwind" fn on_default_output_changed(
-        _object: AudioObjectID,
-        _count: u32,
-        _addresses: NonNull<AudioObjectPropertyAddress>,
-        client: *mut c_void,
-    ) -> i32 {
-        schedule(client, OutputEvent::DefaultChanged);
-        0
-    }
-
-    /// The device list changed: something arrived or left. Reported as
-    /// an arrival either way — the engine checks whether the pin is
-    /// listed, and a departure is the device-loss recovery's.
-    unsafe extern "C-unwind" fn on_devices_changed(
-        _object: AudioObjectID,
-        _count: u32,
-        _addresses: NonNull<AudioObjectPropertyAddress>,
-        client: *mut c_void,
-    ) -> i32 {
-        schedule(client, OutputEvent::EndpointArrived);
-        0
     }
 }

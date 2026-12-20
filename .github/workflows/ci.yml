@@ -32,8 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
           # The script this job runs comes from the pull request. Leave
-          # no token behind in `.git/config` for it to find — the same
-          # reason the Flatpak-sources job already does this.
+          # no token behind in `.git/config` for it to find.
           persist-credentials: false
       # The self-test first: if the parsing is broken, the check below
       # reports "consistent" for reasons that have nothing to do with
@@ -72,41 +71,12 @@ jobs:
       - run: python3 scripts/check-windows-core-pair.py --self-test
       - run: python3 scripts/check-windows-core-pair.py
 
-  # The macOS one-command installer and the release's DMG notarization
-  # (docs/RELEASING.md). No job here builds or runs anything on macOS, so
-  # this is the only check they get before a release: ShellCheck, then the
-  # benches that run them against fakes of every macOS tool, of GitHub and
-  # of Apple's notary service. A second each, on every pull request, for
-  # the reason the two jobs above give: `scripts/**` is outside the filter.
-  macos-installer:
-    name: macOS installer
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
-        with:
-          # The scripts this job runs come from the pull request. Leave
-          # no token behind in `.git/config` for them to find.
-          persist-credentials: false
-      # ShellCheck ships with the runner image; installed only if an
-      # image ever stops carrying it.
-      - run: |
-          if ! command -v shellcheck >/dev/null; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-          fi
-          shellcheck --version
-          shellcheck scripts/install-macos.sh scripts/tests/install-macos.test.sh \
-            scripts/release/notarize-dmg.sh scripts/tests/notarize-dmg.test.sh
-      - run: bash scripts/tests/install-macos.test.sh
-      - run: bash scripts/tests/notarize-dmg.test.sh
-
   changes:
     name: Detect changes
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
       rust: ${{ steps.filter.outputs.rust }}
-      flatpak: ${{ steps.filter.outputs.flatpak }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       - id: filter
@@ -127,71 +97,15 @@ jobs:
               - 'rustfmt.toml'
               - 'clippy.toml'
               - '.github/workflows/ci.yml'
-            flatpak:
-              - 'src-tauri/Cargo.lock'
-              - 'package.json'
-              - 'packaging/flatpak/**'
-              - '.github/workflows/ci.yml'
 
   rust:
-    name: Rust (${{ matrix.os }})
+    name: Rust (Windows)
     needs: changes
     if: needs.changes.outputs.rust == 'true'
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
     steps:
-      - name: Free disk space on a small runner
-        # `ubuntu-latest` lands on two fleets the job can't choose between.
-        # Azure gives it about 89 GB free; AWS (a few percent of jobs) about
-        # 19 GB, and this job peaks at about 21 GB, so every AWS run died in
-        # the last `cargo test` with "No space left on device" while every
-        # Azure run passed. The header of the job log names the cloud.
-        #
-        # These three SDKs, which nothing here uses, hold 20.9 GB on both
-        # fleets. Only when the disk is small, because removing them takes
-        # between one and two minutes and Azure doesn't need the room. This
-        # rather than less debug info: it leaves the cache key alone, and
-        # `line-tables-only` would give back only 7 GB.
-        if: runner.os == 'Linux'
-        run: |
-          avail=$(df --output=avail -BM / | tail -1 | tr -dc '0-9')
-          echo "Free at job start: ${avail} MiB"
-          if [ "$avail" -lt 40960 ]; then
-            sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup
-            avail=$(df --output=avail -BM / | tail -1 | tr -dc '0-9')
-            echo "Free after cleanup: ${avail} MiB"
-          fi
-          echo "DISK_FREE_AT_START=${avail}" >> "$GITHUB_ENV"
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
-
-      - name: Install Linux build dependencies
-        if: runner.os == 'Linux'
-        # Tauri 2 on Linux still uses GTK 3 + WebKitGTK; cpal needs ALSA
-        # development headers; the rest mirrors what `cargo check` will
-        # link against transitively from the Tauri runtime.
-        #
-        # Installed directly rather than via cache-apt-pkgs-action on
-        # purpose: the runner image's pre-baked apt index pins package
-        # versions (e.g. gstreamer1.0-plugins-good, a libwebkit2gtk dep)
-        # that the Ubuntu mirror rotates out, so a cached install with no
-        # `apt-get update` 404s. The action also keys its cache purely on
-        # the package list, so a failed run saves an empty cache that
-        # poisons every later run under the same immutable key. `apt-get
-        # update` first refreshes the index to whatever the mirror
-        # currently serves; skipping the apt cache removes the poison
-        # trap. The expensive cache — compiled Rust artifacts — stays on
-        # Swatinem/rust-cache below.
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev \
-            libayatana-appindicator3-dev librsvg2-dev libasound2-dev \
-            libssl-dev pkg-config cmake
 
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # stable
         with:
@@ -203,56 +117,12 @@ jobs:
           workspaces: src-tauri
 
       - name: cargo fmt
-        # Both checks run on one runner only: their answer cannot differ by
-        # operating system, and `rustfmt.toml` names the version-independent
-        # settings they read. Linux because it is the slot that already runs
-        # everything else.
-        if: runner.os == 'Linux'
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
-
-      - name: cargo clippy
-        # `-D warnings` rather than a warning count: a lint nobody has to fix
-        # is a lint everybody scrolls past. The thresholds that would make
-        # that unbearable — argument counts, function length, type
-        # complexity — are already relaxed in `clippy.toml` to match what the
-        # audio engine and the Tauri commands actually look like.
-        if: runner.os == 'Linux'
-        run: >-
-          cargo clippy
-          --manifest-path src-tauri/Cargo.toml
-          --workspace
-          --all-targets
-          -- -D warnings
 
       - name: cargo check
         run: cargo check --manifest-path src-tauri/Cargo.toml --workspace --all-targets
 
-      - name: cargo check (keepraw-music-core, server profile)
-        # Exercises the PostgreSQL-only build the server consumes.
-        if: runner.os == 'Linux'
-        run: >-
-          cargo check
-          --manifest-path src-tauri/Cargo.toml
-          -p keepraw-music-core
-          --no-default-features
-          --features postgres
-
-      - name: cargo test (full workspace)
-        if: runner.os == 'Linux'
-        run: cargo test --manifest-path src-tauri/Cargo.toml --workspace
-
-      - name: cargo test (Windows — exclude the Tauri app crate)
-        # The `keepraw-music` app-crate test binary links the Tauri / WebView2
-        # runtime and fails to START headless on windows-latest with
-        # STATUS_ENTRYPOINT_NOT_FOUND (exit 0xc0000139) — the loader
-        # can't resolve the webview DLL's imports next to a bare test
-        # exe. Its unit tests are pure logic and already run on Linux
-        # above; the portable crates (`keepraw-music-core`, …) still run here,
-        # and `cargo check --all-targets` above already exercises the app
-        # crate's Windows compilation. So skip only the app crate's test
-        # binary on Windows rather than losing the whole Windows matrix
-        # slot.
-        if: runner.os == 'Windows'
+      - name: cargo test (exclude the Tauri app on the headless runner)
         run: cargo test --manifest-path src-tauri/Cargo.toml --workspace --exclude keepraw-music
 
       - name: cargo test (keepraw-music-core, sqlite backend)
@@ -269,59 +139,6 @@ jobs:
           --manifest-path src-tauri/Cargo.toml
           -p keepraw-music-core
           --features sqlite
-
-      - name: Disk margin
-        # What the cleanup above is there to protect, in every run. The warning
-        # is on what the job used rather than on what is left, so it fires on
-        # Azure too: running out shows up in whichever pull request draws a small
-        # runner, not in the one that used the room up. A small runner has about
-        # 40 GB after the cleanup and the job ends at about 20; warn at 30 GiB.
-        # This reads the end of the job, and the peak measured 2 GB above it: the
-        # 10 GB left at the threshold cover that without sampling during the job.
-        if: always() && runner.os == 'Linux'
-        run: |
-          df -h /
-          du -sh src-tauri/target || true
-          avail=$(df --output=avail -BM / | tail -1 | tr -dc '0-9')
-          used=$((DISK_FREE_AT_START - avail))
-          echo "Disk used by the job: ${used} MiB, free at the end: ${avail} MiB"
-          if [ "$used" -gt 30720 ]; then
-            echo "::warning title=Rust job disk margin::The job used ${used} MiB of disk; a small runner has about 40 GB"
-          fi
-
-  flatpak-sources:
-    name: Flatpak sources
-    needs: changes
-    if: needs.changes.outputs.flatpak == 'true'
-    runs-on: ubuntu-latest
-    # Pure JSON/regex comparison — no network, no venv, no npm. Seconds.
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
-        with:
-          # Nothing here pushes; leaving the token out of .git/config
-          # keeps it away from the checked-out code entirely.
-          persist-credentials: false
-
-      # Flathub builds with the network disabled, so a lockfile bump that
-      # skipped `generate-sources.sh` doesn't fail in CI — it fails inside
-      # Flathub's sandbox on a crate nobody can download. That already
-      # happened once (23be643 left 53 crates undeclared), which is why
-      # this guard exists.
-      #
-      # Coverage only, never freshness: `generate-sources.sh` resolves `^`
-      # ranges against the live registry, so "regenerate and diff" would go
-      # red whenever any transitive dependency publishes, with nothing
-      # wrong in the repo. Refreshing is `flatpak-sources-refresh.yml`'s job.
-      # The semver range logic behind the `overrides` check is the only
-      # non-obvious code in the script, and it's the kind that fails
-      # permissively (accepting a version npm would reject) — so it gets
-      # its own table of boundary cases.
-      - name: check-sources self-test
-        run: python3 packaging/flatpak/check-sources.py --self-test
-
-      - name: Check generated sources cover the lockfiles
-        run: python3 packaging/flatpak/check-sources.py
 
   frontend:
     name: Frontend

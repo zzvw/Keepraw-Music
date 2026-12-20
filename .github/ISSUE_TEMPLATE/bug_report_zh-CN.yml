@@ -28,12 +28,6 @@ body:
       options:
         - Windows 10
         - Windows 11
-        - macOS（Intel）
-        - macOS（Apple 芯片）
-        - Linux（Ubuntu / Debian 系）
-        - Linux（Fedora / RHEL 系）
-        - Linux（Arch 系）
-        - Linux（其他发行版）
         - 其他（请在重现步骤中注明）
     validations:
       required: true
@@ -44,16 +38,7 @@ body:
       label: Keepraw Music 的安装方式
       options:
         - winget
-        - GitHub Releases（NSIS .exe）
         - GitHub Releases（.msi）
-        - macOS 安装脚本（GitHub Releases DMG）
-        - GitHub Releases（.dmg）
-        - AUR（keepraw-music-bin）
-        - COPR（dnf）
-        - APT 软件源（wave-flow）
-        - GitHub Releases（.deb）
-        - GitHub Releases（.rpm）
-        - GitHub Releases（.AppImage）
         - 从源码构建
         - 其他（请在重现步骤中注明）
     validations:

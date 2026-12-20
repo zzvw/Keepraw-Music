@@ -283,7 +283,7 @@ fn executables_are_compared_by_name() {
         Path::new("/usr/bin/keepraw-music"),
     ));
     assert!(same_executable(
-        Path::new("C:/Program Files/Keepraw Music/Keepraw Music.exe"),
+        Path::new("C:/Program Files/Keepraw Music/Keepraw-Music.exe"),
         Path::new("C:/Program Files/Keepraw Music/keepraw-music.exe"),
     ));
     assert!(!same_executable(

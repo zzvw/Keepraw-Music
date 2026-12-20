@@ -26,8 +26,6 @@ use std::thread::JoinHandle;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{SampleFormat, Stream, StreamConfig};
 use crossbeam_channel::{bounded, Receiver, Sender};
-#[cfg(target_os = "linux")]
-use keepraw_music_core::playback::channels::ChannelLayout;
 use rtrb::{Consumer, Producer, RingBuffer};
 use tauri::AppHandle;
 
@@ -37,62 +35,15 @@ use super::state::SharedPlayback;
 use period::{Cue, Mode, PeriodRenderer};
 
 mod devices;
-#[cfg(target_os = "linux")]
-pub(super) mod linux_layout;
 pub(super) mod period;
 mod recovery;
 
 use devices::device_key;
 pub use devices::list_output_devices;
+pub(super) use recovery::schedule_default_device_follow;
 pub(super) use recovery::{
     notify_device_lost, os_default_output_name, schedule_device_rebuild, RebuildTarget,
 };
-// Called only by the Windows and macOS default-device listeners.
-#[allow(unused_imports)]
-pub(super) use recovery::schedule_default_device_follow;
-
-/// Run the closure while ALSA library error messages are redirected
-/// to /dev/null. On Linux, cpal's enumeration probes every PCM card
-/// and ALSA helpfully prints `pcm_dmix` / `pcm_route` warnings for
-/// cards that aren't currently usable (HDMI sinks with no monitor
-/// attached, Bluetooth profiles in the wrong state, …). The warnings
-/// are noise — failure to open during a probe is expected — so we
-/// hide them while we're enumerating.
-///
-/// On non-Linux platforms this is a passthrough.
-#[cfg(target_os = "linux")]
-fn silence_alsa_stderr<R, F: FnOnce() -> R>(f: F) -> R {
-    use std::os::unix::io::AsRawFd;
-
-    // Open /dev/null + dup the current stderr (fd 2) so we can put it
-    // back. If anything fails, just run `f` with stderr untouched —
-    // we'd rather show the spam than skip enumeration.
-    let dev_null = match std::fs::OpenOptions::new().write(true).open("/dev/null") {
-        Ok(f) => f,
-        Err(_) => return f(),
-    };
-    let saved = unsafe { libc::dup(2) };
-    if saved < 0 {
-        return f();
-    }
-    if unsafe { libc::dup2(dev_null.as_raw_fd(), 2) } < 0 {
-        unsafe { libc::close(saved) };
-        return f();
-    }
-    let result = f();
-    // Restore stderr — best-effort. If `dup2` fails here we can't do
-    // much, but the OS will reclaim the fd at process exit.
-    unsafe {
-        libc::dup2(saved, 2);
-        libc::close(saved);
-    }
-    result
-}
-
-#[cfg(not(target_os = "linux"))]
-fn silence_alsa_stderr<R, F: FnOnce() -> R>(f: F) -> R {
-    f()
-}
 
 /// How many frames the decoder keeps queued ahead of the output: ~1 second
 /// at 48 kHz, whatever the channel count. Plenty of headroom for the decoder
@@ -211,44 +162,20 @@ pub fn spawn_output_with_mode(
     // cadence into white noise) — the caller instead falls back to
     // ordinary DSD → PCM. So when a DoP format is requested we try the
     // platform's exclusive backend only, and surface its error verbatim:
-    // WASAPI Exclusive on Windows, a raw `hw:` device on Linux (ALSA),
-    // hog mode on macOS (CoreAudio).
+    // WASAPI Exclusive.
     //
     // A *rate* request (#600) is the other kind and deliberately does not
     // take this branch: it is a preference, so it goes down the ordinary
     // path below and keeps the shared-mode fallback that path provides.
     if let Some(dop) = requested.filter(|r| r.dop) {
-        #[cfg(target_os = "windows")]
         return super::wasapi_exclusive::spawn_exclusive_output_thread(
             shared,
             app,
             device_name,
             Some(dop),
         );
-        #[cfg(target_os = "linux")]
-        return super::alsa_exclusive::spawn_alsa_exclusive_output_thread(
-            shared,
-            app,
-            device_name,
-            Some(dop),
-        );
-        #[cfg(target_os = "macos")]
-        return super::coreaudio_exclusive::spawn_coreaudio_exclusive_output_thread(
-            shared,
-            app,
-            device_name,
-            Some(dop),
-        );
-        #[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
-        {
-            let _ = (dop, &shared, &app, &device_name);
-            return Err(AppError::Audio(
-                "DoP output is not supported on this platform".into(),
-            ));
-        }
     }
 
-    #[cfg(target_os = "windows")]
     if exclusive {
         match super::wasapi_exclusive::spawn_exclusive_output_thread(
             shared.clone(),
@@ -271,65 +198,6 @@ pub fn spawn_output_with_mode(
             }
         }
     }
-    // Linux: the same bargain through a raw `hw:` device. The card is
-    // usually held by PipeWire or PulseAudio at this point, so the
-    // backend asks for it through the reservation protocol before
-    // concluding it can't be had.
-    #[cfg(target_os = "linux")]
-    if exclusive {
-        match super::alsa_exclusive::spawn_alsa_exclusive_output_thread(
-            shared.clone(),
-            app.clone(),
-            device_name.clone(),
-            requested,
-        ) {
-            Ok(pair) => {
-                tracing::info!("audio output: ALSA exclusive (raw hw:) engaged");
-                return Ok(pair);
-            }
-            Err(err) => {
-                let reason = super::alsa_exclusive::refusal_of(&err);
-                tracing::warn!(
-                    %err,
-                    ?reason,
-                    "ALSA exclusive init failed, falling back to shared mode"
-                );
-                record_refusal(&shared, reason);
-            }
-        }
-    }
-
-    // macOS: hog mode, which stops the system mixing anything else into
-    // the device. Unlike the DoP path it leaves the device's physical
-    // format alone — re-clocking a device the whole machine shares is a
-    // price only a marker cadence justifies paying.
-    #[cfg(target_os = "macos")]
-    if exclusive {
-        match super::coreaudio_exclusive::spawn_coreaudio_exclusive_output_thread(
-            shared.clone(),
-            app.clone(),
-            device_name.clone(),
-            requested,
-        ) {
-            Ok(pair) => {
-                tracing::info!("audio output: CoreAudio exclusive (hog mode) engaged");
-                return Ok(pair);
-            }
-            Err(err) => {
-                let reason = super::engine::ExclusiveRefusal::of(&err);
-                tracing::warn!(
-                    %err,
-                    ?reason,
-                    "CoreAudio exclusive init failed, falling back to shared mode"
-                );
-                record_refusal(&shared, reason);
-            }
-        }
-    }
-
-    #[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
-    let _ = (exclusive, requested); // no exclusive PCM backend on this target
-
     spawn_output_thread(shared, app, device_name)
 }
 
@@ -729,26 +597,22 @@ fn build_stream(
     stall_tx: Sender<()>,
     notices: Arc<StreamNotices>,
 ) -> AppResult<(Stream, Option<String>, StreamFormat)> {
-    silence_alsa_stderr(|| {
-        build_stream_inner(shared, consumer, app, device_name, stall_tx, notices)
-    })
+    build_stream_inner(shared, consumer, app, device_name, stall_tx, notices)
 }
 
 /// The device the OS default output is right now, as a fixed endpoint.
 ///
-/// Since cpal 0.18 the handle `default_output_device` returns on Windows
-/// and macOS follows the system default by itself: a stream built on it
+/// Since cpal 0.18 the handle `default_output_device` returns
+/// follows the system default by itself: a stream built on it
 /// reroutes when the default moves and reports the move as an error
-/// (`StreamInvalidated` on WASAPI, `DeviceChanged` on CoreAudio). Moving
+/// (`StreamInvalidated` on WASAPI). Moving
 /// to a new default is the engine's job (#627) — it reopens with the
 /// user's settings and keeps playing — so the stream is built on the
-/// enumerated endpoint with the same id instead, as cpal 0.17 did. ALSA's
-/// default is the `default` PCM either way.
+/// enumerated endpoint with the same id instead, as cpal 0.17 did.
 fn default_output_endpoint(host: &cpal::Host) -> AppResult<cpal::Device> {
     let default = host
         .default_output_device()
         .ok_or_else(|| AppError::Audio("no default audio output device".into()))?;
-    #[cfg(not(target_os = "linux"))]
     if let (Ok(id), Ok(devices)) = (default.id(), host.output_devices()) {
         if let Some(endpoint) = devices
             .into_iter()
@@ -806,8 +670,6 @@ fn build_stream_inner(
     let default_cfg = device
         .default_output_config()
         .map_err(|e| AppError::Audio(format!("default output config: {e}")))?;
-    #[cfg(target_os = "linux")]
-    let default_cfg = linux_layout::widen_to_sink(&device, device_name.as_deref(), default_cfg);
 
     let sample_format = default_cfg.sample_format();
     let channels = default_cfg.channels();
@@ -863,14 +725,7 @@ impl StreamFormat {
             .sample_rate
             .store(self.sample_rate, Ordering::Release);
         shared.channels.store(self.channels, Ordering::Release);
-        // What a shared stream's channels are. On Windows the count is the mix
-        // format's, in its WAVE order, and cpal's mask says to take the channels
-        // as they come. An ALSA PCM has its own order.
-        #[cfg(target_os = "linux")]
-        let layout = ChannelLayout::alsa_default(usize::from(self.channels)).pack();
-        #[cfg(not(target_os = "linux"))]
-        let layout = 0;
-        shared.output_layout.store(layout, Ordering::Release);
+        shared.output_layout.store(0, Ordering::Release);
         shared.set_sample_format(match self.sample_format {
             SampleFormat::F32 => super::state::OutputSampleFormat::F32,
             SampleFormat::I32 => super::state::OutputSampleFormat::S32,
@@ -1212,6 +1067,3 @@ mod storm_tests;
 
 #[cfg(test)]
 mod tests;
-
-#[cfg(test)]
-mod alsa_hint_tests;

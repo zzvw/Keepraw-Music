@@ -25,10 +25,7 @@ tauri-build = { version = "2", features = [] }
 # handlers can still use them as `query_as` targets.
 keepraw-music-core = { path = "../core", features = ["sqlite", "playback"] }
 
-# `macos-private-api`: a transparent window on macOS goes through a
-# private AppKit API, and the desktop lyrics overlay (#582) is one. It
-# rules out the Mac App Store, which Keepraw Music does not ship through.
-tauri = { version = "2", features = ["protocol-asset", "image-png", "macos-private-api"] }
+tauri = { version = "2", features = ["protocol-asset", "image-png"] }
 tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 # The dialog plugin's own backend, taken as a direct dependency for the
@@ -40,17 +37,7 @@ tauri-plugin-dialog = "2"
 # unsafe from the main thread for that reason. rfd is called directly,
 # on a thread of its own.
 #
-# The same backend as tauri-plugin-dialog's default: GTK3, never
-# `xdg-portal`, whose message dialogs all go through zenity. The
-# plugin's file pickers reach the desktop portal anyway, through GTK (see
-# `preflight_file_dialogs` in startup/preflight.rs). The version moves with the
-# plugin's: it asks for the same rfd, so the lockfile carries one, and it
-# must, since rfd's GTK3 backend links the same gtk-sys as tao and wry
-# (`links = "gtk-3"` allows a single copy in the binary).
-rfd = { version = "0.18", default-features = false, features = [
-    "gtk3",
-    "common-controls-v6",
-] }
+rfd = { version = "0.18", default-features = false, features = ["common-controls-v6"] }
 # Single-instance lock: a second `keepraw-music` invocation surrenders to the
 # first, which surfaces and focuses its main window. Prevents two audio
 # engines fighting over the same SQLite file and cpal device.
@@ -226,49 +213,6 @@ tracing-log = "0.2"
 # Paused time for podcast tests.
 tokio = { version = "1", features = ["test-util"] }
 
-# The MPRIS object's tests speak D-Bus to it over a socket pair, with no
-# bus in between. `p2p` only turns on uuid's `v4`, already on in the tree.
-[target.'cfg(target_os = "linux")'.dev-dependencies]
-zbus = { version = "5", features = ["p2p"] }
-
-# OS-level media controls on Windows (SMTC) and macOS
-# (MediaRemoteCommandCenter), behind souvlaki; the integration lives in
-# `media_controls/`. On Windows the session's shuffle and repeat, which
-# souvlaki leaves alone, are set by `media_controls/smtc.rs`. Not on Linux: there Keepraw Music publishes its own MPRIS
-# object over the zbus below (`media_controls/mpris.rs`), because
-# souvlaki's has no `Shuffle` or `LoopStatus` and cannot be given them.
-[target.'cfg(not(target_os = "linux"))'.dependencies]
-souvlaki = "0.9"
-
-# Linux-only: direct ALSA enumeration so the output-device picker can
-# show human-readable descriptions ("HDA Intel PCH, ALC897 Analog
-# Stereo") instead of cpal's short identifiers ("hdmi:CARD=PCH,DEV=0").
-# Also lets us silence ALSA's noisy stderr probe warnings around cpal
-# enumeration.
-[target.'cfg(target_os = "linux")'.dependencies]
-alsa = "0.11"
-libc = "0.2"
-# `org.freedesktop.ReserveDevice1`, the protocol that asks PipeWire /
-# PulseAudio to let go of a card so the DoP path can open it as `hw:`
-# (see `audio::device_reservation`). No new tree: the same zbus is
-# already pulled in on Linux by notify-rust and two Tauri plugins. Also
-# the MPRIS object of the OS media controls (`media_controls/mpris.rs`).
-zbus = "5"
-# Which backend GTK really opened the window on (#894): the X11 handle
-# kinds or the Wayland one. Already in the tree through Tauri.
-raw-window-handle = "0.6"
-# The stylesheet that dresses GTK's own window frame as a libadwaita
-# header bar (`adwaita_frame`). The very gtk tao and wry link (0.19 under
-# Tauri 2.13), so this adds a name, not a crate; it moves with Tauri,
-# never on its own.
-gtk = "0.19"
-# The PulseAudio native protocol in pure Rust (#1158), spoken to
-# pipewire-pulse or PulseAudio: `audio::sink_watch` subscribes to it to
-# see the sound server move our stream off a device that went away,
-# which cpal never reports. No system library: it talks to the socket
-# itself, so the packages gain no new runtime dependency.
-pulseaudio = "0.3"
-
 # Windows-only: opt-in bit-perfect playback via WASAPI Exclusive Mode.
 # `wasapi` is a thin safe wrapper over the Win32 audio COM API — it
 # pulls a slice of `windows-rs` features (Win32_Media_Audio,
@@ -280,6 +224,7 @@ pulseaudio = "0.3"
 # event-handle APIs from the exclusive-mode output thread without
 # going through `wasapi`'s less ergonomic wrappers.
 [target.'cfg(target_os = "windows")'.dependencies]
+souvlaki = "0.9"
 # cpal 0.17 raised its WASAPI render thread to time-critical on its own;
 # 0.18 does it only under `realtime` (MMCSS, falling back to
 # time-critical), and leaves the shared output at normal priority
@@ -332,27 +277,3 @@ windows-core = "0.62"
 # version wry already pulls in through Tauri, so this adds a name, not a
 # crate; it moves with Tauri, never on its own.
 webview2-com = "0.39"
-
-# macOS-only: opt-in bit-perfect native DSD via DoP (#495 / #497).
-# `coreaudio-rs` (lib name `coreaudio`) wraps Apple's CoreAudio HAL. We
-# only use its safe `audio_unit::macos_helpers` layer — hog mode,
-# physical-format negotiation and the device-bound AudioUnit — all of
-# which 0.14.2 provides with default features, so no raw HAL bindings.
-# Target-gated, so the Windows + Linux bundles are untouched.
-[target.'cfg(target_os = "macos")'.dependencies]
-coreaudio-rs = "0.14"
-# The two HAL crates `coreaudio-rs` itself is built on, at the same
-# version and feature set so the `AudioStreamBasicDescription` we read
-# is the very type its setter takes. Needed for exactly one call it
-# doesn't wrap: reading the device's *current* physical stream format,
-# so DoP can hand the device back the way it found it.
-objc2-core-audio = { version = "0.3", default-features = false, features = [
-    "std",
-    "objc2-core-audio-types",
-    "AudioHardware",
-] }
-objc2-core-audio-types = { version = "0.3", default-features = false, features = [
-    "std",
-    "bitflags",
-    "CoreAudioBaseTypes",
-] }

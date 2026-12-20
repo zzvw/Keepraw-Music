@@ -8,10 +8,7 @@ use serde_json::json;
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::super::state::{PlayerState, SharedPlayback};
-#[cfg(not(target_os = "linux"))]
 use super::devices::device_display_name;
-#[cfg(target_os = "linux")]
-use super::{devices::device_key, silence_alsa_stderr};
 
 /// Surface a lost audio device to the user: park the player, tell the
 /// UI, and keep the OS media controls in sync.
@@ -133,22 +130,9 @@ pub(in crate::audio) fn schedule_device_rebuild(app: &AppHandle, target: Rebuild
 /// [`device_display_name`] too. `None` means the host reports no
 /// default output at all.
 pub(in crate::audio) fn os_default_output_name() -> Option<String> {
-    #[cfg(target_os = "linux")]
-    {
-        // Wrapped for the same reason the listing wraps it: opening the
-        // `default` alias can make ALSA chatter on stderr.
-        silence_alsa_stderr(|| {
-            cpal::default_host()
-                .default_output_device()
-                .and_then(|d| device_key(&d))
-        })
-    }
-    #[cfg(not(target_os = "linux"))]
-    {
-        cpal::default_host()
-            .default_output_device()
-            .and_then(|d| device_display_name(&d))
-    }
+    cpal::default_host()
+        .default_output_device()
+        .and_then(|d| device_display_name(&d))
 }
 
 /// How many times a deferred default-device follow comes back before

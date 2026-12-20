@@ -175,36 +175,10 @@ pub fn probe_output_device(device_id: Option<&str>) -> DeviceCapabilities {
     probed
 }
 
-#[cfg_attr(
-    not(any(target_os = "windows", target_os = "linux", target_os = "macos")),
-    allow(unused_variables)
-)]
 fn probe_uncached(device_id: Option<&str>) -> DeviceCapabilities {
-    #[cfg(target_os = "windows")]
-    {
-        super::wasapi_exclusive::probe_capabilities(device_id).unwrap_or_else(|err| {
-            DeviceCapabilities::unavailable(device_id.map(str::to_string), err.to_string())
-        })
-    }
-    #[cfg(target_os = "linux")]
-    {
-        super::alsa_exclusive::probe_capabilities(device_id).unwrap_or_else(|err| {
-            DeviceCapabilities::unavailable(device_id.map(str::to_string), err.to_string())
-        })
-    }
-    #[cfg(target_os = "macos")]
-    {
-        super::coreaudio_exclusive::probe_capabilities(device_id).unwrap_or_else(|err| {
-            DeviceCapabilities::unavailable(device_id.map(str::to_string), err.to_string())
-        })
-    }
-    #[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
-    {
-        DeviceCapabilities::unavailable(
-            device_id.map(str::to_string),
-            "no capability probe on this platform".to_string(),
-        )
-    }
+    super::wasapi_exclusive::probe_capabilities(device_id).unwrap_or_else(|err| {
+        DeviceCapabilities::unavailable(device_id.map(str::to_string), err.to_string())
+    })
 }
 
 #[cfg(test)]
