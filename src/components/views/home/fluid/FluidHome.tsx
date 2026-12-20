@@ -6,11 +6,11 @@ import {
   type CSSProperties,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { ViewId } from "../../../../types";
 import { useProfile } from "../../../../hooks/useProfile";
 import { useLibrary } from "../../../../hooks/useLibrary";
 import { usePlayer } from "../../../../hooks/usePlayer";
+import { usePlayerQueue } from "../../../../hooks/usePlayerQueue";
 import { useProfileStats } from "../../../../hooks/useProfileStats";
 import {
   listAlbums,
@@ -18,11 +18,7 @@ import {
   type AlbumRow,
   type RecentPlay,
 } from "../../../../lib/tauri/browse";
-import {
-  playerGetQueue,
-  playerJumpToIndex,
-  type QueueTrackPayload,
-} from "../../../../lib/tauri/player";
+import { playerJumpToIndex } from "../../../../lib/tauri/player";
 import { recentPlayToTrack } from "../recentPlayToTrack";
 import { FirstStepsCard } from "../../../discovery/FirstStepsCard";
 import { ListeningCanvas, type StripAlbum } from "./ListeningCanvas";
@@ -65,9 +61,9 @@ export function FluidHome({
   const [recentAlbums, setRecentAlbums] = useState<AlbumRow[]>([]);
   const [recentAlbumsLoading, setRecentAlbumsLoading] = useState(true);
   const { liked_count: likedCount } = useProfileStats();
-  const [queue, setQueue] = useState<QueueTrackPayload[]>([]);
-  // Absolute index of `queue[0]` in the player's queue, for the jump.
-  const [queueBase, setQueueBase] = useState(0);
+  const queueSnapshot = usePlayerQueue();
+  const queueBase = Math.max(0, (queueSnapshot?.current_index ?? -1) + 1);
+  const queue = queueSnapshot?.items.slice(queueBase, queueBase + 3) ?? [];
 
   const profileId = activeProfile?.id;
   const hasLibrary = libraries.length > 0;
@@ -108,39 +104,6 @@ export function FluidHome({
       cancelled = true;
     };
   }, [hasLibrary, librariesSignature]);
-
-  // Up next: the queue after the cursor, kept current through the
-  // backend's queue events.
-  useEffect(() => {
-    let cancelled = false;
-    const refresh = () => {
-      playerGetQueue()
-        .then((snap) => {
-          if (cancelled) return;
-          const base = snap.current_index >= 0 ? snap.current_index + 1 : 0;
-          setQueueBase(base);
-          setQueue(snap.items.slice(base, base + 3));
-        })
-        .catch(() => {
-          // No queue yet: nothing to show.
-        });
-    };
-    refresh();
-    const unlistens: UnlistenFn[] = [];
-    Promise.all([
-      listen("player:queue-changed", refresh),
-      listen("player:track-changed", refresh),
-    ])
-      .then((fns) => {
-        if (cancelled) fns.forEach((fn) => fn());
-        else unlistens.push(...fns);
-      })
-      .catch((err) => console.error("[FluidHome] listen failed", err));
-    return () => {
-      cancelled = true;
-      unlistens.forEach((fn) => fn());
-    };
-  }, [profileId]);
 
   // The canvas is about the playing track, or the last played one when
   // nothing is loaded (a fresh launch): "Lire" then starts it.

@@ -100,10 +100,14 @@ struct Shared {
 impl Shared {
     /// Ask the window's thread to push the current state to the toolbar.
     fn refresh(&self) {
+        let hwnd = self.hwnd.load(Ordering::Acquire);
+        if hwnd == 0 {
+            return;
+        }
         // Only fails once the window is gone, when there is nothing to refresh.
         let _ = unsafe {
             PostMessageW(
-                Some(HWND(self.hwnd.load(Ordering::Acquire) as *mut c_void)),
+                Some(HWND(hwnd as *mut c_void)),
                 self.refresh_msg,
                 WPARAM(0),
                 LPARAM(0),
@@ -116,6 +120,10 @@ impl Shared {
 pub struct TaskbarButtons(Arc<Shared>);
 
 impl TaskbarButtons {
+    pub(crate) fn attach(&self, app: &AppHandle) {
+        subclass_main(app, &self.0);
+    }
+
     pub fn set_labels(&self, labels: Labels) {
         *self.0.labels.lock().unwrap_or_else(PoisonError::into_inner) = labels;
         self.0.refresh();
@@ -193,8 +201,6 @@ fn subclass_main(app: &AppHandle, shared: &Arc<Shared>) -> bool {
         let _ = ChangeWindowMessageFilterEx(hwnd, shared.taskbar_created_msg, MSGFLT_ALLOW, None);
         let _ = ChangeWindowMessageFilterEx(hwnd, WM_COMMAND, MSGFLT_ALLOW, None);
     }
-    shared.hwnd.store(hwnd.0 as isize, Ordering::Release);
-
     let state = Box::into_raw(Box::new(WindowState {
         app: app.clone(),
         shared: shared.clone(),
@@ -212,6 +218,7 @@ fn subclass_main(app: &AppHandle, shared: &Arc<Shared>) -> bool {
         tracing::warn!("taskbar buttons: SetWindowSubclass failed");
         return false;
     }
+    shared.hwnd.store(hwnd.0 as isize, Ordering::Release);
     true
 }
 
@@ -253,6 +260,12 @@ unsafe extern "system" fn subclass_proc(
         }
         WM_SETTINGCHANGE => state.follow_theme(hwnd),
         WM_NCDESTROY => unsafe {
+            let _ = state.shared.hwnd.compare_exchange(
+                hwnd.0 as isize,
+                0,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            );
             let _ = RemoveWindowSubclass(hwnd, Some(subclass_proc), SUBCLASS_ID);
             drop(Box::from_raw(data as *mut WindowState));
         },

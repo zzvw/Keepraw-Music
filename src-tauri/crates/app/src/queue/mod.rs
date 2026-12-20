@@ -762,7 +762,10 @@ pub(crate) fn resume_position(position_ms: u64, duration_ms: u64) -> u64 {
 }
 
 /// A library track by id, if it is still in the library and available.
-async fn available_track(pool: &SqlitePool, track_id: i64) -> AppResult<Option<QueueTrack>> {
+pub(crate) async fn available_track(
+    pool: &SqlitePool,
+    track_id: i64,
+) -> AppResult<Option<QueueTrack>> {
     sqlx::query_as::<_, QueueTrack>(
         r#"
         SELECT t.id, t.file_path, t.duration_ms, t.title,

@@ -95,7 +95,7 @@ struct CachedMetadata {
 
 /// `*mut c_void` (the Win32 HWND we hand to souvlaki) is `!Send`. The
 /// pointer is only ever consumed by souvlaki on the dedicated controls
-/// thread and the main window outlives that thread (it shuts down with
+/// thread and the native SMTC host outlives that thread (it shuts down with
 /// the app), so shipping it across the spawn boundary inside this
 /// transparent wrapper is safe.
 struct HwndCarrier(Option<*mut std::ffi::c_void>);
@@ -373,14 +373,33 @@ fn build_cover_url(path: Option<&str>) -> Option<String> {
 /// integration fails to initialize — playback continues to work, the
 /// app just doesn't appear in the OS overlay.
 ///
-/// On Windows we need the main window's `HWND`; on macOS souvlaki and on
-/// Linux the MPRIS object own their own connection. Must be called after the main window has
-/// been created (i.e. inside `tauri::Builder::setup`).
+/// On Windows call from the event-loop thread, which owns the SMTC host.
 pub fn init(app: AppHandle) -> Option<MediaControlsHandle> {
     #[cfg(target_os = "windows")]
     let hwnd_carrier = {
-        let window = app.get_webview_window("main")?;
-        match window.hwnd() {
+        use windows::core::w;
+        use windows::Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, WS_EX_TOOLWINDOW, WS_POPUP,
+        };
+
+        // SMTC is tied to an HWND. The main window may be destroyed while
+        // listening, so host the session on an invisible native window.
+        match unsafe {
+            CreateWindowExW(
+                WS_EX_TOOLWINDOW,
+                w!("STATIC"),
+                w!("Keepraw Music"),
+                WS_POPUP,
+                0,
+                0,
+                0,
+                0,
+                None,
+                None,
+                None,
+                None,
+            )
+        } {
             Ok(h) => HwndCarrier(Some(h.0 as *mut _)),
             Err(err) => {
                 tracing::warn!(%err, "media_controls: HWND lookup failed");

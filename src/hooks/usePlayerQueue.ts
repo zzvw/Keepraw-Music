@@ -27,27 +27,31 @@ export function usePlayerQueue(): PlayerQueueSnapshot | null {
   }, []);
 
   useEffect(() => {
-    let unlisten: UnlistenFn | null = null;
+    const unlistens: UnlistenFn[] = [];
     // Guard against the component unmounting before `listen` resolves —
     // otherwise `unlisten` is still null when cleanup runs and the
     // subscription leaks. If disposed by the time it resolves, tear it
     // down immediately.
     let disposed = false;
     (async () => {
-      try {
-        const fn = await listen("player:queue-changed", doFetch);
-        if (disposed) fn();
-        else unlisten = fn;
-      } catch (err) {
-        console.error("[usePlayerQueue] listen failed", err);
-      }
+      await Promise.all(
+        ["player:queue-changed", "player:track-changed"].map(async (event) => {
+          try {
+            const fn = await listen(event, doFetch);
+            if (disposed) fn();
+            else unlistens.push(fn);
+          } catch (err) {
+            console.error("[usePlayerQueue] listen failed", err);
+          }
+        }),
+      );
       // Read once the listener is in place: `listen` replays nothing, so
       // a change between an earlier read and the subscription was lost.
       if (!disposed) doFetch();
     })();
     return () => {
       disposed = true;
-      if (unlisten) unlisten();
+      unlistens.forEach((fn) => fn());
     };
   }, [doFetch]);
 

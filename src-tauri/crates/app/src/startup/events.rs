@@ -38,10 +38,14 @@ pub(crate) fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
                 engine.shared().paused_output.store(true, Ordering::Release);
             }
         }
+        WindowEvent::Destroyed if window.label() == "main" => {
+            webview_memory::forget("main");
+            crate::power::set_window_seen(false);
+        }
         WindowEvent::Resized(_) | WindowEvent::Focused(_) if window.label() == "main" => {
             if let Some(webview) = window.app_handle().get_webview_window(window.label()) {
                 #[cfg(windows)]
-                super::tray::hide_if_minimized(&webview);
+                super::tray::destroy_if_minimized(&webview);
                 webview_memory::sync(&webview);
             }
         }
@@ -50,6 +54,13 @@ pub(crate) fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
 }
 
 pub(crate) fn on_run_event(app: &AppHandle, event: tauri::RunEvent) {
+    #[cfg(windows)]
+    if let tauri::RunEvent::ExitRequested { code, api, .. } = &event {
+        if super::tray::keep_running_after_close(*code) {
+            api.prevent_exit();
+            super::tray::restore_pending(app);
+        }
+    }
     // macOS opens files by sending them to the running app rather
     // than on its command line, at launch as well as later.
     #[cfg(target_os = "macos")]

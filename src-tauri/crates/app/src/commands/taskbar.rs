@@ -12,7 +12,11 @@ pub struct TaskbarLabels {
 }
 
 #[tauri::command]
-pub fn set_taskbar_labels(app: AppHandle, labels: TaskbarLabels) {
+pub fn set_taskbar_labels(app: AppHandle, labels: TaskbarLabels, language: String) {
+    #[cfg(target_os = "windows")]
+    if let Err(err) = crate::startup::tray::set_language(&app, language == "zh-CN") {
+        tracing::warn!(%err, "could not set the tray language");
+    }
     #[cfg(target_os = "windows")]
     if let Some(buttons) = app.try_state::<crate::taskbar_buttons::TaskbarButtons>() {
         buttons.set_labels(crate::taskbar_buttons::Labels {
@@ -23,5 +27,5 @@ pub fn set_taskbar_labels(app: AppHandle, labels: TaskbarLabels) {
         });
     }
     #[cfg(not(target_os = "windows"))]
-    let _ = (app, labels);
+    let _ = (app, labels, language);
 }

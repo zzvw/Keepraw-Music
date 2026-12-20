@@ -64,15 +64,10 @@ pub async fn player_get_state(
                 .current_track_id
                 .load(std::sync::atomic::Ordering::Acquire);
             let (restored, position): (Option<crate::queue::QueueTrack>, u64) = if active_id > 0 {
-                // Use `restore_state` with a tweak — if there's an
-                // active track_id, look it up directly instead of
-                // relying on the persisted last-track.
-                match queue::restore_state(&pool).await? {
-                    Some((t, _)) if t.id == active_id => {
-                        (Some(t), engine.shared().current_position_ms())
-                    }
-                    _ => (None, engine.shared().current_position_ms()),
-                }
+                (
+                    queue::available_track(&pool, active_id).await?,
+                    engine.shared().current_position_ms(),
+                )
             } else if active_id < 0 {
                 // A live Web Radio session owns the engine (negative
                 // sentinel id, no library row). Don't surface the

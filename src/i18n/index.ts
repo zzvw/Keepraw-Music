@@ -41,6 +41,9 @@ function applyDocumentLanguage(code: string | undefined) {
 
 function pushTaskbarLabels() {
   void invoke("set_taskbar_labels", {
+    language: normalizeSupportedLanguageCode(
+      i18n.resolvedLanguage ?? i18n.language,
+    ),
     labels: {
       previous: i18n.t("player.controls.previous"),
       next: i18n.t("player.controls.next"),

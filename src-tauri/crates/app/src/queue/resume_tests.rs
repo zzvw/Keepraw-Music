@@ -61,6 +61,15 @@ async fn target(pool: &SqlitePool, finished: Option<i64>) -> Option<(i64, u64)> 
         .map(|(track, position_ms)| (track.id, position_ms))
 }
 
+#[tokio::test]
+async fn live_track_lookup_does_not_depend_on_the_stored_resume_point() {
+    let dir = tempfile::tempdir().unwrap();
+    let pool = pool(dir.path()).await;
+    library(&pool).await;
+    stored(&pool, 1, 60_000).await;
+    assert_eq!(available_track(&pool, 2).await.unwrap().unwrap().id, 2);
+}
+
 /// The reported case: the last write landed a few seconds before the end,
 /// outside the two seconds `resume_position` starts over. The track ran out
 /// since, and Play starts it from the top instead of replaying that stretch.

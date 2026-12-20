@@ -37,21 +37,8 @@ fn bounds_on_screen(
 
 /// Restore the saved bounds before showing the main window for the first time.
 pub(crate) async fn restore_bounds_and_reveal(app: AppHandle) -> bool {
+    apply_saved_chrome(&app).await;
     let state = app.state::<AppState>();
-    // Before the reveal, not after: the window is created hidden, so a
-    // user who asked Keepraw Music to draw its own frame never sees the
-    // desktop's appear and vanish (#696).
-    if let Err(err) = commands::preferences::apply_window_chrome(
-        &app,
-        commands::preferences::load_window_chrome(&state.app_db).await,
-    ) {
-        // The window keeps whatever it was created with, which is the
-        // desktop's frame. Worth a line, never worth failing a launch --
-        // but the interface must be told, or it would draw a title bar
-        // over the one this window still has.
-        tracing::warn!(?err, "could not apply the stored window chrome");
-        commands::preferences::mark_window_chrome_unapplied();
-    }
     if let Some(bounds) = commands::preferences::load_main_window_bounds(&state.app_db).await {
         if let Some(window) = app.get_webview_window("main") {
             if let Err(err) = window.set_size(tauri::LogicalSize::new(bounds.width, bounds.height))
@@ -73,21 +60,41 @@ pub(crate) async fn restore_bounds_and_reveal(app: AppHandle) -> bool {
     reveal_main(&app)
 }
 
+pub(super) async fn apply_saved_chrome(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    // Before the reveal, not after: the window is created hidden, so a
+    // user who asked Keepraw Music to draw its own frame never sees the
+    // desktop's appear and vanish (#696).
+    if let Err(err) = commands::preferences::apply_window_chrome(
+        app,
+        commands::preferences::load_window_chrome(&state.app_db).await,
+    ) {
+        // The window keeps whatever it was created with, which is the
+        // desktop's frame. Worth a line, never worth failing a launch --
+        // but the interface must be told, or it would draw a title bar
+        // over the one this window still has.
+        tracing::warn!(?err, "could not apply the stored window chrome");
+        commands::preferences::mark_window_chrome_unapplied();
+    }
+}
+
 pub(super) fn show_main_window(app: &AppHandle) {
     if !REVEALED.load(Ordering::Acquire) {
+        return;
+    }
+    #[cfg(windows)]
+    if super::tray::restore(app) {
         return;
     }
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
         let _ = window.show();
-        #[cfg(windows)]
-        super::tray::suspend_rendering(&window, false);
         let _ = window.set_focus();
         webview_memory::sync(&window);
     }
 }
 
-fn reveal_main(app: &AppHandle) -> bool {
+pub(super) fn reveal_main(app: &AppHandle) -> bool {
     let Some(main) = app.get_webview_window("main") else {
         tracing::warn!("main window handoff: main window missing at reveal time");
         return false;
