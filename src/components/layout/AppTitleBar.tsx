@@ -3,24 +3,22 @@ import { useTranslation } from "react-i18next";
 import { Minus, Square, Copy, X } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
-/**
- * The title bar WaveFlow draws when the user asked it to (issue #696).
- *
- * Only mounted where the window has no frame of its own — Linux, where
- * `set_decorations(false)` took the GTK3 one away. macOS never gets this:
- * there the frame stays and only becomes transparent, because drawing our
- * own traffic lights is the one thing a macOS user would call *not*
- * native. See `commands/preferences.rs` for the platform split.
- *
- * The drag region is the whole strip minus the buttons, with an explicit
- * `startDragging()` on mousedown as well — the same belt-and-braces the
- * mini-player needs, because `data-tauri-drag-region` only fires when the
- * mousedown target itself carries the attribute, and pointer-events alone
- * has lost the race against the OS hit-test before.
- */
-export function AppTitleBar() {
+const IS_WINDOWS = typeof navigator !== "undefined" && /windows/i.test(navigator.userAgent);
+
+export function AppTitleBar({ uiZoom }: { uiZoom: number }) {
   const { t } = useTranslation();
   const [maximized, setMaximized] = useState(false);
+  const [[maximizeHovered, maximizePressed], setMaximizePointer] = useState([false, false]);
+
+  useEffect(() => {
+    if (!IS_WINDOWS) return;
+    const subscription = getCurrentWindow().listen<[boolean, boolean]>(
+      "window:caption-maximize",
+      ({ payload }) => setMaximizePointer(payload),
+    );
+    subscription.catch((err) => console.error("[AppTitleBar] caption listener failed", err));
+    return () => void subscription.then((unlisten) => unlisten(), () => undefined);
+  }, []);
 
   // The middle button changes meaning with the window's state, so it has
   // to follow a maximise that did not come from here either — a double
@@ -71,11 +69,14 @@ export function AppTitleBar() {
   };
 
   return (
-    <div className="flex h-8 shrink-0 items-stretch border-b border-zinc-200/70 bg-transparent text-zinc-500 select-none dark:border-zinc-800/70 dark:text-zinc-400">
+    <div
+      className="flex h-8 shrink-0 items-stretch border-b border-zinc-200/70 bg-transparent text-zinc-500 select-none dark:border-zinc-800/70 dark:text-zinc-400"
+      style={IS_WINDOWS ? { zoom: 1 / uiZoom } : undefined}
+    >
       <div
         data-tauri-drag-region
         onMouseDown={(e) => {
-          if (e.button !== 0) return;
+          if (IS_WINDOWS || e.button !== 0) return;
           // A double click is the window manager's maximise gesture, and
           // starting a drag would swallow it.
           if (e.detail > 1) return;
@@ -85,7 +86,7 @@ export function AppTitleBar() {
               console.error("[AppTitleBar] startDragging failed", err),
             );
         }}
-        onDoubleClick={run("toggleMaximize")}
+        onDoubleClick={IS_WINDOWS ? undefined : run("toggleMaximize")}
         className="flex flex-1 items-center px-3 text-xs font-medium tracking-wide"
       >
         <span className="pointer-events-none">WaveFlow</span>
@@ -97,6 +98,8 @@ export function AppTitleBar() {
         <TitleBarButton
           onClick={run("toggleMaximize")}
           label={maximized ? t("window.restore") : t("window.maximize")}
+          nativeHover={maximizeHovered}
+          nativePressed={maximizePressed}
         >
           {maximized ? <Copy size={12} /> : <Square size={12} />}
         </TitleBarButton>
@@ -112,12 +115,16 @@ function TitleBarButton({
   onClick,
   label,
   danger = false,
+  nativeHover = false,
+  nativePressed = false,
   children,
 }: {
   onClick: () => void;
   label: string;
   /** Close gets the red hover every desktop gives it. */
   danger?: boolean;
+  nativeHover?: boolean;
+  nativePressed?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -126,10 +133,12 @@ function TitleBarButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`flex w-11 items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 ${
+      data-native-hover={nativeHover || undefined}
+      data-native-pressed={nativePressed || undefined}
+      className={`flex w-11 items-center justify-center motion-safe:transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 ${
         danger
-          ? "hover:bg-red-500 hover:text-white"
-          : "hover:bg-zinc-200/70 hover:text-zinc-900 dark:hover:bg-zinc-800/70 dark:hover:text-white"
+          ? "[&:hover]:bg-red-600 [&:hover]:text-white [&:active]:bg-red-700"
+          : "hover:bg-zinc-200 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white data-[native-hover]:bg-zinc-200 dark:data-[native-hover]:bg-zinc-800 active:bg-zinc-300 dark:active:bg-zinc-700 data-[native-pressed]:bg-zinc-300 dark:data-[native-pressed]:bg-zinc-700"
       }`}
     >
       {children}

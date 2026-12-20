@@ -47,6 +47,8 @@ mod thumbnails;
 mod trash;
 mod watcher;
 mod webview_memory;
+#[cfg(target_os = "windows")]
+mod window_caption;
 
 use tauri::WebviewUrl;
 

@@ -5,7 +5,7 @@ const EVERYTHING: ChromeSupport = ChromeSupport {
     adwaita: true,
     app_needs_xwayland: false,
 };
-/// macOS, or Linux under X11: no frame GTK draws.
+/// Windows, macOS, or Linux under X11: no frame GTK draws.
 const NO_ADWAITA: ChromeSupport = ChromeSupport {
     app: true,
     adwaita: false,
@@ -18,7 +18,7 @@ const COMPOSITOR_FRAME: ChromeSupport = ChromeSupport {
     adwaita: false,
     app_needs_xwayland: true,
 };
-/// Windows.
+/// A platform without custom frame support.
 const NOTHING: ChromeSupport = ChromeSupport {
     app: false,
     adwaita: false,

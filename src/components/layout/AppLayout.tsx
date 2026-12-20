@@ -206,7 +206,7 @@ export function AppLayout() {
   // UI zoom: hydrate the persisted level on boot, apply through
   // Tauri's WebView `setZoom`, and listen for Ctrl+= / Ctrl+- /
   // Ctrl+0 so users can tune density without diving into Settings.
-  useUiZoom();
+  const uiZoom = useUiZoom();
   // Who draws the frame around the window (#696). The backend resolved the
   // stored choice for this platform already, so there is one instruction to
   // follow here rather than a platform test.
@@ -823,9 +823,7 @@ export function AppLayout() {
     <SkinMotionWrapper>
       <div className="flex flex-col h-screen font-sans">
         <div className="flex flex-col h-screen bg-app-ambient text-zinc-600 dark:text-zinc-300 relative">
-          {/* Linux with the decorations turned off: the strip that
-              replaces them. */}
-          {windowChrome.draw === "titlebar" && <AppTitleBar />}
+          {windowChrome.draw === "titlebar" && <AppTitleBar uiZoom={uiZoom} />}
           {/* macOS with the overlay title bar: the frame is still the
               system's, just transparent over our content, so all this
               needs to be is the room the traffic lights sit in -- and a

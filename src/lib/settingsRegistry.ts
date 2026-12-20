@@ -430,13 +430,12 @@ export const SETTINGS = {
     true,
     "settings.scrollTitles.title",
   ),
-  /** Linux and macOS only; elsewhere the card, and the count, skip it.
-   *  `adwaita` is Linux on GTK's Wayland backend only. */
+  /** `adwaita` is Linux on GTK's Wayland backend only. */
   "ui.window_chrome": setting<"system" | "adwaita" | "app">(
     "appearance",
     "app",
     "string",
-    "system",
+    typeof navigator !== "undefined" && /windows/i.test(navigator.userAgent) ? "app" : "system",
     "settings.windowChrome.title",
   ),
   /** `display-backend.json`, read before a window exists. Linux on a

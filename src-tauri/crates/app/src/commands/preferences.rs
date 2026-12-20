@@ -354,7 +354,11 @@ struct ChromeSupport {
 
 impl ChromeSupport {
     fn detect(app: &tauri::AppHandle) -> Self {
-        let platform_app = cfg!(any(target_os = "linux", target_os = "macos"));
+        let platform_app = cfg!(any(
+            target_os = "linux",
+            target_os = "macos",
+            target_os = "windows"
+        ));
         let compositor_frame = platform_app && crate::adwaita_frame::compositor_draws_frame(app);
         Self {
             app: platform_app && !compositor_frame,
@@ -399,7 +403,7 @@ impl WindowChrome {
 
     /// The stored choice, narrowed to what can be honoured here: a row
     /// written on a Wayland session means the desktop's frame on X11, and
-    /// a database carried over from Linux means it on Windows.
+    /// also means the desktop's frame on Windows.
     fn resolved(self, support: ChromeSupport) -> Self {
         match self {
             Self::Adwaita if !support.adwaita => Self::System,
@@ -476,8 +480,7 @@ pub fn mark_window_chrome_unapplied() {
     WINDOW_CHROME_UNAPPLIED.store(true, Ordering::Relaxed);
 }
 
-/// Read the stored choice. A missing or unparseable row is `System`, which
-/// is also what every platform looked like before this existed. Not yet
+/// Read the stored choice, falling back to the platform default. Not yet
 /// narrowed to what this launch can honour: that needs the window's
 /// display, and every caller resolves it against [`ChromeSupport`].
 pub async fn load_window_chrome(app_db: &SqlitePool) -> WindowChrome {
@@ -491,7 +494,11 @@ pub async fn load_window_chrome(app_db: &SqlitePool) -> WindowChrome {
         });
     raw.as_deref()
         .and_then(WindowChrome::parse)
-        .unwrap_or(WindowChrome::System)
+        .unwrap_or(if cfg!(target_os = "windows") {
+            WindowChrome::App
+        } else {
+            WindowChrome::System
+        })
 }
 
 /// Put the choice on the main window.
@@ -569,9 +576,8 @@ pub fn apply_window_chrome(app: &tauri::AppHandle, chrome: WindowChrome) -> AppR
         }
     }
 
-    // Windows keeps its frame; see `ChromeSupport`.
     #[cfg(target_os = "windows")]
-    let _ = (&window, chrome);
+    crate::window_caption::apply(&window, chrome == WindowChrome::App)?;
 
     // Here, not at the caller that persists: the startup path RETRIES (ten
     // attempts, `restore_bounds_and_reveal`), so a first attempt that
