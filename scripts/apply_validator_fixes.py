@@ -61,7 +61,7 @@ def latest_report_dir(root: Path) -> Path:
 # whose suggested target drops a brand token the current value still
 # carries, so this PR can't accidentally re-litigate the convention.
 BRAND_TOKENS = (
-    "WaveFlow",
+    "Keepraw Music",
     "Last.fm",
     "Deezer",
     "ReplayGain",

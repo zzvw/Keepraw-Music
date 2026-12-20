@@ -4,7 +4,7 @@ Run from repo root:
     python scripts/add_appearance_step_i18n.py
 
 The script is idempotent — re-running on a locale that already has the
-block is a no-op. Brand tokens (WaveFlow, Last.fm, Deezer, ReplayGain,
+block is a no-op. Brand tokens (Keepraw Music, Last.fm, Deezer, ReplayGain,
 LRCLIB, BPM) stay verbatim per project convention.
 """
 
