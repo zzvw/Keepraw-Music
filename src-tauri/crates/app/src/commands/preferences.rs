@@ -603,6 +603,16 @@ pub async fn get_window_chrome(
     Ok(WindowChromeState::new(chrome, support))
 }
 
+#[tauri::command]
+pub async fn open_caption_system_menu(window: tauri::WebviewWindow) -> AppResult<()> {
+    #[cfg(target_os = "windows")]
+    if window.label() == "main" {
+        return crate::window_caption::show_system_menu_at_cursor(window);
+    }
+    let _ = window;
+    Ok(())
+}
+
 /// Put the choice on the window, then persist it — in that order, so a
 /// frame that refused to change is never recorded as the one in use. The
 /// frontend has nothing to apply itself, which on macOS it could not do

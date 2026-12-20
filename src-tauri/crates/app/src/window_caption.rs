@@ -11,11 +11,13 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumChildWindows, GetClientRect, GetCursorPos, GetSystemMenu, GetWindowThreadProcessId,
-    IsZoomed, PostMessageW, TrackPopupMenu, HTCAPTION, HTCLIENT, HTMAXBUTTON, HTTRANSPARENT,
-    SC_MAXIMIZE, SC_MOVE, SC_RESTORE, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_CANCELMODE,
-    WM_CAPTURECHANGED, WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCDESTROY, WM_NCHITTEST, WM_NCLBUTTONDOWN,
-    WM_NCMOUSELEAVE, WM_NCMOUSEMOVE, WM_NCRBUTTONDOWN, WM_SYSCOMMAND,
+    EnumChildWindows, GetClientRect, GetCursorPos, GetSystemMenu, GetWindowLongPtrW,
+    GetWindowThreadProcessId, IsZoomed, PostMessageW, TrackPopupMenu, GWL_STYLE, HTBOTTOM,
+    HTBOTTOMLEFT, HTBOTTOMRIGHT, HTCAPTION, HTCLIENT, HTLEFT, HTMAXBUTTON, HTRIGHT, HTTOP,
+    HTTOPLEFT, HTTOPRIGHT, HTTRANSPARENT, SC_MAXIMIZE, SC_MOVE, SC_RESTORE, TPM_NONOTIFY,
+    TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_CANCELMODE, WM_CAPTURECHANGED, WM_CONTEXTMENU, WM_LBUTTONUP,
+    WM_MOUSEMOVE, WM_NCDESTROY, WM_NCHITTEST, WM_NCLBUTTONDOWN, WM_NCMOUSELEAVE, WM_NCMOUSEMOVE,
+    WM_NCRBUTTONDOWN, WM_NCRBUTTONUP, WM_SYSCOMMAND, WS_THICKFRAME,
 };
 
 use crate::error::{AppError, AppResult};
@@ -109,6 +111,28 @@ fn hit_region(x: i32, y: i32, width: i32, scale: f64) -> u32 {
     }
 }
 
+fn resize_region(x: i32, y: i32, width: i32, height: i32, border: i32) -> Option<u32> {
+    if x < 0 || x >= width || y < 0 || y >= height {
+        return None;
+    }
+    match (
+        x < border,
+        x >= width - border,
+        y < border,
+        y >= height - border,
+    ) {
+        (true, _, true, _) => Some(HTTOPLEFT),
+        (_, true, true, _) => Some(HTTOPRIGHT),
+        (true, _, _, true) => Some(HTBOTTOMLEFT),
+        (_, true, _, true) => Some(HTBOTTOMRIGHT),
+        (true, _, _, _) => Some(HTLEFT),
+        (_, true, _, _) => Some(HTRIGHT),
+        (_, _, true, _) => Some(HTTOP),
+        (_, _, _, true) => Some(HTBOTTOM),
+        _ => None,
+    }
+}
+
 fn screen_point(position: LPARAM) -> POINT {
     POINT {
         x: position.0 as i16 as i32,
@@ -124,8 +148,17 @@ unsafe fn hit(hwnd: HWND, position: LPARAM) -> u32 {
         {
             return HTCLIENT;
         }
-        let dpi = GetDpiForWindow(hwnd);
-        hit_region(point.x, point.y, client.right, dpi as f64 / 96.0)
+        let scale = GetDpiForWindow(hwnd) as f64 / 96.0;
+        if !IsZoomed(hwnd).as_bool()
+            && GetWindowLongPtrW(hwnd, GWL_STYLE) as u32 & WS_THICKFRAME.0 != 0
+        {
+            let border = (4.0 * scale).round() as i32;
+            if let Some(edge) = resize_region(point.x, point.y, client.right, client.bottom, border)
+            {
+                return edge;
+            }
+        }
+        hit_region(point.x, point.y, client.right, scale)
     }
 }
 
@@ -164,6 +197,29 @@ unsafe fn super_hit(hwnd: HWND, position: LPARAM) -> u32 {
     }
 }
 
+fn cursor_position() -> Option<LPARAM> {
+    let mut point = POINT::default();
+    unsafe { GetCursorPos(&mut point) }.ok()?;
+    Some(LPARAM(
+        (((point.y as u16 as u32) << 16) | point.x as u16 as u32) as isize,
+    ))
+}
+
+pub fn show_system_menu_at_cursor(window: WebviewWindow) -> AppResult<()> {
+    let handle = window.clone();
+    window.run_on_main_thread(move || {
+        if !CAPTION.get().is_some_and(|caption| caption.enabled) {
+            return;
+        }
+        if let (Ok(hwnd), Some(position)) = (handle.hwnd(), cursor_position()) {
+            if unsafe { super_hit(hwnd, position) } == HTCAPTION {
+                unsafe { show_system_menu(hwnd, position) };
+            }
+        }
+    })?;
+    Ok(())
+}
+
 fn update_button(window: &WebviewWindow, hovered: bool, pressed: bool) {
     if let Some(mut caption) = CAPTION.get() {
         if (caption.hovered, caption.pressed) != (hovered, pressed) {
@@ -171,6 +227,30 @@ fn update_button(window: &WebviewWindow, hovered: bool, pressed: bool) {
             caption.pressed = pressed;
             CAPTION.set(Some(caption));
             let _ = window.emit("window:caption-maximize", (hovered, pressed));
+        }
+    }
+}
+
+unsafe fn show_system_menu(hwnd: HWND, position: LPARAM) {
+    let point = screen_point(position);
+    unsafe {
+        let menu = GetSystemMenu(hwnd, false);
+        let command = TrackPopupMenu(
+            menu,
+            TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON,
+            point.x,
+            point.y,
+            None,
+            hwnd,
+            None,
+        );
+        if command.0 != 0 {
+            let _ = PostMessageW(
+                Some(hwnd),
+                WM_SYSCOMMAND,
+                WPARAM(command.0 as usize),
+                position,
+            );
         }
     }
 }
@@ -224,25 +304,14 @@ unsafe extern "system" fn parent_proc(
                 );
             }
             WM_NCRBUTTONDOWN if wparam.0 == HTCAPTION as usize => {
-                let menu = GetSystemMenu(hwnd, false);
-                let point = screen_point(lparam);
-                let command = TrackPopupMenu(
-                    menu,
-                    TPM_RETURNCMD | TPM_RIGHTBUTTON,
-                    point.x,
-                    point.y,
-                    None,
-                    hwnd,
-                    None,
-                );
-                if command.0 != 0 {
-                    let _ = PostMessageW(
-                        Some(hwnd),
-                        WM_SYSCOMMAND,
-                        WPARAM(command.0 as usize),
-                        lparam,
-                    );
-                }
+                return LRESULT(0);
+            }
+            WM_NCRBUTTONUP if wparam.0 == HTCAPTION as usize => {
+                show_system_menu(hwnd, lparam);
+                return LRESULT(0);
+            }
+            WM_CONTEXTMENU if lparam.0 != -1 && hit(hwnd, lparam) == HTCAPTION => {
+                show_system_menu(hwnd, lparam);
                 return LRESULT(0);
             }
             WM_NCLBUTTONDOWN if wparam.0 == HTMAXBUTTON as usize => {
@@ -251,12 +320,8 @@ unsafe extern "system" fn parent_proc(
                 return LRESULT(0);
             }
             WM_MOUSEMOVE | WM_LBUTTONUP if caption.pressed => {
-                let mut point = POINT::default();
-                let hovered = GetCursorPos(&mut point).is_ok()
-                    && super_hit(
-                        hwnd,
-                        LPARAM(((point.y as u16 as u32) << 16 | point.x as u16 as u32) as isize),
-                    ) == HTMAXBUTTON;
+                let hovered = cursor_position()
+                    .is_some_and(|position| super_hit(hwnd, position) == HTMAXBUTTON);
                 if msg == WM_LBUTTONUP {
                     update_button(window, hovered, false);
                     let _ = ReleaseCapture();
@@ -288,6 +353,26 @@ unsafe extern "system" fn parent_proc(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resize_region_distinguishes_all_edges_and_corners() {
+        for border in [4, 5, 6, 8] {
+            for (x, y, expected) in [
+                (0, 0, HTTOPLEFT),
+                (50, border - 1, HTTOP),
+                (99, 0, HTTOPRIGHT),
+                (border - 1, 50, HTLEFT),
+                (100 - border, 50, HTRIGHT),
+                (0, 99, HTBOTTOMLEFT),
+                (50, 100 - border, HTBOTTOM),
+                (99, 99, HTBOTTOMRIGHT),
+            ] {
+                assert_eq!(resize_region(x, y, 100, 100, border), Some(expected));
+            }
+            assert_eq!(resize_region(border, border, 100, 100, border), None);
+            assert_eq!(resize_region(-1, 0, 100, 100, border), None);
+        }
+    }
 
     #[test]
     fn scaled_caption_keeps_buttons_and_content_out_of_drag_region() {

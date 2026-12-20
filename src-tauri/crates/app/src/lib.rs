@@ -331,6 +331,7 @@ pub fn run() {
             commands::preferences::get_whats_new_marker,
             commands::preferences::set_whats_new_marker,
             commands::preferences::get_window_chrome,
+            commands::preferences::open_caption_system_menu,
             commands::preferences::set_window_chrome,
             commands::preferences::set_window_frame_colors,
             commands::preferences::get_main_window_bounds,

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Minus, Square, Copy, X } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { openCaptionSystemMenu } from "../../lib/tauri/preferences";
 
 const IS_WINDOWS = typeof navigator !== "undefined" && /windows/i.test(navigator.userAgent);
 
@@ -87,6 +88,17 @@ export function AppTitleBar({ uiZoom }: { uiZoom: number }) {
             );
         }}
         onDoubleClick={IS_WINDOWS ? undefined : run("toggleMaximize")}
+        onContextMenu={
+          IS_WINDOWS
+            ? (event) => {
+                if (event.button !== 2) return;
+                event.preventDefault();
+                openCaptionSystemMenu().catch((err) =>
+                  console.error("[AppTitleBar] system menu failed", err),
+                );
+              }
+            : undefined
+        }
         className="flex flex-1 items-center px-3 text-xs font-medium tracking-wide"
       >
         <span className="pointer-events-none">WaveFlow</span>

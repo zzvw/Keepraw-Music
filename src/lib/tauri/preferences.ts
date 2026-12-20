@@ -65,6 +65,10 @@ export function getWindowChrome(): Promise<WindowChromeState> {
   return invoke<WindowChromeState>("get_window_chrome");
 }
 
+export function openCaptionSystemMenu(): Promise<void> {
+  return invoke<void>("open_caption_system_menu");
+}
+
 /** Persists AND applies, in one call: the backend owns both halves so a
  *  stored choice and the window on screen cannot disagree. */
 export function setWindowChrome(
