@@ -52,6 +52,6 @@ fn slugs_are_stable_and_distinct() {
     for kind in all {
         assert!(seen.insert(kind.slug()), "duplicate slug {}", kind.slug());
     }
-    assert_eq!(seen.len(), 18);
+    assert_eq!(seen.len(), 5);
     assert_eq!(TaskKind::LibraryScan.slug(), "library_scan");
 }

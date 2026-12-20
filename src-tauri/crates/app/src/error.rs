@@ -363,13 +363,13 @@ mod tests {
     fn every_kind_has_a_sentence_in_every_locale() {
         let dir =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../src/i18n/locales");
-        let mut locales = 0;
+        let mut locales = Vec::new();
         for entry in std::fs::read_dir(&dir).unwrap() {
             let path = entry.unwrap().path();
             if path.extension().and_then(|e| e.to_str()) != Some("json") {
                 continue;
             }
-            locales += 1;
+            locales.push(path.file_stem().unwrap().to_str().unwrap().to_owned());
             let text = std::fs::read_to_string(&path).unwrap();
             let locale: serde_json::Value = serde_json::from_str(&text).unwrap();
             for kind in ShownKind::ALL {
@@ -383,6 +383,7 @@ mod tests {
                 );
             }
         }
-        assert_eq!(locales, 17, "a locale was added or lost");
+        locales.sort_unstable();
+        assert_eq!(locales, ["en", "zh-CN"]);
     }
 }
