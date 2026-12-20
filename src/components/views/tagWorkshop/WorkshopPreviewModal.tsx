@@ -33,22 +33,18 @@ function basename(path: string): string {
 export function WorkshopPreviewModal({
   previews,
   defaultLabel,
-  coverOffer,
   onClose,
   onWrite,
 }: {
   previews: FilePreview[];
   defaultLabel: string;
-  /** A MusicBrainz release is behind the change: offer its cover. */
-  coverOffer: boolean;
   onClose: () => void;
-  onWrite: (label: string, withCover: boolean) => void;
+  onWrite: (label: string) => void;
 }) {
   const { t } = useTranslation();
   const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [label, setLabel] = useState(defaultLabel);
-  const [withCover, setWithCover] = useState(coverOffer);
 
   const writable = previews.filter(
     (p) => p.diffs.length > 0 && !p.invalid && !p.error,
@@ -194,16 +190,6 @@ export function WorkshopPreviewModal({
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </label>
-          {coverOffer && (
-            <label className="flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-300">
-              <input
-                type="checkbox"
-                checked={withCover}
-                onChange={() => setWithCover(!withCover)}
-              />
-              {t("tagWorkshop.coverFill")}
-            </label>
-          )}
           <button
             type="button"
             onClick={onClose}
@@ -214,7 +200,7 @@ export function WorkshopPreviewModal({
           <button
             type="button"
             disabled={writable.length === 0 || blocked.length > 0}
-            onClick={() => onWrite(label.trim(), coverOffer && withCover)}
+            onClick={() => onWrite(label.trim())}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 text-white text-sm font-medium hover:bg-emerald-600 disabled:opacity-50"
           >
             <PenLine size={14} aria-hidden="true" />

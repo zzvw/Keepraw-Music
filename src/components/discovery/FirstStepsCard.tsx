@@ -21,7 +21,6 @@ const ART: Record<DiscoveryId, FeatureArtKind> = {
   miniPlayer: "miniPlayer",
   desktopLyrics: "desktopLyrics",
   smartPlaylist: "smartPlaylist",
-  enrichment: "enrichment",
   tagWorkshop: "tagWorkshop",
   wrapped: "wrapped",
 };
@@ -68,9 +67,6 @@ export function FirstStepsCard() {
           return;
         case "smartPlaylist":
           openSmartPlaylistEditor();
-          return;
-        case "enrichment":
-          openView({ view: "settings", settingsCategory: "library" });
           return;
         case "tagWorkshop": {
           // The album playing, else the one added last.

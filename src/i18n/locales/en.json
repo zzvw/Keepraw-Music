@@ -12,11 +12,6 @@
     "playing": "Playing",
     "paused": "Paused"
   },
-  "lastfmReauth": {
-    "title": "Last.fm session expired",
-    "message": "Your scrobbles are no longer being sent. Sign in again to resume.",
-    "action": "Open settings"
-  },
   "skinRecovery": {
     "title": "Studio restored",
     "message": "WaveFlow started in safe mode after a possible skin problem. Studio is active so you can use the app again.",
@@ -123,31 +118,6 @@
       "lede": "WaveFlow finds synced lyrics online and lets you write your own. Choose where they're kept.",
       "destination": "Where to save them"
     },
-    "connections": {
-      "title": "Your connections",
-      "lede": "Nothing is sent without your say. These links live in Settings → Connections.",
-      "lastfm": {
-        "title": "Last.fm",
-        "benefit": "Records your listening and enriches biographies and similar artists.",
-        "connect": "Connect Last.fm",
-        "connected": "Connected as {{user}}",
-        "keyHint": "Create a Last.fm API key",
-        "key": "API key",
-        "secret": "Shared secret",
-        "user": "Username",
-        "password": "Password",
-        "toggleSecret": "Show or hide the secret",
-        "togglePassword": "Show or hide the password",
-        "missingFields": "Fill in all four fields to sign in.",
-        "signIn": "Sign in"
-      },
-      "server": {
-        "title": "WaveFlow server",
-        "benefit": "Play a WaveFlow server's library and keep it in sync with this one.",
-        "open": "Set up in Settings"
-      },
-      "enrichmentOffline": "Turn it on in Settings → Library once you're online."
-    },
     "done": {
       "title": "Your WaveFlow is ready",
       "lede": "Your library is in place. Enjoy the music!",
@@ -170,8 +140,7 @@
   },
   "sidebar": {
     "nav": {
-      "home": "Home",
-      "releaseRadar": "Release Radar"
+      "home": "Home"
     },
     "sections": {
       "open": "Open",
@@ -444,10 +413,6 @@
       "plays_zero": "0 plays",
       "plays_one": "{{count}} play",
       "plays_other": "{{count}} plays"
-    },
-    "releaseRadar": {
-      "label": "Release Radar",
-      "description": "New releases from your artists, from your library"
     }
   },
   "library": {
@@ -1459,11 +1424,6 @@
       "show": "Show",
       "hide": "Hide"
     },
-    "similar": {
-      "title": "Similar artists",
-      "inLibrary": "In your library",
-      "notInLibrary": "Not in your library"
-    },
     "editMetadata": "Edit info",
     "facts": {
       "title": "About",
@@ -1480,31 +1440,8 @@
   },
   "artistBackdropPicker": {
     "title": "Change artist banner",
-    "suggestions": "Suggestions",
-    "suggestionLabel": "Banner suggestion {{index}}",
-    "noneFound": "No wide image found for this artist. Pick a local file instead.",
-    "offline": "Turn off offline mode to see the suggestions.",
     "fileHint": "A wide image works best: it is cropped to a banner.",
     "removeAction": "Use the automatic banner"
-  },
-  "motionCoverPicker": {
-    "title": "Manual motion cover",
-    "subtitle": "Choose a local MP4 file for this album’s animated cover.",
-    "pickFile": "Choose an MP4 file",
-    "replaceFile": "Replace the MP4 file",
-    "customSet": "Custom motion cover set",
-    "removeAction": "Remove motion cover"
-  },
-  "canvas": {
-    "show": "Show Canvas",
-    "hide": "Hide Canvas",
-    "setTitle": "Set a Canvas"
-  },
-  "canvasPicker": {
-    "title": "Track Canvas",
-    "subtitle": "Choose a short local MP4 video. It loops behind playback in place of the cover.",
-    "pickFile": "Choose an MP4 file",
-    "removeAction": "Remove Canvas"
   },
   "genreDetail": {
     "badge": "Genre",
@@ -2108,7 +2045,6 @@
       "general": "General",
       "library": "Library",
       "playback": "Playback",
-      "integrations": "Integrations",
       "appearance": "Appearance",
       "storage": "Storage & data",
       "data": "Data",
@@ -2140,37 +2076,10 @@
         "openFolder": "Play a folder without importing it"
       }
     },
-    "offlineMode": {
-      "title": "Offline mode",
-      "subtitle": "Stops online services, the update check included, and sticks to the cache; Discord Rich Presence and the DLNA/MPD servers have their own switches."
-    },
     "integrations": {
-      "lastfm": {
-        "title": "Last.fm",
-        "subtitle": "Artist bios and scrobbling. Create a key at last.fm/api/account/create",
-        "placeholder": "API key",
-        "secretPlaceholder": "Shared secret",
-        "save": "Save",
-        "saved": "Saved ✓",
-        "show": "Show",
-        "hide": "Hide",
-        "connectedAs": "Signed in as",
-        "disconnect": "Sign out",
-        "loginPrompt": "Sign in to scrobble your listening history:",
-        "usernamePlaceholder": "Username",
-        "passwordPlaceholder": "Password",
-        "connect": "Sign in",
-        "connecting": "Signing in…"
-      },
       "notifications": {
         "title": "Track-change notifications",
         "subtitle": "Show a system toast at the start of every track (title + artist). Off by default."
-      },
-      "listenbrainz": {
-        "subtitle": "Send your listens and what's playing now to ListenBrainz, the open listening tracker.",
-        "tokenPrompt": "Paste the user token from your ListenBrainz account.",
-        "getToken": "Find my token",
-        "tokenPlaceholder": "User token"
       }
     },
     "crossfade": {
@@ -2349,10 +2258,6 @@
           "size": "Size"
         }
       }
-    },
-    "clipsInLibrary": {
-      "title": "Keep clips with the music",
-      "subtitle": "Canvas clips and animated covers you set yourself go into a hidden folder inside your library, so they travel with the files."
     },
     "dataFolder": {
       "title": "Data folder",
@@ -2706,13 +2611,6 @@
       "title": "Saved-lyrics destination",
       "subtitle": "Where lyrics land on disk — the ones you write and the ones WaveFlow fetches. You can still choose differently for each edit, from the editor's footer."
     },
-    "artistBio": {
-      "title": "Biography source",
-      "subtitle": "Choose which service provides artist biographies.",
-      "lastfmHint": "English biographies. Requires your Last.fm API key.",
-      "theaudiodbHint": "Community biographies in several languages. No key required.",
-      "languageLabel": "Biography language"
-    },
     "dsdPrecision": {
       "title": "DSD precision",
       "subtitle": "Sharpness of the DSD → PCM conversion filter. Only affects DSD files (.dsf / .dff); more taps = sharper transition band at a higher CPU cost.",
@@ -2748,14 +2646,6 @@
     "scrollTitles": {
       "title": "Scroll long titles",
       "subtitle": "Long titles scroll instead of being truncated (player bar + immersive view)."
-    },
-    "coverSlideshow": {
-      "title": "Cover / artist slideshow",
-      "subtitle": "Gently crossfades the album cover with the artist photo behind playback (immersive view + Now Playing panel)."
-    },
-    "motionCovers": {
-      "title": "Show animated covers",
-      "subtitle": "Show manually selected animated album covers behind the now-playing view."
     },
     "artistHero": {
       "title": "Artist banner",
@@ -2873,7 +2763,6 @@
         "playback": "Audio",
         "appearance": "Appearance",
         "media": "Lyrics",
-        "integrations": "Connections",
         "shortcuts": "Keyboard shortcuts",
         "data": "Storage and backups",
         "diagnostics": "Maintenance"
@@ -2884,7 +2773,6 @@
         "playback": "Audio output, track transitions, volume and equaliser.",
         "appearance": "Skin, theme, readability and windows.",
         "media": "Where lyrics come from, how they show, and on the desktop.",
-        "integrations": "Connect your services, server and network devices.",
         "shortcuts": "Choose keyboard shortcuts for your everyday actions.",
         "data": "Manage saved profiles, folders and cached media.",
         "diagnostics": "Updates, troubleshooting and application reset."
@@ -2926,7 +2814,6 @@
         "lyricsDisplay": "Showing lyrics",
         "diskUsage": "Disk space",
         "globalShortcuts": "Global shortcuts",
-        "enrichment": "Enrichment",
         "understanding": "Understanding audio"
       },
       "navHints": {
@@ -2935,7 +2822,6 @@
         "playback": "Output, volume, equaliser",
         "media": "Sources, display, desktop",
         "library": "Scanning, analysis, artwork",
-        "integrations": "Services, server, network",
         "shortcuts": "Keyboard and media keys",
         "data": "Backups, folders, caches",
         "diagnostics": "Updates, logs, reset"
@@ -2977,7 +2863,6 @@
         "reset": "Start over with a fresh app",
         "diskUsage": "What WaveFlow keeps on this computer",
         "globalShortcuts": "From any application",
-        "enrichment": "Genres, dates, credits and covers from MusicBrainz",
         "understanding": "The words of sound, in a few sentences"
       }
     },
@@ -3107,14 +2992,6 @@
           "label": "Downloaded pictures",
           "description": "Artist photos and covers fetched online, shared by every profile."
         },
-        "motionCache": {
-          "label": "Animated covers",
-          "description": "Previously downloaded files."
-        },
-        "canvasCache": {
-          "label": "Canvas clips",
-          "description": "Previously downloaded files."
-        },
         "remoteArtwork": {
           "label": "Server covers",
           "description": "Thumbnails from your server, downloaded again when needed."
@@ -3126,10 +3003,6 @@
         "remoteDownloads": {
           "label": "Offline server tracks",
           "description": "The ones you chose to keep offline. Removed from the track or the album."
-        },
-        "manualMedia": {
-          "label": "Media set by hand",
-          "description": "Animated covers and Canvas clips you set yourself."
         },
         "databases": {
           "label": "Databases",
@@ -3172,28 +3045,6 @@
       "assigned": "Assigned by your desktop: {{trigger}}",
       "waitingForDesktop": "Confirm on your desktop…",
       "registering": "Registering…"
-    },
-    "enrichment": {
-      "title": "Library enrichment",
-      "subtitle": "Completes genres, release dates, credits and missing covers from MusicBrainz. Only WaveFlow's database changes, never your files.",
-      "policy": "A sure match is applied automatically, and only where something is missing. Albums with uncertain matches and every artist wait for your review.",
-      "fieldsTitle": "What gets completed",
-      "run": "Run now",
-      "stop": "Stop",
-      "fields": {
-        "genres": "Genres",
-        "dates": "Release dates",
-        "covers": "Missing covers",
-        "credits": "Credits (writers, performers, production)"
-      },
-      "stats": {
-        "applied": "Albums completed",
-        "review": "To review",
-        "noMatch": "No match",
-        "artists": "Artists accepted"
-      },
-      "review_one": "Review ({{count}})",
-      "review_other": "Review ({{count}})"
     },
     "onboardingReplay": {
       "title": "Discovery tour",
@@ -3339,7 +3190,6 @@
       "thumbnails": "Thumbnails",
       "drop_import": "Copying to the library",
       "cache_move": "Moving the caches",
-      "enrichment": "Library enrichment",
       "release_radar": "Release Radar",
       "tag_workshop": "Tag workshop",
       "clip_alignment": "Matching lyrics to a music video",
@@ -3396,42 +3246,6 @@
       "addedInLastDays_other": "added in the last {{count}} days",
       "fakeLossless": "probably fake lossless"
     }
-  },
-  "tagFetch": {
-    "title": "Fetch tags",
-    "searching": "Looking for releases…",
-    "matching": "Matching tracks…",
-    "noSources": "No release found for this album.",
-    "sourcesHint": "The same album often exists as several releases, with different track lists. Pick yours.",
-    "back": "Choose another release",
-    "hint": "Nothing is written until you apply.",
-    "acceptColumn": "Whole field:",
-    "acceptTrack": "Whole track",
-    "nothingToChange": "This release says exactly what your files already say.",
-    "trackUnchanged": "Nothing to change on this track.",
-    "noMatch": "No match for {{file}}.",
-    "emptyValue": "(empty)",
-    "unmatchedRemote": "On this release but not in your library: {{titles}}",
-    "apply": "Apply",
-    "confidence": {
-      "confident": "Confident",
-      "doubtful": "Check this"
-    },
-    "fields": {
-      "title": "Title",
-      "artist": "Artist",
-      "album": "Album",
-      "year": "Year",
-      "track_number": "Track no."
-    },
-    "trackCount_one": "{{count}} track",
-    "trackCount_other": "{{count}} tracks",
-    "applyCount_one": "Apply {{count}} change",
-    "applyCount_other": "Apply {{count}} changes",
-    "appliedCount_one": "{{count}} track updated.",
-    "appliedCount_other": "{{count}} tracks updated.",
-    "failedCount_one": "{{count}} track could not be written.",
-    "failedCount_other": "{{count}} tracks could not be written."
   },
   "desktopLyrics": {
     "title": "Desktop lyrics",
@@ -3546,92 +3360,6 @@
     "title": "This page couldn't be shown",
     "description": "Something stopped it from loading. The rest of the app still works.",
     "retry": "Retry"
-  },
-  "enrichmentReview": {
-    "title": "Enrichment review",
-    "tabs": {
-      "albums": "Albums to review",
-      "artists": "Artists to review",
-      "applied": "Albums completed",
-      "accepted": "Artists accepted",
-      "rejected": "Rejected"
-    },
-    "hints": {
-      "albums": "Uncertain matches: check the release before accepting.",
-      "artists": "Every artist waits for your approval; the note under the name tells namesakes apart.",
-      "applied": "Applied automatically. Undo removes exactly what was filled in.",
-      "accepted": "These details show on the artist's page.",
-      "rejected": "Never proposed again unless you try again."
-    },
-    "empty": "Nothing here yet.",
-    "yourAlbum": "Your album",
-    "yourArtist": "Your artist",
-    "release": "MusicBrainz release · {{score}}",
-    "noRelease": "No release",
-    "fromName": "Found by name · {{score}}",
-    "accept": "Accept",
-    "reject": "Reject",
-    "undo": "Undo",
-    "retry": "Try again",
-    "openMusicBrainz": "View on MusicBrainz",
-    "tracks_one": "{{count}} track",
-    "tracks_other": "{{count}} tracks",
-    "fromAlbums_one": "Credited on {{count}} matched album",
-    "fromAlbums_other": "Credited on {{count}} matched albums",
-    "acceptEvidenced_one": "Accept the credited artist",
-    "acceptEvidenced_other": "Accept the {{count}} credited artists",
-    "openWorkshop": "Open in the tag workshop"
-  },
-  "releaseRadar": {
-    "badge": "New releases",
-    "subtitle": "Recent releases from the artists in your library, from MusicBrainz.",
-    "followed": "Artists followed: {{n}}",
-    "lastChecked": "Last checked: {{when}}",
-    "neverChecked": "Never checked",
-    "scan": "Find new releases",
-    "rescan": "Check everything again",
-    "scanning": "Searching… {{checked}} / {{due}}",
-    "scanningIndeterminate": "Searching…",
-    "stop": "Stop",
-    "playAll": "Play",
-    "openPlaylist": "Open the playlist",
-    "offline": "Offline mode: no search is sent. The releases already found stay on screen.",
-    "filter": {
-      "all": "All",
-      "playable": "In your library",
-      "discovered": "Discovered"
-    },
-    "state": {
-      "playable": "In your library ({{n}})",
-      "discovered": "Discovered · view on MusicBrainz"
-    },
-    "upcoming": "Upcoming",
-    "play": "Play {{title}}",
-    "openMusicBrainz": "View on MusicBrainz",
-    "outcome": {
-      "rateLimited": "MusicBrainz asked to slow down. The next search picks up where this one stopped.",
-      "failed": "The network is not answering. The next search picks up where this one stopped.",
-      "cancelled": "Search stopped. The next one picks up where this one stopped.",
-      "profileChanged": "The profile changed during the search, so it stopped.",
-      "error": "The search failed: {{detail}}"
-    },
-    "emptyTitle": "Welcome to Release Radar",
-    "emptyHint": "Run a search to find recent releases from the artists in your library. Only their information and covers are downloaded, never the music.",
-    "noneTitle": "No recent releases",
-    "noneHint": "MusicBrainz knows of no release from the last six months for the artists followed.",
-    "filterEmpty": "No release in this filter.",
-    "credits": "Information: MusicBrainz · Covers: Cover Art Archive",
-    "type": {
-      "album": "Album",
-      "single": "Single",
-      "ep": "EP",
-      "broadcast": "Broadcast",
-      "other": "Other",
-      "live": "Live",
-      "compilation": "Compilation",
-      "remix": "Remix",
-      "soundtrack": "Soundtrack"
-    }
   },
   "tagWorkshop": {
     "title": "Tag workshop",
@@ -3797,10 +3525,6 @@
         "title": "Smart playlist",
         "hint": "Set a few rules and it fills itself."
       },
-      "enrichment": {
-        "title": "MusicBrainz enrichment",
-        "hint": "Fills in missing genres, dates and covers."
-      },
       "tagWorkshop": {
         "title": "Tag workshop",
         "hint": "Fix a whole album's tags in one go."
@@ -3922,16 +3646,6 @@
         "body": "The tags of an album, a folder or a selection in one table: fill, find and replace, number, or start from a MusicBrainz release. Nothing is written before a preview of every change, and every batch can be undone. Trying it opens the album playing, or the last one added.",
         "keywords": "Batches|Regex|Numbering|MusicBrainz|Preview|Undo"
       },
-      "enrichment": {
-        "title": "A library completed from MusicBrainz",
-        "body": "Genres, dates, credits, covers, artist facts: WaveFlow fills in what is missing, in its database only, never in your files, and all of it can be undone. Off by default, because it needs a connection and sends album titles and artist names to MusicBrainz.",
-        "keywords": "Genres|Release dates|Credits|Covers|Artists|MusicBrainz"
-      },
-      "releaseRadar": {
-        "title": "Release Radar, no extension needed",
-        "body": "Recent releases by the artists in your library, right inside WaveFlow. A search needs a connection and takes a while; what you already own joins a Release Radar playlist, one click away.",
-        "keywords": "Release Radar|New releases|Artists|Albums|Singles|MusicBrainz"
-      },
       "playlistImport": {
         "title": "Bring your playlists in",
         "body": "An M3U, CSV or JSON file, or the link to a public Deezer playlist. Tracks you don't have keep their place, and slip in by themselves once they reach your library.",
@@ -3956,16 +3670,8 @@
     "lyricsNotSynced": "These lyrics can't be matched to this video, so they don't scroll with it."
   },
   "errors": {
-    "offline": "Offline mode is on.",
-    "offline_enrichment": "Offline mode is on: turn it off to apply a match.",
-    "offline_tag_fetch": "Offline mode is on: turn it off to fetch tags.",
-    "offline_musicbrainz": "Offline mode is on: turn it off to match with MusicBrainz.",
-    "offline_lastfm": "Offline mode is on: turn it off to sign in to Last.fm.",
-    "offline_listenbrainz": "Offline mode is on: turn it off to connect ListenBrainz.",
     "offline_server_sign_in": "Offline mode is on: turn it off to sign in to the server.",
     "offline_server": "Offline mode is on: turn it off to reach the server.",
-    "listenbrainz_token_empty": "Enter your ListenBrainz token.",
-    "listenbrainz_token_rejected": "ListenBrainz did not accept this token.",
     "unsupported_image": "This image is not a JPEG, PNG or WebP file.",
     "image_file_empty": "This image file is empty.",
     "unsupported_video": "This video is not an MP4 file.",

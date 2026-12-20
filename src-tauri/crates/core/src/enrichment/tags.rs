@@ -17,7 +17,9 @@ use lofty::file::TaggedFileExt;
 use lofty::probe::Probe;
 use lofty::tag::ItemKey;
 
-use crate::metadata::musicbrainz::is_mbid;
+fn is_mbid(value: &str) -> bool {
+    value.len() == 36 && uuid::Uuid::parse_str(value).is_ok()
+}
 
 /// The release identifier `path`'s tags name, when they name a valid one.
 pub fn release_mbid(path: &Path) -> Option<String> {

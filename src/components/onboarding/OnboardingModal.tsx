@@ -13,7 +13,6 @@ import { FolderStep } from "./steps/FolderStep";
 import { LookStep } from "./steps/LookStep";
 import { ListeningStep } from "./steps/ListeningStep";
 import { LyricsStep } from "./steps/LyricsStep";
-import { ConnectionsStep } from "./steps/ConnectionsStep";
 import { DoneStep } from "./steps/DoneStep";
 import { playerTourSeen } from "../../lib/discovery";
 import "../discovery/discovery.css";
@@ -34,7 +33,6 @@ const COMPOSE_STEPS = [
   "look",
   "listening",
   "lyrics",
-  "connections",
 ] as const;
 
 type SetupStep = (typeof SETUP_STEPS)[number];
@@ -252,12 +250,6 @@ export function OnboardingModal({
             {step === "listening" && <ListeningStep onTouch={touch} />}
             {step === "lyrics" && (
               <LyricsStep onTouch={touch} />
-            )}
-            {step === "connections" && (
-              <ConnectionsStep
-                onTouch={touch}
-                onLeave={onClose}
-              />
             )}
             {step === "done" && (
               <DoneStep

@@ -12,11 +12,6 @@
     "playing": "재생 중",
     "paused": "일시정지됨"
   },
-  "lastfmReauth": {
-    "title": "Last.fm 세션이 만료되었습니다",
-    "message": "스크로블이 더 이상 전송되지 않습니다. 다시 로그인하여 계속하세요.",
-    "action": "설정 열기"
-  },
   "skinRecovery": {
     "title": "Studio로 복원됨",
     "message": "스킨에 문제가 있었을 수 있어 WaveFlow가 안전 모드로 시작되었습니다. 앱을 다시 사용할 수 있도록 Studio가 활성화되었습니다.",
@@ -123,31 +118,6 @@
       "lede": "WaveFlow는 온라인에서 동기화된 가사를 찾아 줍니다. 직접 가사를 작성할 수도 있습니다. 저장 위치를 선택하고 가사 소스를 추가하세요.",
       "destination": "저장 위치"
     },
-    "connections": {
-      "title": "연결",
-      "lede": "동의 없이는 아무것도 전송되지 않습니다. 이 연결은 설정 → 연결에서 다시 찾을 수 있습니다.",
-      "lastfm": {
-        "title": "Last.fm",
-        "benefit": "감상 기록을 남기고, 아티스트 소개와 비슷한 아티스트 정보를 더 풍성하게 해 줍니다.",
-        "connect": "Last.fm 연결",
-        "connected": "연결된 계정: {{user}}",
-        "keyHint": "Last.fm API 키 만들기",
-        "key": "API 키",
-        "secret": "공유 시크릿",
-        "user": "사용자 이름",
-        "password": "비밀번호",
-        "toggleSecret": "시크릿 표시/숨기기",
-        "togglePassword": "비밀번호 표시/숨기기",
-        "missingFields": "로그인하려면 네 항목을 모두 입력하세요.",
-        "signIn": "로그인"
-      },
-      "server": {
-        "title": "WaveFlow 서버",
-        "benefit": "WaveFlow 서버의 라이브러리를 재생하고, 이 라이브러리와 동기화합니다.",
-        "open": "설정에서 구성"
-      },
-      "enrichmentOffline": "온라인 상태가 되면 설정 → 라이브러리에서 켜세요."
-    },
     "done": {
       "title": "WaveFlow 준비 완료",
       "lede": "라이브러리가 준비되었습니다. 즐거운 감상 되세요!",
@@ -170,8 +140,7 @@
   },
   "sidebar": {
     "nav": {
-      "home": "홈",
-      "releaseRadar": "Release Radar"
+      "home": "홈"
     },
     "sections": {
       "open": "열기",
@@ -442,10 +411,6 @@
       "plays_zero": "재생 0회",
       "plays_one": "재생 {{count}}회",
       "plays_other": "재생 {{count}}회"
-    },
-    "releaseRadar": {
-      "label": "Release Radar",
-      "description": "라이브러리에 있는 내 아티스트의 새 발매작"
     }
   },
   "library": {
@@ -1456,11 +1421,6 @@
       "show": "표시",
       "hide": "숨기기"
     },
-    "similar": {
-      "title": "비슷한 아티스트",
-      "inLibrary": "라이브러리에 있음",
-      "notInLibrary": "라이브러리에 없음"
-    },
     "editMetadata": "정보 편집",
     "facts": {
       "title": "소개",
@@ -1477,31 +1437,8 @@
   },
   "artistBackdropPicker": {
     "title": "아티스트 배너 변경",
-    "suggestions": "추천",
-    "suggestionLabel": "배너 추천 {{index}}",
-    "noneFound": "이 아티스트의 와이드 이미지를 찾지 못했습니다. 로컬 파일을 선택하세요.",
-    "offline": "추천을 보려면 오프라인 모드를 끄세요.",
     "fileHint": "와이드 이미지가 가장 잘 맞습니다. 배너 비율로 잘립니다.",
     "removeAction": "자동 배너로 되돌리기"
-  },
-  "motionCoverPicker": {
-    "title": "수동 모션 커버",
-    "subtitle": "로컬 MP4 파일을 선택하세요. 플러그인이 제공하는 모션 커버를 대체하며 새로고침으로 덮어써지지 않습니다.",
-    "pickFile": "MP4 파일 선택",
-    "replaceFile": "MP4 파일 교체",
-    "customSet": "사용자 지정 모션 커버 설정됨",
-    "removeAction": "모션 커버 제거"
-  },
-  "canvas": {
-    "show": "Canvas 표시",
-    "hide": "Canvas 숨기기",
-    "setTitle": "Canvas 설정"
-  },
-  "canvasPicker": {
-    "title": "곡 Canvas",
-    "subtitle": "짧은 로컬 MP4 영상을 선택하세요. 재생 화면에서 커버 대신 배경으로 반복됩니다.",
-    "pickFile": "MP4 파일 선택",
-    "removeAction": "Canvas 제거"
   },
   "genreDetail": {
     "badge": "장르",
@@ -2105,7 +2042,6 @@
       "general": "일반",
       "library": "라이브러리",
       "playback": "재생",
-      "integrations": "통합",
       "appearance": "외관",
       "storage": "저장소 및 데이터",
       "data": "데이터",
@@ -2137,37 +2073,10 @@
         "openFolder": "폴더를 가져오지 않고 재생"
       }
     },
-    "offlineMode": {
-      "title": "오프라인 모드",
-      "subtitle": "업데이트 확인을 포함한 온라인 서비스를 멈추고 캐시만 사용합니다. Discord Rich Presence와 DLNA/MPD 서버는 각자 스위치가 있습니다."
-    },
     "integrations": {
-      "lastfm": {
-        "title": "Last.fm",
-        "subtitle": "아티스트 소개 및 스크로블링. last.fm/api/account/create에서 키를 생성하세요.",
-        "placeholder": "API 키",
-        "secretPlaceholder": "공유 시크릿",
-        "save": "저장",
-        "saved": "저장됨 ✓",
-        "show": "보기",
-        "hide": "숨기기",
-        "connectedAs": "다음 계정으로 로그인됨",
-        "disconnect": "로그아웃",
-        "loginPrompt": "로그인하여 재생 기록을 Last.fm에 스크로블하세요:",
-        "usernamePlaceholder": "사용자 이름",
-        "passwordPlaceholder": "비밀번호",
-        "connect": "로그인",
-        "connecting": "로그인 중…"
-      },
       "notifications": {
         "title": "곡 변경 알림",
         "subtitle": "곡이 바뀔 때마다 시스템 알림을 표시합니다(제목 + 아티스트). 기본적으로 꺼져 있습니다."
-      },
-      "listenbrainz": {
-        "subtitle": "감상 기록과 지금 재생 중인 곡을 개방형 감상 기록 서비스 ListenBrainz로 보냅니다.",
-        "tokenPrompt": "ListenBrainz 계정의 사용자 토큰을 붙여 넣으세요.",
-        "getToken": "내 토큰 찾기",
-        "tokenPlaceholder": "사용자 토큰"
       }
     },
     "crossfade": {
@@ -2358,10 +2267,6 @@
           "size": "크기"
         }
       }
-    },
-    "clipsInLibrary": {
-      "title": "클립을 음악과 함께 보관",
-      "subtitle": "직접 설정한 Canvas 클립과 모션 커버는 라이브러리 안의 숨김 폴더에 저장되어 파일과 함께 이동합니다. 확장 기능이 가져온 것은 위의 캐시에 남습니다."
     },
     "dataFolder": {
       "title": "데이터 폴더",
@@ -2703,13 +2608,6 @@
       "title": "저장되는 가사의 위치",
       "subtitle": "가사를 디스크의 어디에 저장할지 정합니다. 직접 입력한 가사와 WaveFlow가 가져온 가사 모두에 적용됩니다. 각 편집 화면 아래에서 따로 변경할 수 있습니다."
     },
-    "artistBio": {
-      "title": "소개 출처",
-      "subtitle": "아티스트 소개를 제공할 서비스를 선택하세요.",
-      "lastfmHint": "영어로 된 소개를 제공합니다. Last.fm API 키가 필요합니다.",
-      "theaudiodbHint": "커뮤니티가 여러 언어로 작성한 소개를 제공합니다. 키는 필요하지 않습니다.",
-      "languageLabel": "소개 언어"
-    },
     "dsdPrecision": {
       "title": "DSD 정밀도",
       "subtitle": "DSD → PCM 변환 필터의 선명도. DSD 파일(.dsf / .dff)에만 적용됩니다. 탭이 많을수록 전이 대역이 선명해지지만 CPU 부하가 커집니다.",
@@ -2745,14 +2643,6 @@
     "scrollTitles": {
       "title": "긴 제목 스크롤",
       "subtitle": "긴 제목을 잘라내지 않고 스크롤합니다(플레이어 바 + 몰입형 보기)."
-    },
-    "coverSlideshow": {
-      "title": "커버 / 아티스트 슬라이드쇼",
-      "subtitle": "재생 화면의 배경에서 앨범 커버와 아티스트 사진을 부드럽게 전환합니다(몰입형 보기 + 재생 중 패널)."
-    },
-    "motionCovers": {
-      "title": "모션 커버 표시",
-      "subtitle": "재생 중 화면 뒤에 표시되는 움직이는 앨범 커버입니다. 플러그인이 제공한 것과 직접 설정한 것 모두 해당합니다. 끄면 플러그인에 요청하지 않습니다."
     },
     "artistHero": {
       "title": "아티스트 배너",
@@ -2870,7 +2760,6 @@
         "playback": "오디오",
         "appearance": "외관",
         "media": "가사",
-        "integrations": "연결",
         "shortcuts": "키보드 단축키",
         "data": "저장 공간 및 백업",
         "diagnostics": "유지 관리"
@@ -2881,7 +2770,6 @@
         "playback": "오디오 출력, 곡 전환, 음량 및 이퀄라이저를 설정합니다.",
         "appearance": "스킨, 테마, 가독성 및 창을 설정합니다.",
         "media": "가사를 가져올 곳, 표시 방식, 데스크톱 표시를 설정합니다.",
-        "integrations": "서비스, 서버 및 네트워크 기기를 연결합니다.",
         "shortcuts": "자주 사용하는 작업의 키보드 단축키를 선택합니다.",
         "data": "저장된 프로필, 폴더 및 미디어 캐시를 관리합니다.",
         "diagnostics": "업데이트, 문제 해결 및 앱 초기화를 수행합니다."
@@ -2923,7 +2811,6 @@
         "lyricsDisplay": "가사 표시",
         "diskUsage": "디스크 공간",
         "globalShortcuts": "전역 단축키",
-        "enrichment": "정보 보강",
         "understanding": "오디오 이해하기"
       },
       "navHints": {
@@ -2932,7 +2819,6 @@
         "playback": "출력, 음량, 이퀄라이저",
         "media": "출처, 표시, 데스크톱",
         "library": "스캔, 분석, 커버",
-        "integrations": "서비스, 서버, 네트워크",
         "shortcuts": "키보드 및 미디어 키",
         "data": "백업, 폴더, 캐시",
         "diagnostics": "업데이트, 로그, 초기화"
@@ -2974,7 +2860,6 @@
         "reset": "처음 설치한 상태로 다시 시작",
         "diskUsage": "WaveFlow가 이 컴퓨터에 보관하는 것",
         "globalShortcuts": "어떤 앱에서든",
-        "enrichment": "MusicBrainz의 장르, 날짜, 크레딧, 커버",
         "understanding": "소리에 관한 용어를 짧게"
       }
     },
@@ -3104,14 +2989,6 @@
           "label": "다운로드한 이미지",
           "description": "온라인에서 가져온 아티스트 사진과 커버로, 모든 프로필이 공유합니다."
         },
-        "motionCache": {
-          "label": "모션 커버",
-          "description": "플러그인이 가져오며, 필요할 때 다시 다운로드됩니다."
-        },
-        "canvasCache": {
-          "label": "Canvas 클립",
-          "description": "플러그인이 가져오며, 필요할 때 다시 다운로드됩니다."
-        },
         "remoteArtwork": {
           "label": "서버 커버",
           "description": "서버에서 받은 썸네일로, 필요할 때 다시 다운로드됩니다."
@@ -3123,10 +3000,6 @@
         "remoteDownloads": {
           "label": "오프라인 서버 트랙",
           "description": "오프라인으로 보관하기로 한 트랙. 트랙이나 앨범에서 제거합니다."
-        },
-        "manualMedia": {
-          "label": "직접 지정한 미디어",
-          "description": "직접 지정한 움직이는 커버와 Canvas 클립."
         },
         "databases": {
           "label": "데이터베이스",
@@ -3169,28 +3042,6 @@
       "assigned": "데스크톱이 할당함: {{trigger}}",
       "waitingForDesktop": "데스크톱에서 확인하세요…",
       "registering": "등록 중…"
-    },
-    "enrichment": {
-      "title": "라이브러리 정보 보강",
-      "subtitle": "MusicBrainz에서 장르, 발매일, 크레딧, 빠진 커버를 채웁니다. WaveFlow의 데이터베이스만 바뀌며 파일은 절대 건드리지 않습니다.",
-      "policy": "확실한 일치는 자동으로, 비어 있는 항목에만 적용됩니다. 애매한 앨범과 모든 아티스트는 검토를 기다립니다.",
-      "fieldsTitle": "채우는 항목",
-      "run": "지금 실행",
-      "stop": "중지",
-      "fields": {
-        "genres": "장르",
-        "dates": "발매일",
-        "covers": "빠진 커버",
-        "credits": "크레딧 (작사·작곡, 연주자, 프로듀싱)"
-      },
-      "stats": {
-        "applied": "보강된 앨범",
-        "review": "검토 대기",
-        "noMatch": "일치 없음",
-        "artists": "승인한 아티스트"
-      },
-      "review_one": "검토 ({{count}})",
-      "review_other": "검토 ({{count}})"
     },
     "onboardingReplay": {
       "title": "둘러보기",
@@ -3336,7 +3187,6 @@
       "thumbnails": "썸네일",
       "drop_import": "라이브러리로 복사",
       "cache_move": "캐시 이동 중",
-      "enrichment": "라이브러리 정보 보강",
       "release_radar": "Release Radar",
       "tag_workshop": "태그 작업실",
       "clip_alignment": "가사를 뮤직비디오에 맞추는 중",
@@ -3393,42 +3243,6 @@
       "addedInLastDays_other": "최근 {{count}}일 이내 추가",
       "fakeLossless": "가짜 무손실 의심"
     }
-  },
-  "tagFetch": {
-    "title": "태그 가져오기",
-    "searching": "릴리스 검색 중…",
-    "matching": "곡 일치 확인 중…",
-    "noSources": "이 앨범의 릴리스를 찾을 수 없습니다.",
-    "sourcesHint": "같은 앨범이라도 수록곡이 다른 여러 릴리스가 있습니다. 보유하신 것을 고르세요.",
-    "back": "다른 릴리스 선택",
-    "hint": "적용하기 전에는 아무것도 기록되지 않습니다.",
-    "acceptColumn": "필드 전체:",
-    "acceptTrack": "이 곡 전체",
-    "nothingToChange": "이 릴리스는 파일에 이미 있는 내용과 같습니다.",
-    "trackUnchanged": "이 곡에는 바꿀 것이 없습니다.",
-    "noMatch": "{{file}}에 맞는 항목이 없습니다.",
-    "emptyValue": "(비어 있음)",
-    "unmatchedRemote": "이 릴리스에는 있지만 라이브러리에는 없는 곡: {{titles}}",
-    "apply": "적용",
-    "confidence": {
-      "confident": "확실",
-      "doubtful": "확인 필요"
-    },
-    "fields": {
-      "title": "제목",
-      "artist": "아티스트",
-      "album": "앨범",
-      "year": "연도",
-      "track_number": "트랙 번호"
-    },
-    "trackCount_one": "{{count}}곡",
-    "trackCount_other": "{{count}}곡",
-    "applyCount_one": "{{count}}건 적용",
-    "applyCount_other": "{{count}}건 적용",
-    "appliedCount_one": "{{count}}곡을 업데이트했습니다.",
-    "appliedCount_other": "{{count}}곡을 업데이트했습니다.",
-    "failedCount_one": "{{count}}곡을 기록하지 못했습니다.",
-    "failedCount_other": "{{count}}곡을 기록하지 못했습니다."
   },
   "desktopLyrics": {
     "title": "데스크톱 가사",
@@ -3543,92 +3357,6 @@
     "title": "이 페이지를 표시할 수 없습니다",
     "description": "오류로 인해 불러오지 못했습니다. 앱의 나머지 기능은 계속 사용할 수 있습니다.",
     "retry": "다시 시도"
-  },
-  "enrichmentReview": {
-    "title": "보강 검토",
-    "tabs": {
-      "albums": "검토할 앨범",
-      "artists": "검토할 아티스트",
-      "applied": "보강된 앨범",
-      "accepted": "승인한 아티스트",
-      "rejected": "거절됨"
-    },
-    "hints": {
-      "albums": "불확실한 일치입니다. 승인하기 전에 발매반을 확인하세요.",
-      "artists": "모든 아티스트가 승인을 기다립니다. 이름 아래 설명으로 동명이인을 구분합니다.",
-      "applied": "자동으로 적용됨. 되돌리기는 채운 내용만 정확히 지웁니다.",
-      "accepted": "이 정보는 아티스트 페이지에 표시됩니다.",
-      "rejected": "다시 시도하지 않는 한 다시 제안되지 않습니다."
-    },
-    "empty": "아직 아무것도 없습니다.",
-    "yourAlbum": "내 앨범",
-    "yourArtist": "내 아티스트",
-    "release": "MusicBrainz 발매반 · {{score}}",
-    "noRelease": "발매반 없음",
-    "fromName": "이름으로 찾음 · {{score}}",
-    "accept": "승인",
-    "reject": "거절",
-    "undo": "되돌리기",
-    "retry": "다시 시도",
-    "openMusicBrainz": "MusicBrainz에서 보기",
-    "tracks_one": "{{count}}곡",
-    "tracks_other": "{{count}}곡",
-    "fromAlbums_one": "일치한 앨범 {{count}}장에 크레딧",
-    "fromAlbums_other": "일치한 앨범 {{count}}장에 크레딧",
-    "acceptEvidenced_one": "크레딧된 아티스트 승인",
-    "acceptEvidenced_other": "크레딧된 아티스트 {{count}}명 승인",
-    "openWorkshop": "태그 작업실에서 열기"
-  },
-  "releaseRadar": {
-    "badge": "새 발매",
-    "subtitle": "MusicBrainz 기준, 라이브러리 아티스트들의 최근 발매작입니다.",
-    "followed": "팔로우 중인 아티스트: {{n}}",
-    "lastChecked": "마지막 확인: {{when}}",
-    "neverChecked": "확인한 적 없음",
-    "scan": "새 발매 찾기",
-    "rescan": "모두 다시 확인",
-    "scanning": "검색 중… {{checked}} / {{due}}",
-    "scanningIndeterminate": "검색 중…",
-    "stop": "중지",
-    "playAll": "재생",
-    "openPlaylist": "재생 목록 열기",
-    "offline": "오프라인 모드: 검색 요청을 보내지 않습니다. 이미 찾은 발매작은 계속 표시됩니다.",
-    "filter": {
-      "all": "전체",
-      "playable": "라이브러리에 있음",
-      "discovered": "발견됨"
-    },
-    "state": {
-      "playable": "라이브러리에 있음 ({{n}})",
-      "discovered": "발견됨 · MusicBrainz에서 보기"
-    },
-    "upcoming": "발매 예정",
-    "play": "{{title}} 재생",
-    "openMusicBrainz": "MusicBrainz에서 보기",
-    "outcome": {
-      "rateLimited": "MusicBrainz가 요청 속도를 줄여 달라고 했습니다. 다음 검색은 이번에 멈춘 곳부터 이어집니다.",
-      "failed": "네트워크가 응답하지 않습니다. 다음 검색은 이번에 멈춘 곳부터 이어집니다.",
-      "cancelled": "검색을 중지했습니다. 다음 검색은 이번에 멈춘 곳부터 이어집니다.",
-      "profileChanged": "검색 중에 프로필이 바뀌어 검색을 중지했습니다.",
-      "error": "검색에 실패했습니다: {{detail}}"
-    },
-    "emptyTitle": "Release Radar에 오신 것을 환영합니다",
-    "emptyHint": "검색을 시작하면 라이브러리 아티스트들의 최근 발매작을 찾습니다. 발매 정보와 아트워크만 내려받으며, 음악 자체는 절대 내려받지 않습니다.",
-    "noneTitle": "최근 발매작 없음",
-    "noneHint": "MusicBrainz에 팔로우 중인 아티스트의 최근 6개월 발매작이 없습니다.",
-    "filterEmpty": "이 필터에 해당하는 발매작이 없습니다.",
-    "credits": "정보: MusicBrainz · 아트워크: Cover Art Archive",
-    "type": {
-      "album": "앨범",
-      "single": "싱글",
-      "ep": "EP",
-      "broadcast": "방송",
-      "other": "기타",
-      "live": "라이브",
-      "compilation": "컴필레이션",
-      "remix": "리믹스",
-      "soundtrack": "사운드트랙"
-    }
   },
   "tagWorkshop": {
     "title": "태그 작업실",
@@ -3794,10 +3522,6 @@
         "title": "스마트 재생 목록",
         "hint": "규칙만 정하면 알아서 채워집니다."
       },
-      "enrichment": {
-        "title": "MusicBrainz 정보 보강",
-        "hint": "빠진 장르, 날짜, 커버를 채워 줍니다."
-      },
       "tagWorkshop": {
         "title": "태그 작업실",
         "hint": "앨범 전체의 태그를 한 번에 수정."
@@ -3919,16 +3643,6 @@
         "body": "앨범, 폴더, 선택한 곡의 태그를 하나의 표에서 다룹니다. 채우기, 찾아 바꾸기, 번호 매기기, MusicBrainz 릴리스에서 가져오기를 할 수 있습니다. 모든 변경 사항을 미리 보기 전에는 아무것도 기록되지 않으며, 일괄 작업은 되돌릴 수 있습니다. 사용해 보면 재생 중인 앨범이나 마지막으로 추가한 앨범이 열립니다.",
         "keywords": "일괄|정규식|번호 매기기|MusicBrainz|미리 보기|되돌리기"
       },
-      "enrichment": {
-        "title": "MusicBrainz로 채우는 라이브러리",
-        "body": "장르, 날짜, 크레딧, 커버, 아티스트 정보까지. WaveFlow는 빠진 정보를 자체 데이터베이스에만 채우고 파일은 건드리지 않으며, 모두 되돌릴 수 있습니다. 연결이 필요하고 앨범 제목과 아티스트 이름을 MusicBrainz로 보내므로 기본적으로 꺼져 있습니다.",
-        "keywords": "장르|발매일|크레딧|커버|아티스트|MusicBrainz"
-      },
-      "releaseRadar": {
-        "title": "확장 기능이 필요 없는 Release Radar",
-        "body": "라이브러리 아티스트의 최신 발매작을 WaveFlow 안에서 바로 확인합니다. 검색에는 연결이 필요하고 시간이 조금 걸립니다. 이미 가진 곡은 Release Radar 재생 목록에 담겨 클릭 한 번으로 들을 수 있습니다.",
-        "keywords": "Release Radar|최신 발매|아티스트|앨범|싱글|MusicBrainz"
-      },
       "playlistImport": {
         "title": "재생 목록 가져오기",
         "body": "M3U, CSV, JSON 파일 또는 공개 Deezer 재생 목록 링크에서 가져옵니다. 없는 곡도 자리를 유지하며, 라이브러리에 들어오면 자동으로 채워집니다.",
@@ -3953,16 +3667,8 @@
     "lyricsNotSynced": "이 가사는 이 영상에 맞출 수 없어 영상과 함께 스크롤되지 않습니다."
   },
   "errors": {
-    "offline": "오프라인 모드가 켜져 있습니다.",
-    "offline_enrichment": "오프라인 모드가 켜져 있습니다. 일치 항목을 적용하려면 오프라인 모드를 끄세요.",
-    "offline_tag_fetch": "오프라인 모드가 켜져 있습니다. 태그를 가져오려면 오프라인 모드를 끄세요.",
-    "offline_musicbrainz": "오프라인 모드가 켜져 있습니다. MusicBrainz와 대조하려면 오프라인 모드를 끄세요.",
-    "offline_lastfm": "오프라인 모드가 켜져 있습니다. Last.fm에 로그인하려면 오프라인 모드를 끄세요.",
-    "offline_listenbrainz": "오프라인 모드가 켜져 있습니다. ListenBrainz를 연결하려면 오프라인 모드를 끄세요.",
     "offline_server_sign_in": "오프라인 모드가 켜져 있습니다. 서버에 로그인하려면 오프라인 모드를 끄세요.",
     "offline_server": "오프라인 모드가 켜져 있습니다. 서버에 연결하려면 오프라인 모드를 끄세요.",
-    "listenbrainz_token_empty": "ListenBrainz 토큰을 입력하세요.",
-    "listenbrainz_token_rejected": "ListenBrainz가 이 토큰을 받아들이지 않았습니다.",
     "unsupported_image": "이 이미지는 JPEG, PNG 또는 WebP 파일이 아닙니다.",
     "image_file_empty": "이 이미지 파일은 비어 있습니다.",
     "unsupported_video": "이 동영상은 MP4 파일이 아닙니다.",

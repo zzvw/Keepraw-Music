@@ -11,7 +11,7 @@ export interface ArtworkPaths {
 }
 
 /**
- * Resolve the best `asset://` URL (or remote fallback) for the requested
+ * Resolve the best local artwork URL for the requested
  * size. Walks the `paths` map in a size-specific priority order and
  * returns the first variant that exists, going through the in-memory
  * LRU cache so the same `convertFileSrc` result isn't recomputed on
@@ -34,21 +34,8 @@ export function resolveArtwork(
   for (const k of orderByRequested) {
     const v = paths[k];
     if (!v) continue;
-    if (k === "remoteUrl") return v;
-    // A remote provider can feed CDN URLs into the same `full` slot
-    // the local scanner uses for filesystem paths. Remote-server
-    // covers (RFC-005) arrive already inlined as
-    // `data:` URLs — their endpoint is Bearer-only, so they're fetched
-    // once and embedded rather than linked. Both return verbatim:
-    // convertFileSrc would wrap them as `asset://https://…` /
-    // `asset://data:…`, which Tauri's asset protocol rightly rejects.
-    if (
-      v.startsWith("http://") ||
-      v.startsWith("https://") ||
-      v.startsWith("data:")
-    ) {
-      return v;
-    }
+    if (k === "remoteUrl" || /^https?:\/\//i.test(v)) continue;
+    if (v.startsWith("data:") || v.startsWith("blob:")) return v;
     const cached = getCachedUrl(v);
     if (cached) return cached;
     const url = convertFileSrc(v);

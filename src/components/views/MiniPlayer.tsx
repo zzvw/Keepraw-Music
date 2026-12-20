@@ -24,20 +24,8 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { usePlayer } from "../../hooks/usePlayer";
 import { usePlayerPosition } from "../../hooks/usePlayerPosition";
 import { useLikedTracks } from "../../hooks/useLikedTracks";
-import { useSlideshowLayer } from "../../hooks/useSlideshowLayer";
-import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { detachedQueueOf, isStreamTrack } from "../../lib/playerSources";
 import { Artwork } from "../common/Artwork";
-import { CoverSlideshow } from "../player/CoverSlideshow";
-import { CanvasStage } from "../player/CanvasStage";
-import { MotionCoverOverlay } from "../player/MotionCoverOverlay";
-import { useTrackCanvas } from "../../hooks/useTrackCanvas";
-import {
-  setCanvasEnabled,
-  useCanvasEnabled,
-} from "../../hooks/useCanvasEnabled";
-import { CanvasToggleButton } from "../player/CanvasToggleButton";
-import { useAlbumMotionArtwork } from "../../hooks/useAlbumMotionArtwork";
 import { resolveArtwork } from "../../lib/tauri/artwork";
 import { dominantColor, darken, rgb } from "../../lib/dominantColor";
 import { formatDuration } from "../../lib/tauri/track";
@@ -247,65 +235,6 @@ export function MiniPlayer() {
     [detachedSource],
   );
 
-  // ── Canvas and motion cover (issue #717) ──────────────
-  // The same chain as the Now Playing panel and the immersive view:
-  // Canvas > motion cover > slideshow > still cover. This window used to
-  // stop at the slideshow, which made the gap more visible, not less.
-  //
-  // It is a second video decode while the main window may be playing the
-  // same clip — the cost of showing it here at all. The Show Canvas
-  // toggle and reduced motion gate it exactly as they do elsewhere, and
-  // the clip is cropped into the square slot: at this size a tall frame
-  // would push the controls out of the window.
-  const canvasEnabled = useCanvasEnabled();
-  const reducedMotion = usePrefersReducedMotion();
-  const canvasPath = useTrackCanvas(currentTrack);
-  // A closed mini-player is only hidden (see the close handler), so its
-  // clips are taken down while it is parked instead of decoding for a
-  // window nobody sees, and come back when it is shown and focused.
-  const [parked, setParked] = useState(false);
-  useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    let cancelled = false;
-    void getCurrentWindow()
-      .onFocusChanged(({ payload: focused }) => {
-        if (focused) setParked(false);
-      })
-      .then((off) => {
-        if (cancelled) off();
-        else unlisten = off;
-      })
-      .catch((err) => {
-        console.error("[MiniPlayer] focus listener failed", err);
-      });
-    return () => {
-      cancelled = true;
-      unlisten?.();
-    };
-  }, []);
-  const clipsOn = !parked;
-  const canvasActive =
-    clipsOn && canvasEnabled && !reducedMotion && !!canvasPath;
-  const motionCover = useAlbumMotionArtwork(
-    currentTrack?.artist_name,
-    currentTrack?.album_title,
-    currentTrack?.album_id,
-  );
-
-  // ── Cover ↔ artist slideshow (issue #702) ──────────────
-  // The window people leave on screen while doing something else is
-  // arguably where a slowly alternating cover is nicest — a beta
-  // tester asked for it (#700). One rung below the clips above.
-  //
-  // The photo is resolved from this webview, which means a second
-  // `enrich_artist_deezer` for the same artist while the main window
-  // shows one too — a cache hit against `app.metadata_artist`, not a
-  // second network fetch. It costs one IPC round-trip per artist
-  // change, and only for a profile that turned the slideshow on.
-  const slideshow = useSlideshowLayer(currentTrack, {
-    blocked: canvasActive || !!motionCover,
-  });
-
   // ── Cover-derived background gradient ───────────────────────────
   const artworkUrl = useMemo(() => {
     if (!currentTrack) return null;
@@ -438,7 +367,6 @@ export function MiniPlayer() {
       // window, or builds it again when it was released to the tray and
       // reveals it once its page has rendered.
       await showMainWindow();
-      setParked(true);
       await getCurrentWindow().hide();
       void syncWebviewMemory().catch(() => {});
     } catch (err) {
@@ -449,7 +377,6 @@ export function MiniPlayer() {
   const handleClose = async () => {
     try {
       await showMainWindow();
-      setParked(true);
       await getCurrentWindow().hide();
       void syncWebviewMemory().catch(() => {});
     } catch (err) {
@@ -571,18 +498,6 @@ export function MiniPlayer() {
               under the same condition: only when the track has a clip and
               motion is not reduced, so it is never a dead control. The
               preference is shared, so it flips in the main window too. */}
-          {canvasPath && !reducedMotion && (
-            <CanvasToggleButton
-              enabled={canvasEnabled}
-              onToggle={() => setCanvasEnabled(!canvasEnabled)}
-              size={12}
-              className={`p-1 rounded-full transition-colors ${
-                canvasEnabled
-                  ? "text-emerald-400 hover:bg-white/10"
-                  : "text-white/60 hover:text-white hover:bg-white/10"
-              }`}
-            />
-          )}
           <button
             type="button"
             onClick={() =>
@@ -686,24 +601,6 @@ export function MiniPlayer() {
                         `relative` box, so the clips and the crossfade
                         land under the hover controls rather than over
                         them. */}
-                    {clipsOn && !canvasActive && (
-                      <MotionCoverOverlay
-                        artist={currentTrack.artist_name}
-                        album={currentTrack.album_title}
-                        albumId={currentTrack.album_id}
-                        rounded="xl"
-                      />
-                    )}
-                    <CanvasStage
-                      path={canvasPath}
-                      enabled={clipsOn && canvasEnabled && !reducedMotion}
-                      rounded="xl"
-                    />
-                    <CoverSlideshow
-                      artistSrc={slideshow.artistSrc}
-                      enabled={slideshow.active}
-                      rounded="xl"
-                    />
                   </>
                 ) : (
                   <div className="w-full h-full rounded-2xl bg-white/10 flex items-center justify-center">

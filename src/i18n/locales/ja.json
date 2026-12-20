@@ -12,11 +12,6 @@
     "playing": "再生中",
     "paused": "一時停止中"
   },
-  "lastfmReauth": {
-    "title": "Last.fmのセッションが期限切れになりました",
-    "message": "スクロブル（再生履歴）の送信が停止しました。再開するには再度ログインしてください。",
-    "action": "設定を開く"
-  },
   "skinRecovery": {
     "title": "Studio に復元しました",
     "message": "スキンに問題があった可能性があるため、WaveFlow はセーフモードで起動しました。アプリを再び使えるよう Studio を有効にしています。",
@@ -123,31 +118,6 @@
       "lede": "WaveFlow では、オンラインで同期歌詞を検索したり、自分で歌詞を書いたりできます。保存先を選び、歌詞のソースを追加しましょう。",
       "destination": "保存先"
     },
-    "connections": {
-      "title": "接続",
-      "lede": "あなたの同意なしに何かが送信されることはありません。これらの連携は「設定 → 接続」にあります。",
-      "lastfm": {
-        "title": "Last.fm",
-        "benefit": "再生履歴を記録し、アーティストのバイオグラフィーや類似アーティストの情報を充実させます。",
-        "connect": "Last.fm を接続",
-        "connected": "{{user}} として接続済み",
-        "keyHint": "Last.fm で API キーを作成",
-        "key": "API キー",
-        "secret": "共有シークレット",
-        "user": "ユーザー名",
-        "password": "パスワード",
-        "toggleSecret": "シークレットの表示/非表示",
-        "togglePassword": "パスワードの表示/非表示",
-        "missingFields": "ログインするには 4 つの項目をすべて入力してください。",
-        "signIn": "ログイン"
-      },
-      "server": {
-        "title": "WaveFlow サーバー",
-        "benefit": "WaveFlow サーバーのライブラリを再生し、このライブラリと同期します。",
-        "open": "設定でセットアップ"
-      },
-      "enrichmentOffline": "オンラインになったら「設定 → ライブラリ」でオンにできます。"
-    },
     "done": {
       "title": "WaveFlow の準備ができました",
       "lede": "ライブラリの準備が整いました。音楽をお楽しみください！",
@@ -170,8 +140,7 @@
   },
   "sidebar": {
     "nav": {
-      "home": "ホーム",
-      "releaseRadar": "Release Radar"
+      "home": "ホーム"
     },
     "sections": {
       "open": "開く",
@@ -442,10 +411,6 @@
       "plays_zero": "再生 0 回",
       "plays_one": "再生 {{count}} 回",
       "plays_other": "再生 {{count}} 回"
-    },
-    "releaseRadar": {
-      "label": "Release Radar",
-      "description": "ライブラリにある、あなたのアーティストの新作"
     }
   },
   "library": {
@@ -1456,11 +1421,6 @@
       "show": "表示",
       "hide": "非表示"
     },
-    "similar": {
-      "title": "類似アーティスト",
-      "inLibrary": "ライブラリ内",
-      "notInLibrary": "ライブラリ外"
-    },
     "editMetadata": "情報を編集",
     "facts": {
       "title": "プロフィール",
@@ -1477,31 +1437,8 @@
   },
   "artistBackdropPicker": {
     "title": "アーティストのバナーを変更",
-    "suggestions": "候補",
-    "suggestionLabel": "バナー候補 {{index}}",
-    "noneFound": "このアーティストのワイド画像は見つかりませんでした。ローカルファイルを選んでください。",
-    "offline": "候補を表示するにはオフラインモードをオフにしてください。",
     "fileHint": "ワイド画像が最適です。バナーの形に切り抜かれます。",
     "removeAction": "自動のバナーに戻す"
-  },
-  "motionCoverPicker": {
-    "title": "手動モーションカバー",
-    "subtitle": "ローカルのMP4ファイルを選択してください。プラグインが提供するモーションカバーを置き換え、更新で上書きされることはありません。",
-    "pickFile": "MP4ファイルを選択",
-    "replaceFile": "MP4 ファイルを置き換える",
-    "customSet": "カスタムのモーションカバーを設定済み",
-    "removeAction": "モーションカバーを削除"
-  },
-  "canvas": {
-    "show": "Canvasを表示",
-    "hide": "Canvasを非表示",
-    "setTitle": "Canvasを設定"
-  },
-  "canvasPicker": {
-    "title": "曲のCanvas",
-    "subtitle": "短いローカルのMP4動画を選んでください。ジャケットの代わりに、再生の背景でループ再生されます。",
-    "pickFile": "MP4ファイルを選択",
-    "removeAction": "Canvasを削除"
   },
   "genreDetail": {
     "badge": "ジャンル",
@@ -2105,7 +2042,6 @@
       "general": "一般",
       "library": "ライブラリ",
       "playback": "再生",
-      "integrations": "連携",
       "appearance": "外観",
       "storage": "ストレージとデータ",
       "data": "データ",
@@ -2113,32 +2049,9 @@
       "shortcuts": "キーボードショートカット"
     },
     "integrations": {
-      "lastfm": {
-        "title": "Last.fm",
-        "subtitle": "アーティストのバイオグラフィーとスクロブル。last.fm/api/account/create でキーを作成",
-        "placeholder": "APIキー",
-        "secretPlaceholder": "共有シークレット",
-        "save": "保存",
-        "saved": "保存しました ✓",
-        "show": "表示",
-        "hide": "非表示",
-        "connectedAs": "ログイン中",
-        "disconnect": "ログアウト",
-        "loginPrompt": "ログインすると再生履歴をスクロブルできます：",
-        "usernamePlaceholder": "ユーザー名",
-        "passwordPlaceholder": "パスワード",
-        "connect": "ログイン",
-        "connecting": "ログイン中…"
-      },
       "notifications": {
         "title": "曲変更通知",
         "subtitle": "曲が変わるたびにシステム通知を表示します（タイトル + アーティスト）。既定はオフ。"
-      },
-      "listenbrainz": {
-        "subtitle": "再生履歴と再生中の曲を、オープンな再生記録サービス ListenBrainz に送信します。",
-        "tokenPrompt": "ListenBrainz アカウントのユーザートークンを貼り付けてください。",
-        "getToken": "トークンを確認",
-        "tokenPlaceholder": "ユーザートークン"
       }
     },
     "crossfade": {
@@ -2279,10 +2192,6 @@
       "subtitle": "音楽ファイルの隣にある artist.jpg（またはアーティスト名を付けた .jpg）を探し、アーティスト写真として利用します。",
       "action": "スキャン",
       "done": "{{considered}}組中{{linked}}組のアーティストにローカル画像をリンクしました"
-    },
-    "clipsInLibrary": {
-      "title": "クリップを音楽と一緒に保存",
-      "subtitle": "自分で設定した Canvas 動画やモーションカバーは、ライブラリ内の隠しフォルダに保存され、音楽ファイルと一緒に移動できます。プラグインが取得したものは上のキャッシュに残ります。"
     },
     "dataFolder": {
       "title": "データフォルダ",
@@ -2524,10 +2433,6 @@
         "openFolder": "フォルダーをインポートせずに再生"
       }
     },
-    "offlineMode": {
-      "title": "オフラインモード",
-      "subtitle": "アップデートの確認を含むオンラインサービスを停止し、キャッシュのみを使用します。Discord Rich Presence と DLNA/MPD サーバーにはそれぞれ専用のスイッチがあります。"
-    },
     "profileIo": {
       "title": "プロフィールのバックアップ",
       "subtitle": "完全なプロフィール（プレイリスト、「いいね」、統計、EQ、ショートカット）を 1 つの .waveflow ファイルとしてエクスポート / インポートできます。",
@@ -2703,13 +2608,6 @@
       "title": "歌詞の保存先",
       "subtitle": "入力した歌詞と WaveFlow が取得した歌詞の保存先を選びます。エディタ下部から編集ごとに変更することもできます。"
     },
-    "artistBio": {
-      "title": "バイオグラフィーの取得元",
-      "subtitle": "アーティストのバイオグラフィーを取得するサービスを選びます。",
-      "lastfmHint": "英語のバイオグラフィー。Last.fm の API キーが必要です。",
-      "theaudiodbHint": "複数言語のコミュニティによるバイオグラフィー。キー不要。",
-      "languageLabel": "バイオグラフィーの言語"
-    },
     "dsdPrecision": {
       "title": "DSD 精度",
       "subtitle": "DSD → PCM 変換フィルターの鋭さ。DSD ファイル（.dsf / .dff）のみに影響します。タップ数が多いほど遷移帯域は鋭くなりますが、CPU 負荷が高くなります。",
@@ -2745,14 +2643,6 @@
     "scrollTitles": {
       "title": "長いタイトルをスクロール",
       "subtitle": "長いタイトルを省略せずにスクロール表示します（プレーヤーバー＋没入ビュー）。"
-    },
-    "coverSlideshow": {
-      "title": "ジャケット / アーティストのスライドショー",
-      "subtitle": "再生の背景でアルバムジャケットとアーティスト写真をゆっくりクロスフェードします（没入ビュー + 再生中パネル）。"
-    },
-    "motionCovers": {
-      "title": "モーションカバーを表示",
-      "subtitle": "再生中の画面の背景にモーションカバーを表示します。プラグインから取得したものも、手動で設定したものも対象です。オフにすると、プラグインには問い合わせません。"
     },
     "artistHero": {
       "title": "アーティストのバナー",
@@ -2870,7 +2760,6 @@
         "playback": "オーディオ",
         "appearance": "外観",
         "media": "歌詞",
-        "integrations": "接続",
         "shortcuts": "キーボードショートカット",
         "data": "ストレージとバックアップ",
         "diagnostics": "メンテナンス"
@@ -2881,7 +2770,6 @@
         "playback": "オーディオ出力、曲のつなぎ、音量、イコライザーを設定します。",
         "appearance": "スキン、テーマ、読みやすさ、ウィンドウを設定します。",
         "media": "歌詞の取得元、表示方法、デスクトップ表示を設定します。",
-        "integrations": "サービス、サーバー、ネットワーク機器に接続します。",
         "shortcuts": "日常の操作に使うキーボードショートカットを選びます。",
         "data": "保存したプロフィール、フォルダ、メディアキャッシュを管理します。",
         "diagnostics": "更新、トラブルシューティング、アプリのリセットを行います。"
@@ -2923,7 +2811,6 @@
         "lyricsDisplay": "歌詞の表示",
         "diskUsage": "ディスク容量",
         "globalShortcuts": "グローバルショートカット",
-        "enrichment": "情報の補完",
         "understanding": "オーディオを知る"
       },
       "navHints": {
@@ -2932,7 +2819,6 @@
         "playback": "出力、音量、イコライザー",
         "media": "取得元、表示、デスクトップ",
         "library": "スキャン、解析、ジャケット",
-        "integrations": "サービス、サーバー、ネットワーク",
         "shortcuts": "キーボードとメディアキー",
         "data": "バックアップ、フォルダ、キャッシュ",
         "diagnostics": "更新、ログ、リセット"
@@ -2974,7 +2860,6 @@
         "reset": "アプリを初期状態からやり直す",
         "diskUsage": "WaveFlow がこのコンピューターに保存しているもの",
         "globalShortcuts": "どのアプリからでも",
-        "enrichment": "MusicBrainz からジャンル・日付・クレジット・ジャケット",
         "understanding": "音の用語を短く解説"
       }
     },
@@ -3104,14 +2989,6 @@
           "label": "ダウンロードした画像",
           "description": "オンラインで取得したアーティスト写真やジャケット。すべてのプロフィールで共有されます。"
         },
-        "motionCache": {
-          "label": "モーションカバー",
-          "description": "プラグインが取得し、必要なときに再ダウンロードされます。"
-        },
-        "canvasCache": {
-          "label": "Canvas クリップ",
-          "description": "プラグインが取得し、必要なときに再ダウンロードされます。"
-        },
         "remoteArtwork": {
           "label": "サーバーのジャケット",
           "description": "サーバーからのサムネイル。必要なときに再ダウンロードされます。"
@@ -3123,10 +3000,6 @@
         "remoteDownloads": {
           "label": "オフラインのサーバー曲",
           "description": "オフラインで保持すると選んだ曲。曲またはアルバムから削除します。"
-        },
-        "manualMedia": {
-          "label": "手動で設定したメディア",
-          "description": "自分で設定したモーションカバーと Canvas クリップ。"
         },
         "databases": {
           "label": "データベース",
@@ -3169,28 +3042,6 @@
       "assigned": "デスクトップによる割り当て：{{trigger}}",
       "waitingForDesktop": "デスクトップで確認してください…",
       "registering": "登録中…"
-    },
-    "enrichment": {
-      "title": "ライブラリ情報の補完",
-      "subtitle": "ジャンル、リリース日、クレジット、欠けているジャケットを MusicBrainz から補います。変わるのは WaveFlow のデータベースだけで、ファイルには触れません。",
-      "policy": "確実な一致は自動で、欠けている項目にだけ適用されます。不確かなアルバムとすべてのアーティストは確認待ちになります。",
-      "fieldsTitle": "補完する項目",
-      "run": "今すぐ実行",
-      "stop": "停止",
-      "fields": {
-        "genres": "ジャンル",
-        "dates": "リリース日",
-        "covers": "欠けているジャケット",
-        "credits": "クレジット（作詞作曲・演奏・制作）"
-      },
-      "stats": {
-        "applied": "補完したアルバム",
-        "review": "確認待ち",
-        "noMatch": "一致なし",
-        "artists": "承認したアーティスト"
-      },
-      "review_one": "確認する（{{count}}）",
-      "review_other": "確認する（{{count}}）"
     },
     "onboardingReplay": {
       "title": "紹介ツアー",
@@ -3336,7 +3187,6 @@
       "thumbnails": "サムネイル",
       "drop_import": "ライブラリへのコピー",
       "cache_move": "キャッシュを移動中",
-      "enrichment": "ライブラリ情報の補完",
       "release_radar": "Release Radar",
       "tag_workshop": "タグ工房",
       "clip_alignment": "歌詞をミュージックビデオに合わせています",
@@ -3393,42 +3243,6 @@
       "addedInLastDays_other": "過去 {{count}}日以内に追加",
       "fakeLossless": "偽ロスレスの可能性"
     }
-  },
-  "tagFetch": {
-    "title": "タグを取得",
-    "searching": "リリースを検索中…",
-    "matching": "曲を照合中…",
-    "noSources": "このアルバムのリリースが見つかりません。",
-    "sourcesHint": "同じアルバムでも収録曲の異なる複数のリリースがあります。お持ちのものを選んでください。",
-    "back": "別のリリースを選ぶ",
-    "hint": "適用するまで何も書き込まれません。",
-    "acceptColumn": "項目全体：",
-    "acceptTrack": "曲全体",
-    "nothingToChange": "このリリースはファイルの内容とまったく同じです。",
-    "trackUnchanged": "この曲に変更点はありません。",
-    "noMatch": "{{file}} に一致するものがありません。",
-    "emptyValue": "（空）",
-    "unmatchedRemote": "このリリースにあってライブラリにない曲：{{titles}}",
-    "apply": "適用",
-    "confidence": {
-      "confident": "確実",
-      "doubtful": "要確認"
-    },
-    "fields": {
-      "title": "タイトル",
-      "artist": "アーティスト",
-      "album": "アルバム",
-      "year": "年",
-      "track_number": "トラック番号"
-    },
-    "trackCount_one": "{{count}}曲",
-    "trackCount_other": "{{count}}曲",
-    "applyCount_one": "{{count}}件を適用",
-    "applyCount_other": "{{count}}件を適用",
-    "appliedCount_one": "{{count}}曲を更新しました。",
-    "appliedCount_other": "{{count}}曲を更新しました。",
-    "failedCount_one": "{{count}}曲を書き込めませんでした。",
-    "failedCount_other": "{{count}}曲を書き込めませんでした。"
   },
   "desktopLyrics": {
     "title": "デスクトップ歌詞",
@@ -3543,92 +3357,6 @@
     "title": "このページを表示できませんでした",
     "description": "エラーにより読み込めませんでした。アプリのほかの部分は引き続き使えます。",
     "retry": "再試行"
-  },
-  "enrichmentReview": {
-    "title": "補完の確認",
-    "tabs": {
-      "albums": "確認待ちのアルバム",
-      "artists": "確認待ちのアーティスト",
-      "applied": "補完したアルバム",
-      "accepted": "承認したアーティスト",
-      "rejected": "却下"
-    },
-    "hints": {
-      "albums": "不確かな一致です。承認する前にリリースを確かめてください。",
-      "artists": "アーティストはすべて承認待ちです。名前の下の補足で同名の別人を区別できます。",
-      "applied": "自動で適用済み。元に戻すと、補完した内容だけが取り除かれます。",
-      "accepted": "これらの情報はアーティストページに表示されます。",
-      "rejected": "再試行しない限り、二度と提案されません。"
-    },
-    "empty": "まだ何もありません。",
-    "yourAlbum": "あなたのアルバム",
-    "yourArtist": "あなたのアーティスト",
-    "release": "MusicBrainz のリリース · {{score}}",
-    "noRelease": "リリースなし",
-    "fromName": "名前で検出 · {{score}}",
-    "accept": "承認",
-    "reject": "却下",
-    "undo": "元に戻す",
-    "retry": "再試行",
-    "openMusicBrainz": "MusicBrainz で見る",
-    "tracks_one": "{{count}} 曲",
-    "tracks_other": "{{count}} 曲",
-    "fromAlbums_one": "一致した {{count}} 枚のアルバムにクレジット",
-    "fromAlbums_other": "一致した {{count}} 枚のアルバムにクレジット",
-    "acceptEvidenced_one": "クレジットされたアーティストを承認",
-    "acceptEvidenced_other": "クレジットされた {{count}} 組のアーティストを承認",
-    "openWorkshop": "タグ工房で開く"
-  },
-  "releaseRadar": {
-    "badge": "新作",
-    "subtitle": "ライブラリ内のアーティストによる最近のリリース（MusicBrainz の情報）。",
-    "followed": "フォロー中のアーティスト：{{n}}",
-    "lastChecked": "最終確認：{{when}}",
-    "neverChecked": "未確認",
-    "scan": "新作を探す",
-    "rescan": "すべて再確認",
-    "scanning": "検索中… {{checked}} / {{due}}",
-    "scanningIndeterminate": "検索中…",
-    "stop": "停止",
-    "playAll": "再生",
-    "openPlaylist": "プレイリストを開く",
-    "offline": "オフラインモード：検索は送信されません。見つかったリリースは表示されたままです。",
-    "filter": {
-      "all": "すべて",
-      "playable": "ライブラリにあり",
-      "discovered": "発見のみ"
-    },
-    "state": {
-      "playable": "ライブラリにあり（{{n}}）",
-      "discovered": "発見 · MusicBrainz で見る"
-    },
-    "upcoming": "近日リリース",
-    "play": "{{title}} を再生",
-    "openMusicBrainz": "MusicBrainz で見る",
-    "outcome": {
-      "rateLimited": "MusicBrainz からリクエストを控えるよう求められました。次回の検索は今回止まったところから再開します。",
-      "failed": "ネットワークが応答しません。次回の検索は今回止まったところから再開します。",
-      "cancelled": "検索を停止しました。次回は今回止まったところから再開します。",
-      "profileChanged": "検索中にプロフィールが切り替わったため、検索を停止しました。",
-      "error": "検索に失敗しました：{{detail}}"
-    },
-    "emptyTitle": "Release Radar へようこそ",
-    "emptyHint": "検索を実行すると、ライブラリ内のアーティストによる最近のリリースが見つかります。ダウンロードされるのはリリース情報とジャケットだけで、音楽そのものは一切ダウンロードされません。",
-    "noneTitle": "最近のリリースはありません",
-    "noneHint": "フォロー中のアーティストについて、MusicBrainz に過去 6 か月のリリースはありません。",
-    "filterEmpty": "このフィルターに該当するリリースはありません。",
-    "credits": "情報：MusicBrainz · ジャケット：Cover Art Archive",
-    "type": {
-      "album": "アルバム",
-      "single": "シングル",
-      "ep": "EP",
-      "broadcast": "放送",
-      "other": "その他",
-      "live": "ライブ",
-      "compilation": "コンピレーション",
-      "remix": "リミックス",
-      "soundtrack": "サウンドトラック"
-    }
   },
   "tagWorkshop": {
     "title": "タグ工房",
@@ -3794,10 +3522,6 @@
         "title": "スマートプレイリスト",
         "hint": "ルールを決めれば、自動で曲が集まります。"
       },
-      "enrichment": {
-        "title": "MusicBrainz で情報を補完",
-        "hint": "足りないジャンル、日付、ジャケットを補います。"
-      },
       "tagWorkshop": {
         "title": "タグ工房",
         "hint": "アルバム全体のタグを一度に修正。"
@@ -3919,16 +3643,6 @@
         "body": "アルバム、フォルダ、選択した曲のタグを 1 つの表で扱えます。入力、検索と置換、番号付け、MusicBrainz のリリースからの取り込みができます。すべての変更をプレビューするまで何も書き込まれず、一括処理はいつでも元に戻せます。試すと再生中のアルバム、または最後に追加したアルバムが開きます。",
         "keywords": "一括|正規表現|番号付け|MusicBrainz|プレビュー|元に戻す"
       },
-      "enrichment": {
-        "title": "MusicBrainz で補完するライブラリ",
-        "body": "ジャンル、日付、クレジット、ジャケット、アーティスト情報。WaveFlow は足りないものをデータベースだけに補い、ファイルには触れません。すべて元に戻せます。接続が必要で、アルバム名とアーティスト名を MusicBrainz に送信するため、初期設定ではオフです。",
-        "keywords": "ジャンル|リリース日|クレジット|ジャケット|アーティスト|MusicBrainz"
-      },
-      "releaseRadar": {
-        "title": "拡張機能なしの Release Radar",
-        "body": "ライブラリのアーティストの最新リリースを WaveFlow の中で確認できます。検索には接続が必要で、少し時間がかかります。すでに持っている曲は Release Radar プレイリストに入り、ワンクリックで聴けます。",
-        "keywords": "Release Radar|最新リリース|アーティスト|アルバム|シングル|MusicBrainz"
-      },
       "playlistImport": {
         "title": "プレイリストを取り込む",
         "body": "M3U、CSV、JSON ファイル、または公開されている Deezer プレイリストのリンクから取り込めます。持っていない曲も位置を保ったまま残り、ライブラリに追加されると自動的に入ります。",
@@ -3953,16 +3667,8 @@
     "lyricsNotSynced": "この歌詞はこのビデオに合わせられないため、再生に合わせてスクロールしません。"
   },
   "errors": {
-    "offline": "オフラインモードが有効です。",
-    "offline_enrichment": "オフラインモードが有効です。一致を適用するにはオフにしてください。",
-    "offline_tag_fetch": "オフラインモードが有効です。タグを取得するにはオフにしてください。",
-    "offline_musicbrainz": "オフラインモードが有効です。MusicBrainz と照合するにはオフにしてください。",
-    "offline_lastfm": "オフラインモードが有効です。Last.fm にログインするにはオフにしてください。",
-    "offline_listenbrainz": "オフラインモードが有効です。ListenBrainz に接続するにはオフにしてください。",
     "offline_server_sign_in": "オフラインモードが有効です。サーバーにログインするにはオフにしてください。",
     "offline_server": "オフラインモードが有効です。サーバーに接続するにはオフにしてください。",
-    "listenbrainz_token_empty": "ListenBrainz のトークンを入力してください。",
-    "listenbrainz_token_rejected": "ListenBrainz はこのトークンを受け付けませんでした。",
     "unsupported_image": "この画像は JPEG、PNG、WebP のいずれの形式でもありません。",
     "image_file_empty": "この画像ファイルは空です。",
     "unsupported_video": "この動画は MP4 形式ではありません。",

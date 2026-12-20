@@ -1,4 +1,4 @@
-import { enrichArtistDeezer } from "../../lib/tauri/detail";
+import { getArtistDetail } from "../../lib/tauri/detail";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
@@ -16,20 +16,8 @@ import { LyricsPreviewCard } from "./fluid/LyricsPreviewCard";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { usePlayer } from "../../hooks/usePlayer";
 import { useArtistUpdated } from "../../hooks/useArtistUpdated";
-import { useTrackCanvas } from "../../hooks/useTrackCanvas";
-import {
-  useCanvasEnabled,
-  setCanvasEnabled,
-} from "../../hooks/useCanvasEnabled";
-import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { useAlbumMotionArtwork } from "../../hooks/useAlbumMotionArtwork";
-import { useSlideshowLayer } from "../../hooks/useSlideshowLayer";
 import { isStreamTrack } from "../../lib/playerSources";
 import { Artwork } from "../common/Artwork";
-import { MotionCoverOverlay } from "../player/MotionCoverOverlay";
-import { CanvasStage } from "../player/CanvasStage";
-import { CoverSlideshow } from "../player/CoverSlideshow";
-import { CanvasToggleButton } from "../player/CanvasToggleButton";
 import { ClipVideo } from "../player/ClipVideo";
 import { useTrackClip } from "../../hooks/useTrackClip";
 import {
@@ -98,16 +86,6 @@ export function NowPlayingPanel({
   // Right-click on the About-the-artist row: pin the artist.
   const artistMenu = useAlbumArtistContextMenu();
   const [pictureSrc, setPictureSrc] = useState<string | null>(null);
-  // Full-res artist photo for the cover slideshow (issue #466) — derived from
-  // the SAME enrichment as `pictureSrc` (which resolves 1x for the bio
-  // thumbnail), so there's no second `enrichArtistDeezer` fetch. Tagged with
-  // the originating artist id so a rapid artist change can't flash the
-  // previous artist's photo before the effect re-resolves (mirrors the
-  // `useArtistImage` id-gate the immersive view uses).
-  const [artistImageHi, setArtistImageHi] = useState<{
-    id: number;
-    src: string | null;
-  } | null>(null);
   const [bioShort, setBioShort] = useState<string | null>(null);
   const [bioFull, setBioFull] = useState<string | null>(null);
   const [bioExpanded, setBioExpanded] = useState(false);
@@ -184,7 +162,7 @@ export function NowPlayingPanel({
     }
     if (artistId == null) return;
     let cancelled = false;
-    enrichArtistDeezer(artistId)
+    getArtistDetail(artistId)
       .then((e) => {
         if (cancelled) return;
         // The artist's own image — an `artist.jpg` sidecar or a picture
@@ -215,7 +193,6 @@ export function NowPlayingPanel({
         // "full" for the slideshow's large cover slot (a 1x thumbnail
         // upscales blurry there); same fetch, no extra network. Tagged with
         // `artistId` so a stale resolution can't drive the slideshow.
-        setArtistImageHi({ id: artistId, src: resolveArtwork(paths, "full") });
         // Same rule for the text: after a re-link (#692) the bio the
         // panel holds belongs to the artist we just stopped pointing
         // at, and the new one may legitimately have none.
@@ -263,64 +240,8 @@ export function NowPlayingPanel({
     }
   };
 
-  // Per-track Canvas (issue #442) — mirrors the immersive view: the looping
-  // clip replaces the static cover when set + toggle on + motion not reduced,
-  // and the "Show Canvas" toggle only appears when the track has one.
-  const canvasEnabled = useCanvasEnabled();
-  const reducedMotion = usePrefersReducedMotion();
-  const canvasPath = useTrackCanvas(currentTrack);
-  const canvasActive = canvasEnabled && !reducedMotion && !!canvasPath;
-  const canvasAvailable = !!canvasPath && !reducedMotion;
-  // The clip's own shape (issue #694). Canvas is a 9:16 medium, and
-  // `object-cover` into the square cover frame drops about 44 % of its
-  // height, split top and bottom — so a clip whose subject is not in the
-  // vertical middle comes out beheaded. Tagged with the path it was measured
-  // from: an answer about a clip we have already moved off is ignored rather
-  // than applied to the next one.
-  const [canvasShape, setCanvasShape] = useState<{
-    path: string;
-    aspect: number | null;
-  } | null>(null);
-  const clipAspect =
-    canvasShape && canvasShape.path === canvasPath ? canvasShape.aspect : null;
-  // Only take the frame over for a clip that is meaningfully taller than the
-  // cover. A square or landscape Canvas already fits the square frame, and
-  // resizing it for a couple of percent would be a jolt for nothing.
-  const canvasTall = canvasActive && clipAspect != null && clipAspect < 0.95;
-  // With the frame tall, the still cover behind the clip fills it rather than
-  // sitting square at the top — it is only ever seen through the video's
-  // 700 ms fade-in, and an empty band under a square cover is worse than a
-  // cropped one nobody looks at.
-  const coverClass = canvasTall
-    ? "w-full h-full shadow-lg"
-    : embedded
-      ? "w-full aspect-square"
-      : "w-full aspect-square shadow-lg";
-  // Embedded, the sections under the cover carry the panel's inset
-  // themselves: the cover is the one thing that runs edge to edge.
+  const coverClass = embedded ? "w-full aspect-square" : "w-full aspect-square shadow-lg";
   const inset = embedded ? "mx-6" : "";
-
-  // Cover ↔ artist slideshow (issue #466) — the ambient fallback, one rung
-  // below the motion cover (Canvas > motion > slideshow > cover).
-  // `motionCover`, not `motion` — the latter is framer-motion's import here.
-  const motionCover = useAlbumMotionArtwork(
-    currentTrack?.artist_name,
-    currentTrack?.album_title,
-    currentTrack?.album_id,
-  );
-  // Only surface the photo when it belongs to the current artist — a mismatch
-  // (artist just changed, effect not re-resolved yet) reads as none. Handed to
-  // the shared gate rather than resolved by it, because this panel enriches
-  // the artist for "About the artist" anyway and a second ask would be the
-  // same round-trip twice (#702).
-  const artistSlideSrc =
-    artistImageHi && artistImageHi.id === currentTrack?.artist_id
-      ? artistImageHi.src
-      : null;
-  const slideshow = useSlideshowLayer(currentTrack, {
-    blocked: canvasActive || !!motionCover,
-    artistSrc: artistSlideSrc,
-  });
 
   // Title / artist / album — one definition for the two places it can sit:
   // under the cover, or over the bottom of a tall Canvas frame the way the
@@ -336,7 +257,7 @@ export function NowPlayingPanel({
   const clipState = useClipState();
   const clipOpen = clipState.clip !== null;
   const clipInPanel = clipOpen && !immersiveOpen;
-  const identityOverCover = !clipInPanel && (canvasTall || embedded);
+  const identityOverCover = !clipInPanel && embedded;
   const identityTone = identityOverCover
     ? {
         title: "text-white",
@@ -479,18 +400,6 @@ export function NowPlayingPanel({
             {t("nowPlaying.title")}
           </h2>
           <div className="flex items-center gap-1">
-            {canvasAvailable && (
-              <CanvasToggleButton
-                enabled={canvasEnabled}
-                onToggle={() => setCanvasEnabled(!canvasEnabled)}
-                size={18}
-                className={`p-2 rounded-full transition-colors ${
-                  canvasEnabled
-                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                    : "text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
-                }`}
-              />
-            )}
             <button
               type="button"
               onClick={toggleNowPlaying}
@@ -520,22 +429,15 @@ export function NowPlayingPanel({
             clipFrame
           ) : (
             <div
-              className={`relative mx-auto transition-[width,aspect-ratio] duration-500 ${canvasTall ? "" : "w-full"} ${embedded ? "fe-panel__hero" : ""}`}
-              style={
-                canvasTall && clipAspect != null
-                  ? {
-                      aspectRatio: clipAspect,
-                      width: `min(100%, calc(56vh * ${clipAspect}))`,
-                    }
-                  : undefined
-              }
+              className={`relative mx-auto transition-[width,aspect-ratio] duration-500 w-full ${embedded ? "fe-panel__hero" : ""}`}
+
             >
               {currentTrack.artwork_path ? (
                 <button
                   type="button"
                   onClick={() => setIsLightboxOpen(true)}
                   aria-label={t("common.viewArtwork")}
-                  className={`relative cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-2xl block w-full ${canvasTall ? "h-full" : ""}`}
+                  className={`relative cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-2xl block w-full `}
                 >
                   <Artwork
                     path={currentTrack.artwork_path}
@@ -547,15 +449,6 @@ export function NowPlayingPanel({
                     iconSize={80}
                     rounded="2xl"
                   />
-                  {!canvasActive && (
-                    <MotionCoverOverlay
-                      artist={currentTrack.artist_name}
-                      album={currentTrack.album_title}
-                      albumId={currentTrack.album_id}
-                      rounded="2xl"
-                      className="shadow-lg"
-                    />
-                  )}
                 </button>
               ) : (
                 <Artwork
@@ -569,19 +462,6 @@ export function NowPlayingPanel({
                   rounded="2xl"
                 />
               )}
-              <CanvasStage
-                path={canvasPath}
-                enabled={canvasEnabled && !reducedMotion}
-                rounded="2xl"
-                className="shadow-lg"
-                onAspect={(path, aspect) => setCanvasShape({ path, aspect })}
-              />
-              <CoverSlideshow
-                artistSrc={slideshow.artistSrc}
-                enabled={slideshow.active}
-                rounded="2xl"
-                className="shadow-lg"
-              />
               {/* Over the clip's lower part, the way the reference does it:
                     with the square frame gone there is nothing else holding
                     that space, and the scrim is what makes white text safe
@@ -595,18 +475,6 @@ export function NowPlayingPanel({
               )}
               {/* Embedded, the Canvas toggle sits on the cover's corner:
                     the shell's bar has no room for a per-tab control. */}
-              {embedded && canvasAvailable && (
-                <CanvasToggleButton
-                  enabled={canvasEnabled}
-                  onToggle={() => setCanvasEnabled(!canvasEnabled)}
-                  size={16}
-                  className={`absolute end-3 top-3 z-10 rounded-full p-2 transition-colors ${
-                    canvasEnabled
-                      ? "bg-black/55 text-[var(--fe-accent)]"
-                      : "bg-black/45 text-white/80 hover:text-white"
-                  }`}
-                />
-              )}
             </div>
           )}
 

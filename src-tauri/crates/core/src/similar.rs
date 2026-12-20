@@ -1,81 +1,9 @@
-//! Artists near another one, from what is already on this machine: the
-//! similar-artists cache and the user's own listening. Nothing here goes
-//! to the network; filling the cache is the app's job
-//! (`commands::similar::ensure_similar_cached`).
-
-use std::collections::HashMap;
+//! Artists the user plays in the same listening sessions.
 
 use chrono::Utc;
-use serde::Deserialize;
 use sqlx::SqlitePool;
 
 use crate::error::CoreResult;
-use crate::scanner::canonical_name;
-
-#[derive(Debug, Deserialize, Default)]
-struct RawSimilar {
-    name: String,
-}
-
-/// The library artists the `app.lastfm_similar` cache lists as similar to
-/// `artist_id`, most similar first, the artist itself left out. Stale
-/// entries (past `expires_at`) are used anyway: a slightly outdated list
-/// beats none. Empty when the artist was never looked up.
-///
-/// Needs the `app` database attached, as every profile pool has it.
-pub async fn cached_similar_library_ids(pool: &SqlitePool, artist_id: i64) -> CoreResult<Vec<i64>> {
-    let name: Option<String> = sqlx::query_scalar("SELECT name FROM artist WHERE id = ?")
-        .bind(artist_id)
-        .fetch_optional(pool)
-        .await?;
-    let Some(name) = name else {
-        return Ok(Vec::new());
-    };
-    let canonical = canonical_name(&name);
-    if canonical.is_empty() {
-        return Ok(Vec::new());
-    }
-
-    let payload: Option<String> =
-        sqlx::query_scalar("SELECT payload FROM app.lastfm_similar WHERE name_canonical = ?")
-            .bind(&canonical)
-            .fetch_optional(pool)
-            .await?;
-    let Some(payload) = payload else {
-        return Ok(Vec::new());
-    };
-    let raw: Vec<RawSimilar> = serde_json::from_str(&payload).unwrap_or_default();
-    if raw.is_empty() {
-        return Ok(Vec::new());
-    }
-
-    // One query for every name, then put them back in the cache's order
-    // so the closest matches stay first.
-    let canonicals: Vec<String> = raw.iter().map(|r| canonical_name(&r.name)).collect();
-    let placeholders = canonicals.iter().map(|_| "?").collect::<Vec<_>>().join(",");
-    let sql =
-        format!("SELECT id, canonical_name FROM artist WHERE canonical_name IN ({placeholders})");
-    let mut q = sqlx::query_as::<_, (i64, String)>(sqlx::AssertSqlSafe(sql));
-    for c in &canonicals {
-        q = q.bind(c);
-    }
-    let lookup: HashMap<String, i64> = q
-        .fetch_all(pool)
-        .await?
-        .into_iter()
-        .map(|(id, c)| (c, id))
-        .collect();
-
-    let mut out = Vec::with_capacity(canonicals.len());
-    for c in canonicals {
-        if let Some(&id) = lookup.get(&c) {
-            if id != artist_id && !out.contains(&id) {
-                out.push(id);
-            }
-        }
-    }
-    Ok(out)
-}
 
 /// How far apart two plays may be and still count as one listening
 /// session for [`co_listened_artists`].

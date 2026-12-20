@@ -32,8 +32,6 @@ pub mod generator;
 #[cfg(feature = "sqlite")]
 pub mod on_repeat;
 #[cfg(feature = "sqlite")]
-pub mod release_radar;
-#[cfg(feature = "sqlite")]
 pub mod themed;
 
 use std::path::PathBuf;
@@ -109,7 +107,7 @@ pub enum SmartPlaylistRules {
     /// near it.
     ArtistMix { artist_id: i64 },
     /// The recent releases of the user's artists that the library holds
-    /// ([`release_radar`]). Single row per profile, like On Repeat.
+    /// from older profiles.
     ReleaseRadar,
     /// User-defined rule set evaluated by [`custom::materialize`]. Stored
     /// in JSON so the rule editor can round-trip it without a per-field

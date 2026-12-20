@@ -19,9 +19,6 @@ export const LyricsSection = preloadable(() =>
 export const LibrarySection = preloadable(() =>
   import("./LibrarySection").then((m) => m.LibrarySection),
 );
-export const IntegrationsSection = preloadable(() =>
-  import("./IntegrationsSection").then((m) => m.IntegrationsSection),
-);
 export const ShortcutsSection = preloadable(() =>
   import("./ShortcutsSection").then((m) => m.ShortcutsSection),
 );
@@ -41,7 +38,6 @@ export function preloadSettingsSections() {
     AudioSection,
     LyricsSection,
     LibrarySection,
-    IntegrationsSection,
     ShortcutsSection,
     DataSection,
     DiagnosticsSection,

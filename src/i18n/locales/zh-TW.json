@@ -12,11 +12,6 @@
     "playing": "正在播放",
     "paused": "已暫停"
   },
-  "lastfmReauth": {
-    "title": "Last.fm 工作階段已過期",
-    "message": "你的播放紀錄已停止傳送。請重新登入以繼續。",
-    "action": "開啟設定"
-  },
   "skinRecovery": {
     "title": "已恢復 Studio 介面風格",
     "message": "WaveFlow 偵測到介面風格可能有問題，已透過安全模式啟動並啟用 Studio，讓你能繼續使用應用程式。",
@@ -123,31 +118,6 @@
       "lede": "WaveFlow 會在線上尋找同步歌詞，也讓你自己撰寫。選擇儲存位置，並新增更多來源。",
       "destination": "儲存位置"
     },
-    "connections": {
-      "title": "你的連線",
-      "lede": "未經你的同意，不會傳送任何內容。這些連線可在「設定 → 連線」中找到。",
-      "lastfm": {
-        "title": "Last.fm",
-        "benefit": "記錄你的聆聽紀錄，並豐富藝人簡介與相似藝人資訊。",
-        "connect": "連接 Last.fm",
-        "connected": "已連接為 {{user}}",
-        "keyHint": "建立 Last.fm API 金鑰",
-        "key": "API 金鑰",
-        "secret": "共用密鑰",
-        "user": "使用者名稱",
-        "password": "密碼",
-        "toggleSecret": "顯示/隱藏共用密鑰",
-        "togglePassword": "顯示/隱藏密碼",
-        "missingFields": "請填寫全部四個欄位後再登入。",
-        "signIn": "登入"
-      },
-      "server": {
-        "title": "WaveFlow 伺服器",
-        "benefit": "播放 WaveFlow 伺服器上的音樂庫，並與本機音樂庫保持同步。",
-        "open": "前往設定"
-      },
-      "enrichmentOffline": "連上網路後，可在「設定 → 音樂庫」中開啟。"
-    },
     "done": {
       "title": "你的 WaveFlow 已準備就緒",
       "lede": "音樂庫已就位。祝你聆聽愉快！",
@@ -170,8 +140,7 @@
   },
   "sidebar": {
     "nav": {
-      "home": "首頁",
-      "releaseRadar": "Release Radar"
+      "home": "首頁"
     },
     "sections": {
       "open": "開啟",
@@ -442,10 +411,6 @@
       "plays_zero": "播放 0 次",
       "plays_one": "播放 {{count}} 次",
       "plays_other": "播放 {{count}} 次"
-    },
-    "releaseRadar": {
-      "label": "Release Radar",
-      "description": "音樂庫中你的藝人的新發行"
     }
   },
   "library": {
@@ -1456,11 +1421,6 @@
       "show": "顯示",
       "hide": "隱藏"
     },
-    "similar": {
-      "title": "相似藝人",
-      "inLibrary": "在你的音樂庫中",
-      "notInLibrary": "不在你的音樂庫中"
-    },
     "editMetadata": "編輯資訊",
     "facts": {
       "title": "簡介",
@@ -1477,31 +1437,8 @@
   },
   "artistBackdropPicker": {
     "title": "更改藝人橫幅",
-    "suggestions": "推薦圖片",
-    "suggestionLabel": "橫幅推薦 {{index}}",
-    "noneFound": "找不到這位藝人的寬幅圖片。請改選本機檔案。",
-    "offline": "關閉離線模式即可查看推薦圖片。",
     "fileHint": "寬幅圖片效果最好：它會被裁切成橫幅。",
     "removeAction": "恢復自動橫幅"
-  },
-  "motionCoverPicker": {
-    "title": "手動動態封面",
-    "subtitle": "選擇本機 MP4 檔案。它會取代外掛提供的動態封面，且不會被重新整理覆蓋。",
-    "pickFile": "選擇 MP4 檔案",
-    "replaceFile": "替換 MP4 檔案",
-    "customSet": "已設定自訂動態封面",
-    "removeAction": "移除動態封面"
-  },
-  "canvas": {
-    "show": "顯示 Canvas",
-    "hide": "隱藏 Canvas",
-    "setTitle": "設定 Canvas"
-  },
-  "canvasPicker": {
-    "title": "曲目 Canvas",
-    "subtitle": "選擇一段本機的短 MP4 影片。它會在播放時於背景循環播放，取代封面。",
-    "pickFile": "選擇 MP4 檔案",
-    "removeAction": "移除 Canvas"
   },
   "genreDetail": {
     "badge": "曲風",
@@ -2105,7 +2042,6 @@
       "general": "一般",
       "library": "音樂庫",
       "playback": "播放",
-      "integrations": "整合",
       "appearance": "外觀",
       "storage": "儲存與資料",
       "data": "資料",
@@ -2113,32 +2049,9 @@
       "shortcuts": "鍵盤快速鍵"
     },
     "integrations": {
-      "lastfm": {
-        "title": "Last.fm",
-        "subtitle": "藝人簡介與播放紀錄追蹤。請至 last.fm/api/account/create 建立金鑰",
-        "placeholder": "API 金鑰",
-        "secretPlaceholder": "共用密鑰",
-        "save": "儲存",
-        "saved": "已儲存 ✓",
-        "show": "顯示",
-        "hide": "隱藏",
-        "connectedAs": "已登入為",
-        "disconnect": "登出",
-        "loginPrompt": "請登入以向 Last.fm 傳送你的聆聽紀錄：",
-        "usernamePlaceholder": "使用者名稱",
-        "passwordPlaceholder": "密碼",
-        "connect": "登入",
-        "connecting": "正在登入…"
-      },
       "notifications": {
         "title": "曲目變更通知",
         "subtitle": "每首曲目開始時顯示系統通知（標題 + 藝人）。預設關閉。"
-      },
-      "listenbrainz": {
-        "subtitle": "將你的收聽紀錄與正在播放的曲目傳送到開放的收聽紀錄服務 ListenBrainz。",
-        "tokenPrompt": "貼上你 ListenBrainz 帳號中的使用者權杖。",
-        "getToken": "尋找我的權杖",
-        "tokenPlaceholder": "使用者權杖"
       }
     },
     "crossfade": {
@@ -2279,10 +2192,6 @@
       "subtitle": "在音樂旁尋找 artist.jpg（或以藝人名稱命名的 .jpg）檔案，並將其用作藝人照片。",
       "action": "掃描",
       "done": "已將 {{linked}} / {{considered}} 位藝人連結至本機圖片"
-    },
-    "clipsInLibrary": {
-      "title": "將短片與音樂放在一起",
-      "subtitle": "你自己設定的 Canvas 短片和動態封面會放入音樂庫內的隱藏資料夾，因此會跟著檔案一起走。外掛取得的內容仍留在上方的快取中。"
     },
     "dataFolder": {
       "title": "資料儲存資料夾",
@@ -2524,10 +2433,6 @@
         "openFolder": "不匯入直接播放資料夾"
       }
     },
-    "offlineMode": {
-      "title": "離線模式",
-      "subtitle": "停止線上服務（包括更新檢查），僅使用快取；Discord Rich Presence 和 DLNA/MPD 伺服器有各自的開關。"
-    },
     "profileIo": {
       "title": "個人檔案備份",
       "subtitle": "將完整個人檔案（播放清單、收藏、統計、EQ、快速鍵）匯出或匯入為單一 .waveflow 檔案。",
@@ -2703,13 +2608,6 @@
       "title": "已儲存歌詞的位置",
       "subtitle": "歌詞儲存到磁碟的位置：你輸入的歌詞和 WaveFlow 取得的歌詞都適用。每次編輯時仍可在編輯器底部另行選擇。"
     },
-    "artistBio": {
-      "title": "簡介來源",
-      "subtitle": "選擇提供藝人簡介的服務。",
-      "lastfmHint": "英文簡介。需要你的 Last.fm API 金鑰。",
-      "theaudiodbHint": "多語言社群簡介。無需金鑰。",
-      "languageLabel": "簡介語言"
-    },
     "dsdPrecision": {
       "title": "DSD 精度",
       "subtitle": "DSD → PCM 轉換濾波器的銳利度。僅影響 DSD 檔案（.dsf / .dff）；抽頭越多，過渡帶越銳利，但 CPU 開銷更高。",
@@ -2745,14 +2643,6 @@
     "scrollTitles": {
       "title": "捲動顯示長標題",
       "subtitle": "過長的標題捲動顯示而非截斷（播放列 + 沉浸式檢視）。"
-    },
-    "coverSlideshow": {
-      "title": "封面 / 藝人幻燈片",
-      "subtitle": "在播放時於背景將專輯封面與藝人相片柔和地交叉淡入淡出（沉浸式檢視 + 正在播放面板）。"
-    },
-    "motionCovers": {
-      "title": "顯示動態封面",
-      "subtitle": "在正在播放畫面背後顯示動態專輯封面，無論來自外掛或是你手動設定的。關閉後不會向任何外掛請求。"
     },
     "artistHero": {
       "title": "藝人橫幅",
@@ -2870,7 +2760,6 @@
         "playback": "音訊",
         "appearance": "外觀",
         "media": "歌詞",
-        "integrations": "連線",
         "shortcuts": "鍵盤快速鍵",
         "data": "儲存空間與備份",
         "diagnostics": "維護"
@@ -2881,7 +2770,6 @@
         "playback": "設定音訊輸出、曲目轉場、音量和等化器。",
         "appearance": "設定介面風格、主題、可讀性和視窗。",
         "media": "設定歌詞來源、顯示方式和桌面歌詞。",
-        "integrations": "連接服務、伺服器和網路裝置。",
         "shortcuts": "選擇日常操作的鍵盤快速鍵。",
         "data": "管理已儲存的個人檔案、資料夾和媒體快取。",
         "diagnostics": "更新、疑難排解和重設應用程式。"
@@ -2923,7 +2811,6 @@
         "lyricsDisplay": "歌詞顯示",
         "diskUsage": "磁碟空間",
         "globalShortcuts": "全域快速鍵",
-        "enrichment": "資訊補全",
         "understanding": "認識音訊"
       },
       "navHints": {
@@ -2932,7 +2819,6 @@
         "playback": "輸出、音量、等化器",
         "media": "來源、顯示、桌面",
         "library": "掃描、分析、封面",
-        "integrations": "服務、伺服器、網路",
         "shortcuts": "鍵盤與媒體鍵",
         "data": "備份、資料夾、快取",
         "diagnostics": "更新、記錄檔、重設"
@@ -2974,7 +2860,6 @@
         "reset": "將應用程式還原為全新狀態",
         "diskUsage": "WaveFlow 在這台電腦上保存的內容",
         "globalShortcuts": "在任何應用程式中",
-        "enrichment": "來自 MusicBrainz 的曲風、日期、製作人員與封面",
         "understanding": "幾句話講清聲音的術語"
       }
     },
@@ -3104,14 +2989,6 @@
           "label": "已下載的圖片",
           "description": "從網路取得的藝人照片和封面，所有個人檔案共用。"
         },
-        "motionCache": {
-          "label": "動態封面",
-          "description": "由外掛程式取得，需要時會重新下載。"
-        },
-        "canvasCache": {
-          "label": "Canvas 片段",
-          "description": "由外掛程式取得，需要時會重新下載。"
-        },
         "remoteArtwork": {
           "label": "伺服器封面",
           "description": "來自你的伺服器的縮圖，需要時會重新下載。"
@@ -3123,10 +3000,6 @@
         "remoteDownloads": {
           "label": "離線的伺服器曲目",
           "description": "你選擇離線保留的曲目。可從曲目或專輯中移除。"
-        },
-        "manualMedia": {
-          "label": "手動設定的媒體",
-          "description": "你自己設定的動態封面和 Canvas 片段。"
         },
         "databases": {
           "label": "資料庫",
@@ -3169,28 +3042,6 @@
       "assigned": "由桌面指派：{{trigger}}",
       "waitingForDesktop": "請在桌面上確認…",
       "registering": "正在註冊…"
-    },
-    "enrichment": {
-      "title": "音樂庫資訊補全",
-      "subtitle": "從 MusicBrainz 補全曲風、發行日期、製作人員與缺少的封面。只會變更 WaveFlow 的資料庫，絕不更動你的檔案。",
-      "policy": "確定的配對會自動套用，而且只填補空缺。有疑慮的專輯與所有藝人都會等你審核。",
-      "fieldsTitle": "補全內容",
-      "run": "立即執行",
-      "stop": "停止",
-      "fields": {
-        "genres": "曲風",
-        "dates": "發行日期",
-        "covers": "缺少的封面",
-        "credits": "製作人員（詞曲、演奏、製作）"
-      },
-      "stats": {
-        "applied": "已補全專輯",
-        "review": "待審核",
-        "noMatch": "無配對",
-        "artists": "已接受藝人"
-      },
-      "review_one": "審核（{{count}}）",
-      "review_other": "審核（{{count}}）"
     },
     "onboardingReplay": {
       "title": "功能導覽",
@@ -3336,7 +3187,6 @@
       "thumbnails": "縮圖",
       "drop_import": "複製到音樂庫",
       "cache_move": "正在移動快取",
-      "enrichment": "音樂庫資訊補全",
       "release_radar": "Release Radar",
       "tag_workshop": "標籤工坊",
       "clip_alignment": "將歌詞與音樂影片對齊",
@@ -3393,42 +3243,6 @@
       "addedInLastDays_other": "最近 {{count}} 天內加入",
       "fakeLossless": "疑似假無損"
     }
-  },
-  "tagFetch": {
-    "title": "取得標籤",
-    "searching": "正在尋找版本…",
-    "matching": "正在比對曲目…",
-    "noSources": "找不到這張專輯的任何版本。",
-    "sourcesHint": "同一張專輯常有多個版本，曲目清單各不相同。請選擇你手上的那個。",
-    "back": "換一個版本",
-    "hint": "在你套用之前不會寫入任何內容。",
-    "acceptColumn": "整個欄位：",
-    "acceptTrack": "整首曲目",
-    "nothingToChange": "此版本的資訊與檔案目前的內容完全相同。",
-    "trackUnchanged": "這首曲目沒有要改的內容。",
-    "noMatch": "沒有與 {{file}} 相符的曲目。",
-    "emptyValue": "（空）",
-    "unmatchedRemote": "此版本中有、你的音樂庫中沒有：{{titles}}",
-    "apply": "套用",
-    "confidence": {
-      "confident": "可靠",
-      "doubtful": "需核對"
-    },
-    "fields": {
-      "title": "標題",
-      "artist": "藝人",
-      "album": "專輯",
-      "year": "年份",
-      "track_number": "曲目編號"
-    },
-    "trackCount_one": "{{count}} 首",
-    "trackCount_other": "{{count}} 首",
-    "applyCount_one": "套用 {{count}} 處變更",
-    "applyCount_other": "套用 {{count}} 處變更",
-    "appliedCount_one": "已更新 {{count}} 首。",
-    "appliedCount_other": "已更新 {{count}} 首。",
-    "failedCount_one": "有 {{count}} 首無法寫入。",
-    "failedCount_other": "有 {{count}} 首無法寫入。"
   },
   "desktopLyrics": {
     "title": "桌面歌詞",
@@ -3543,92 +3357,6 @@
     "title": "無法顯示此頁面",
     "description": "發生錯誤，頁面未能載入。應用程式的其他部分仍可正常使用。",
     "retry": "重試"
-  },
-  "enrichmentReview": {
-    "title": "補全審核",
-    "tabs": {
-      "albums": "待審核專輯",
-      "artists": "待審核藝人",
-      "applied": "已補全專輯",
-      "accepted": "已接受藝人",
-      "rejected": "已拒絕"
-    },
-    "hints": {
-      "albums": "配對不確定：接受前請核對發行版本。",
-      "artists": "每位藝人都需要你的確認；名字下方的說明用來區分同名者。",
-      "applied": "已自動套用。復原只會移除當時填入的內容。",
-      "accepted": "這些資訊會顯示在藝人頁面上。",
-      "rejected": "除非你重試，否則不會再次推薦。"
-    },
-    "empty": "這裡還沒有內容。",
-    "yourAlbum": "你的專輯",
-    "yourArtist": "你的藝人",
-    "release": "MusicBrainz 發行版本 · {{score}}",
-    "noRelease": "無發行版本",
-    "fromName": "依名稱找到 · {{score}}",
-    "accept": "接受",
-    "reject": "拒絕",
-    "undo": "復原",
-    "retry": "重試",
-    "openMusicBrainz": "在 MusicBrainz 上查看",
-    "tracks_one": "{{count}} 首",
-    "tracks_other": "{{count}} 首",
-    "fromAlbums_one": "出現在 {{count}} 張已配對的專輯中",
-    "fromAlbums_other": "出現在 {{count}} 張已配對的專輯中",
-    "acceptEvidenced_one": "接受署名的藝人",
-    "acceptEvidenced_other": "接受 {{count}} 位署名的藝人",
-    "openWorkshop": "在標籤工坊中開啟"
-  },
-  "releaseRadar": {
-    "badge": "新發行",
-    "subtitle": "音樂庫中藝人的近期發行作品，資訊來自 MusicBrainz。",
-    "followed": "追蹤的藝人：{{n}}",
-    "lastChecked": "上次檢查：{{when}}",
-    "neverChecked": "從未檢查",
-    "scan": "尋找新發行",
-    "rescan": "全部重新檢查",
-    "scanning": "正在尋找… {{checked}} / {{due}}",
-    "scanningIndeterminate": "正在尋找…",
-    "stop": "停止",
-    "playAll": "播放",
-    "openPlaylist": "開啟播放清單",
-    "offline": "離線模式：不會送出任何查詢。已找到的發行作品仍會顯示。",
-    "filter": {
-      "all": "全部",
-      "playable": "音樂庫中已有",
-      "discovered": "僅發現"
-    },
-    "state": {
-      "playable": "音樂庫中已有（{{n}}）",
-      "discovered": "已發現 · 在 MusicBrainz 上查看"
-    },
-    "upcoming": "即將發行",
-    "play": "播放 {{title}}",
-    "openMusicBrainz": "在 MusicBrainz 上查看",
-    "outcome": {
-      "rateLimited": "MusicBrainz 要求放慢請求速度。下次尋找會從這次停下的地方繼續。",
-      "failed": "網路沒有回應。下次尋找會從這次停下的地方繼續。",
-      "cancelled": "已停止尋找。下次會從這次停下的地方繼續。",
-      "profileChanged": "尋找期間切換了個人檔案，因此已停止尋找。",
-      "error": "尋找失敗：{{detail}}"
-    },
-    "emptyTitle": "歡迎使用 Release Radar",
-    "emptyHint": "開始尋找，即可找到音樂庫中藝人的近期發行作品。只會下載發行資訊與封面，絕不下載音樂本身。",
-    "noneTitle": "沒有近期發行",
-    "noneHint": "MusicBrainz 中沒有所追蹤藝人最近六個月的發行作品。",
-    "filterEmpty": "此篩選條件下沒有發行作品。",
-    "credits": "資訊：MusicBrainz · 封面：Cover Art Archive",
-    "type": {
-      "album": "專輯",
-      "single": "單曲",
-      "ep": "EP",
-      "broadcast": "廣播",
-      "other": "其他",
-      "live": "現場",
-      "compilation": "合輯",
-      "remix": "混音",
-      "soundtrack": "原聲帶"
-    }
   },
   "tagWorkshop": {
     "title": "標籤工坊",
@@ -3794,10 +3522,6 @@
         "title": "智慧型播放清單",
         "hint": "設定幾條規則，它就會自動填滿。"
       },
-      "enrichment": {
-        "title": "MusicBrainz 資訊補全",
-        "hint": "補齊缺少的曲風、日期和封面。"
-      },
       "tagWorkshop": {
         "title": "標籤工坊",
         "hint": "一次修正整張專輯的標籤。"
@@ -3919,16 +3643,6 @@
         "body": "在一張表格中處理專輯、資料夾或所選曲目的標籤：填入、尋找取代、編號，或以 MusicBrainz 發行版為起點。每項變更都先預覽，確認前不會寫入，每批操作都可復原。試用時會開啟正在播放的專輯或最近加入的專輯。",
         "keywords": "批次|規則運算式|編號|MusicBrainz|預覽|復原"
       },
-      "enrichment": {
-        "title": "用 MusicBrainz 補全音樂庫",
-        "body": "曲風、日期、製作人員、封面、藝人資料：WaveFlow 只在自己的資料庫中補全缺少的資訊，絕不更動你的檔案，且全部可以復原。預設關閉，因為它需要連線，並會把專輯名稱和藝人名稱傳送給 MusicBrainz。",
-        "keywords": "曲風|發行日期|製作人員|封面|藝人|MusicBrainz"
-      },
-      "releaseRadar": {
-        "title": "Release Radar，無需擴充功能",
-        "body": "直接在 WaveFlow 中查看音樂庫內藝人的最新發行。搜尋需要連線，也需要一些時間；你已擁有的內容會進入 Release Radar 播放清單，點一下就能聽。",
-        "keywords": "Release Radar|最新發行|藝人|專輯|單曲|MusicBrainz"
-      },
       "playlistImport": {
         "title": "匯入你的播放清單",
         "body": "支援 M3U、CSV、JSON 檔案，或公開的 Deezer 播放清單連結。你沒有的曲目會保留位置，等它們進入音樂庫後自動補上。",
@@ -3953,16 +3667,8 @@
     "lyricsNotSynced": "這段歌詞無法與此影片對齊，因此不會隨影片捲動。"
   },
   "errors": {
-    "offline": "離線模式已開啟。",
-    "offline_enrichment": "離線模式已開啟，請關閉後再套用比對結果。",
-    "offline_tag_fetch": "離線模式已開啟，請關閉後再取得標籤。",
-    "offline_musicbrainz": "離線模式已開啟，請關閉後再與 MusicBrainz 比對。",
-    "offline_lastfm": "離線模式已開啟，請關閉後再登入 Last.fm。",
-    "offline_listenbrainz": "離線模式已開啟，請關閉後再連結 ListenBrainz。",
     "offline_server_sign_in": "離線模式已開啟，請關閉後再登入伺服器。",
     "offline_server": "離線模式已開啟，請關閉後再連線至伺服器。",
-    "listenbrainz_token_empty": "請輸入 ListenBrainz 權杖。",
-    "listenbrainz_token_rejected": "ListenBrainz 未接受此權杖。",
     "unsupported_image": "此圖片不是 JPEG、PNG 或 WebP 格式。",
     "image_file_empty": "此圖片檔案是空的。",
     "unsupported_video": "此影片不是 MP4 格式。",

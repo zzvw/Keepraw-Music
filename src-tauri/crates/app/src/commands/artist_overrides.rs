@@ -1,14 +1,4 @@
-//! Per-artist manual overrides for bio + similar artists (issue #323).
-//!
-//! Offline-first users want the same manual control over an artist's
-//! biography and similar list that they already have over the picture
-//! (local `artist.jpg` sidecar). Both overrides are per-profile, live
-//! in the profile DB, and take precedence at read time:
-//!   - `artist.custom_bio` short-circuits [`enrich_artist_deezer`](super::deezer::enrich_artist_deezer)
-//!   - `artist_similar_custom` short-circuits [`get_similar_artists`](super::similar::get_similar_artists)
-//!
-//! An enrichment pass writes the shared `app.metadata_artist` cache, so
-//! it never clobbers these per-profile rows.
+//! Per-profile manual artist biography and artist links.
 
 use serde::Serialize;
 
@@ -33,7 +23,7 @@ pub struct ArtistOverrideSimilar {
 pub struct ArtistOverrides {
     /// `None` when no bio override is set (the fetched bio is used).
     pub custom_bio: Option<String>,
-    /// Empty when no similar override is set (the online list is used).
+    /// Empty when no similar artists have been set.
     pub similar: Vec<ArtistOverrideSimilar>,
 }
 

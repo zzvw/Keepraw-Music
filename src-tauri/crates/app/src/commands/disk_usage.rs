@@ -229,23 +229,6 @@ pub async fn disk_usage(state: tauri::State<'_, AppState>) -> AppResult<DiskUsag
         vec![paths.metadata_artwork_dir.clone()],
         false,
     ));
-    items.push(Item::tree(
-        "motionCache",
-        vec![paths.motion_cache_dir.clone()],
-        true,
-    ));
-    items.push(Item::tree(
-        "canvasCache",
-        vec![paths.canvas_cache_dir.clone()],
-        true,
-    ));
-    if let Some(id) = profile {
-        items.push(Item::tree(
-            "manualMedia",
-            vec![paths.profile_motion_dir(id), paths.profile_canvas_dir(id)],
-            false,
-        ));
-    }
     items.push(Item::files_in("databases", db_dirs.clone(), is_database));
     items.push(Item::files_in(
         "databaseSnapshots",

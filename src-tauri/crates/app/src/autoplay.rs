@@ -16,10 +16,8 @@
 //!
 //! **Selection reuses what the radios already know**, it does not rank
 //! anything of its own. The seed is the last track of the queue. First its
-//! primary artist and the artists the similar-artists cache lists for it
-//! (`waveflow_core::similar`, read offline: a top-up never waits on the
-//! network), at most [`SEED_ARTIST_CAP`] from the seed artist itself so the
-//! batch moves on; then, if that is not enough, any other track of the
+//! primary artist, at most [`SEED_ARTIST_CAP`] from the seed artist itself so the
+//! batch moves on; then locally co-listened artists, then any other track of the
 //! library, and more of the seed artist's only once nothing else is left.
 //! Never a track already in the queue, and not one played in the last
 //! [`RECENT_WINDOW_MS`] unless nothing else is left.
@@ -53,8 +51,7 @@ pub const BATCH: usize = 10;
 /// At most this many of a batch come from the seed's own artist.
 const SEED_ARTIST_CAP: usize = 3;
 
-/// Similar artists read from the cache.
-const SIMILAR_ARTIST_CAP: usize = 8;
+const RELATED_ARTIST_CAP: usize = 8;
 
 /// A track played this recently is left for later, unless nothing else is
 /// left in the library.
@@ -230,17 +227,18 @@ async fn pick(pool: &SqlitePool, seed: i64, n: usize, now: i64) -> AppResult<Vec
         )
         .await?;
         out.extend(own);
-        // The cache needs `app` attached, as every profile pool has it; a
-        // read that fails is no similar artist, not a failed top-up.
-        let similar = waveflow_core::similar::cached_similar_library_ids(pool, artist)
-            .await
-            .unwrap_or_else(|err| {
-                tracing::debug!(%err, "autoplay: similar artists unreadable");
-                Vec::new()
-            });
-        let similar: Vec<i64> = similar.into_iter().take(SIMILAR_ARTIST_CAP).collect();
         if out.len() < n {
-            let more = by_artists(pool, &similar, n - out.len(), recent_since, &out, key).await?;
+            let related: Vec<_> =
+                waveflow_core::similar::co_listened_artists(pool, artist, RELATED_ARTIST_CAP)
+                    .await
+                    .unwrap_or_else(|err| {
+                        tracing::debug!(%err, "autoplay: local listening history unreadable");
+                        Vec::new()
+                    })
+                    .into_iter()
+                    .map(|(id, _)| id)
+                    .collect();
+            let more = by_artists(pool, &related, n - out.len(), recent_since, &out, key).await?;
             out.extend(more);
         }
     }

@@ -40,13 +40,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
+use sqlx::SqlitePool;
 use tauri::{AppHandle, Emitter};
 
-use waveflow_core::enrichment::resolve;
-use waveflow_core::enrichment::{LocalAlbum, LocalTrack};
 use waveflow_core::error::CoreError;
-use waveflow_core::metadata::album_match::TrackSignals;
-use waveflow_core::tag_workshop::proposal::{self, AlbumProposal};
 use waveflow_core::tag_workshop::{
     diff, journal, planned_write, with_implied_ids, Field, FieldDiff, Values,
 };
@@ -55,7 +52,6 @@ use crate::audio::AudioEngine;
 use crate::commands::edit::{
     patch_file, rehash_track_file, sync_db_spelled, FileSpelling, TagPatch, TrackEdit,
 };
-use crate::commands::enrichment::{self, ProfileDb};
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
 
@@ -99,6 +95,73 @@ impl BusyGuard {
 impl Drop for BusyGuard {
     fn drop(&mut self) {
         BUSY.store(false, Ordering::SeqCst);
+    }
+}
+
+fn is_core_busy(err: &CoreError) -> bool {
+    matches!(err, CoreError::Database(e) if crate::commands::analysis::is_busy(e))
+}
+
+/// Run `write` in a transaction, retried on a busy database; `write` is
+/// called afresh on every attempt.
+async fn write_now<T, F>(pool: &SqlitePool, mut write: F) -> Result<T, CoreError>
+where
+    F: for<'c> FnMut(
+        &'c mut sqlx::SqliteConnection,
+    ) -> std::pin::Pin<
+        Box<dyn std::future::Future<Output = Result<T, CoreError>> + Send + 'c>,
+    >,
+{
+    const MAX_ATTEMPTS: usize = 6;
+    let mut backoff = Duration::from_millis(50);
+    let mut attempt = 0;
+    loop {
+        attempt += 1;
+        let result = async {
+            let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
+            let value = write(&mut tx).await?;
+            tx.commit().await?;
+            Ok::<T, CoreError>(value)
+        }
+        .await;
+        match result {
+            Err(err) if is_core_busy(&err) && attempt < MAX_ATTEMPTS => {
+                tokio::time::sleep(backoff).await;
+                backoff = (backoff * 2).min(Duration::from_secs(2));
+            }
+            other => return other,
+        }
+    }
+}
+
+struct ProfileDb {
+    app: AppHandle,
+    profile_id: i64,
+}
+
+impl ProfileDb {
+    fn for_command(app: &AppHandle, profile_id: i64) -> Self {
+        Self {
+            app: app.clone(),
+            profile_id,
+        }
+    }
+
+    async fn lease(&self) -> AppResult<crate::state::ProfilePool> {
+        use tauri::Manager;
+        profile_pool(&self.app.state::<AppState>(), self.profile_id).await
+    }
+
+    async fn write<T, F>(&self, write: F) -> AppResult<T>
+    where
+        F: for<'c> FnMut(
+            &'c mut sqlx::SqliteConnection,
+        ) -> std::pin::Pin<
+            Box<dyn std::future::Future<Output = Result<T, CoreError>> + Send + 'c>,
+        >,
+    {
+        let pool = self.lease().await?;
+        Ok(write_now(&pool, write).await?)
     }
 }
 
@@ -453,12 +516,6 @@ pub async fn tag_workshop_preview(
 
 /// The cover a matched release offers, filled into each album the batch
 /// leaves without one — what the enrichment engine does.
-#[derive(Debug, Clone, Deserialize)]
-pub struct CoverRequest {
-    pub release_mbid: String,
-    pub release_group_mbid: Option<String>,
-    pub has_front_cover: bool,
-}
 
 /// One file a batch did not write, and why.
 #[derive(Debug, Clone, Serialize)]
@@ -482,7 +539,6 @@ pub struct ApplyReport {
     pub done: Vec<i64>,
     pub problems: Vec<FileProblem>,
     pub cancelled: bool,
-    pub covers: u32,
 }
 
 /// Write `changes` as one batch. See the module documentation for the
@@ -496,15 +552,11 @@ pub async fn tag_workshop_apply(
     changes: Vec<TrackWrite>,
     label: String,
     release_mbid: Option<String>,
-    cover: Option<CoverRequest>,
 ) -> AppResult<ApplyReport> {
     let _busy = BusyGuard::take()?;
-    // A lease per file rather than one for the batch, as the enrichment
-    // engine holds it: a profile switch waits for one file, and a step
-    // can never land in the next profile's database.
+    // A profile switch waits for one file, not the whole batch.
     drop(profile_pool(&state, profile_id).await?);
     let db = ProfileDb::for_command(&app, profile_id);
-    let artwork_dir = state.paths.profile_artwork_dir(profile_id);
     let release_mbid = release_mbid
         .map(|m| m.trim().to_ascii_lowercase())
         .filter(|m| !m.is_empty());
@@ -538,10 +590,6 @@ pub async fn tag_workshop_apply(
     // The profile was switched under the batch: its database is closing,
     // and nothing after the loop can reach it.
     let mut profile_gone = false;
-    // The albums the written files that now name `release_mbid` are in:
-    // the only ones whose enrichment decision the files can settle, and
-    // the only ones that release's cover belongs to.
-    let mut albums_naming_release: Vec<i64> = Vec::new();
 
     for (index, change) in changes.into_iter().enumerate() {
         if let Some(task) = &task {
@@ -647,7 +695,7 @@ pub async fn tag_workshop_apply(
             let diffs = diffs.clone();
             let track_id = change.track_id;
             let old_values = journal::OldValues::from([(Field::AlbumArtist, album_artists)]);
-            enrichment::write_now(&pool, move |conn| {
+            write_now(&pool, move |conn| {
                 let path = path.clone();
                 let diffs = diffs.clone();
                 let old_values = old_values.clone();
@@ -691,7 +739,7 @@ pub async fn tag_workshop_apply(
         if let Err(err) = outcome {
             let message = format!("tag write failed: {err}");
             let failed = message.clone();
-            let recorded = enrichment::write_now(&pool, move |conn| {
+            let recorded = write_now(&pool, move |conn| {
                 let failed = failed.clone();
                 Box::pin(async move { journal::mark_failed(conn, file_id, &failed).await })
             })
@@ -723,7 +771,7 @@ pub async fn tag_workshop_apply(
         let confirmed = match &hash {
             Some(hash) => {
                 let hash = hash.clone();
-                enrichment::write_now(&pool, move |conn| {
+                write_now(&pool, move |conn| {
                     let hash = hash.clone();
                     Box::pin(async move { journal::mark_written(conn, file_id, &hash).await })
                 })
@@ -757,25 +805,7 @@ pub async fn tag_workshop_apply(
             report.problems.push(problem(DATABASE_STALE.into()));
             continue;
         }
-        let album_after: Option<i64> =
-            sqlx::query_scalar("SELECT album_id FROM track WHERE id = ?")
-                .bind(change.track_id)
-                .fetch_optional(&*pool)
-                .await
-                .ok()
-                .flatten()
-                .flatten();
         drop(pool);
-        // The release the file names now: the one just written, else the
-        // one it already carried. Only the album the file is in now is
-        // settled by it: the one it left keeps the decision its other
-        // files earned.
-        let named = written
-            .get(&Field::MbReleaseId)
-            .or_else(|| current.get(&Field::MbReleaseId));
-        if named.is_some() && named.map(String::as_str) == release_mbid.as_deref() {
-            albums_naming_release.extend(album_after);
-        }
         let _ = app.emit("track:updated", change.track_id);
     }
     if let Some(task) = &task {
@@ -806,44 +836,6 @@ pub async fn tag_workshop_apply(
     };
     report.batch_id = kept.then_some(batch_id);
 
-    albums_naming_release.sort_unstable();
-    albums_naming_release.dedup();
-    if let Some(release) = release_mbid.as_deref() {
-        if !albums_naming_release.is_empty() {
-            if let Err(err) =
-                reopen_enrichment_decisions(&app, &db, albums_naming_release.clone(), release).await
-            {
-                tracing::warn!(%err, "tag workshop could not reopen enrichment decisions");
-            }
-        }
-    }
-    // The cover of the release the files now name, for their albums only:
-    // a genre fixed in another album of the same batch gives that album
-    // nothing of this release.
-    let cover = cover.filter(|c| release_mbid.as_deref() == Some(c.release_mbid.as_str()));
-    if let Some(cover) = cover.filter(|_| !albums_naming_release.is_empty()) {
-        if !crate::offline::is_offline() {
-            let (_, caa) = enrichment::clients();
-            for album_id in &albums_naming_release {
-                match enrichment::fetch_cover(
-                    &db,
-                    &caa,
-                    &artwork_dir,
-                    *album_id,
-                    &cover.release_mbid,
-                    cover.release_group_mbid.as_deref(),
-                    cover.has_front_cover,
-                )
-                .await
-                {
-                    Ok(true) => report.covers += 1,
-                    Ok(false) => {}
-                    Err(err) => tracing::warn!(album_id, %err, "tag workshop cover fetch failed"),
-                }
-            }
-        }
-    }
-
     drop(task);
     // The written tags can move tracks into or out of a custom smart
     // playlist's rules (#1169).
@@ -860,55 +852,6 @@ pub async fn tag_workshop_apply(
     }
     Ok(report)
 }
-
-/// The files now name `release`: an enrichment decision about one of
-/// these albums that says otherwise — a proposal under review, a
-/// rejection, a match with another release — is forgotten, so the
-/// engine's next pass reads the identifier from the files and settles
-/// it. A decision for the very release is kept.
-async fn reopen_enrichment_decisions(
-    app: &AppHandle,
-    db: &ProfileDb,
-    albums: Vec<i64>,
-    release: &str,
-) -> AppResult<()> {
-    let release = release.to_owned();
-    let now = now_ms();
-    let changed = db
-        .write(move |conn| {
-            let albums = albums.clone();
-            let release = release.clone();
-            Box::pin(async move {
-                let mut changed = false;
-                for album_id in albums {
-                    let decision: Option<(String, Option<String>)> = sqlx::query_as(
-                        "SELECT status, release_mbid FROM musicbrainz_album WHERE album_id = ?",
-                    )
-                    .bind(album_id)
-                    .fetch_optional(&mut *conn)
-                    .await?;
-                    let Some((status, mbid)) = decision else {
-                        continue;
-                    };
-                    if status == "applied" && mbid.as_deref() == Some(release.as_str()) {
-                        continue;
-                    }
-                    waveflow_core::enrichment::store::forget_album(conn, album_id, now).await?;
-                    changed = true;
-                }
-                Ok(changed)
-            })
-        })
-        .await?;
-    if changed {
-        let _ = app.emit(enrichment::CHANGED_EVENT, ());
-    }
-    Ok(())
-}
-
-// ---------------------------------------------------------------------
-// The journal
-// ---------------------------------------------------------------------
 
 #[tauri::command]
 pub async fn tag_workshop_batches(
@@ -1077,7 +1020,7 @@ pub async fn tag_workshop_undo(
         // failure of the database below cannot leave the batch claiming
         // the file still holds what it wrote.
         let file_id = file.id;
-        let recorded = enrichment::write_now(&pool, move |conn| {
+        let recorded = write_now(&pool, move |conn| {
             Box::pin(async move { journal::mark_undone(conn, file_id).await })
         })
         .await;
@@ -1158,74 +1101,5 @@ pub async fn tag_workshop_undo(
 
 /// One file as the matcher reads it: the workshop's current values, so a
 /// title corrected in the table is the title matched.
-#[derive(Debug, Clone, Deserialize)]
-pub struct MatchTrack {
-    pub track_id: i64,
-    pub title: String,
-    pub duration_ms: Option<i64>,
-    pub track_number: Option<i64>,
-    pub disc_number: Option<i64>,
-}
-
-/// Propose tags for `tracks` from MusicBrainz: from `release_mbid` when
-/// the user named one, else from the release the files' tags name
-/// (`tagged_release`), else from the best release a search finds — the
-/// enrichment engine's own resolution. `None` when nothing fits.
-#[tauri::command]
-pub async fn tag_workshop_match(
-    album: String,
-    artist: Option<String>,
-    tracks: Vec<MatchTrack>,
-    release_mbid: Option<String>,
-    tagged_release: Option<String>,
-) -> AppResult<Option<AlbumProposal>> {
-    if crate::offline::is_offline() {
-        return Err(AppError::shown(
-            crate::error::ShownKind::OfflineMusicbrainz,
-            "offline mode is on — turn it off to match with MusicBrainz",
-        ));
-    }
-    if tracks.is_empty() {
-        return Ok(None);
-    }
-    let local = LocalAlbum {
-        album_id: 0,
-        title: album.trim().to_owned(),
-        artist: artist
-            .map(|a| a.trim().to_owned())
-            .filter(|a| !a.is_empty()),
-        tracks: tracks
-            .into_iter()
-            .map(|t| LocalTrack {
-                track_id: t.track_id,
-                signals: TrackSignals {
-                    title: t.title,
-                    duration_ms: t.duration_ms.filter(|d| *d > 0),
-                    track_number: t.track_number.filter(|n| *n > 0),
-                    disc_number: t.disc_number.filter(|n| *n > 0),
-                },
-                file_path: String::new(),
-            })
-            .collect(),
-    };
-    let (mb, _) = enrichment::clients();
-    let found = match release_mbid
-        .as_deref()
-        .map(str::trim)
-        .filter(|m| !m.is_empty())
-    {
-        Some(mbid) => resolve::resolve_against_release(&mb, &local, &mbid.to_ascii_lowercase())
-            .await
-            .map_err(|e| AppError::Other(format!("musicbrainz: {e}")))?,
-        None => resolve::resolve_album_release(&mb, &local, tagged_release.as_deref())
-            .await
-            .map_err(|e| AppError::Other(format!("musicbrainz: {e}")))?,
-    };
-    Ok(
-        found
-            .map(|(resolution, release)| proposal::propose(&local, &release, resolution.from_tags)),
-    )
-}
-
 #[cfg(test)]
 mod tests;

@@ -20,8 +20,6 @@
 
 #[cfg(feature = "sqlite")]
 pub mod journal;
-#[cfg(feature = "musicbrainz")]
-pub mod proposal;
 
 use std::collections::BTreeMap;
 

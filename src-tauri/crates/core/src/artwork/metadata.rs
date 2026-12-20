@@ -1,23 +1,6 @@
-//! Shared on-disk cache for remote artwork (Deezer artist pictures, album
-//! covers, …).
-//!
-//! Files live at `<root>/metadata_artwork/<blake3_hash>.jpg` so identical
-//! images coming from different lookups dedupe to a single file. The blake3
-//! hash is also persisted in the `metadata_artist.picture_hash` /
-//! `metadata_album.cover_hash` columns so a cache hit on the metadata table
-//! avoids re-downloading the bytes.
-//!
-//! Deezer always serves JPEG, so the extension is hardcoded to keep the
-//! schema column hash-only.
-
 use std::path::{Path, PathBuf};
 
-use super::motion_cache::redact_url;
-use crate::error::describe_http_error;
-
 const ARTWORK_EXT: &str = "jpg";
-const DOWNLOAD_TIMEOUT_SECS: u64 = 10;
-const USER_AGENT: &str = "WaveFlow/0.1";
 /// Hard cap on a single image download. Deezer's `picture_xl` is ~200 KB; we
 /// allow 4 MB to leave headroom for upstream changes without exposing the
 /// process to runaway responses.
@@ -84,84 +67,3 @@ pub fn resolve_local_or_cached_path(
     }
     cache_hash.and_then(|h| existing_path(cache_dir, h))
 }
-
-/// Download `url`, blake3-hash the bytes and write the file to
-/// `<dir>/<hash>.jpg` if missing, then queue the `_1x` / `_2x` thumbnail
-/// job. Returns the hex hash on success.
-///
-/// All failures (network, http != 2xx, oversize body, write error) are logged
-/// at WARN level and surfaced as `None`. Enrichment is best-effort: the
-/// caller should fall back to the remote URL.
-pub async fn download_and_cache(url: &str, dir: &Path) -> Option<String> {
-    download_and_cache_inner(url, dir, true).await
-}
-
-/// Same as [`download_and_cache`] but **skips thumbnail generation**.
-///
-/// For images only ever consumed at full size — the artist hero fanart
-/// (#482) is painted full-bleed, so a downscaled tier would only soften
-/// it — the `_1x` / `_2x` job is pure CPU + disk for files nothing reads.
-pub async fn download_and_cache_full_res(url: &str, dir: &Path) -> Option<String> {
-    download_and_cache_inner(url, dir, false).await
-}
-
-async fn download_and_cache_inner(
-    url: &str,
-    dir: &Path,
-    generate_thumbnails: bool,
-) -> Option<String> {
-    let client = reqwest::Client::builder()
-        .user_agent(USER_AGENT)
-        .timeout(std::time::Duration::from_secs(DOWNLOAD_TIMEOUT_SECS))
-        .build()
-        .ok()?;
-
-    let resp = match client.get(url).send().await {
-        Ok(r) => r,
-        Err(err) => {
-            tracing::warn!(url = %redact_url(url), err = %describe_http_error(&err), "metadata artwork download failed");
-            return None;
-        }
-    };
-    if !resp.status().is_success() {
-        tracing::warn!(url = %redact_url(url), status = %resp.status(), "metadata artwork unexpected status");
-        return None;
-    }
-    let bytes = match resp.bytes().await {
-        Ok(b) => b,
-        Err(err) => {
-            tracing::warn!(url = %redact_url(url), err = %describe_http_error(&err), "metadata artwork read failed");
-            return None;
-        }
-    };
-    if bytes.is_empty() || bytes.len() > MAX_BYTES {
-        tracing::warn!(url = %redact_url(url), len = bytes.len(), "metadata artwork rejected (size)");
-        return None;
-    }
-    store_bytes(&bytes, dir, generate_thumbnails)
-}
-
-/// Writes bytes someone else fetched into the cache under their blake3 hash, and
-/// answers it. For a caller whose download has rules of its own, such as a
-/// podcast picture, whose address is not to be logged even redacted.
-///
-/// The bytes are not looked at beyond their size: the caller has already decided
-/// they are an image.
-pub fn store_bytes(bytes: &[u8], dir: &Path, generate_thumbnails: bool) -> Option<String> {
-    if bytes.is_empty() || bytes.len() > MAX_BYTES {
-        return None;
-    }
-    let hash = blake3::hash(bytes).to_hex().to_string();
-    let out = path_for_hash(dir, &hash);
-    if let Err(err) = crate::atomic_write::store_content_addressed(&out, bytes) {
-        tracing::warn!(path = %out.display(), ?err, "metadata artwork write failed");
-        return None;
-    }
-    if generate_thumbnails {
-        crate::artwork::thumbnails::spawn_thumbnail_job(out, dir.to_path_buf(), hash.clone());
-    }
-    Some(hash)
-}
-
-#[cfg(test)]
-mod tests;

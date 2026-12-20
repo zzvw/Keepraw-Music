@@ -3,7 +3,6 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,28 +20,22 @@ import {
   Square,
   Tags,
   Undo2,
-  Wand2,
 } from "lucide-react";
 
 import { usePageVirtualizer } from "../../hooks/usePageVirtualizer";
 import { useProfile } from "../../hooks/useProfile";
 import { useTasks } from "../../hooks/useTasks";
 import { cancelTask } from "../../lib/tauri/tasks";
-import { openUrl } from "../../lib/tauri/external";
-import { musicBrainzUrl } from "../../lib/tauri/enrichment";
 import {
   applyWorkshop,
   IDENTIFIER_FIELDS,
   listWorkshopBatches,
-  matchWorkshop,
   NUMBER_FIELDS,
   openWorkshop,
-  parseReleaseMbid,
   previewWorkshop,
   TAG_WORKSHOP_CHANGED_EVENT,
   undoWorkshopBatch,
   WORKSHOP_FIELDS,
-  type AlbumProposal,
   type ApplyReport,
   type BatchSummary,
   type FilePreview,
@@ -63,7 +56,6 @@ import {
 } from "../../lib/tagWorkshop";
 import { EmptyState } from "../common/EmptyState";
 import { WorkshopPreviewModal } from "./tagWorkshop/WorkshopPreviewModal";
-import { backendErrorText } from "../../lib/backendError";
 import { holdMainPageWork } from "../../lib/mainPageWork";
 
 type Group = "tags" | "numbers" | "ids";
@@ -85,7 +77,7 @@ const GROUPS: Record<Group, readonly WorkshopField[]> = {
 const ROW_HEIGHT = 40;
 
 type Edits = Map<number, WorkshopValues>;
-type Tool = "fill" | "replace" | "case" | "number" | "match";
+type Tool = "fill" | "replace" | "case" | "number";
 
 function basename(path: string): string {
   const cut = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
@@ -93,25 +85,6 @@ function basename(path: string): string {
 }
 
 /** The most common non-empty value among `values`, for prefilling. */
-function mostCommon(values: string[]): string {
-  const counts = new Map<string, number>();
-  for (const v of values) {
-    const key = v.trim();
-    if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  let best = "";
-  let bestCount = 0;
-  for (const [value, count] of counts) {
-    if (count > bestCount) {
-      best = value;
-      bestCount = count;
-    }
-  }
-  return best;
-}
-
-/** Every column shares the width the view has: a cell truncates rather
- *  than push the page into scrolling sideways. */
 function columnWidth(field: WorkshopField): string {
   if (NUMBER_FIELDS.includes(field)) return "3.25rem";
   return "minmax(0, 1fr)";
@@ -146,16 +119,7 @@ export function TagWorkshopView({
   const [groups, setGroups] = useState<Set<Group>>(
     () => new Set<Group>(["tags", "numbers"]),
   );
-  // Opened from the enrichment review with a release: the match is what
-  // the user came for, so its panel is open from the start.
-  const [tool, setTool] = useState<Tool | null>(
-    request?.releaseMbid ? "match" : null,
-  );
-  const [proposal, setProposal] = useState<AlbumProposal | null>(null);
-  // The proposal whose tags were put into the table ("Use these tags"):
-  // the only one a write names as its release, labels, or takes a cover
-  // from. A proposal searched and left unused is not one.
-  const [taken, setTaken] = useState<AlbumProposal | null>(null);
+  const [tool, setTool] = useState<Tool | null>(null);
   const [preview, setPreview] = useState<FilePreview[] | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [writing, setWriting] = useState(false);
@@ -313,14 +277,7 @@ export function TagWorkshopView({
     return out;
   }, [editable, edits]);
 
-  // Edits not yet applied live only in this page, and so does a MusicBrainz
-  // match shown or taken and not yet written: while there is any, the page
-  // answers close-to-tray's question that it holds work, and the window is
-  // hidden rather than let go ("Free memory in the background"), which
-  // would lose it. A layout effect, so it is set by the time the render
-  // that made it has committed.
-  const holdsWork =
-    changes.length > 0 || writing || proposal !== null || taken !== null;
+  const holdsWork = changes.length > 0 || writing;
   useLayoutEffect(() => {
     if (!holdsWork) return;
     holdMainPageWork("tag-workshop", true);
@@ -356,7 +313,7 @@ export function TagWorkshopView({
     }
   };
 
-  const write = async (label: string, withCover: boolean) => {
+  const write = async (label: string) => {
     if (!preview) return;
     // Exactly what the preview showed: the files it listed, the new
     // values it listed, and each old value as the write's check.
@@ -367,15 +324,6 @@ export function TagWorkshopView({
         values: Object.fromEntries(p.diffs.map((d) => [d.field, d.new])),
         expected: Object.fromEntries(p.diffs.map((d) => [d.field, d.old])),
       }));
-    const releaseMbid = taken?.release.mbid ?? null;
-    const cover =
-      withCover && taken
-        ? {
-            release_mbid: taken.release.mbid,
-            release_group_mbid: taken.release.release_group_mbid,
-            has_front_cover: taken.release.has_front_cover,
-          }
-        : null;
     setWriting(true);
     setPreview(null);
     setUndoReport(null);
@@ -384,8 +332,7 @@ export function TagWorkshopView({
         pid,
         toWrite,
         label,
-        releaseMbid,
-        cover,
+        null,
       );
       setReport(result);
       // What was written is the files' now, and so is what the backend
@@ -404,12 +351,6 @@ export function TagWorkshopView({
         }
         return out;
       });
-      // Written whole: the match is spent. A batch that left files behind
-      // keeps it, so writing them again still names the release.
-      if (result.problems.length === 0 && !result.cancelled) {
-        setProposal(null);
-        setTaken(null);
-      }
       await reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -420,8 +361,6 @@ export function TagWorkshopView({
 
   const discard = () => {
     setEdits(new Map());
-    setProposal(null);
-    setTaken(null);
   };
 
   const undo = async (batchId: number) => {
@@ -438,29 +377,6 @@ export function TagWorkshopView({
       setWriting(false);
       void reloadBatches();
     }
-  };
-
-  const takeProposal = (fields: Set<WorkshopField>) => {
-    if (!proposal) return;
-    setTaken(proposal);
-    const byId = new Map(rows.map((row) => [row.track_id, row]));
-    setEdits((prev) => {
-      const out = new Map(prev);
-      for (const track of proposal.tracks) {
-        const row = byId.get(track.track_id);
-        if (!row || row.error) continue;
-        const next = { ...(out.get(track.track_id) ?? {}) };
-        for (const [field, value] of Object.entries(track.values) as [
-          WorkshopField,
-          string,
-        ][]) {
-          if (fields.has(field)) next[field] = value;
-        }
-        out.set(track.track_id, next);
-      }
-      return out;
-    });
-    setReport(null);
   };
 
   const allSelected =
@@ -526,9 +442,7 @@ export function TagWorkshopView({
           )}
           <button
             type="button"
-            // Reachable while a match is held, even with no edit left:
-            // it is how a taken match is let go.
-            disabled={(changes.length === 0 && !taken && !proposal) || busy}
+            disabled={changes.length === 0 || busy}
             onClick={discard}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50"
           >
@@ -558,7 +472,6 @@ export function TagWorkshopView({
             ["replace", Replace],
             ["case", CaseSensitive],
             ["number", ListOrdered],
-            ["match", Wand2],
           ] as const
         ).map(([id, Icon]) => (
           <button
@@ -664,27 +577,6 @@ export function TagWorkshopView({
                     );
                   }
                 }}
-              />
-            )}
-            {/* Mounted once the files are read: its fields start from the
-              table's album and artist. */}
-            {tool === "match" && rows.length > 0 && (
-              <MatchTool
-                key={request?.releaseMbid ?? "match"}
-                initialRelease={request?.releaseMbid ?? null}
-                album={mostCommon(targets.map((r) => valueOf(r, "album")))}
-                artist={
-                  mostCommon(targets.map((r) => valueOf(r, "album_artist"))) ||
-                  mostCommon(targets.map((r) => valueOf(r, "artist")))
-                }
-                taggedRelease={mostCommon(
-                  targets.map((r) => valueOf(r, "mb_release_id")),
-                )}
-                targets={targets}
-                valueOf={valueOf}
-                proposal={proposal}
-                onProposal={setProposal}
-                onUse={takeProposal}
               />
             )}
           </fieldset>
@@ -828,14 +720,9 @@ export function TagWorkshopView({
       {preview && (
         <WorkshopPreviewModal
           previews={preview}
-          defaultLabel={
-            taken
-              ? `${taken.release.title} — MusicBrainz`
-              : t("tagWorkshop.defaultLabel", { count: preview.length })
-          }
-          coverOffer={taken != null}
+          defaultLabel={t("tagWorkshop.defaultLabel", { count: preview.length })}
           onClose={() => setPreview(null)}
-          onWrite={(label, withCover) => void write(label, withCover)}
+          onWrite={(label) => void write(label)}
         />
       )}
     </div>
@@ -1093,214 +980,6 @@ function NumberTool({
   );
 }
 
-function MatchTool({
-  initialRelease,
-  album: initialAlbum,
-  artist: initialArtist,
-  taggedRelease,
-  targets,
-  valueOf,
-  proposal,
-  onProposal,
-  onUse,
-}: {
-  initialRelease: string | null;
-  album: string;
-  artist: string;
-  taggedRelease: string;
-  targets: WorkshopRow[];
-  valueOf: (row: WorkshopRow, field: WorkshopField) => string;
-  proposal: AlbumProposal | null;
-  onProposal: (proposal: AlbumProposal | null) => void;
-  onUse: (fields: Set<WorkshopField>) => void;
-}) {
-  const { t } = useTranslation();
-  const [album, setAlbum] = useState(initialAlbum);
-  const [artist, setArtist] = useState(initialArtist);
-  const [release, setRelease] = useState(initialRelease ?? "");
-  const [searching, setSearching] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // The last search found nothing. Its own outcome, not read from
-  // `proposal`, which the view also clears after a write or a discard.
-  const [noMatch, setNoMatch] = useState(false);
-  const [fields, setFields] = useState<Set<WorkshopField>>(
-    () => new Set(WORKSHOP_FIELDS.filter((f) => f !== "composer")),
-  );
-  const autoRan = useRef(false);
-
-  const search = useCallback(async () => {
-    setSearching(true);
-    setError(null);
-    try {
-      const number = (row: WorkshopRow, field: WorkshopField) => {
-        const n = Number.parseInt(valueOf(row, field), 10);
-        return Number.isFinite(n) && n > 0 ? n : null;
-      };
-      const found = await matchWorkshop(
-        album,
-        artist || null,
-        targets.map((row) => ({
-          track_id: row.track_id,
-          title: valueOf(row, "title"),
-          duration_ms: row.duration_ms > 0 ? row.duration_ms : null,
-          track_number: number(row, "track_number"),
-          disc_number: number(row, "disc_number"),
-        })),
-        parseReleaseMbid(release),
-        parseReleaseMbid(taggedRelease),
-      );
-      onProposal(found);
-      setNoMatch(found == null);
-    } catch (err) {
-      setError(backendErrorText(err, t));
-    } finally {
-      setSearching(false);
-    }
-  }, [album, artist, release, taggedRelease, targets, valueOf, onProposal, t]);
-
-  // Opened from the enrichment review with the release it proposed:
-  // match against it at once, once the files are read.
-  useEffect(() => {
-    if (!initialRelease || autoRan.current || targets.length === 0) return;
-    autoRan.current = true;
-    void search();
-  }, [initialRelease, targets.length, search]);
-
-  const verdictTone =
-    proposal?.verdict === "confident"
-      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-      : "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300";
-
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <input
-          value={album}
-          onChange={(e) => setAlbum(e.target.value)}
-          placeholder={t("tagWorkshop.fields.album")}
-          className={`${inputClass} flex-1 min-w-40`}
-        />
-        <input
-          value={artist}
-          onChange={(e) => setArtist(e.target.value)}
-          placeholder={t("tagWorkshop.fields.album_artist")}
-          className={`${inputClass} flex-1 min-w-40`}
-        />
-        <input
-          value={release}
-          onChange={(e) => setRelease(e.target.value)}
-          placeholder={t("tagWorkshop.releasePlaceholder")}
-          spellCheck={false}
-          className={`${inputClass} flex-1 min-w-56 font-mono text-xs`}
-        />
-        <button
-          type="button"
-          className={actionClass}
-          disabled={searching || targets.length === 0 || (!album && !release)}
-          onClick={() => void search()}
-        >
-          {searching ? (
-            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-          ) : (
-            <Wand2 size={14} aria-hidden="true" />
-          )}
-          {t("tagWorkshop.matchSearch")}
-        </button>
-      </div>
-      <p className="text-xs text-zinc-500">{t("tagWorkshop.matchHint")}</p>
-      {error && (
-        <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
-          {error}
-        </p>
-      )}
-      {noMatch && !proposal && !error && (
-        <p className="text-sm text-zinc-500">{t("tagWorkshop.matchNone")}</p>
-      )}
-      {proposal && (
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 space-y-3">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="truncate text-sm font-semibold">
-                {proposal.release.title}
-              </div>
-              <div className="truncate text-xs text-zinc-500">
-                {[
-                  proposal.release.artist,
-                  proposal.release.date,
-                  proposal.release.country,
-                  t("tagWorkshop.releaseTracks", {
-                    count: proposal.release.track_count,
-                  }),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  void openUrl(
-                    musicBrainzUrl("release", proposal.release.mbid),
-                  ).catch((err) =>
-                    console.warn("[TagWorkshop] open failed", err),
-                  )
-                }
-                className="mt-1 text-[11px] text-zinc-500 hover:text-emerald-600 dark:hover:text-emerald-400"
-              >
-                {t("enrichmentReview.openMusicBrainz")}
-              </button>
-            </div>
-            <span
-              className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${verdictTone}`}
-            >
-              {t(`tagWorkshop.verdicts.${proposal.verdict}`, {
-                score: Math.round(proposal.score.total * 100),
-              })}
-            </span>
-          </div>
-          <p className="text-xs text-zinc-500">
-            {t("tagWorkshop.matchPaired", {
-              paired: proposal.tracks.length,
-              count: targets.length,
-            })}
-            {proposal.from_tags && ` · ${t("tagWorkshop.matchFromTags")}`}
-          </p>
-          <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-            {WORKSHOP_FIELDS.filter((f) => f !== "composer").map((field) => (
-              <label
-                key={field}
-                className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-300"
-              >
-                <input
-                  type="checkbox"
-                  checked={fields.has(field)}
-                  onChange={() =>
-                    setFields((prev) => {
-                      const next = new Set(prev);
-                      if (next.has(field)) next.delete(field);
-                      else next.add(field);
-                      return next;
-                    })
-                  }
-                />
-                {t(`tagWorkshop.fields.${field}`)}
-              </label>
-            ))}
-          </div>
-          <button
-            type="button"
-            className={actionClass}
-            disabled={fields.size === 0 || proposal.tracks.length === 0}
-            onClick={() => onUse(fields)}
-          >
-            <Check size={14} aria-hidden="true" />
-            {t("tagWorkshop.matchUse")}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function ApplyReportBox({ report }: { report: ApplyReport }) {
   const { t } = useTranslation();
   return (
@@ -1309,8 +988,6 @@ function ApplyReportBox({ report }: { report: ApplyReport }) {
         {t("tagWorkshop.reportWritten", { count: report.written })}
         {report.unchanged > 0 &&
           ` · ${t("tagWorkshop.reportUnchanged", { count: report.unchanged })}`}
-        {report.covers > 0 &&
-          ` · ${t("tagWorkshop.reportCovers", { count: report.covers })}`}
         {report.cancelled && ` · ${t("tagWorkshop.reportCancelled")}`}
       </p>
       {report.problems.length > 0 && <ProblemList problems={report.problems} />}

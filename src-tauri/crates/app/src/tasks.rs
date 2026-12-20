@@ -75,12 +75,6 @@ pub enum TaskKind {
     /// The caches copied to the folder picked in Settings → Storage
     /// ([`crate::commands::storage::set_cache_location`]).
     CacheMove,
-    /// A pass of the library enrichment engine
-    /// ([`crate::commands::enrichment`]).
-    Enrichment,
-    /// The Release Radar asking MusicBrainz about the library's artists
-    /// ([`crate::commands::release_radar::release_radar_scan`]).
-    ReleaseRadar,
     /// A tag workshop batch being written or undone
     /// ([`crate::commands::tag_workshop`]).
     TagWorkshop,
@@ -97,8 +91,6 @@ impl TaskKind {
             Self::Thumbnails => "thumbnails",
             Self::DropImport => "drop_import",
             Self::CacheMove => "cache_move",
-            Self::Enrichment => "enrichment",
-            Self::ReleaseRadar => "release_radar",
             Self::TagWorkshop => "tag_workshop",
             Self::ClipAlignment => "clip_alignment",
         }

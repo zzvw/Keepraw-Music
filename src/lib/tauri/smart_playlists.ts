@@ -30,7 +30,6 @@ export function regenerateOnRepeat(): Promise<number | null> {
 export interface RegenerateAllSmartPlaylistsOutput {
   daily_mix_ids: number[];
   on_repeat_id: number | null;
-  release_radar_id: number | null;
   artist_mix_ids: number[];
   genre_mix_ids: number[];
   decade_mix_ids: number[];
@@ -51,7 +50,6 @@ export interface MixLabels {
   artist_description: string;
   /** The Release Radar playlist's description; its name is the same in
    *  every language. */
-  release_radar_description: string;
 }
 
 /**

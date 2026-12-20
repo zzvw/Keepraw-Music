@@ -7,8 +7,6 @@ import {
   Music2,
   Heart,
   ImageIcon,
-  DownloadCloud,
-  Film,
   TriangleAlert,
 } from "lucide-react";
 import { formatNumberList } from "../../lib/albumCompleteness";
@@ -16,9 +14,7 @@ import { Artwork } from "../common/Artwork";
 import { ArtistLink } from "../common/ArtistLink";
 import { EmptyState } from "../common/EmptyState";
 import { DetailViewSkeleton } from "../common/DetailViewSkeleton";
-import { TagFetchModal } from "../common/TagFetchModal";
 import { CoverPickerModal } from "../common/CoverPickerModal";
-import { MotionCoverPickerModal } from "../common/MotionCoverPickerModal";
 import { HiResBadge } from "../common/HiResBadge";
 import { StarRating } from "../common/StarRating";
 import { PlayingIndicator } from "../common/PlayingIndicator";
@@ -39,7 +35,6 @@ import { useSelectAllShortcut } from "../../hooks/useSelectAllShortcut";
 import { RowSelectCheckbox } from "../common/RowSelectCheckbox";
 import {
   getAlbumDetail,
-  enrichAlbumDeezer,
   type AlbumDetail,
   type AlbumTrack,
 } from "../../lib/tauri/detail";
@@ -86,9 +81,7 @@ export function AlbumDetailView({
   // one-frame "album not found" flash before the fetch schedules.
   const [isLoading, setIsLoading] = useState(true);
   const [likedIds, setLikedIds] = useState<Set<number>>(new Set());
-  const [isTagFetchOpen, setIsTagFetchOpen] = useState(false);
   const [isCoverPickerOpen, setIsCoverPickerOpen] = useState(false);
-  const [isMotionCoverPickerOpen, setIsMotionCoverPickerOpen] = useState(false);
   const [coverReloadKey, setCoverReloadKey] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const selection = useMultiSelect<Track>();
@@ -107,9 +100,6 @@ export function AlbumDetailView({
     selectedTrackIds: [...selection.selectedIds],
   });
 
-  // Deezer enrichment overlay
-  const [enrichedLabel, setEnrichedLabel] = useState<string | null>(null);
-  const [enrichedDate, setEnrichedDate] = useState<string | null>(null);
 
   // Refetch on tag-edit so the row updates without re-navigation.
   const [editRefetch, setEditRefetch] = useState(0);
@@ -128,8 +118,6 @@ export function AlbumDetailView({
     let cancelled = false;
     (async () => {
       setIsLoading(true);
-      setEnrichedLabel(null);
-      setEnrichedDate(null);
       try {
           const detail = await getAlbumDetail(albumId as number);
           if (!cancelled) {
@@ -176,22 +164,6 @@ export function AlbumDetailView({
       album.tracks.filter((track) => track.source !== "remote"),
     );
   });
-
-  // Deezer enrichment (async, fire-and-forget)
-  useEffect(() => {
-    if (albumId == null) return;
-    let cancelled = false;
-    enrichAlbumDeezer(albumId)
-      .then((e) => {
-        if (cancelled) return;
-        if (e.label) setEnrichedLabel(e.label);
-        if (e.release_date) setEnrichedDate(e.release_date);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [albumId]);
 
   const handleToggleLike = async (trackId: number) => {
     const nowLiked = await toggleLikeTrack(trackId);
@@ -285,8 +257,8 @@ export function AlbumDetailView({
     if (!isShuffled) await toggleShuffle();
   };
 
-  const label = enrichedLabel ?? album.label;
-  const releaseDate = enrichedDate ?? album.release_date;
+  const label = album.label;
+  const releaseDate = album.release_date;
 
   // Check if multi-disc
   const discNumbers = [
@@ -428,7 +400,7 @@ export function AlbumDetailView({
             </div>
           )}
 
-          {/* Release date (from Deezer) */}
+          {/* Release date */}
           {releaseDate && (
             <div className="text-xs text-zinc-400">
               {t("albumDetail.releaseDate")}: {releaseDate}
@@ -466,23 +438,6 @@ export function AlbumDetailView({
                 >
                   <ImageIcon size={16} />
                   <span>{t("library.changeCover")}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsMotionCoverPickerOpen(true)}
-                  className="border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 hover:bg-zinc-50 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 px-4 py-2 rounded-xl text-sm font-semibold flex items-center space-x-2 transition-colors shadow-sm"
-                >
-                  <Film size={16} />
-                  <span>{t("albumDetail.setMotionCover")}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsTagFetchOpen(true)}
-                  disabled={album.tracks.length === 0}
-                  className="border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 hover:bg-zinc-50 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 px-4 py-2 rounded-xl text-sm font-semibold flex items-center space-x-2 transition-colors shadow-sm disabled:opacity-50"
-                >
-                  <DownloadCloud size={16} />
-                  <span>{t("albumDetail.fetchTags")}</span>
                 </button>
               </>
           </div>
@@ -538,16 +493,6 @@ export function AlbumDetailView({
         />
       )}
 
-      {albumId != null && (
-        <TagFetchModal
-          isOpen={isTagFetchOpen}
-          onClose={() => setIsTagFetchOpen(false)}
-          albumId={albumId}
-          // The rows on screen carry the old tags; a write makes them
-          // stale, and this is the same stamp a tag edit already bumps.
-          onApplied={() => setEditRefetch((n) => n + 1)}
-        />
-      )}
 
       {/* Mounted only for a local album: their buttons are hidden for a
           server one, but mounting them anyway would hand each a rowid that
@@ -556,22 +501,11 @@ export function AlbumDetailView({
       <>
           <CoverPickerModal
             albumId={album.id}
-            initialQuery={
-              album.artist_name
-                ? `${album.title} ${album.artist_name}`
-                : album.title
-            }
             isOpen={isCoverPickerOpen}
             onClose={() => setIsCoverPickerOpen(false)}
             onSuccess={() => setCoverReloadKey((k) => k + 1)}
           />
 
-          <MotionCoverPickerModal
-            albumId={album.id}
-            isOpen={isMotionCoverPickerOpen}
-            onClose={() => setIsMotionCoverPickerOpen(false)}
-            onSuccess={() => setCoverReloadKey((k) => k + 1)}
-          />
         </>
 
       {trackContextMenu.render()}

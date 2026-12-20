@@ -2,7 +2,7 @@
   "app": {
     "security": {
       "csp": {
-        "media-src": ["'self'", "https:", "http:"]
+        "media-src": ["'self'", "blob:"]
       }
     }
   }

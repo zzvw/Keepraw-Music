@@ -494,9 +494,7 @@ async fn run_scan(app: &AppHandle, folder_id: i64, library_id: i64) {
             }
             // A watched file that changed is one the scanner rewrote,
             // and with it the genre the enrichment engine had filled.
-            if !summary.cancelled {
-                crate::commands::enrichment::maybe_run(app);
-            }
+            if !summary.cancelled {}
         }
         Err(err) => {
             tracing::warn!(folder_id, %err, "watcher rescan failed");

@@ -2,9 +2,6 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Heart } from "lucide-react";
 import { Artwork } from "../common/Artwork";
-import { MotionCoverOverlay } from "./MotionCoverOverlay";
-import { CanvasStage } from "./CanvasStage";
-import { CoverSlideshow } from "./CoverSlideshow";
 import { ImmersiveClipFrame } from "./ImmersiveClipFrame";
 import { AlbumLink } from "../common/AlbumLink";
 import { NowPlayingTitleLink } from "./NowPlayingTitleLink";
@@ -16,11 +13,6 @@ import { VolumeControl } from "./VolumeControl";
 import { usePlayer } from "../../hooks/usePlayer";
 import { useSkin } from "../../hooks/useSkin";
 import { usePlayerTrackContextMenu } from "../../hooks/usePlayerTrackContextMenu";
-import { useTrackCanvas } from "../../hooks/useTrackCanvas";
-import { useCanvasEnabled } from "../../hooks/useCanvasEnabled";
-import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { useAlbumMotionArtwork } from "../../hooks/useAlbumMotionArtwork";
-import { useSlideshowLayer } from "../../hooks/useSlideshowLayer";
 import { isStreamTrack } from "../../lib/playerSources";
 
 interface ImmersiveNowPlayingProps {
@@ -94,29 +86,6 @@ export function ImmersiveNowPlaying({
   // a radio session has a negative sentinel id with no library row to
   // like. Mirrors the PlayerBar / mini-player treatment.
 
-  // Per-track Canvas (issue #442) — a looping clip replaces the static cover
-  // when one is set, the global toggle is on, and motion isn't reduced. It
-  // takes precedence over the plugin motion cover (Canvas > motion > cover).
-  const canvasEnabled = useCanvasEnabled();
-  const reducedMotion = usePrefersReducedMotion();
-  const canvasPath = useTrackCanvas(currentTrack);
-  const canvasActive = canvasEnabled && !reducedMotion && !!canvasPath;
-
-  // Cover ↔ artist slideshow (issue #466) — the ambient fallback backdrop,
-  // one rung below the motion cover: Canvas > motion cover > slideshow >
-  // static cover. The gate itself lives in `useSlideshowLayer`, shared with
-  // the panel and the mini-player (#702); `useAlbumMotionArtwork` is deduped
-  // process-wide (MotionCoverOverlay reads the same key), so asking for the
-  // rung above here is free.
-  const motionCover = useAlbumMotionArtwork(
-    currentTrack?.artist_name,
-    currentTrack?.album_title,
-    currentTrack?.album_id,
-  );
-  const slideshow = useSlideshowLayer(currentTrack, {
-    blocked: canvasActive || !!motionCover,
-  });
-
   const title = currentTrack?.title ?? t("player.noTrack");
   const album = currentTrack?.album_title;
   const albumId = currentTrack?.album_id ?? null;
@@ -157,32 +126,11 @@ export function ImmersiveNowPlaying({
             alt={title}
             rounded="2xl"
           />
-          {!canvasActive && (
-            <MotionCoverOverlay
-              artist={currentTrack?.artist_name}
-              album={currentTrack?.album_title}
-              albumId={currentTrack?.album_id}
-              rounded="2xl"
-              className="shadow-2xl"
-            />
-          )}
           {/* The hero keeps the square frame even for a 9:16 clip, where the
             now-playing panel gives it its own (#694): this column does not
             scroll, and the hero shares its height with the metadata and the
             transport below, so a frame tall enough to hold a vertical clip
             would push the controls off a short window. */}
-          <CanvasStage
-            path={canvasPath}
-            enabled={canvasEnabled && !reducedMotion}
-            rounded="2xl"
-            className="shadow-2xl"
-          />
-          <CoverSlideshow
-            artistSrc={slideshow.artistSrc}
-            enabled={slideshow.active}
-            rounded="2xl"
-            className="shadow-2xl"
-          />
         </div>
       )}
 

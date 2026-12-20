@@ -33,7 +33,6 @@ pub mod network_locator;
 #[cfg_attr(docsrs, doc(cfg(feature = "playback")))]
 pub mod playback;
 pub mod playlist_import;
-pub mod release_radar;
 pub mod repository;
 pub mod scanner;
 pub mod search;

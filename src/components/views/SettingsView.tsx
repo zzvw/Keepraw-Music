@@ -14,7 +14,6 @@ import {
   DataSection,
   DiagnosticsSection,
   GeneralSection,
-  IntegrationsSection,
   LibrarySection,
   LyricsSection,
   preloadSettingsSections,
@@ -57,23 +56,10 @@ import {
   type ReplayGainMode,
 } from "../../lib/tauri/player";
 import {
-  getLastfmApiKey,
-  getLastfmApiSecret,
   getNotificationsTrackChange,
-  lastfmGetStatus,
-  lastfmLogin,
-  lastfmLogout,
-  setLastfmApiKey,
-  setLastfmApiSecret,
   setNotificationsTrackChange,
-  type LastfmStatus,
 } from "../../lib/tauri/integration";
-import {
-  batchFetchMissingAlbumCovers,
-  batchFetchMissingArtistPictures,
-} from "../../lib/tauri/deezer";
 import { openLogFolder, readRecentLogs } from "../../lib/tauri/diagnostics";
-import { getOfflineMode, setOfflineMode } from "../../lib/tauri/offline";
 import {
   ARCHIVE_UNREADABLE,
   exportProfile,
@@ -121,7 +107,6 @@ import {
   ProfileArchivePreviewModal,
   type ArchivePreviewState,
 } from "../common/ProfileArchivePreviewModal";
-import { backendErrorText } from "../../lib/backendError";
 
 interface SettingsViewProps {
   onNavigate: (view: ViewId) => void;
@@ -628,85 +613,6 @@ function SettingsViewContent({
     }
   };
 
-  // Cover batch fetch
-  const [isFetchingCovers, setIsFetchingCovers] = useState(false);
-  const [coverProgress, setCoverProgress] = useState<{
-    current: number;
-    total: number;
-    albumTitle: string;
-  } | null>(null);
-  const [coverResultMsg, setCoverResultMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    let unlisten: (() => void) | null = null;
-    listen<{ current: number; total: number; album_title: string }>(
-      "cover-fetch-progress",
-      (event) => {
-        setCoverProgress({
-          current: event.payload.current,
-          total: event.payload.total,
-          albumTitle: event.payload.album_title,
-        });
-      },
-    )
-      .then((un) => {
-        unlisten = un;
-      })
-      .catch(() => {});
-    return () => {
-      if (unlisten) unlisten();
-    };
-  }, []);
-
-  const handleFetchMissingCovers = async () => {
-    if (isFetchingCovers) return;
-    setIsFetchingCovers(true);
-    setCoverProgress(null);
-    setCoverResultMsg(null);
-    try {
-      const fetched = await batchFetchMissingAlbumCovers();
-      setCoverResultMsg(t("library.fetchCoversResult", { count: fetched }));
-    } catch (err) {
-      console.error("[SettingsView] fetch missing covers failed", err);
-      setCoverResultMsg(t("library.fetchCoversFailed"));
-    } finally {
-      setIsFetchingCovers(false);
-      window.setTimeout(() => {
-        setCoverProgress(null);
-        setCoverResultMsg(null);
-      }, 4000);
-    }
-  };
-
-  // Artist picture batch fetch
-  const [isFetchingArtists, setIsFetchingArtists] = useState(false);
-  const [artistFetchProgress, setArtistFetchProgress] = useState<{
-    current: number;
-    total: number;
-    artistName: string;
-  } | null>(null);
-
-  useEffect(() => {
-    let unlisten: (() => void) | null = null;
-    listen<{ current: number; total: number; artist_name: string }>(
-      "artist-fetch-progress",
-      (event) => {
-        setArtistFetchProgress({
-          current: event.payload.current,
-          total: event.payload.total,
-          artistName: event.payload.artist_name,
-        });
-      },
-    )
-      .then((un) => {
-        unlisten = un;
-      })
-      .catch(() => {});
-    return () => {
-      if (unlisten) unlisten();
-    };
-  }, []);
-
   // Rescan local sidecar `artist.jpg` files (see scan.rs::extract_artist_image).
   const [isRescanningLocalArtists, setIsRescanningLocalArtists] =
     useState(false);
@@ -733,20 +639,6 @@ function SettingsViewContent({
       window.setTimeout(() => setLocalArtistRescanStatus(null), 5000);
     }
   }, [isRescanningLocalArtists, t]);
-
-  const handleFetchMissingArtistPictures = async () => {
-    if (isFetchingArtists) return;
-    setIsFetchingArtists(true);
-    setArtistFetchProgress(null);
-    try {
-      await batchFetchMissingArtistPictures();
-    } catch (err) {
-      console.error("[SettingsView] fetch missing artist pictures failed", err);
-    } finally {
-      setIsFetchingArtists(false);
-      window.setTimeout(() => setArtistFetchProgress(null), 3000);
-    }
-  };
 
   // Thumbnail regeneration
   const [isRegeneratingThumbs, setIsRegeneratingThumbs] = useState(false);
@@ -901,19 +793,8 @@ function SettingsViewContent({
   const dopPlatformSupported = isDopPlatform();
 
   // Integrations
-  const [lastfmKey, setLastfmKey] = useState("");
-  const [lastfmKeyVisible, setLastfmKeyVisible] = useState(false);
-  const [lastfmSecret, setLastfmSecret] = useState("");
-  const [lastfmSecretVisible, setLastfmSecretVisible] = useState(false);
-  const [lastfmSaving, setLastfmSaving] = useState(false);
-  const [lastfmSaved, setLastfmSaved] = useState(false);
   // Login form state — only shown when keys are set + user not yet
   // connected. Cleared aggressively so the password never lingers.
-  const [lastfmStatus, setLastfmStatus] = useState<LastfmStatus | null>(null);
-  const [lastfmUsername, setLastfmUsername] = useState("");
-  const [lastfmPassword, setLastfmPassword] = useState("");
-  const [lastfmLoggingIn, setLastfmLoggingIn] = useState(false);
-  const [lastfmLoginError, setLastfmLoginError] = useState<string | null>(null);
 
   // Native OS track-change toast — opt-in (default OFF). Persisted
   // app-wide in `app_setting['notifications.track_change']`.
@@ -921,26 +802,6 @@ function SettingsViewContent({
     SETTINGS["notifications.track_change"].defaultValue,
   );
 
-  // Global offline-mode flag. Persisted in app_setting (process-wide,
-  // not per-profile), hydrated at mount.
-  const [offlineMode, setOfflineModeState] = useState<boolean>(
-    SETTINGS["network.offline_mode"].defaultValue,
-  );
-
-  useEffect(() => {
-    getOfflineMode()
-      .then(setOfflineModeState)
-      .catch((err) => console.error("[SettingsView] get offline mode", err));
-  }, []);
-
-  const handleToggleOfflineMode = useCallback(() => {
-    const next = !offlineMode;
-    setOfflineModeState(next);
-    setOfflineMode(next).catch((err) => {
-      console.error("[SettingsView] set offline mode failed", err);
-      setOfflineModeState(!next);
-    });
-  }, [offlineMode]);
 
   // Profile export / import — both are async operations that show a
   // transient status string under the row so the user gets feedback
@@ -1082,77 +943,6 @@ function SettingsViewContent({
       setTrackChangeNotif(!next);
     });
   }, [trackChangeNotif]);
-
-  useEffect(() => {
-    getLastfmApiKey()
-      .then((v) => {
-        if (v) setLastfmKey(v);
-      })
-      .catch(() => {});
-    getLastfmApiSecret()
-      .then((v) => {
-        if (v) setLastfmSecret(v);
-      })
-      .catch(() => {});
-    lastfmGetStatus()
-      .then(setLastfmStatus)
-      .catch((err) =>
-        console.error("[SettingsView] Last.fm status failed", err),
-      );
-  }, []);
-
-  const refreshLastfmStatus = useCallback(() => {
-    lastfmGetStatus()
-      .then(setLastfmStatus)
-      .catch((err) =>
-        console.error("[SettingsView] Last.fm status failed", err),
-      );
-  }, []);
-
-  const handleSaveLastfmKey = async () => {
-    if (lastfmSaving) return;
-    setLastfmSaving(true);
-    setLastfmSaved(false);
-    try {
-      await setLastfmApiKey(lastfmKey);
-      await setLastfmApiSecret(lastfmSecret);
-      setLastfmSaved(true);
-      window.setTimeout(() => setLastfmSaved(false), 2000);
-      refreshLastfmStatus();
-    } catch (err) {
-      console.error("[SettingsView] save Last.fm credentials failed", err);
-    } finally {
-      setLastfmSaving(false);
-    }
-  };
-
-  const handleLastfmLogin = async () => {
-    if (lastfmLoggingIn) return;
-    if (!lastfmUsername.trim() || !lastfmPassword) return;
-    setLastfmLoggingIn(true);
-    setLastfmLoginError(null);
-    try {
-      const status = await lastfmLogin(lastfmUsername.trim(), lastfmPassword);
-      setLastfmStatus(status);
-      setLastfmUsername("");
-      setLastfmPassword("");
-    } catch (err) {
-      const message = backendErrorText(err, t);
-      setLastfmLoginError(message);
-      console.error("[SettingsView] Last.fm login failed", err);
-    } finally {
-      setLastfmLoggingIn(false);
-    }
-  };
-
-  const handleLastfmLogout = async () => {
-    try {
-      await lastfmLogout();
-      refreshLastfmStatus();
-    } catch (err) {
-      console.error("[SettingsView] Last.fm logout failed", err);
-    }
-  };
 
   // Audio settings live in `profile_setting`, so they have to be
   // re-read when the active profile changes — otherwise the panel keeps
@@ -1716,16 +1506,9 @@ function SettingsViewContent({
                 <LibrarySection
                   analysisTask={analysisTask}
                   analyzeFailed={analyzeFailed}
-                  artistFetchProgress={artistFetchProgress}
                   autoAnalyze={autoAnalyze}
-                  coverProgress={coverProgress}
-                  coverResultMsg={coverResultMsg}
                   handleAnalyzeLibrary={handleAnalyzeLibrary}
                   handleCancelAnalyzeLibrary={handleCancelAnalyzeLibrary}
-                  handleFetchMissingArtistPictures={
-                    handleFetchMissingArtistPictures
-                  }
-                  handleFetchMissingCovers={handleFetchMissingCovers}
                   handleRescan={handleRescan}
                   handleRescanLocalArtistImages={handleRescanLocalArtistImages}
                   handleToggleAutoAnalyze={handleToggleAutoAnalyze}
@@ -1733,8 +1516,6 @@ function SettingsViewContent({
                   handleToggleScanOnStart={handleToggleScanOnStart}
                   ignoreArticles={ignoreArticles}
                   isAnalyzingLib={isAnalyzingLib}
-                  isFetchingArtists={isFetchingArtists}
-                  isFetchingCovers={isFetchingCovers}
                   isRescanning={isRescanning}
                   isRescanningLocalArtists={isRescanningLocalArtists}
                   libraries={libraries}
@@ -1742,36 +1523,6 @@ function SettingsViewContent({
                   savingIgnoreArticles={savingIgnoreArticles}
                   scanOnStart={scanOnStart}
                   setIsDuplicatesOpen={setIsDuplicatesOpen}
-                  targetGroup={targetGroup}
-                />
-              )}
-              {activeCategory === "integrations" && (
-                <IntegrationsSection
-                  activeProfile={activeProfile}
-                  handleLastfmLogin={handleLastfmLogin}
-                  handleLastfmLogout={handleLastfmLogout}
-                  handleSaveLastfmKey={handleSaveLastfmKey}
-                  handleToggleOfflineMode={handleToggleOfflineMode}
-                  lastfmKey={lastfmKey}
-                  lastfmKeyVisible={lastfmKeyVisible}
-                  lastfmLoggingIn={lastfmLoggingIn}
-                  lastfmLoginError={lastfmLoginError}
-                  lastfmPassword={lastfmPassword}
-                  lastfmSaved={lastfmSaved}
-                  lastfmSaving={lastfmSaving}
-                  lastfmSecret={lastfmSecret}
-                  lastfmSecretVisible={lastfmSecretVisible}
-                  lastfmStatus={lastfmStatus}
-                  lastfmUsername={lastfmUsername}
-                  offlineMode={offlineMode}
-                  setLastfmKey={setLastfmKey}
-                  setLastfmKeyVisible={setLastfmKeyVisible}
-                  setLastfmLoginError={setLastfmLoginError}
-                  setLastfmPassword={setLastfmPassword}
-                  setLastfmSaved={setLastfmSaved}
-                  setLastfmSecret={setLastfmSecret}
-                  setLastfmSecretVisible={setLastfmSecretVisible}
-                  setLastfmUsername={setLastfmUsername}
                   targetGroup={targetGroup}
                 />
               )}

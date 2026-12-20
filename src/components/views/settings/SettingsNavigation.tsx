@@ -11,7 +11,6 @@ import {
   Settings2,
   Stethoscope,
   X,
-  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { foldForSearch, searchTerms } from "../../../lib/searchFold";
@@ -23,7 +22,6 @@ const ICONS = {
   playback: AudioLines,
   appearance: Palette,
   media: MicVocal,
-  integrations: Zap,
   shortcuts: Keyboard,
   data: Database,
   diagnostics: Stethoscope,

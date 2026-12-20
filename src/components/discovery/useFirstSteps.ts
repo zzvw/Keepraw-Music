@@ -11,7 +11,6 @@ import {
 import { getProfileSetting, setProfileSetting } from "../../lib/tauri/profile";
 import { listPlaylists, smartPlaylistKind } from "../../lib/tauri/playlist";
 import { listLibraries } from "../../lib/tauri/library";
-import { getEnrichmentStatus } from "../../lib/tauri/enrichment";
 import { getDesktopLyricsStatus } from "../../lib/tauri/desktopLyrics";
 
 interface FirstStepsState {
@@ -41,18 +40,6 @@ async function alreadyUsed(): Promise<DiscoveryId[]> {
       if (playlists.some((p) => smartPlaylistKind(p)?.kind === "custom")) {
         used.push("smartPlaylist");
       }
-    }),
-    getEnrichmentStatus().then(({ stats }) => {
-      const decided =
-        stats.albums_applied +
-        stats.albums_review +
-        stats.albums_rejected +
-        stats.albums_no_match +
-        stats.artists_applied +
-        stats.artists_review +
-        stats.artists_rejected +
-        stats.artists_no_match;
-      if (decided > 0) used.push("enrichment");
     }),
     getDesktopLyricsStatus().then((status) => {
       if (status.open) used.push("desktopLyrics");

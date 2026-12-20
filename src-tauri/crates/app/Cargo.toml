@@ -28,7 +28,7 @@ serde_json = "1"
 # Workspace-local: the business-logic crate. `sqlite` enables the
 # `sqlx::FromRow` derives on every domain type so the desktop command
 # handlers can still use them as `query_as` targets.
-waveflow-core = { path = "../core", features = ["sqlite", "playback", "musicbrainz"] }
+waveflow-core = { path = "../core", features = ["sqlite", "playback"] }
 
 # `macos-private-api`: a transparent window on macOS goes through a
 # private AppKit API, and the desktop lyrics overlay (#582) is one. It
@@ -78,7 +78,6 @@ tauri-plugin-notification = "2"
 tauri-plugin-global-shortcut = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-serde_urlencoded = "0.7"
 
 # Async runtime
 tokio = { version = "1", features = ["full"] }
@@ -149,10 +148,7 @@ symphonia = { version = "0.6", default-features = false, features = [
 cpal = "0.18"
 rtrb = "0.4"
 crossbeam-channel = "0.5"
-# HTTP client for Deezer public API metadata enrichment.
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 
-rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs"] }
 
 # Regex for stripping HTML from Last.fm bio summaries
 regex = "1"
@@ -178,7 +174,6 @@ anyhow = "1"
 
 # Last.fm signed API methods (auth.getMobileSession, track.scrobble,
 # track.updateNowPlaying) need an md5 of the param block + secret.
-md-5 = "0.11"
 hex = "0.4"
 base64 = "0.23"
 sha2 = "0.11"

@@ -25,7 +25,6 @@ use std::sync::{Mutex, OnceLock};
 
 use tracing_appender::non_blocking::WorkerGuard;
 use tracing_subscriber::{
-    filter::{filter_fn, FilterFn},
     fmt::{format::Writer, time::FormatTime},
     layer::{Context, SubscriberExt},
     util::SubscriberInitExt,
@@ -131,24 +130,6 @@ fn resolve_log_dir() -> Option<PathBuf> {
         } else {
             app_dir.join("logs")
         }
-    })
-}
-
-/// Takes out, whatever `RUST_LOG` says, the places below this app that write the host of
-/// a connection at debug and trace. A private feed's host can hold its token as well as
-/// its path can, and that address must reach no log line. `rustls` writes nothing in this
-/// build, its logging being a feature nothing turns on, but any dependency that asks for
-/// its defaults would turn it on without a word.
-///
-/// A layer of its own, since a directive in the `EnvFilter` loses to a more precise one:
-/// `hyper_util::client::legacy::pool=trace` would bring those lines back.
-pub(crate) fn without_connection_lines() -> FilterFn<impl Fn(&tracing::Metadata<'_>) -> bool> {
-    const QUIET: [&str; 3] = ["reqwest::connect", "hyper_util::client::legacy", "rustls"];
-    filter_fn(|metadata| {
-        *metadata.level() <= tracing::Level::INFO
-            || !QUIET
-                .iter()
-                .any(|target| metadata.target().starts_with(target))
     })
 }
 
@@ -280,7 +261,6 @@ pub fn init_tracing() -> FlushOnDrop {
     }
 
     tracing_subscriber::registry()
-        .with(without_connection_lines())
         .with(without_probe_junk())
         .with(filter)
         .with(stdout_layer)

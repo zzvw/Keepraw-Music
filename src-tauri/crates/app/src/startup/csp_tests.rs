@@ -138,6 +138,27 @@ fn the_wrapper_passes_the_linux_file_after_the_base() {
 }
 
 #[test]
+fn image_and_connection_sources_are_local_on_every_desktop_platform() {
+    for target in [Target::Windows, Target::MacOS, Target::Linux] {
+        let config = merged(target);
+        assert_eq!(
+            directive(&config, "connect-src"),
+            ["ipc:", "http://ipc.localhost"]
+        );
+        assert_eq!(
+            directive(&config, "img-src"),
+            [
+                "'self'",
+                "asset:",
+                "http://asset.localhost",
+                "data:",
+                "blob:"
+            ]
+        );
+    }
+}
+
+#[test]
 fn only_media_src_differs_on_linux() {
     // WebView2 and WKWebView play a cached clip over the asset protocol
     // (`usePlayableVideo`), so they keep it; everything else is shared.

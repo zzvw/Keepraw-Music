@@ -9,7 +9,6 @@ import { DEFAULT_CONTRAST_MODE, type ContrastMode } from "./contrast";
 import { DEFAULT_EFFECTS_LEVEL, type EffectsLevel } from "./effects";
 import { DEFAULT_SKIN_ID, type SkinId } from "./skins";
 import { DEFAULT_THEME_ID } from "./themes";
-import type { BioLanguage, BioSource } from "./tauri/integration";
 import type { LyricsDestination } from "./tauri/lyrics";
 import type { DsdPrecisionTaps, ReplayGainMode } from "./tauri/player";
 import type { ShortcutAction } from "./shortcuts";
@@ -180,58 +179,6 @@ export const SETTINGS = {
     false,
     "settings.analyze.autoTitle",
   ),
-  // Off until the user opts in: a pass sends the library's titles and
-  // artist names to MusicBrainz. Mirrored in `commands::enrichment`.
-  "enrichment.enabled": setting(
-    "library",
-    "profile",
-    "bool",
-    false,
-    "settings.enrichment.title",
-  ),
-  "enrichment.fill_genres": setting(
-    "library",
-    "profile",
-    "bool",
-    true,
-    "settings.enrichment.fields.genres",
-  ),
-  "enrichment.fill_dates": setting(
-    "library",
-    "profile",
-    "bool",
-    true,
-    "settings.enrichment.fields.dates",
-  ),
-  "enrichment.fill_covers": setting(
-    "library",
-    "profile",
-    "bool",
-    true,
-    "settings.enrichment.fields.covers",
-  ),
-  "enrichment.fill_credits": setting(
-    "library",
-    "profile",
-    "bool",
-    true,
-    "settings.enrichment.fields.credits",
-  ),
-  "metadata.bio_source": setting<BioSource>(
-    "library",
-    "app",
-    "string",
-    "lastfm",
-    "settings.artistBio.title",
-  ),
-  "metadata.bio_language": setting<BioLanguage>(
-    "library",
-    "app",
-    "string",
-    "en",
-    "settings.artistBio.languageLabel",
-  ),
-
   // ---- Audio ---------------------------------------------------------
   "audio.gapless": setting(
     "playback",
@@ -574,20 +521,6 @@ export const SETTINGS = {
     false,
     "settings.immersiveView.theaterMode.title",
   ),
-  "ui.cover_slideshow": setting(
-    "appearance",
-    "profile",
-    "bool",
-    false,
-    "settings.coverSlideshow.title",
-  ),
-  "ui.motion_covers": setting(
-    "appearance",
-    "profile",
-    "bool",
-    true,
-    "settings.motionCovers.title",
-  ),
   "ui.artist_hero": setting(
     "appearance",
     "profile",
@@ -684,13 +617,6 @@ export const SETTINGS = {
   ),
 
   // ---- Connections -----------------------------------------------------
-  "network.offline_mode": setting(
-    "integrations",
-    "app",
-    "bool",
-    false,
-    "settings.offlineMode.title",
-  ),
   // ---- Keyboard shortcuts ----------------------------------------------
   /** The user's overrides only; a binding left out is its default from
    *  `DEFAULT_BINDINGS`. Each overridden action counts, under its own
@@ -717,13 +643,6 @@ export const SETTINGS = {
   ),
 
   // ---- Storage and backups ---------------------------------------------
-  "media.clips_in_library": setting(
-    "data",
-    "app",
-    "bool",
-    false,
-    "settings.clipsInLibrary.title",
-  ),
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

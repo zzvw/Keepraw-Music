@@ -19,14 +19,8 @@
 
 pub mod matching;
 
-#[cfg(feature = "musicbrainz")]
-pub mod extract;
-#[cfg(feature = "musicbrainz")]
-pub mod resolve;
 #[cfg(feature = "sqlite")]
 pub mod store;
-#[cfg(feature = "musicbrainz")]
-pub mod tags;
 
 use crate::metadata::album_match::TrackSignals;
 
@@ -145,3 +139,4 @@ pub struct AlbumFacts {
     pub genres: Vec<String>,
     pub has_front_cover: bool,
 }
+pub mod tags;

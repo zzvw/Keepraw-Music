@@ -17,7 +17,6 @@ use waveflow_core::{
         SHORTLIST_PER_ARTIST, VIBE_FRESH_DAYS, VIBE_LOOKBACK_DAYS, VIBE_TOP_ARTISTS,
     },
     repository::{sqlite::SqliteTrackRepository, track::TrackRepository},
-    similar::cached_similar_library_ids,
 };
 
 use crate::{
@@ -238,7 +237,8 @@ async fn vibe(pool: &SqlitePool, now_ms: i64) -> AppResult<Vec<Candidate>> {
         anchor_of.insert(*artist_id, name.clone());
     }
     for (artist_id, name) in &top {
-        for similar in cached_similar_library_ids(pool, *artist_id).await? {
+        for (similar, _) in waveflow_core::similar::co_listened_artists(pool, *artist_id, 8).await?
+        {
             anchor_of.entry(similar).or_insert_with(|| name.clone());
         }
     }

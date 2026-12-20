@@ -44,7 +44,7 @@ const PROBE_PREFIX: &str = ".waveflow-write-probe";
 ///
 /// The guard on every recursive delete in this module, and the reason
 /// it exists: the cache layout is a set of ordinary directory names —
-/// `metadata_artwork`, `motion_cache`, `profiles` — derived from a root
+/// `metadata_artwork`, `profiles` — derived from a root
 /// the user picked in a file dialog. Pick a folder that already has a
 /// `profiles/` directory in it and, without this marker, a reset would
 /// remove it. The marker says "WaveFlow made this tree"; nothing
@@ -53,12 +53,7 @@ const PROBE_PREFIX: &str = ".waveflow-write-probe";
 pub(super) const OWNER_MARKER: &str = ".waveflow-cache";
 
 /// Directory names the cache layout occupies directly under its root.
-pub(super) const OWNED_NAMES: &[&str] = &[
-    "metadata_artwork",
-    "motion_cache",
-    "canvas_cache",
-    "profiles",
-];
+pub(super) const OWNED_NAMES: &[&str] = &["metadata_artwork", "profiles"];
 
 /// Is this a cache root WaveFlow created?
 pub(super) fn is_owned(root: &Path) -> bool {

@@ -1881,17 +1881,6 @@ export function LibraryView({
       {coverPickerAlbumId != null && (
         <CoverPickerModal
           albumId={coverPickerAlbumId}
-          initialQuery={(() => {
-            // Only a local album has a cover picker, and only a local id is
-            // a rowid — matching on the text id alone would find a server
-            // album whose UUID happened to read as a number.
-            const a = albums.find(
-              (al) =>
-                al.source === "local" && Number(al.id) === coverPickerAlbumId,
-            );
-            if (!a) return "";
-            return a.artist_name ? `${a.title} ${a.artist_name}` : a.title;
-          })()}
           isOpen={coverPickerAlbumId != null}
           onClose={() => setCoverPickerAlbumId(null)}
           onSuccess={() => {

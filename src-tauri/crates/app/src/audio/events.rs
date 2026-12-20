@@ -67,7 +67,7 @@ pub struct RadioMetadataPayload {
 /// can hydrate via `get_current_radio_metadata` — `player_get_state`
 /// can't carry it because radio has no library row. Process-wide (not
 /// per-profile / per-`AppState`) because there is exactly one audio
-/// engine, mirroring [`crate::offline`]. Cleared when a non-radio track
+/// engine. Cleared when a non-radio track
 /// plays or playback stops.
 static LAST_RADIO_METADATA: Mutex<Option<RadioMetadataPayload>> = Mutex::new(None);
 

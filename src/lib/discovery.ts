@@ -25,7 +25,6 @@ export const DISCOVERIES = [
   "miniPlayer",
   "desktopLyrics",
   "smartPlaylist",
-  "enrichment",
   "tagWorkshop",
   "wrapped",
 ] as const;

@@ -24,7 +24,6 @@ mod main_window;
 mod media_controls;
 mod metadata_artwork;
 mod notifications;
-mod offline;
 mod paths;
 mod player_actions;
 mod power;
@@ -58,11 +57,11 @@ use tauri::WebviewUrl;
 
 use state::AppState;
 
-use startup::{install_crypto_provider, preflight_render_mode, preflight_schema_guard};
 #[cfg(target_os = "linux")]
 use startup::{
     preflight_appimage_gstreamer, preflight_file_dialogs, preflight_gstreamer_asset_plugin,
 };
+use startup::{preflight_render_mode, preflight_schema_guard};
 
 /// Set to `true` by the tray "Quit" menu before calling `app.exit()`.
 /// `WindowEvent::CloseRequested` checks the flag: if armed, the close
@@ -119,10 +118,6 @@ pub fn run() {
     // logged when the frontend reports ready are measured from the process
     // start rather than from whichever half touched the gate first (#626).
     commands::ready::mark_launch();
-
-    // Before anything can open a TLS connection: every client in the
-    // process, the updater's included, takes the provider found here.
-    install_crypto_provider();
 
     // Refuse a database written by a newer build BEFORE the event loop
     // exists. This is the only startup failure with a remedy the user
@@ -284,18 +279,11 @@ pub fn run() {
             commands::smart_playlists::regenerate_custom_smart_playlist,
             commands::smart_playlists::get_custom_smart_playlist_rules,
             commands::smart_playlists::count_custom_smart_playlist,
-            commands::release_radar::release_radar_scan,
-            commands::release_radar::release_radar_list,
-            commands::release_radar::release_radar_refresh_playlist,
             commands::scan::scan_folder,
             commands::scan::take_unreachable_folders,
             commands::scan::rescan_local_artist_images,
-            commands::deezer::search_artists_deezer,
-            commands::deezer::set_artist_artwork_from_deezer,
             commands::deezer::set_artist_artwork_from_file,
             commands::deezer::clear_artist_artwork,
-            commands::deezer::get_artist_backdrop_candidates,
-            commands::deezer::set_artist_background_from_url,
             commands::deezer::set_artist_background_from_file,
             commands::deezer::clear_artist_background,
             commands::track::list_tracks,
@@ -337,17 +325,10 @@ pub fn run() {
             commands::years::get_year_detail,
             commands::browse::set_genre_artwork_from_file,
             commands::browse::clear_genre_artwork,
-            commands::deezer::enrich_album_deezer,
-            commands::deezer::enrich_artist_deezer,
             commands::artist_overrides::get_artist_overrides,
             commands::artist_overrides::set_artist_metadata_overrides,
             commands::artist_split::split_artist,
-            commands::deezer::search_albums_deezer,
-            commands::deezer::set_album_artwork_from_deezer,
             commands::deezer::set_album_artwork_from_file,
-            commands::deezer::batch_fetch_missing_album_covers,
-            commands::deezer::batch_fetch_missing_artist_pictures,
-            commands::similar::get_similar_artists,
             commands::radio::start_radio,
             commands::home_suggestion::get_home_suggestion,
             commands::mood_radio::start_mood_radio,
@@ -360,38 +341,13 @@ pub fn run() {
             commands::global_shortcuts::global_shortcuts_suspend,
             commands::global_shortcuts::global_shortcuts_clear,
             commands::disk_usage::disk_usage,
-            commands::motion_artwork::fetch_album_motion_artwork,
-            commands::motion_artwork::clear_motion_cache,
-            commands::motion_artwork::set_album_motion_artwork_from_file,
-            commands::motion_artwork::clear_album_motion_artwork,
-            commands::motion_artwork::has_manual_album_motion_artwork,
             commands::clip::get_track_clip,
             commands::clip::player_set_clip_open,
             commands::clip::get_clip_gain,
             commands::clip_align::align_track_clip,
             commands::clip_align::cancel_clip_alignment,
-            commands::canvas::get_track_canvas,
-            commands::canvas::set_track_canvas_from_file,
-            commands::canvas::clear_track_canvas,
-            commands::canvas::clear_canvas_cache,
-            commands::integration::get_lastfm_api_key,
-            commands::integration::set_lastfm_api_key,
-            commands::integration::get_bio_source,
-            commands::integration::set_bio_source,
-            commands::integration::get_bio_language,
-            commands::integration::set_bio_language,
-            commands::integration::get_lastfm_api_secret,
-            commands::integration::set_lastfm_api_secret,
-            commands::integration::lastfm_get_status,
-            commands::integration::lastfm_login,
-            commands::integration::lastfm_logout,
-            commands::integration::listenbrainz_get_status,
-            commands::integration::listenbrainz_connect,
-            commands::integration::listenbrainz_disconnect,
             commands::integration::get_notifications_track_change,
             commands::integration::set_notifications_track_change,
-            commands::offline::get_offline_mode,
-            commands::offline::set_offline_mode,
             commands::preferences::get_minimize_to_tray,
             commands::preferences::set_minimize_to_tray,
             commands::preferences::get_release_webview_in_tray,
@@ -413,8 +369,6 @@ pub fn run() {
             commands::preferences::get_window_chrome,
             commands::preferences::set_window_chrome,
             commands::preferences::set_window_frame_colors,
-            commands::library_media::get_clips_in_library,
-            commands::library_media::set_clips_in_library,
             commands::preferences::get_mini_player_bounds,
             commands::preferences::set_mini_player_bounds,
             commands::preferences::clear_mini_player_bounds,
@@ -510,29 +464,12 @@ pub fn run() {
             commands::quality::library_quality_summary,
             commands::quality::library_quality_tracks,
             commands::inventory::inventory_phantom_artists,
-            commands::tag_fetch::search_album_tag_sources,
-            commands::enrichment::enrichment_status,
-            commands::enrichment::enrichment_run,
-            commands::enrichment::enrichment_cancel,
-            commands::enrichment::enrichment_album_decisions,
-            commands::enrichment::enrichment_accept_album,
-            commands::enrichment::enrichment_reject_album,
-            commands::enrichment::enrichment_undo_album,
-            commands::enrichment::enrichment_forget_album,
-            commands::enrichment::enrichment_artist_decisions,
-            commands::enrichment::enrichment_accept_artists,
-            commands::enrichment::enrichment_reject_artist,
-            commands::enrichment::enrichment_forget_artist,
-            commands::enrichment::get_artist_musicbrainz,
-            commands::enrichment::get_track_musicbrainz_credits,
             commands::tag_workshop::tag_workshop_open,
             commands::tag_workshop::tag_workshop_preview,
             commands::tag_workshop::tag_workshop_apply,
             commands::tag_workshop::tag_workshop_batches,
             commands::tag_workshop::tag_workshop_batch_files,
             commands::tag_workshop::tag_workshop_undo,
-            commands::tag_workshop::tag_workshop_match,
-            commands::tag_fetch::fetch_album_tag_proposals,
             commands::track_tags::list_track_tag_keys,
             commands::track_tags::list_track_tag_values,
             commands::tasks::list_tasks,

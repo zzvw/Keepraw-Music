@@ -9,7 +9,7 @@
 //! Only the **evictable** directories move. Every one of them is
 //! content-addressed or LRU-evicted, so the worst outcome of a failed
 //! move, a missing drive or a half-copy is a re-fetch. The databases,
-//! the manually chosen motion covers and Canvas clips, and the offline
+//! and the offline
 //! downloads all stay in the app-data tree: recreating those means the
 //! user redoing work by hand, so moving them would be a migration
 //! rather than a setting — with a restart, a schema guard to satisfy,

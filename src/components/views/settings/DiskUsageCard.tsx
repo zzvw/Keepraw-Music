@@ -3,33 +3,12 @@ import { useTranslation } from "react-i18next";
 import { HardDrive, Loader2, RefreshCw } from "lucide-react";
 
 import {
-  announceStorageChanged,
   diskUsage,
   STORAGE_CHANGED_EVENT,
   type DiskUsage,
   type DiskUsageEntry,
 } from "../../../lib/tauri/storage";
-import { clearMotionCache } from "../../../lib/tauri/motionArtwork";
-import { clearCanvasCache } from "../../../lib/tauri/canvas";
 import { formatBytes } from "../../../lib/format";
-import { invalidateAllMotionArtwork } from "../../../hooks/useAlbumMotionArtwork";
-import { invalidateAllTrackCanvas } from "../../../hooks/useTrackCanvas";
-
-/**
- * How each rebuildable item is emptied: through the command its own card
- * already used, and with the same follow-up — the motion and Canvas
- * lookups remember local paths, which an emptied cache no longer holds.
- */
-const EMPTY: Partial<Record<DiskUsageEntry["id"], () => Promise<unknown>>> = {
-  motionCache: async () => {
-    await clearMotionCache();
-    invalidateAllMotionArtwork();
-  },
-  canvasCache: async () => {
-    await clearCanvasCache();
-    invalidateAllTrackCanvas();
-  },
-};
 
 /**
  * Settings → Storage: what WaveFlow keeps on this computer, item by item.
@@ -48,14 +27,6 @@ export function DiskUsageCard({ language }: { language: string }) {
   const [usage, setUsage] = useState<DiskUsage | null>(null);
   const [measuring, setMeasuring] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [confirming, setConfirming] = useState<DiskUsageEntry["id"] | null>(
-    null,
-  );
-  const [emptying, setEmptying] = useState<DiskUsageEntry["id"] | null>(null);
-  const [emptyFailed, setEmptyFailed] = useState<DiskUsageEntry["id"] | null>(
-    null,
-  );
-
   // Only the latest measure paints: one started by an emptying can
   // finish before the one the page opened with, which would then put
   // the old figures back.
@@ -106,33 +77,6 @@ export function DiskUsageCard({ language }: { language: string }) {
     return () => window.removeEventListener(STORAGE_CHANGED_EVENT, onChanged);
   }, [measure]);
 
-  const empty = useCallback(
-    async (id: DiskUsageEntry["id"]) => {
-      const run = EMPTY[id];
-      if (!run) return;
-      if (confirming !== id) {
-        setConfirming(id);
-        return;
-      }
-      setConfirming(null);
-      setEmptying(id);
-      setEmptyFailed(null);
-      try {
-        await run();
-      } catch (err) {
-        // A file in use — the stream of the server track playing now, on
-        // Windows — keeps the size where it was; say so rather than
-        // re-measure the same figure in silence.
-        console.error("[DiskUsageCard] empty failed", err);
-        setEmptyFailed(id);
-      } finally {
-        setEmptying(null);
-      }
-      announceStorageChanged();
-    },
-    [confirming],
-  );
-
   const rebuildable = usage?.entries.filter((e) => e.rebuildable) ?? [];
   const kept = usage?.entries.filter((e) => !e.rebuildable) ?? [];
 
@@ -150,14 +94,6 @@ export function DiskUsageCard({ language }: { language: string }) {
             section: t("settings.organization.groups.cleanup"),
           })}
         </div>
-        {emptyFailed === entry.id && (
-          <div
-            role="alert"
-            className="mt-1 text-xs text-amber-700 dark:text-amber-300"
-          >
-            {t("settings.diskUsage.emptyFailed")}
-          </div>
-        )}
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <span
@@ -172,36 +108,6 @@ export function DiskUsageCard({ language }: { language: string }) {
               })
             : formatBytes(entry.bytes, language)}
         </span>
-        {entry.rebuildable && EMPTY[entry.id] && (
-          <button
-            type="button"
-            onClick={() => void empty(entry.id)}
-            disabled={
-              (entry.bytes === 0 && !entry.incomplete) ||
-              emptying !== null ||
-              measuring
-            }
-            aria-label={t(
-              confirming === entry.id
-                ? "settings.diskUsage.confirmEmptyLabel"
-                : "settings.diskUsage.emptyLabel",
-              { item: t(`settings.diskUsage.items.${entry.id}.label`) },
-            )}
-            className="min-w-20 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-700 transition-colors"
-          >
-            {emptying === entry.id ? (
-              <Loader2
-                size={12}
-                className="mx-auto motion-safe:animate-spin"
-                aria-hidden="true"
-              />
-            ) : confirming === entry.id ? (
-              t("settings.diskUsage.confirmEmpty")
-            ) : (
-              t("settings.diskUsage.empty")
-            )}
-          </button>
-        )}
       </div>
     </li>
   );
@@ -240,7 +146,7 @@ export function DiskUsageCard({ language }: { language: string }) {
         <button
           type="button"
           onClick={() => void measure()}
-          disabled={measuring || emptying !== null}
+          disabled={measuring}
           className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-800 disabled:opacity-50 dark:hover:text-zinc-200 transition-colors"
         >
           <RefreshCw

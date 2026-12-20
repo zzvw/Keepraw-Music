@@ -52,9 +52,7 @@
           "asset:",
           "http://asset.localhost",
           "data:",
-          "blob:",
-          "https:",
-          "http:"
+          "blob:"
         ],
         "media-src": [
           "'self'",
@@ -74,11 +72,7 @@
             "$APPDATA/waveflow/profiles/**",
             "$APPLOCALDATA/waveflow/profiles/**",
             "$APPDATA/waveflow/metadata_artwork/**",
-            "$APPLOCALDATA/waveflow/metadata_artwork/**",
-            "$APPDATA/waveflow/motion_cache/**",
-            "$APPLOCALDATA/waveflow/motion_cache/**",
-            "$APPDATA/waveflow/canvas_cache/**",
-            "$APPLOCALDATA/waveflow/canvas_cache/**"
+            "$APPLOCALDATA/waveflow/metadata_artwork/**"
           ],
           "deny": [
             "$APPDATA/waveflow/profiles/**/data.db*",
@@ -96,7 +90,7 @@
     "copyright": "Copyright © 2026 InstaZDLL. Licensed under GPL-3.0-only.",
     "category": "Music",
     "shortDescription": "Local-first music player with Hi-Res audio and word-synced lyrics.",
-    "longDescription": "WaveFlow is a local-first music player for Windows, macOS and Linux. It scans your music folders, organizes everything by album, artist and genre, and plays it through its own real-time audio engine. No account, no subscription, no streaming service: your music stays on your machine. Hi-Res audio, bit-perfect when you ask for it, with exclusive output, native DSD, 5.1 and 7.1, gapless playback and AutoMix crossfades that land on the beat. Lyrics are synced word by word, with romanization and translations, in the app, the mini-player or a floating desktop window. Smart playlists, Daily Mix and Release Radar build sessions from your library, MusicBrainz fills its gaps, and a tag workshop edits it with an undo. Six skins and fourteen themes.",
+    "longDescription": "WaveFlow is a local-first music player for Windows, macOS and Linux. It scans your music folders, organizes everything by album, artist and genre, and plays it through its own real-time audio engine. No account, no subscription, no streaming service: your music stays on your machine. Hi-Res audio, bit-perfect when you ask for it, with exclusive output, native DSD, 5.1 and 7.1, gapless playback and AutoMix crossfades that land on the beat. Lyrics are synced word by word, with romanization and translations, in the app, the mini-player or a floating desktop window. Smart playlists, Daily Mix build sessions from your library, and a tag workshop edits it with an undo. Six skins and fourteen themes.",
     "homepage": "https://waveflow.app",
     "licenseFile": "../../../LICENSE",
     "icon": [

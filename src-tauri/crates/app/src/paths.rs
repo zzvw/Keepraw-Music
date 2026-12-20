@@ -25,8 +25,6 @@ pub const PROFILE_AVATAR_FILE: &str = "avatar.png";
 ///
 /// <cache_root>/                        <- `root` unless the user moved it
 /// ├── metadata_artwork/         (shared remote artwork cache, hash-addressed)
-/// ├── motion_cache/             (shared animated-cover LRU)
-/// ├── canvas_cache/             (shared per-track Canvas LRU)
 /// └── profiles/
 ///     └── <profile_id>/
 ///         ├── artwork/          (per-profile artwork cache)
@@ -63,13 +61,6 @@ pub struct AppPaths {
     /// left with a folder nothing accounts for.
     pub avatars_dir: PathBuf,
     pub metadata_artwork_dir: PathBuf,
-    /// App-wide, opt-in LRU cache of downloaded animated-album-artwork
-    /// (`.mp4`) files — shared across profiles like `metadata_artwork`.
-    pub motion_cache_dir: PathBuf,
-    /// App-wide, opt-in LRU cache of downloaded per-track Canvas (`.mp4`)
-    /// files (issue #473) — same shape as `motion_cache_dir`, separate dir
-    /// so the two caches size/evict/clear independently.
-    pub canvas_cache_dir: PathBuf,
     pub profiles_dir: PathBuf,
 }
 
@@ -99,8 +90,6 @@ impl AppPaths {
             app_db: root.join("app.db"),
             avatars_dir: root.join("avatars"),
             metadata_artwork_dir: root.join("metadata_artwork"),
-            motion_cache_dir: root.join("motion_cache"),
-            canvas_cache_dir: root.join("canvas_cache"),
             profiles_dir: root.join("profiles"),
             cache_root: root.clone(),
             root,
@@ -115,8 +104,6 @@ impl AppPaths {
     #[must_use]
     pub fn with_cache_root(mut self, cache_root: PathBuf) -> Self {
         self.metadata_artwork_dir = cache_root.join("metadata_artwork");
-        self.motion_cache_dir = cache_root.join("motion_cache");
-        self.canvas_cache_dir = cache_root.join("canvas_cache");
         self.cache_root = cache_root;
         self
     }
@@ -131,12 +118,8 @@ impl AppPaths {
     /// Used by the move: copying and verifying walk the same list the
     /// layout is built from, so a directory added to one is impossible
     /// to forget in the other.
-    pub fn shared_cache_dirs(&self) -> [(&'static str, &PathBuf); 3] {
-        [
-            ("metadata_artwork", &self.metadata_artwork_dir),
-            ("motion_cache", &self.motion_cache_dir),
-            ("canvas_cache", &self.canvas_cache_dir),
-        ]
+    pub fn shared_cache_dirs(&self) -> [(&'static str, &PathBuf); 1] {
+        [("metadata_artwork", &self.metadata_artwork_dir)]
     }
 
     /// The app-data root for a bundle identifier, without a running app.
@@ -160,8 +143,6 @@ impl AppPaths {
         std::fs::create_dir_all(&self.cache_root)?;
         std::fs::create_dir_all(&self.avatars_dir)?;
         std::fs::create_dir_all(&self.metadata_artwork_dir)?;
-        std::fs::create_dir_all(&self.motion_cache_dir)?;
-        std::fs::create_dir_all(&self.canvas_cache_dir)?;
         std::fs::create_dir_all(&self.profiles_dir)?;
         Ok(())
     }
@@ -205,30 +186,11 @@ impl AppPaths {
         self.profile_cache_dir(profile_id).join("artwork")
     }
 
-    /// Per-profile directory for user-supplied animated album covers
-    /// (issue #408). Unlike [`Self::motion_cache_dir`] — a 1 GB LRU that
-    /// evicts plugin-downloaded mp4s by mtime — a file here was chosen
-    /// deliberately by the user and must never be evicted.
-    pub fn profile_motion_dir(&self, profile_id: i64) -> PathBuf {
-        self.profile_dir(profile_id).join("motion")
-    }
-
-    /// Per-profile directory for user-supplied per-track Canvas clips
-    /// (issue #442). Like [`Self::profile_motion_dir`] and unlike
-    /// [`Self::motion_cache_dir`], a file here was chosen deliberately by the
-    /// user and is never evicted; kept separate from `motion/` so a track's
-    /// 15 s Canvas and an album's motion cover don't share a namespace.
-    pub fn profile_canvas_dir(&self, profile_id: i64) -> PathBuf {
-        self.profile_dir(profile_id).join("canvas")
-    }
-
     /// Create the directory layout required for a brand-new profile.
     pub fn ensure_profile_dirs(&self, profile_id: i64) -> AppResult<()> {
         std::fs::create_dir_all(self.profile_dir(profile_id))?;
         std::fs::create_dir_all(self.profile_cache_dir(profile_id))?;
         std::fs::create_dir_all(self.profile_artwork_dir(profile_id))?;
-        std::fs::create_dir_all(self.profile_motion_dir(profile_id))?;
-        std::fs::create_dir_all(self.profile_canvas_dir(profile_id))?;
         Ok(())
     }
 

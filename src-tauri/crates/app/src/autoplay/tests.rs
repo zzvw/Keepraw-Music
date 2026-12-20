@@ -51,9 +51,7 @@ async fn library(pool: &SqlitePool) {
     sqlx::raw_sql(
         "INSERT INTO library (id, name, created_at, updated_at) VALUES (1, 'l', 0, 0);
              INSERT INTO artist (id, name, canonical_name)
-                  VALUES (1, 'Seed', 'seed'), (2, 'Near', 'near'), (3, 'Far', 'far');
-             INSERT INTO app.lastfm_similar (name_canonical, payload, source, fetched_at, expires_at)
-                  VALUES ('seed', '[{\"name\":\"Near\"}]', 'lastfm', 0, 0);",
+                  VALUES (1, 'Seed', 'seed'), (2, 'Near', 'near'), (3, 'Far', 'far');",
     )
     .execute(pool)
     .await
@@ -73,6 +71,17 @@ async fn library(pool: &SqlitePool) {
         .bind(format!("/l/{id}.flac"))
         .bind(format!("h{id}"))
         .bind(artist)
+        .execute(pool)
+        .await
+        .unwrap();
+    }
+    let played_at = chrono::Utc::now().timestamp_millis() - RECENT_WINDOW_MS - 60_000;
+    for track_id in [1, 6] {
+        sqlx::query(
+            "INSERT INTO play_event (track_id, played_at, listened_ms) VALUES (?, ?, 1000)",
+        )
+        .bind(track_id)
+        .bind(played_at)
         .execute(pool)
         .await
         .unwrap();
@@ -160,7 +169,7 @@ async fn related_artists_come_first_and_the_seed_artist_is_capped() {
     library(&pool).await;
     // Seed = track 1 (artist 1). Artist 1 has 4 more, artist 2 five.
     at_end(&pool, &[1]).await;
-    let picked = pick(&pool, 1, BATCH, 0).await.unwrap();
+    let picked = pick(&pool, 1, BATCH, now_ms()).await.unwrap();
     let seed_artist = picked.iter().filter(|id| (2..=5).contains(*id)).count();
     let similar = picked.iter().filter(|id| (6..=10).contains(*id)).count();
     assert_eq!(seed_artist, SEED_ARTIST_CAP, "{picked:?}");
@@ -300,7 +309,7 @@ async fn the_seed_artist_goes_past_its_cap_only_when_nothing_else_is_left() {
     // that is left, and all of them are taken.
     let others: Vec<i64> = (1..=1).chain(6..=30).collect();
     at_end(&pool, &others).await;
-    let mut picked = pick(&pool, 1, BATCH, 0).await.unwrap();
+    let mut picked = pick(&pool, 1, BATCH, now_ms()).await.unwrap();
     picked.sort_unstable();
     assert_eq!(picked, vec![2, 3, 4, 5]);
 }
@@ -395,7 +404,7 @@ async fn with_automix_on_a_compatible_key_breaks_the_tie_within_a_tier() {
     automix(&pool, true).await;
     at_end(&pool, &[1]).await;
 
-    let picked = pick(&pool, 1, BATCH, 0).await.unwrap();
+    let picked = pick(&pool, 1, BATCH, now_ms()).await.unwrap();
     assert_eq!(picked.len(), BATCH);
     // The tiers before the open library are as they were.
     assert_eq!(
@@ -428,7 +437,7 @@ async fn with_automix_off_the_key_plays_no_part() {
 
     let mut incompatible = 0;
     for _ in 0..20 {
-        let picked = pick(&pool, 1, BATCH, 0).await.unwrap();
+        let picked = pick(&pool, 1, BATCH, now_ms()).await.unwrap();
         incompatible += picked.iter().filter(|id| (11..=19).contains(*id)).count();
     }
     assert!(incompatible > 0, "the key should not have steered the draw");

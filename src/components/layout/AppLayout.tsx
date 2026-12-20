@@ -44,7 +44,6 @@ import { useSkin } from "../../hooks/useSkin";
 import { DeviceMenu } from "./DeviceMenu";
 import { PlayerBar } from "../player/PlayerBar";
 import { ProfileSelectorModal } from "../common/ProfileSelectorModal";
-import { LastfmReauthBanner } from "../common/LastfmReauthBanner";
 import { SoftwareRenderingBanner } from "../common/SoftwareRenderingBanner";
 import { SkinRecoveryBanner } from "../common/SkinRecoveryBanner";
 import { ScanProgressToast } from "../common/ScanProgressToast";
@@ -90,9 +89,6 @@ const SettingsView = retryableLazy(() => {
   );
   return import("../views/SettingsView").then((module) => module.SettingsView);
 });
-const ReleaseRadarView = retryableLazy(() =>
-  import("../views/ReleaseRadarView").then((module) => module.ReleaseRadarView),
-);
 const TagWorkshopView = retryableLazy(() =>
   import("../views/TagWorkshopView").then((module) => module.TagWorkshopView),
 );
@@ -166,7 +162,6 @@ type HistoryEntry =
       settingsGroup?: SettingsGroupId;
       opened?: number;
     }
-  | { id: "release-radar" }
   // The files it opened travel on the entry, so Back returns to the same
   // table; `opened` tells two openings of the same source apart, each a
   // fresh workshop rather than the last one's leftovers.
@@ -480,7 +475,6 @@ export function AppLayout() {
       void import("../views/settings/sections").then((m) =>
         m.preloadSettingsSections(),
       );
-      void import("../views/ReleaseRadarView");
       void import("../views/AboutView");
       void import("../views/FeedbackView");
     };
@@ -866,13 +860,6 @@ export function AppLayout() {
             }
           />
         );
-      case "release-radar":
-        return (
-          <ReleaseRadarView
-            onNavigateToArtist={navigateToArtist}
-            onNavigateToPlaylist={navigateToPlaylist}
-          />
-        );
       case "tag-workshop":
         return (
           <TagWorkshopView
@@ -1165,7 +1152,6 @@ export function AppLayout() {
           onClose={() => setIsProfileModalOpen(false)}
         />
 
-        <LastfmReauthBanner onGoToSettings={() => setActiveView("settings")} />
         <SoftwareRenderingBanner
           onGoToSettings={() => openSettingsAt("diagnostics")}
         />

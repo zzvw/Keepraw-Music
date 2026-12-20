@@ -312,7 +312,7 @@ pub struct ArtistDetail {
     pub bio_full: Option<String>,
     /// Wide TheAudioDB fanart backing the artist hero (issue #482).
     /// Served straight from the metadata cache so the hero paints on the
-    /// first frame instead of waiting for `enrich_artist_deezer`.
+    /// first frame.
     pub background_url: Option<String>,
     pub background_path: Option<String>,
     /// True when `background_path` is a backdrop the user chose rather

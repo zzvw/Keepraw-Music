@@ -105,26 +105,6 @@ export const WHATS_NEW_RELEASES: WhatsNewRelease[] = [
         requires: "library",
       },
       {
-        id: "enrichment",
-        art: "enrichment",
-        color: "#8b5cf6",
-        action: {
-          kind: "view",
-          request: {
-            view: "settings",
-            settingsCategory: "library",
-            settingsGroup: "enrichment",
-          },
-        },
-      },
-      {
-        id: "releaseRadar",
-        art: "releaseRadar",
-        color: "#ef4444",
-        action: { kind: "view", request: { view: "release-radar" } },
-        requires: "library",
-      },
-      {
         id: "playlistImport",
         art: "playlistImport",
         color: "#14b8a6",

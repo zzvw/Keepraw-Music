@@ -3,7 +3,7 @@ import { noteDiscovery } from "./discovery";
 
 /**
  * Opening the tag workshop from anywhere — a track's menu, a folder's,
- * an album's, the enrichment review — without threading a navigation
+ * an album's — without threading a navigation
  * callback through each of them: the layout listens for this event and
  * pushes the view with its source.
  */
@@ -14,9 +14,6 @@ export interface TagWorkshopRequest {
   /** The profile the source's ids belong to. Set by the layout when it
    *  opens the view, never by the caller: the active one at that moment. */
   profileId?: number;
-  /** A release to match against as soon as the files are read: the
-   *  proposal the enrichment review was showing. */
-  releaseMbid?: string | null;
 }
 
 export function openTagWorkshop(request: TagWorkshopRequest) {

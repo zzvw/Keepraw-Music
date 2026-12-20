@@ -40,11 +40,7 @@ import {
   UI_ZOOM_CHANGED_EVENT,
 } from "../../../lib/tauri/preferences";
 import {
-  getBioLanguage,
-  getBioSource,
   getNotificationsTrackChange,
-  setBioLanguage,
-  setBioSource,
   setNotificationsTrackChange,
 } from "../../../lib/tauri/integration";
 import {
@@ -91,11 +87,6 @@ import {
   getLyricsDefaultDestination,
   setLyricsDefaultDestination,
 } from "../../../lib/tauri/lyrics";
-import { getOfflineMode, setOfflineMode } from "../../../lib/tauri/offline";
-import {
-  getClipsInLibrary,
-  setClipsInLibrary,
-} from "../../../lib/tauri/libraryMedia";
 import {
   displayBackendSetXwayland,
   displayBackendStatus,
@@ -112,8 +103,6 @@ import { setSortIgnoreArticles } from "../../../hooks/useSortIgnoreArticles";
 import { applyWindowChrome } from "../../../hooks/useWindowChrome";
 import { SINGLE_CLICK_PLAY_EVENT } from "../../../hooks/useSingleClickPlay";
 import { AUTOPLAY_EVENT } from "../../../hooks/useAutoplay";
-import { ENRICHMENT_SETTING_EVENTS } from "../../../hooks/useEnrichmentSettings";
-import { cancelEnrichment } from "../../../lib/tauri/enrichment";
 import { GENERATOR_ALBUM_MODE_EVENT } from "../../../hooks/useGeneratorAlbumMode";
 import { CONTRAST_EVENT } from "../../../hooks/useContrastMode";
 import { EFFECTS_EVENT } from "../../../hooks/useEffectsLevel";
@@ -135,8 +124,6 @@ import {
   IMMERSIVE_PREF_KEYS,
   IMMERSIVE_PREFS_EVENT,
 } from "../../../hooks/useImmersivePrefs";
-import { COVER_SLIDESHOW_EVENT } from "../../../hooks/useCoverSlideshow";
-import { MOTION_COVERS_EVENT } from "../../../hooks/useMotionCovers";
 import {
   DESKTOP_LYRICS_STYLE_EVENT,
   parseStyle,
@@ -563,39 +550,7 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
   // The engine reads its switch when a pass starts, not during one: a
   // reset that turns it off stops the running pass too, as the card's
   // switch does.
-  "enrichment.enabled": afterReset(
-    profileBool(
-      "enrichment.enabled",
-      ENRICHMENT_SETTING_EVENTS["enrichment.enabled"],
-    ),
-    () => cancelEnrichment(),
-  ),
-  "enrichment.fill_genres": profileBool(
-    "enrichment.fill_genres",
-    ENRICHMENT_SETTING_EVENTS["enrichment.fill_genres"],
-  ),
-  "enrichment.fill_dates": profileBool(
-    "enrichment.fill_dates",
-    ENRICHMENT_SETTING_EVENTS["enrichment.fill_dates"],
-  ),
-  "enrichment.fill_covers": profileBool(
-    "enrichment.fill_covers",
-    ENRICHMENT_SETTING_EVENTS["enrichment.fill_covers"],
-  ),
-  "enrichment.fill_credits": profileBool(
-    "enrichment.fill_credits",
-    ENRICHMENT_SETTING_EVENTS["enrichment.fill_credits"],
-  ),
-  "metadata.bio_source": command(
-    "metadata.bio_source",
-    getBioSource,
-    setBioSource,
-  ),
   // Asked only for TheAudioDB, the one source that serves several.
-  "metadata.bio_language": shownWhen(
-    command("metadata.bio_language", getBioLanguage, setBioLanguage),
-    async () => (await getBioSource()) === "theaudiodb",
-  ),
 
   // ---- Audio ---------------------------------------------------------
   "audio.gapless": engineSwitch("audio.gapless", playerSetGapless),
@@ -852,11 +807,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
   ),
   "immersive.hide_empty_lyrics": immersivePref("immersive.hide_empty_lyrics"),
   "immersive.theater_mode": immersivePref("immersive.theater_mode"),
-  "ui.cover_slideshow": profileBool(
-    "ui.cover_slideshow",
-    COVER_SLIDESHOW_EVENT,
-  ),
-  "ui.motion_covers": profileBool("ui.motion_covers", MOTION_COVERS_EVENT),
   "ui.artist_hero": profileBool("ui.artist_hero", ARTIST_HERO_EVENT),
   "ui.detail_rating_column": profileBool(
     "ui.detail_rating_column",
@@ -935,11 +885,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
   },
 
   // ---- Connections -----------------------------------------------------
-  "network.offline_mode": command(
-    "network.offline_mode",
-    getOfflineMode,
-    setOfflineMode,
-  ),
   // Ahead of the format: its default is the one of the format in force,
   // which the format's own reset is about to turn off.
   // ---- Keyboard shortcuts ----------------------------------------------
@@ -969,11 +914,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
 
   // ---- Storage and backups ---------------------------------------------
   // The backend reads the row when a download starts, so nothing else to tell.
-  "media.clips_in_library": command(
-    "media.clips_in_library",
-    getClipsInLibrary,
-    setClipsInLibrary,
-  ),
 };
 
 function keysOf(category: SettingsCategory): SettingKey[] {

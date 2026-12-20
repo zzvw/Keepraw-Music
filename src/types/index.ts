@@ -17,7 +17,6 @@ export type ViewId =
   | "year-detail"
   // entry (see AppLayout `HistoryEntry`).
   // The native Release Radar: recent releases of the library's artists.
-  | "release-radar"
   // The tag workshop: many files' tags edited at once. Its source is on
   // the history entry (see AppLayout `HistoryEntry`).
   | "tag-workshop"

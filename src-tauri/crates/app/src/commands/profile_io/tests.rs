@@ -479,7 +479,7 @@ async fn a_failed_import_removes_the_profile_cache_moved_elsewhere() {
         .unwrap();
     // A file where the profile's last cache directory goes: the profile
     // directory and most of its cache tree are laid out, then this fails.
-    let blocker = paths.profile_canvas_dir(next_id);
+    let blocker = paths.profile_artwork_dir(next_id);
     std::fs::create_dir_all(blocker.parent().unwrap()).unwrap();
     std::fs::write(&blocker, b"in the way").unwrap();
 

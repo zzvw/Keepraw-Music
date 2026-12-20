@@ -32,15 +32,12 @@ import { useTrackContextMenu } from "../../hooks/useTrackContextMenu";
 import { useTrackUpdated } from "../../hooks/useTrackUpdated";
 import { usePageVirtualizer } from "../../hooks/usePageVirtualizer";
 import { useArtistBioCollapsed } from "../../hooks/useArtistBioCollapsed";
-import { ArtistMusicBrainzFacts } from "../common/ArtistMusicBrainzFacts";
 import { useArtistHero } from "../../hooks/useArtistHero";
 import {
   getArtistDetail,
-  enrichArtistDeezer,
   type ArtistDetail,
 } from "../../lib/tauri/detail";
 import { resolveArtwork, resolveRemoteImage } from "../../lib/tauri/artwork";
-import { getSimilarArtists, type SimilarArtist } from "../../lib/tauri/similar";
 import {
   formatDuration,
   listArtistTracks,
@@ -89,9 +86,6 @@ export function ArtistDetailView({
   const [isImagePickerOpen, setIsImagePickerOpen] = useState(false);
   const [isBackdropPickerOpen, setIsBackdropPickerOpen] = useState(false);
   const [isMetadataEditorOpen, setIsMetadataEditorOpen] = useState(false);
-  // Bumped after a bio/similar override save so the enrichment +
-  // similar effects re-run and pick up the new local values.
-  const [overrideRefetch, setOverrideRefetch] = useState(0);
 
   // Right-click on an album of the discography, or on a similar artist
   // held in the library: pin it to the sidebar.
@@ -140,7 +134,6 @@ export function ArtistDetailView({
   const { collapsed: bioCollapsed, setCollapsed: setBioCollapsed } =
     useArtistBioCollapsed();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const [similar, setSimilar] = useState<SimilarArtist[]>([]);
 
   // Bumped on `track:updated` so a tag edit refreshes the visible
   // artist + track list without re-navigating.
@@ -196,8 +189,8 @@ export function ArtistDetailView({
             : null,
         );
         if (detail.fans_count != null) setFansCount(detail.fans_count);
-        if (detail.bio_short) setBioShort(detail.bio_short);
-        if (detail.bio_full) setBioFull(detail.bio_full);
+        setBioShort(detail.bio_short);
+        setBioFull(detail.bio_full);
         setTracks(artistTracks);
       } catch (err) {
         console.error("[ArtistDetailView] load failed", err);
@@ -221,71 +214,6 @@ export function ArtistDetailView({
       .catch(() => {});
   }, [artistId]);
 
-  // Similar artists (Last.fm primary, Deezer fallback). Loaded after
-  // the main detail so it never blocks the initial paint.
-  useEffect(() => {
-    const pending = settled && artistId != null ? getSimilarArtists(artistId) : null;
-    if (!pending) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSimilar([]);
-      return;
-    }
-    let cancelled = false;
-    pending
-      .then((list) => {
-        if (!cancelled) setSimilar(list);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [artistId, artist, settled, overrideRefetch]);
-
-  // Deezer enrichment. Gated on `artist` being loaded so the
-  // "local-wins-over-Deezer" guard below can read `artwork_path` from a
-  // fresh detail instead of a stale closure value.
-  const hasLocalArtistImage = !!artist?.artwork_path;
-  useEffect(() => {
-    // Same gate as the neighbours above, and it matters more here: these
-    // fields are only ever *set*, never nulled, so a result for the previous
-    // artist does not get overwritten by the new one's — it stays, under the
-    // new one's name, for as long as the page is open.
-    if (!settled || artist == null) return;
-    const pending = artistId != null ? enrichArtistDeezer(artistId) : null;
-    if (!pending) return;
-    let cancelled = false;
-    pending
-      .then((e) => {
-        if (cancelled) return;
-        const resolved = resolveArtwork(
-          {
-            full: e.picture_path,
-            x1: e.picture_path_1x,
-            x2: e.picture_path_2x,
-            remoteUrl: e.picture_url,
-          },
-          "full",
-        );
-        if (resolved && !hasLocalArtistImage) setPictureSrc(resolved);
-        const wide = resolveRemoteImage(e.background_path, e.background_url);
-        // Only ever *set* — a refresh that comes back empty (offline,
-        // TheAudioDB down) must not blank a hero the cache already gave us.
-        if (wide) setFanart({ src: wide, chosen: e.has_custom_background });
-        if (e.fans_count != null) setFansCount(e.fans_count);
-        if (e.bio_short) setBioShort(e.bio_short);
-        if (e.bio_full) setBioFull(e.bio_full);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    artistId,
-    hasLocalArtistImage,
-    artist,
-    settled,
-    overrideRefetch,
-  ]);
 
   const handleToggleLike = async (trackId: number) => {
     const nowLiked = await toggleLikeTrack(trackId);
@@ -550,13 +478,6 @@ export function ArtistDetailView({
         </div>
       </div>
 
-      {/* What MusicBrainz says, once the user accepted the match. A
-          server artist has no local decision to read. */}
-      {artistId != null && (
-        // Keyed: another artist's page starts from no facts, not from
-        // the previous artist's while its own loads.
-        <ArtistMusicBrainzFacts key={artistId} artistId={artistId} />
-      )}
 
       {/* Bio */}
       {bioShort && (
@@ -608,72 +529,6 @@ export function ArtistDetailView({
               )}
             </div>
           )}
-        </div>
-      )}
-
-      {/* Similar artists (Last.fm primary, Deezer fallback) */}
-      {similar.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="text-[10px] font-bold tracking-widest text-zinc-400 uppercase px-1">
-            {t("artistDetail.similar.title")}
-          </h2>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4">
-            {similar.map((s) => {
-              const inLibrary = s.library_artist_id != null;
-              const imgSrc = resolveRemoteImage(s.picture_path, s.picture_url);
-              const Wrapper = inLibrary ? "button" : "div";
-              return (
-                <Wrapper
-                  key={`${s.source}-${s.name}`}
-                  type={inLibrary ? "button" : undefined}
-                  onClick={
-                    inLibrary
-                      ? () => onNavigateToArtist(s.library_artist_id!)
-                      : undefined
-                  }
-                  {...(inLibrary
-                    ? tileMenu.bind({
-                        kind: "artist",
-                        id: s.library_artist_id!,
-                      })
-                    : {})}
-                  className={`group flex flex-col items-center text-center space-y-2 ${
-                    inLibrary ? "cursor-pointer" : "cursor-default opacity-70"
-                  }`}
-                  title={
-                    inLibrary
-                      ? t("artistDetail.similar.inLibrary")
-                      : t("artistDetail.similar.notInLibrary")
-                  }
-                >
-                  {imgSrc ? (
-                    <img
-                      src={imgSrc}
-                      alt={s.name}
-                      loading="lazy"
-                      className="w-24 h-24 rounded-full object-cover shadow-sm group-hover:shadow-md transition-shadow"
-                    />
-                  ) : (
-                    <div className="w-24 h-24 rounded-full bg-linear-to-br from-violet-100 to-violet-200 dark:from-violet-900/40 dark:to-violet-800/30 flex items-center justify-center shadow-sm">
-                      <span className="text-3xl font-bold text-violet-500/70 dark:text-violet-400/60">
-                        {s.name.trim().charAt(0).toUpperCase() || "?"}
-                      </span>
-                    </div>
-                  )}
-                  <div className="px-1 w-full">
-                    <div className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 truncate">
-                      {s.name}
-                    </div>
-                    {inLibrary && (
-                      <div className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
-                        {t("artistDetail.similar.inLibrary")}
-                      </div>
-                    )}
-                  </div>
-                </Wrapper>
-              );
-            })}
-          </div>
         </div>
       )}
 
@@ -761,7 +616,6 @@ export function ArtistDetailView({
       <>
           <ArtistImagePickerModal
             artistId={artist.id}
-            artistName={artist.name}
             hasArtwork={!!artist.artwork_path}
             isOpen={isImagePickerOpen}
             onClose={() => setIsImagePickerOpen(false)}
@@ -782,13 +636,8 @@ export function ArtistDetailView({
             isOpen={isMetadataEditorOpen}
             onClose={() => setIsMetadataEditorOpen(false)}
             onSuccess={() => {
-              // Reset bio so the enrichment effect repopulates from the new
-              // source — clearing an override must drop the stale text, and
-              // the effect only ever *sets* bio (never nulls it).
-              setBioShort(null);
-              setBioFull(null);
+              setEditRefetch((k) => k + 1);
               setBioExpanded(false);
-              setOverrideRefetch((k) => k + 1);
             }}
             onSplit={(primaryArtistId) => {
               // The phantom artist we're viewing was just dissolved (issue

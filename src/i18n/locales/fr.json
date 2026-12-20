@@ -12,11 +12,6 @@
     "playing": "En lecture",
     "paused": "En pause"
   },
-  "lastfmReauth": {
-    "title": "Session Last.fm expirée",
-    "message": "Vos scrobbles ne sont plus envoyés. Reconnectez-vous pour reprendre.",
-    "action": "Ouvrir les paramètres"
-  },
   "skinRecovery": {
     "title": "Studio rétabli",
     "message": "WaveFlow a démarré en mode de secours après un possible problème d'habillage. Studio est actif pour vous permettre de réutiliser l'application.",
@@ -123,31 +118,6 @@
       "lede": "WaveFlow trouve les paroles synchronisées en ligne et vous laisse les écrire. Choisissez où les garder, et ajoutez des sources.",
       "destination": "Où les enregistrer"
     },
-    "connections": {
-      "title": "Vos connexions",
-      "lede": "Rien n'est envoyé sans votre accord. Ces liens se retrouvent dans Paramètres → Connexions.",
-      "lastfm": {
-        "title": "Last.fm",
-        "benefit": "Enregistre vos écoutes et enrichit les biographies et les artistes similaires.",
-        "connect": "Connecter Last.fm",
-        "connected": "Connecté en tant que {{user}}",
-        "keyHint": "Créer une clé d'API Last.fm",
-        "key": "Clé d'API",
-        "secret": "Secret partagé",
-        "user": "Nom d'utilisateur",
-        "password": "Mot de passe",
-        "toggleSecret": "Afficher ou masquer le secret",
-        "togglePassword": "Afficher ou masquer le mot de passe",
-        "missingFields": "Remplissez les quatre champs pour vous connecter.",
-        "signIn": "Se connecter"
-      },
-      "server": {
-        "title": "Serveur WaveFlow",
-        "benefit": "Écoutez la bibliothèque d'un serveur WaveFlow et synchronisez-la avec celle-ci.",
-        "open": "Configurer dans les Paramètres"
-      },
-      "enrichmentOffline": "À activer dans Paramètres → Bibliothèque une fois en ligne."
-    },
     "done": {
       "title": "Votre WaveFlow est prêt",
       "lede": "Votre bibliothèque est en place. Bonne écoute !",
@@ -170,8 +140,7 @@
   },
   "sidebar": {
     "nav": {
-      "home": "Accueil",
-      "releaseRadar": "Release Radar"
+      "home": "Accueil"
     },
     "sections": {
       "open": "Ouvrir",
@@ -458,10 +427,6 @@
       "plays_one": "{{count}} écoute",
       "plays_other": "{{count}} écoutes",
       "plays_many": "{{count}} écoutes"
-    },
-    "releaseRadar": {
-      "label": "Release Radar",
-      "description": "Les nouveautés de vos artistes, depuis votre bibliothèque"
     }
   },
   "library": {
@@ -1514,11 +1479,6 @@
       "show": "Afficher",
       "hide": "Masquer"
     },
-    "similar": {
-      "title": "Artistes similaires",
-      "inLibrary": "Dans votre bibliothèque",
-      "notInLibrary": "Pas dans votre bibliothèque"
-    },
     "editMetadata": "Modifier les infos",
     "facts": {
       "title": "Fiche",
@@ -1536,31 +1496,8 @@
   },
   "artistBackdropPicker": {
     "title": "Modifier la bannière d'artiste",
-    "suggestions": "Suggestions",
-    "suggestionLabel": "Proposition de bannière {{index}}",
-    "noneFound": "Aucune image large trouvée pour cet artiste. Choisissez plutôt un fichier local.",
-    "offline": "Désactivez le mode hors ligne pour voir les propositions.",
     "fileHint": "Une image large convient le mieux : elle est recadrée en bannière.",
     "removeAction": "Revenir à la bannière automatique"
-  },
-  "motionCoverPicker": {
-    "title": "Pochette animée manuelle",
-    "subtitle": "Choisissez un fichier MP4 local. Il remplace la pochette animée fournie par une extension et n'est jamais écrasé par une actualisation.",
-    "pickFile": "Choisir un fichier MP4",
-    "replaceFile": "Remplacer le fichier MP4",
-    "customSet": "Pochette animée personnalisée en place",
-    "removeAction": "Retirer la pochette animée"
-  },
-  "canvas": {
-    "show": "Afficher le Canvas",
-    "hide": "Masquer le Canvas",
-    "setTitle": "Définir un Canvas"
-  },
-  "canvasPicker": {
-    "title": "Canvas du titre",
-    "subtitle": "Choisissez une courte vidéo MP4 locale. Elle tourne en boucle derrière la lecture, à la place de la pochette.",
-    "pickFile": "Choisir un fichier MP4",
-    "removeAction": "Retirer le Canvas"
   },
   "genreDetail": {
     "badge": "Genre",
@@ -2171,7 +2108,6 @@
       "general": "Général",
       "library": "Bibliothèque",
       "playback": "Lecture",
-      "integrations": "Intégrations",
       "appearance": "Apparence",
       "storage": "Stockage et données",
       "data": "Données",
@@ -2283,37 +2219,10 @@
         "openFolder": "Lire un dossier sans l'importer"
       }
     },
-    "offlineMode": {
-      "title": "Mode hors ligne",
-      "subtitle": "Coupe les services en ligne, vérification des mises à jour comprise, et s'en tient au cache ; Discord Rich Presence et les serveurs DLNA/MPD ont leurs propres interrupteurs."
-    },
     "integrations": {
-      "lastfm": {
-        "title": "Last.fm",
-        "subtitle": "Biographies d'artistes et scrobbling. Créez une clé sur last.fm/api/account/create",
-        "placeholder": "Clé API",
-        "secretPlaceholder": "Secret partagé",
-        "save": "Enregistrer",
-        "saved": "Enregistré ✓",
-        "show": "Afficher",
-        "hide": "Masquer",
-        "connectedAs": "Connecté en tant que",
-        "disconnect": "Se déconnecter",
-        "loginPrompt": "Connectez-vous pour scrobbler vos écoutes :",
-        "usernamePlaceholder": "Nom d'utilisateur",
-        "passwordPlaceholder": "Mot de passe",
-        "connect": "Se connecter",
-        "connecting": "Connexion…"
-      },
       "notifications": {
         "title": "Notifications de changement de titre",
         "subtitle": "Affiche une notification système au début de chaque titre (titre et artiste). Désactivé par défaut."
-      },
-      "listenbrainz": {
-        "subtitle": "Envoie vos écoutes et le titre en cours à ListenBrainz, le service ouvert de suivi d'écoute.",
-        "tokenPrompt": "Collez le jeton utilisateur de votre compte ListenBrainz.",
-        "getToken": "Trouver mon jeton",
-        "tokenPlaceholder": "Jeton utilisateur"
       }
     },
     "crossfade": {
@@ -2493,10 +2402,6 @@
           "size": "Taille"
         }
       }
-    },
-    "clipsInLibrary": {
-      "title": "Garder les clips avec la musique",
-      "subtitle": "Les Canvas et pochettes animées que vous choisissez vous-même vont dans un dossier caché de votre bibliothèque, et voyagent donc avec les fichiers. Ce que les extensions récupèrent reste dans les caches ci-dessus."
     },
     "dataFolder": {
       "title": "Dossier de données",
@@ -2772,13 +2677,6 @@
       "title": "Destination des paroles",
       "subtitle": "Où les paroles atterrissent sur le disque : celles que vous saisissez et celles que WaveFlow récupère. Vous pouvez toujours changer ce choix à chaque édition, depuis le bas de l'éditeur."
     },
-    "artistBio": {
-      "title": "Source de la biographie",
-      "subtitle": "Choisissez le service qui fournit la biographie des artistes.",
-      "lastfmHint": "Biographies en anglais. Nécessite votre clé API Last.fm.",
-      "theaudiodbHint": "Biographies communautaires en plusieurs langues. Aucune clé requise.",
-      "languageLabel": "Langue de la biographie"
-    },
     "dsdPrecision": {
       "title": "Précision DSD",
       "subtitle": "Finesse du filtre de conversion DSD → PCM. N'affecte que les fichiers DSD (.dsf / .dff) ; davantage de coefficients = bande de transition plus nette, coût CPU plus élevé.",
@@ -2814,14 +2712,6 @@
     "scrollTitles": {
       "title": "Faire défiler les titres longs",
       "subtitle": "Les titres trop longs défilent au lieu d'être tronqués (barre de lecture + vue immersive)."
-    },
-    "coverSlideshow": {
-      "title": "Diaporama pochette / artiste",
-      "subtitle": "Fait alterner en fondu la pochette et la photo de l'artiste derrière la lecture (vue immersive + panneau Lecture en cours)."
-    },
-    "motionCovers": {
-      "title": "Afficher les pochettes animées",
-      "subtitle": "Les pochettes animées derrière la lecture en cours, qu'elles viennent d'une extension ou que vous les ayez choisies vous-même. Lorsque cette option est désactivée, aucune extension n'est interrogée."
     },
     "artistHero": {
       "title": "Bannière d'artiste",
@@ -2939,7 +2829,6 @@
         "playback": "Audio",
         "appearance": "Apparence",
         "media": "Paroles",
-        "integrations": "Connexions",
         "shortcuts": "Raccourcis",
         "data": "Stockage et sauvegardes",
         "diagnostics": "Maintenance"
@@ -2950,7 +2839,6 @@
         "playback": "Sortie audio, enchaînement des titres, volume et égaliseur.",
         "appearance": "Habillage, thème, lisibilité et fenêtres.",
         "media": "Où chercher les paroles, comment les afficher, et sur le bureau.",
-        "integrations": "Connectez vos services, votre serveur et vos appareils réseau.",
         "shortcuts": "Choisissez les raccourcis de vos actions quotidiennes.",
         "data": "Gérez les profils sauvegardés, les dossiers et les médias en cache.",
         "diagnostics": "Mises à jour, dépannage et réinitialisation de l'application."
@@ -2992,7 +2880,6 @@
         "lyricsDisplay": "Affichage des paroles",
         "diskUsage": "Espace disque",
         "globalShortcuts": "Raccourcis globaux",
-        "enrichment": "Enrichissement",
         "understanding": "Comprendre l'audio"
       },
       "navHints": {
@@ -3001,7 +2888,6 @@
         "playback": "Sortie, volume, égaliseur",
         "media": "Sources, affichage, bureau",
         "library": "Scan, analyse, pochettes",
-        "integrations": "Services, serveur, réseau",
         "shortcuts": "Clavier et touches média",
         "data": "Sauvegardes, dossiers, caches",
         "diagnostics": "Mises à jour, journaux, remise à zéro"
@@ -3043,7 +2929,6 @@
         "reset": "Repartir d'une application neuve",
         "diskUsage": "Ce que WaveFlow garde sur cet ordinateur",
         "globalShortcuts": "Depuis n'importe quelle application",
-        "enrichment": "Genres, dates, crédits et pochettes depuis MusicBrainz",
         "understanding": "Les mots du son, en quelques phrases"
       }
     },
@@ -3176,14 +3061,6 @@
           "label": "Images téléchargées",
           "description": "Photos d'artistes et pochettes récupérées en ligne, partagées par tous les profils."
         },
-        "motionCache": {
-          "label": "Pochettes animées",
-          "description": "Récupérées par les extensions, de nouveau téléchargées au besoin."
-        },
-        "canvasCache": {
-          "label": "Clips Canvas",
-          "description": "Récupérés par les extensions, de nouveau téléchargés au besoin."
-        },
         "remoteArtwork": {
           "label": "Pochettes du serveur",
           "description": "Miniatures venues de votre serveur, de nouveau téléchargées au besoin."
@@ -3195,10 +3072,6 @@
         "remoteDownloads": {
           "label": "Titres du serveur hors ligne",
           "description": "Ceux que vous avez choisi de garder hors ligne. Se retirent depuis le titre ou l'album."
-        },
-        "manualMedia": {
-          "label": "Médias choisis à la main",
-          "description": "Pochettes animées et clips Canvas que vous avez définis vous-même."
         },
         "databases": {
           "label": "Bases de données",
@@ -3241,29 +3114,6 @@
       "assigned": "Attribué par votre bureau : {{trigger}}",
       "waitingForDesktop": "Confirmez sur le bureau…",
       "registering": "Enregistrement…"
-    },
-    "enrichment": {
-      "title": "Enrichissement de la bibliothèque",
-      "subtitle": "Complète les genres, les dates de sortie, les crédits et les pochettes manquantes depuis MusicBrainz. Seule la base de WaveFlow change, jamais vos fichiers.",
-      "policy": "Une correspondance sûre est appliquée automatiquement, et seulement là où il manque quelque chose. Les albums aux correspondances incertaines et tous les artistes attendent votre vérification.",
-      "fieldsTitle": "Ce qui est complété",
-      "run": "Lancer maintenant",
-      "stop": "Arrêter",
-      "fields": {
-        "genres": "Genres",
-        "dates": "Dates de sortie",
-        "covers": "Pochettes manquantes",
-        "credits": "Crédits (écriture, interprètes, production)"
-      },
-      "stats": {
-        "applied": "Albums complétés",
-        "review": "À vérifier",
-        "noMatch": "Sans correspondance",
-        "artists": "Artistes acceptés"
-      },
-      "review_one": "Vérifier ({{count}})",
-      "review_many": "Vérifier ({{count}})",
-      "review_other": "Vérifier ({{count}})"
     },
     "onboardingReplay": {
       "title": "Parcours de découverte",
@@ -3412,7 +3262,6 @@
       "thumbnails": "Vignettes",
       "drop_import": "Copie vers la bibliothèque",
       "cache_move": "Déplacement des caches",
-      "enrichment": "Enrichissement de la bibliothèque",
       "release_radar": "Release Radar",
       "tag_workshop": "Atelier de tags",
       "clip_alignment": "Calage des paroles sur un clip",
@@ -3473,46 +3322,6 @@
       "addedInLastDays_many": "ajouté il y a moins de {{count}} jours",
       "fakeLossless": "faux fichier sans perte probable"
     }
-  },
-  "tagFetch": {
-    "title": "Récupérer les tags",
-    "searching": "Recherche des éditions…",
-    "matching": "Comparaison des titres…",
-    "noSources": "Aucune édition trouvée pour cet album.",
-    "sourcesHint": "Un même album existe souvent en plusieurs éditions, avec des listes de titres différentes. Choisissez la vôtre.",
-    "back": "Changer d'édition",
-    "hint": "Rien n'est écrit tant que vous n'appliquez pas.",
-    "acceptColumn": "Tout ce champ :",
-    "acceptTrack": "Tout ce titre",
-    "nothingToChange": "Cette édition dit exactement la même chose que vos fichiers.",
-    "trackUnchanged": "Rien à changer sur ce titre.",
-    "noMatch": "Aucune correspondance pour {{file}}.",
-    "emptyValue": "(vide)",
-    "unmatchedRemote": "Dans cette édition mais pas dans votre bibliothèque : {{titles}}",
-    "apply": "Appliquer",
-    "confidence": {
-      "confident": "Sûr",
-      "doubtful": "À vérifier"
-    },
-    "fields": {
-      "title": "Titre",
-      "artist": "Artiste",
-      "album": "Album",
-      "year": "Année",
-      "track_number": "N° de piste"
-    },
-    "trackCount_one": "{{count}} titre",
-    "trackCount_many": "{{count}} titres",
-    "trackCount_other": "{{count}} titres",
-    "applyCount_one": "Appliquer {{count}} modification",
-    "applyCount_many": "Appliquer {{count}} modifications",
-    "applyCount_other": "Appliquer {{count}} modifications",
-    "appliedCount_one": "{{count}} titre modifié.",
-    "appliedCount_many": "{{count}} titres modifiés.",
-    "appliedCount_other": "{{count}} titres modifiés.",
-    "failedCount_one": "{{count}} titre n'a pas pu être écrit.",
-    "failedCount_many": "{{count}} titres n'ont pas pu être écrits.",
-    "failedCount_other": "{{count}} titres n'ont pas pu être écrits."
   },
   "desktopLyrics": {
     "title": "Paroles sur le bureau",
@@ -3632,95 +3441,6 @@
     "title": "Impossible d'afficher cette page",
     "description": "Une erreur l'a empêchée de se charger. Le reste de l'application fonctionne toujours.",
     "retry": "Réessayer"
-  },
-  "enrichmentReview": {
-    "title": "Vérification de l'enrichissement",
-    "tabs": {
-      "albums": "Albums à vérifier",
-      "artists": "Artistes à vérifier",
-      "applied": "Albums complétés",
-      "accepted": "Artistes acceptés",
-      "rejected": "Refusés"
-    },
-    "hints": {
-      "albums": "Correspondances incertaines : vérifiez l'édition avant d'accepter.",
-      "artists": "Chaque artiste attend votre accord ; la précision sous le nom distingue les homonymes.",
-      "applied": "Appliqués d'office. Annuler retire exactement ce qui a été rempli.",
-      "accepted": "Ces fiches s'affichent sur la page de l'artiste.",
-      "rejected": "Jamais proposés à nouveau, sauf si vous réessayez."
-    },
-    "empty": "Rien ici pour l'instant.",
-    "yourAlbum": "Votre album",
-    "yourArtist": "Votre artiste",
-    "release": "Édition MusicBrainz · {{score}}",
-    "noRelease": "Aucune édition",
-    "fromName": "Trouvé par le nom · {{score}}",
-    "accept": "Accepter",
-    "reject": "Refuser",
-    "undo": "Annuler",
-    "retry": "Réessayer",
-    "openMusicBrainz": "Voir sur MusicBrainz",
-    "tracks_one": "{{count}} titre",
-    "tracks_many": "{{count}} titres",
-    "tracks_other": "{{count}} titres",
-    "fromAlbums_one": "Crédité sur {{count}} album reconnu",
-    "fromAlbums_many": "Crédité sur {{count}} albums reconnus",
-    "fromAlbums_other": "Crédité sur {{count}} albums reconnus",
-    "acceptEvidenced_one": "Accepter l'artiste crédité",
-    "acceptEvidenced_many": "Accepter les {{count}} artistes crédités",
-    "acceptEvidenced_other": "Accepter les {{count}} artistes crédités",
-    "openWorkshop": "Ouvrir dans l'atelier de tags"
-  },
-  "releaseRadar": {
-    "badge": "Nouveautés",
-    "subtitle": "Les sorties récentes des artistes de votre bibliothèque, d'après MusicBrainz.",
-    "followed": "Artistes suivis : {{n}}",
-    "lastChecked": "Dernière vérification : {{when}}",
-    "neverChecked": "Jamais vérifié",
-    "scan": "Chercher les nouveautés",
-    "rescan": "Tout revérifier",
-    "scanning": "Recherche… {{checked}} / {{due}}",
-    "scanningIndeterminate": "Recherche…",
-    "stop": "Arrêter",
-    "playAll": "Lire",
-    "openPlaylist": "Ouvrir la playlist",
-    "offline": "Mode hors ligne : aucune recherche n'est envoyée. Les sorties déjà trouvées restent affichées.",
-    "filter": {
-      "all": "Tout",
-      "playable": "Dans votre bibliothèque",
-      "discovered": "Découvertes"
-    },
-    "state": {
-      "playable": "Dans votre bibliothèque ({{n}})",
-      "discovered": "Découverte · voir sur MusicBrainz"
-    },
-    "upcoming": "À venir",
-    "play": "Lire {{title}}",
-    "openMusicBrainz": "Voir sur MusicBrainz",
-    "outcome": {
-      "rateLimited": "MusicBrainz demande de ralentir. La prochaine recherche reprendra là où celle-ci s'est arrêtée.",
-      "failed": "Le réseau ne répond pas. La prochaine recherche reprendra là où celle-ci s'est arrêtée.",
-      "cancelled": "Recherche arrêtée. La prochaine reprendra là où celle-ci s'est arrêtée.",
-      "profileChanged": "Le profil a changé pendant la recherche, elle s'est arrêtée.",
-      "error": "La recherche a échoué : {{detail}}"
-    },
-    "emptyTitle": "Bienvenue dans Release Radar",
-    "emptyHint": "Lancez une recherche pour trouver les sorties récentes des artistes de votre bibliothèque. Seules leurs informations et leurs pochettes sont téléchargées, jamais la musique.",
-    "noneTitle": "Aucune sortie récente",
-    "noneHint": "MusicBrainz ne connaît aucune sortie de ces six derniers mois pour les artistes suivis.",
-    "filterEmpty": "Aucune sortie dans ce filtre.",
-    "credits": "Informations : MusicBrainz · Pochettes : Cover Art Archive",
-    "type": {
-      "album": "Album",
-      "single": "Single",
-      "ep": "EP",
-      "broadcast": "Émission",
-      "other": "Autre",
-      "live": "Live",
-      "compilation": "Compilation",
-      "remix": "Remix",
-      "soundtrack": "Bande originale"
-    }
   },
   "tagWorkshop": {
     "title": "Atelier de tags",
@@ -3905,10 +3625,6 @@
         "title": "Playlist intelligente",
         "hint": "Des règles, et elle se remplit toute seule."
       },
-      "enrichment": {
-        "title": "Enrichissement MusicBrainz",
-        "hint": "Complète genres, dates et pochettes manquants."
-      },
       "tagWorkshop": {
         "title": "Atelier de tags",
         "hint": "Corrigez les tags d'un album entier d'un coup."
@@ -4030,16 +3746,6 @@
         "body": "Les tags d'un album, d'un dossier ou d'une sélection dans un seul tableau : remplir, chercher et remplacer, numéroter, ou partir d'une édition MusicBrainz. Rien n'est écrit avant un aperçu de chaque changement, et chaque lot s'annule. L'essai ouvre l'album en cours ou le dernier ajouté.",
         "keywords": "Par lot|Regex|Numérotation|MusicBrainz|Aperçu|Annulation"
       },
-      "enrichment": {
-        "title": "Une bibliothèque complétée par MusicBrainz",
-        "body": "Genres, dates, crédits, pochettes, fiches d'artiste : WaveFlow comble ce qui manque, dans sa base seulement, jamais dans vos fichiers, et tout s'annule. Désactivé par défaut, car il demande une connexion et envoie à MusicBrainz les titres d'albums et les noms d'artistes.",
-        "keywords": "Genres|Dates de sortie|Crédits|Pochettes|Artistes|MusicBrainz"
-      },
-      "releaseRadar": {
-        "title": "Release Radar, sans extension",
-        "body": "Les sorties récentes des artistes de votre bibliothèque, directement dans WaveFlow. Une recherche demande une connexion et prend un moment ; ce que vous possédez déjà rejoint une playlist Release Radar, à écouter d'un clic.",
-        "keywords": "Release Radar|Sorties récentes|Artistes|Albums|Singles|MusicBrainz"
-      },
       "playlistImport": {
         "title": "Importez vos playlists",
         "body": "Un fichier M3U, CSV ou JSON, ou le lien d'une playlist Deezer publique. Les titres que vous n'avez pas gardent leur place, et s'y glissent d'eux-mêmes quand ils arrivent dans votre bibliothèque.",
@@ -4064,16 +3770,8 @@
     "lyricsNotSynced": "Ces paroles ne peuvent pas être calées sur cette vidéo : elles ne défilent pas avec elle."
   },
   "errors": {
-    "offline": "Le mode hors ligne est activé.",
-    "offline_enrichment": "Le mode hors ligne est activé : désactivez-le pour appliquer une correspondance.",
-    "offline_tag_fetch": "Le mode hors ligne est activé : désactivez-le pour récupérer les tags.",
-    "offline_musicbrainz": "Le mode hors ligne est activé : désactivez-le pour chercher une correspondance dans MusicBrainz.",
-    "offline_lastfm": "Le mode hors ligne est activé : désactivez-le pour vous connecter à Last.fm.",
-    "offline_listenbrainz": "Le mode hors ligne est activé : désactivez-le pour connecter ListenBrainz.",
     "offline_server_sign_in": "Le mode hors ligne est activé : désactivez-le pour vous connecter au serveur.",
     "offline_server": "Le mode hors ligne est activé : désactivez-le pour joindre le serveur.",
-    "listenbrainz_token_empty": "Saisissez votre jeton ListenBrainz.",
-    "listenbrainz_token_rejected": "ListenBrainz n'a pas accepté ce jeton.",
     "unsupported_image": "Cette image n'est pas au format JPEG, PNG ou WebP.",
     "image_file_empty": "Ce fichier image est vide.",
     "unsupported_video": "Cette vidéo n'est pas au format MP4.",

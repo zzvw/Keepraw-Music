@@ -87,9 +87,7 @@ pub async fn scan_folder(
     }
     // Any scan, not only one that added files: a rewritten file loses
     // the genre the enrichment engine filled, and its pass fills it back.
-    if !summary.cancelled {
-        crate::commands::enrichment::maybe_run(&app);
-    }
+    if !summary.cancelled {}
     Ok(summary)
 }
 

@@ -83,15 +83,6 @@ pub struct MixLabels {
     /// `{name}` stands for the artist's name.
     pub artist_name: String,
     pub artist_description: String,
-    /// The Release Radar playlist's description. Its name is the same in
-    /// every language. `default` so a caller that predates the family
-    /// still parses.
-    #[serde(default = "default_release_radar_description")]
-    pub release_radar_description: String,
-}
-
-fn default_release_radar_description() -> String {
-    "New releases from your artists, from your library".to_string()
 }
 
 /// A track a mix may take.
@@ -523,35 +514,9 @@ async fn artists_candidates(pool: &SqlitePool, artist_ids: &[i64]) -> CoreResult
     Ok(q.fetch_all(pool).await?)
 }
 
-/// An artist's neighbours: the similar-artists cache first, in its order,
-/// then the artists the user plays in the same sessions — those played
-/// beside it at least [`MIN_CO_LISTENS`] times and [`CO_LISTEN_SHARE`] as
-/// often as the closest — up to [`NEIGHBOURS`]. Only artists with an available track count, so a
-/// neighbour that would bring nothing does not take a place.
+/// Local neighbours ranked by shared listening sessions.
 async fn neighbours(pool: &SqlitePool, artist_id: i64) -> CoreResult<Vec<i64>> {
-    // The cache is read through the attached `app` database; a pool that
-    // has none (a test, a tool) gets the listening half alone.
-    let cached = crate::similar::cached_similar_library_ids(pool, artist_id)
-        .await
-        .unwrap_or_else(|err| {
-            tracing::debug!(?err, artist_id, "artist mix: no similar-artists cache");
-            Vec::new()
-        });
     let mut out = Vec::new();
-    for id in cached {
-        let has_tracks: bool = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM track WHERE primary_artist = ? AND is_available = 1)",
-        )
-        .bind(id)
-        .fetch_one(pool)
-        .await?;
-        if has_tracks && !out.contains(&id) {
-            out.push(id);
-        }
-        if out.len() >= NEIGHBOURS {
-            return Ok(out);
-        }
-    }
     let co = crate::similar::co_listened_artists(pool, artist_id, NEIGHBOURS * 2).await?;
     let strongest = co.first().map_or(0, |(_, n)| *n);
     let floor = MIN_CO_LISTENS.max((strongest as f64 * CO_LISTEN_SHARE).ceil() as i64);

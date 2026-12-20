@@ -385,23 +385,6 @@ impl AppState {
         paths.ensure_dirs()?;
         crate::commands::storage::cleanup_moved_caches(&paths, &app_db).await;
 
-        // Hydrate the global offline-mode flag from app_setting so
-        // any outbound HTTP call honours the persisted preference
-        // before the user opens Settings. The flag is process-wide
-        // (see `crate::offline`) because offline is a network-stack
-        // concern, not per-profile.
-        let offline_initial: Option<String> =
-            sqlx::query_scalar("SELECT value FROM app_setting WHERE key = 'network.offline_mode'")
-                .fetch_optional(&app_db)
-                .await
-                .ok()
-                .flatten();
-        crate::offline::set(
-            offline_initial
-                .map(|v| v == "true" || v == "1")
-                .unwrap_or(false),
-        );
-
         let state = Self {
             paths,
             cache_root_fallback,
@@ -537,7 +520,6 @@ impl AppState {
             // The enrichment pass holds its lease for as long as the
             // library takes; it stops at its next album instead of being
             // waited out (see `stop_for_profile_change`).
-            crate::commands::enrichment::stop_for_profile_change();
             previous.close_when_idle().await;
         }
 
@@ -556,7 +538,6 @@ impl AppState {
             previous
         };
         if let Some(previous) = previous {
-            crate::commands::enrichment::stop_for_profile_change();
             previous.close_when_idle().await;
         }
     }

@@ -122,7 +122,6 @@ export interface ApplyReport {
   done: number[];
   problems: FileProblem[];
   cancelled: boolean;
-  covers: number;
 }
 
 export interface UndoReport {
@@ -145,45 +144,6 @@ export interface BatchSummary {
   undone: number;
 }
 
-export interface CoverRequest {
-  release_mbid: string;
-  release_group_mbid: string | null;
-  has_front_cover: boolean;
-}
-
-export interface MatchTrack {
-  track_id: number;
-  title: string;
-  duration_ms: number | null;
-  track_number: number | null;
-  disc_number: number | null;
-}
-
-export type MatchVerdict = "confident" | "doubtful" | "no_match";
-
-export interface ReleaseInfo {
-  mbid: string;
-  release_group_mbid: string | null;
-  title: string;
-  artist: string;
-  date: string | null;
-  country: string | null;
-  track_count: number;
-  has_front_cover: boolean;
-}
-
-export interface AlbumProposal {
-  release: ReleaseInfo;
-  verdict: MatchVerdict;
-  score: { total: number; paired: number; local_tracks: number };
-  from_tags: boolean;
-  tracks: { track_id: number; score: number; values: WorkshopValues }[];
-  unmatched: number[];
-}
-
-// Every call but the match names the profile the workshop was opened in:
-// the backend refuses it once another profile is active.
-
 export function openWorkshop(
   profileId: number,
   source: WorkshopSource,
@@ -203,14 +163,12 @@ export function applyWorkshop(
   changes: TrackWrite[],
   label: string,
   releaseMbid: string | null,
-  cover: CoverRequest | null,
 ): Promise<ApplyReport> {
   return invoke<ApplyReport>("tag_workshop_apply", {
     profileId,
     changes,
     label,
     releaseMbid,
-    cover,
   });
 }
 
@@ -225,35 +183,4 @@ export function undoWorkshopBatch(
   batchId: number,
 ): Promise<UndoReport> {
   return invoke<UndoReport>("tag_workshop_undo", { profileId, batchId });
-}
-
-export function matchWorkshop(
-  album: string,
-  artist: string | null,
-  tracks: MatchTrack[],
-  releaseMbid: string | null,
-  taggedRelease: string | null,
-): Promise<AlbumProposal | null> {
-  return invoke<AlbumProposal | null>("tag_workshop_match", {
-    album,
-    artist,
-    tracks,
-    releaseMbid,
-    taggedRelease,
-  });
-}
-
-const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-const RELEASE_URL = new RegExp(`/release/(${UUID})(?:[/?#]|$)`, "i");
-const BARE_UUID = new RegExp(`^${UUID}$`, "i");
-
-/** The release identifier in a pasted MusicBrainz release link, or the
- *  identifier itself. A link to another entity — a release group, an
- *  artist — names no release, and gives none: its identifier would be
- *  looked up as a release that does not exist. */
-export function parseReleaseMbid(input: string): string | null {
-  const text = input.trim();
-  const fromUrl = RELEASE_URL.exec(text);
-  if (fromUrl) return fromUrl[1].toLowerCase();
-  return BARE_UUID.test(text) ? text.toLowerCase() : null;
 }

@@ -3,9 +3,7 @@
 //! Builds a track list of ~40 entries by mixing:
 //!   - the seed track itself at position 0,
 //!   - other tracks by the seed's primary artist (capped at 6),
-//!   - tracks by the artist's similar artists (resolved through the
-//!     `app.lastfm_similar` cache, falling back to seed-artist-only
-//!     when the cache is empty).
+//!   - tracks by artists played in the same local listening sessions.
 //!
 //! When the seed track has a stored BPM in `track_analysis`, candidates
 //! are soft-filtered to a ±18 BPM window before fallback — keeps a
@@ -85,21 +83,16 @@ pub async fn start_radio(
     let (seed_artist_id, seed_bpm) =
         row.ok_or_else(|| AppError::Other(format!("seed track {seed_track_id} not found")))?;
 
-    // 2. Make sure the similar-artists cache is fresh for the seed.
-    //    The very first "Démarrer la radio" click on a previously
-    //    unvisited artist would otherwise degrade to seed-artist-only
-    //    (= 3-track radio for niche artists, looks like the click did
-    //    nothing). Best-effort: errors are logged inside the helper
-    //    and don't fail the radio.
     // 3. The candidate artists: the seed artist always included so the
     //    radio doesn't drift off-vibe even with zero similar matches.
     //    None without a seed artist, which leaves the pool to step 4b.
     let mut artist_ids: Vec<i64> = Vec::new();
     if let Some(seed_artist_id) = seed_artist_id {
-        let _ = crate::commands::similar::ensure_similar_cached(&state, seed_artist_id).await;
-        let similar_artist_ids = cached_similar_library_ids(&pool, seed_artist_id).await?;
+        let neighbours =
+            waveflow_core::similar::co_listened_artists(&pool, seed_artist_id, SIMILAR_ARTIST_CAP)
+                .await?;
         artist_ids.push(seed_artist_id);
-        artist_ids.extend(similar_artist_ids.iter().copied().take(SIMILAR_ARTIST_CAP));
+        artist_ids.extend(neighbours.into_iter().map(|(id, _)| id));
     }
 
     // 4. Pull every available track by these artists, keeping the
@@ -245,15 +238,6 @@ async fn top_played_artists(pool: &SqlitePool, limit: usize) -> AppResult<Vec<i6
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(|(id,)| id).collect())
-}
-
-/// The library artists the similar-artists cache lists for the seed,
-/// most similar first. The read is shared with the artist mixes
-/// (`waveflow_core::similar`); the cache is populated on demand by the
-/// `get_similar_artists` command (artist detail page) and, for a radio,
-/// by `ensure_similar_cached` just above the call.
-async fn cached_similar_library_ids(pool: &SqlitePool, seed_artist_id: i64) -> AppResult<Vec<i64>> {
-    Ok(waveflow_core::similar::cached_similar_library_ids(pool, seed_artist_id).await?)
 }
 
 /// In-place Fisher-Yates shuffle backed by a tiny xorshift64 PRNG.

@@ -52,12 +52,9 @@ export interface DiskUsageEntry {
   id:
     | "artwork"
     | "metadataArtwork"
-    | "motionCache"
-    | "canvasCache"
     | "remoteArtwork"
     | "remoteStream"
     | "remoteDownloads"
-    | "manualMedia"
     | "databases"
     | "databaseSnapshots"
     | "logs"

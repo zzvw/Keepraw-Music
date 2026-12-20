@@ -12,11 +12,6 @@
     "playing": "Çalıyor",
     "paused": "Duraklatıldı"
   },
-  "lastfmReauth": {
-    "title": "Last.fm oturumu sona erdi",
-    "message": "Last.fm'e scrobble gönderimi durdu. Devam etmek için yeniden giriş yap.",
-    "action": "Ayarları aç"
-  },
   "skinRecovery": {
     "title": "Studio geri yüklendi",
     "message": "WaveFlow, olası bir görünüm sorununun ardından güvenli modda başlatıldı. Uygulamayı yeniden kullanabilmen için Studio etkinleştirildi.",
@@ -123,31 +118,6 @@
       "lede": "WaveFlow senkronize şarkı sözlerini çevrimiçi bulur, istersen kendin de yazabilirsin. Nerede saklanacaklarını seç ve kaynak ekle.",
       "destination": "Nereye kaydedilsin"
     },
-    "connections": {
-      "title": "Bağlantıların",
-      "lede": "Onayın olmadan hiçbir şey gönderilmez. Bu bağlantıları Ayarlar → Bağlantılar bölümünde bulursun.",
-      "lastfm": {
-        "title": "Last.fm",
-        "benefit": "Dinlediklerini kaydeder; biyografileri ve benzer sanatçıları zenginleştirir.",
-        "connect": "Last.fm'i bağla",
-        "connected": "{{user}} olarak bağlandı",
-        "keyHint": "Last.fm API anahtarı oluştur",
-        "key": "API anahtarı",
-        "secret": "Paylaşılan gizli anahtar",
-        "user": "Kullanıcı adı",
-        "password": "Şifre",
-        "toggleSecret": "Gizli anahtarı göster veya gizle",
-        "togglePassword": "Şifreyi göster veya gizle",
-        "missingFields": "Giriş yapmak için dört alanı da doldur.",
-        "signIn": "Giriş yap"
-      },
-      "server": {
-        "title": "WaveFlow sunucusu",
-        "benefit": "Bir WaveFlow sunucusunun kütüphanesini dinle ve bu kütüphaneyle eşitle.",
-        "open": "Ayarlar'da yapılandır"
-      },
-      "enrichmentOffline": "Çevrimiçi olduğunda Ayarlar → Kütüphane bölümünden aç."
-    },
     "done": {
       "title": "WaveFlow'un hazır",
       "lede": "Kütüphanen yerinde. Keyifli dinlemeler!",
@@ -170,8 +140,7 @@
   },
   "sidebar": {
     "nav": {
-      "home": "Ana sayfa",
-      "releaseRadar": "Release Radar"
+      "home": "Ana sayfa"
     },
     "sections": {
       "open": "Aç",
@@ -444,10 +413,6 @@
       "plays_zero": "0 dinleme",
       "plays_one": "{{count}} dinleme",
       "plays_other": "{{count}} dinleme"
-    },
-    "releaseRadar": {
-      "label": "Release Radar",
-      "description": "Sanatçılarının yeni çıkanları, kütüphanenden"
     }
   },
   "library": {
@@ -1459,11 +1424,6 @@
       "show": "Göster",
       "hide": "Gizle"
     },
-    "similar": {
-      "title": "Benzer sanatçılar",
-      "inLibrary": "Kütüphanende",
-      "notInLibrary": "Kütüphanende yok"
-    },
     "editMetadata": "Bilgileri düzenle",
     "facts": {
       "title": "Hakkında",
@@ -1480,31 +1440,8 @@
   },
   "artistBackdropPicker": {
     "title": "Sanatçı afişini değiştir",
-    "suggestions": "Öneriler",
-    "suggestionLabel": "Afiş önerisi {{index}}",
-    "noneFound": "Bu sanatçı için geniş bir görsel bulunamadı. Bunun yerine yerel bir dosya seç.",
-    "offline": "Önerileri görmek için çevrimdışı modu kapat.",
     "fileHint": "En iyi sonucu geniş bir görsel verir: afiş olarak kırpılır.",
     "removeAction": "Otomatik afişe dön"
-  },
-  "motionCoverPicker": {
-    "title": "Manuel hareketli kapak",
-    "subtitle": "Yerel bir MP4 dosyası seç. Eklentinin sağladığı hareketli kapağın yerini alır ve yenilemeyle asla üzerine yazılmaz.",
-    "pickFile": "Bir MP4 dosyası seç",
-    "replaceFile": "MP4 dosyasını değiştir",
-    "customSet": "Özel hareketli kapak ayarlı",
-    "removeAction": "Hareketli kapağı kaldır"
-  },
-  "canvas": {
-    "show": "Canvas'ı göster",
-    "hide": "Canvas'ı gizle",
-    "setTitle": "Canvas belirle"
-  },
-  "canvasPicker": {
-    "title": "Parça Canvas'ı",
-    "subtitle": "Kısa bir yerel MP4 videosu seç. Kapak yerine, çalma sırasında arkada döngüyle oynatılır.",
-    "pickFile": "MP4 dosyası seç",
-    "removeAction": "Canvas'ı kaldır"
   },
   "genreDetail": {
     "badge": "Tür",
@@ -2108,7 +2045,6 @@
       "general": "Genel",
       "library": "Kütüphane",
       "playback": "Oynatma",
-      "integrations": "Entegrasyonlar",
       "appearance": "Görünüm",
       "storage": "Depolama ve veriler",
       "data": "Veriler",
@@ -2140,37 +2076,10 @@
         "openFolder": "Bir klasörü içe aktarmadan çal"
       }
     },
-    "offlineMode": {
-      "title": "Çevrimdışı mod",
-      "subtitle": "Güncelleme denetimi dahil çevrimiçi hizmetleri durdurur ve yalnızca önbelleği kullanır; Discord Rich Presence ile DLNA/MPD sunucularının kendi anahtarları vardır."
-    },
     "integrations": {
-      "lastfm": {
-        "title": "Last.fm",
-        "subtitle": "Sanatçı biyografileri ve scrobbling. last.fm/api/account/create üzerinden bir anahtar oluştur",
-        "placeholder": "API anahtarı",
-        "secretPlaceholder": "Paylaşılan gizli anahtar",
-        "save": "Kaydet",
-        "saved": "Kaydedildi ✓",
-        "show": "Göster",
-        "hide": "Gizle",
-        "connectedAs": "Şu adla giriş yapıldı",
-        "disconnect": "Çıkış yap",
-        "loginPrompt": "Dinlemelerini scrobble etmek için giriş yap:",
-        "usernamePlaceholder": "Kullanıcı adı",
-        "passwordPlaceholder": "Şifre",
-        "connect": "Giriş yap",
-        "connecting": "Giriş yapılıyor…"
-      },
       "notifications": {
         "title": "Parça değişimi bildirimleri",
         "subtitle": "Her parça başında sistem bildirimi göster (başlık + sanatçı). Varsayılan olarak kapalı."
-      },
-      "listenbrainz": {
-        "subtitle": "Dinlemelerini ve şu an çalanı açık dinleme kaydı ListenBrainz'e gönder.",
-        "tokenPrompt": "ListenBrainz hesabındaki kullanıcı belirtecini yapıştır.",
-        "getToken": "Belirtecimi bul",
-        "tokenPlaceholder": "Kullanıcı belirteci"
       }
     },
     "crossfade": {
@@ -2349,10 +2258,6 @@
           "size": "Boyut"
         }
       }
-    },
-    "clipsInLibrary": {
-      "title": "Klipleri müziğin yanında tut",
-      "subtitle": "Kendi seçtiğin Canvas klipleri ve hareketli kapaklar kütüphanendeki gizli bir klasöre gider, böylece dosyalarla birlikte taşınır. Eklentilerin indirdikleri yukarıdaki önbelleklerde kalır."
     },
     "dataFolder": {
       "title": "Veri klasörü",
@@ -2706,13 +2611,6 @@
       "title": "Kayıtlı şarkı sözü hedefi",
       "subtitle": "Şarkı sözlerinin diskte nereye kaydedileceği: hem senin yazdıkların hem de WaveFlow'un indirdikleri. Her düzenlemede, düzenleyicinin alt kısmından yine de farklı bir seçim yapabilirsin."
     },
-    "artistBio": {
-      "title": "Biyografi kaynağı",
-      "subtitle": "Sanatçı biyografilerini sağlayacak hizmeti seç.",
-      "lastfmHint": "İngilizce biyografiler. Last.fm API anahtarını gerektirir.",
-      "theaudiodbHint": "Birden çok dilde topluluk biyografileri. Anahtar gerekmez.",
-      "languageLabel": "Biyografi dili"
-    },
     "dsdPrecision": {
       "title": "DSD hassasiyeti",
       "subtitle": "DSD → PCM dönüştürme filtresinin keskinliği. Yalnızca DSD dosyalarını (.dsf / .dff) etkiler; daha fazla katsayı = daha yüksek CPU maliyetiyle daha keskin geçiş bandı.",
@@ -2748,14 +2646,6 @@
     "scrollTitles": {
       "title": "Uzun başlıkları kaydır",
       "subtitle": "Uzun başlıklar kesilmek yerine kayar (çalar çubuğu + sürükleyici görünüm)."
-    },
-    "coverSlideshow": {
-      "title": "Kapak / sanatçı slayt gösterisi",
-      "subtitle": "Çalma sırasında arkada albüm kapağı ile sanatçı fotoğrafını yumuşak geçişle değiştirir (sürükleyici görünüm + Şimdi Çalıyor paneli)."
-    },
-    "motionCovers": {
-      "title": "Hareketli kapakları göster",
-      "subtitle": "Çalan parçanın arkasındaki hareketli albüm kapakları; bir eklentiden gelsin ya da senin seçtiğin olsun. Kapalıyken hiçbir eklentiye sorulmaz."
     },
     "artistHero": {
       "title": "Sanatçı afişi",
@@ -2873,7 +2763,6 @@
         "playback": "Ses",
         "appearance": "Görünüm",
         "media": "Şarkı sözleri",
-        "integrations": "Bağlantılar",
         "shortcuts": "Klavye kısayolları",
         "data": "Depolama ve yedekleme",
         "diagnostics": "Bakım"
@@ -2884,7 +2773,6 @@
         "playback": "Ses çıkışı, parça geçişleri, ses düzeyi ve ekolayzer.",
         "appearance": "Arayüz stili, tema, okunabilirlik ve pencereler.",
         "media": "Şarkı sözlerinin kaynağı, görünümü ve masaüstünde gösterimi.",
-        "integrations": "Hizmetlerini, sunucunu ve ağ cihazlarını bağla.",
         "shortcuts": "Günlük işlemler için klavye kısayolları seç.",
         "data": "Kayıtlı profilleri, klasörleri ve önbellekteki medyayı yönet.",
         "diagnostics": "Güncellemeler, sorun giderme ve uygulamayı sıfırlama."
@@ -2926,7 +2814,6 @@
         "lyricsDisplay": "Şarkı sözü görünümü",
         "diskUsage": "Disk alanı",
         "globalShortcuts": "Genel kısayollar",
-        "enrichment": "Zenginleştirme",
         "understanding": "Sesi anlamak"
       },
       "navHints": {
@@ -2935,7 +2822,6 @@
         "playback": "Çıkış, ses düzeyi, ekolayzer",
         "media": "Kaynaklar, görünüm, masaüstü",
         "library": "Tarama, analiz, kapaklar",
-        "integrations": "Hizmetler, sunucu, ağ",
         "shortcuts": "Klavye ve medya tuşları",
         "data": "Yedekler, klasörler, önbellekler",
         "diagnostics": "Güncellemeler, günlükler, sıfırlama"
@@ -2977,7 +2863,6 @@
         "reset": "Uygulamayı sıfırdan başlat",
         "diskUsage": "WaveFlow'un bu bilgisayarda tuttukları",
         "globalShortcuts": "Herhangi bir uygulamadan",
-        "enrichment": "MusicBrainz'den türler, tarihler, katkıda bulunanlar ve kapaklar",
         "understanding": "Sesin kavramları, birkaç cümlede"
       }
     },
@@ -3107,14 +2992,6 @@
           "label": "İndirilen görseller",
           "description": "Çevrimiçi alınan sanatçı fotoğrafları ve kapaklar, tüm profillerce paylaşılır."
         },
-        "motionCache": {
-          "label": "Hareketli kapaklar",
-          "description": "Eklentilerce alınır, gerektiğinde yeniden indirilir."
-        },
-        "canvasCache": {
-          "label": "Canvas klipleri",
-          "description": "Eklentilerce alınır, gerektiğinde yeniden indirilir."
-        },
         "remoteArtwork": {
           "label": "Sunucu kapakları",
           "description": "Sunucundan gelen küçük resimler, gerektiğinde yeniden indirilir."
@@ -3126,10 +3003,6 @@
         "remoteDownloads": {
           "label": "Çevrimdışı sunucu parçaları",
           "description": "Çevrimdışı tutmayı seçtiklerin. Parçadan veya albümden kaldırılır."
-        },
-        "manualMedia": {
-          "label": "Elle seçilen medya",
-          "description": "Kendi belirlediğin hareketli kapaklar ve Canvas klipleri."
         },
         "databases": {
           "label": "Veritabanları",
@@ -3172,28 +3045,6 @@
       "assigned": "Masaüstünün atadığı: {{trigger}}",
       "waitingForDesktop": "Masaüstünde onayla…",
       "registering": "Kaydediliyor…"
-    },
-    "enrichment": {
-      "title": "Kütüphane zenginleştirme",
-      "subtitle": "Türleri, çıkış tarihlerini, katkıda bulunanları ve eksik kapakları MusicBrainz'den tamamlar. Yalnızca WaveFlow veritabanı değişir, dosyaların asla.",
-      "policy": "Kesin bir eşleşme kendiliğinden ve yalnızca eksik bir şey olan yerde uygulanır. Şüpheli albümler ve tüm sanatçılar incelemeni bekler.",
-      "fieldsTitle": "Neler tamamlanır",
-      "run": "Şimdi çalıştır",
-      "stop": "Durdur",
-      "fields": {
-        "genres": "Türler",
-        "dates": "Çıkış tarihleri",
-        "covers": "Eksik kapaklar",
-        "credits": "Katkıda bulunanlar (yazarlar, icracılar, yapım)"
-      },
-      "stats": {
-        "applied": "Tamamlanan albümler",
-        "review": "İncelenecek",
-        "noMatch": "Eşleşme yok",
-        "artists": "Kabul edilen sanatçılar"
-      },
-      "review_one": "İncele ({{count}})",
-      "review_other": "İncele ({{count}})"
     },
     "onboardingReplay": {
       "title": "Tanıtım turu",
@@ -3339,7 +3190,6 @@
       "thumbnails": "Kapak önizlemeleri",
       "drop_import": "Kütüphaneye kopyalama",
       "cache_move": "Önbellekler taşınıyor",
-      "enrichment": "Kütüphane zenginleştirme",
       "release_radar": "Release Radar",
       "tag_workshop": "Etiket atölyesi",
       "clip_alignment": "Şarkı sözleri bir klibe eşleştiriliyor",
@@ -3396,42 +3246,6 @@
       "addedInLastDays_other": "son {{count}} günde eklendi",
       "fakeLossless": "muhtemelen sahte kayıpsız"
     }
-  },
-  "tagFetch": {
-    "title": "Etiketleri getir",
-    "searching": "Sürümler aranıyor…",
-    "matching": "Parçalar eşleştiriliyor…",
-    "noSources": "Bu albüm için sürüm bulunamadı.",
-    "sourcesHint": "Aynı albüm çoğu zaman farklı parça listeleriyle birden çok sürümde bulunur. Kendininkini seç.",
-    "back": "Başka sürüm seç",
-    "hint": "Uygulayana kadar hiçbir şey yazılmaz.",
-    "acceptColumn": "Alanın tamamı:",
-    "acceptTrack": "Parçanın tamamı",
-    "nothingToChange": "Bu sürümdeki bilgiler dosyalarındakilerle tamamen aynı.",
-    "trackUnchanged": "Bu parçada değiştirilecek bir şey yok.",
-    "noMatch": "{{file}} için eşleşme yok.",
-    "emptyValue": "(boş)",
-    "unmatchedRemote": "Bu sürümde var, kütüphanende yok: {{titles}}",
-    "apply": "Uygula",
-    "confidence": {
-      "confident": "Kesin",
-      "doubtful": "Kontrol et"
-    },
-    "fields": {
-      "title": "Başlık",
-      "artist": "Sanatçı",
-      "album": "Albüm",
-      "year": "Yıl",
-      "track_number": "Parça no."
-    },
-    "trackCount_one": "{{count}} parça",
-    "trackCount_other": "{{count}} parça",
-    "applyCount_one": "{{count}} değişikliği uygula",
-    "applyCount_other": "{{count}} değişikliği uygula",
-    "appliedCount_one": "{{count}} parça güncellendi.",
-    "appliedCount_other": "{{count}} parça güncellendi.",
-    "failedCount_one": "{{count}} parça yazılamadı.",
-    "failedCount_other": "{{count}} parça yazılamadı."
   },
   "desktopLyrics": {
     "title": "Masaüstü şarkı sözleri",
@@ -3546,92 +3360,6 @@
     "title": "Bu sayfa gösterilemedi",
     "description": "Bir hata bu sayfanın yüklenmesini engelledi. Uygulamanın geri kalanı çalışmaya devam ediyor.",
     "retry": "Yeniden dene"
-  },
-  "enrichmentReview": {
-    "title": "Zenginleştirme incelemesi",
-    "tabs": {
-      "albums": "İncelenecek albümler",
-      "artists": "İncelenecek sanatçılar",
-      "applied": "Tamamlanan albümler",
-      "accepted": "Kabul edilen sanatçılar",
-      "rejected": "Reddedilenler"
-    },
-    "hints": {
-      "albums": "Belirsiz eşleşmeler: kabul etmeden önce yayını kontrol et.",
-      "artists": "Her sanatçı onayını bekler; adın altındaki not adaşları ayırt eder.",
-      "applied": "Otomatik uygulandı. Geri al, yalnızca doldurulanı kaldırır.",
-      "accepted": "Bu bilgiler sanatçı sayfasında görünür.",
-      "rejected": "Sen yeniden denemedikçe bir daha önerilmez."
-    },
-    "empty": "Burada henüz bir şey yok.",
-    "yourAlbum": "Albümün",
-    "yourArtist": "Sanatçın",
-    "release": "MusicBrainz yayını · {{score}}",
-    "noRelease": "Yayın yok",
-    "fromName": "Adla bulundu · {{score}}",
-    "accept": "Kabul et",
-    "reject": "Reddet",
-    "undo": "Geri al",
-    "retry": "Yeniden dene",
-    "openMusicBrainz": "MusicBrainz'de görüntüle",
-    "tracks_one": "{{count}} parça",
-    "tracks_other": "{{count}} parça",
-    "fromAlbums_one": "Tanınan {{count}} albümde yer alıyor",
-    "fromAlbums_other": "Tanınan {{count}} albümde yer alıyor",
-    "acceptEvidenced_one": "Yer alan sanatçıyı kabul et",
-    "acceptEvidenced_other": "Yer alan {{count}} sanatçıyı kabul et",
-    "openWorkshop": "Etiket atölyesinde aç"
-  },
-  "releaseRadar": {
-    "badge": "Yeni çıkanlar",
-    "subtitle": "MusicBrainz'e göre kütüphanendeki sanatçıların yeni yayınları.",
-    "followed": "Takip edilen sanatçı: {{n}}",
-    "lastChecked": "Son kontrol: {{when}}",
-    "neverChecked": "Hiç kontrol edilmedi",
-    "scan": "Yeni çıkanları bul",
-    "rescan": "Hepsini yeniden kontrol et",
-    "scanning": "Aranıyor… {{checked}} / {{due}}",
-    "scanningIndeterminate": "Aranıyor…",
-    "stop": "Durdur",
-    "playAll": "Çal",
-    "openPlaylist": "Çalma listesini aç",
-    "offline": "Çevrimdışı mod: hiçbir arama gönderilmez. Daha önce bulunan çıkışlar görünmeye devam eder.",
-    "filter": {
-      "all": "Tümü",
-      "playable": "Kütüphanende",
-      "discovered": "Keşfedilenler"
-    },
-    "state": {
-      "playable": "Kütüphanende ({{n}})",
-      "discovered": "Keşfedildi · MusicBrainz'de gör"
-    },
-    "upcoming": "Yakında",
-    "play": "Çal: {{title}}",
-    "openMusicBrainz": "MusicBrainz'de gör",
-    "outcome": {
-      "rateLimited": "MusicBrainz yavaşlamayı istedi. Bir sonraki arama bunun durduğu yerden devam eder.",
-      "failed": "Ağ yanıt vermiyor. Bir sonraki arama bunun durduğu yerden devam eder.",
-      "cancelled": "Arama durduruldu. Bir sonraki arama bunun durduğu yerden devam eder.",
-      "profileChanged": "Arama sırasında profil değişti, bu yüzden arama durdu.",
-      "error": "Arama başarısız oldu: {{detail}}"
-    },
-    "emptyTitle": "Release Radar'a hoş geldin",
-    "emptyHint": "Kütüphanendeki sanatçıların yeni çıkışlarını bulmak için bir arama başlat. Yalnızca bilgileri ve kapakları indirilir, müziğin kendisi asla.",
-    "noneTitle": "Yeni çıkış yok",
-    "noneHint": "MusicBrainz, takip edilen sanatçıların son altı aydaki hiçbir çıkışını bilmiyor.",
-    "filterEmpty": "Bu filtrede çıkış yok.",
-    "credits": "Bilgiler: MusicBrainz · Kapaklar: Cover Art Archive",
-    "type": {
-      "album": "Albüm",
-      "single": "Single",
-      "ep": "EP",
-      "broadcast": "Yayın",
-      "other": "Diğer",
-      "live": "Canlı",
-      "compilation": "Derleme",
-      "remix": "Remiks",
-      "soundtrack": "Film müziği"
-    }
   },
   "tagWorkshop": {
     "title": "Etiket atölyesi",
@@ -3797,10 +3525,6 @@
         "title": "Akıllı çalma listesi",
         "hint": "Birkaç kural koy, liste kendi kendine dolsun."
       },
-      "enrichment": {
-        "title": "MusicBrainz zenginleştirme",
-        "hint": "Eksik türleri, tarihleri ve kapakları tamamlar."
-      },
       "tagWorkshop": {
         "title": "Etiket atölyesi",
         "hint": "Bütün bir albümün etiketlerini tek seferde düzelt."
@@ -3922,16 +3646,6 @@
         "body": "Bir albümün, klasörün veya seçimin etiketleri tek tabloda: doldur, bulup değiştir, numaralandır ya da bir MusicBrainz yayınından başla. Her değişikliğin önizlemesi olmadan hiçbir şey yazılmaz ve her toplu işlem geri alınabilir. Denediğinde çalan albüm veya son eklenen açılır.",
         "keywords": "Toplu|Regex|Numaralandırma|MusicBrainz|Önizleme|Geri alma"
       },
-      "enrichment": {
-        "title": "MusicBrainz ile tamamlanan kütüphane",
-        "body": "Türler, tarihler, katkıda bulunanlar, kapaklar, sanatçı bilgileri: WaveFlow eksikleri yalnızca kendi veritabanında tamamlar, dosyalarına asla dokunmaz ve hepsi geri alınabilir. Varsayılan olarak kapalıdır, çünkü bağlantı gerektirir ve albüm adlarıyla sanatçı adlarını MusicBrainz'e gönderir.",
-        "keywords": "Türler|Çıkış tarihleri|Katkıda bulunanlar|Kapaklar|Sanatçılar|MusicBrainz"
-      },
-      "releaseRadar": {
-        "title": "Eklentisiz Release Radar",
-        "body": "Kütüphanendeki sanatçıların yeni çıkanları doğrudan WaveFlow'da. Arama bağlantı gerektirir ve biraz sürer; zaten sahip oldukların bir Release Radar çalma listesine girer, bir tık uzağında.",
-        "keywords": "Release Radar|Yeni çıkanlar|Sanatçılar|Albümler|Single'lar|MusicBrainz"
-      },
       "playlistImport": {
         "title": "Çalma listelerini aktar",
         "body": "Bir M3U, CSV veya JSON dosyası ya da herkese açık bir Deezer çalma listesinin bağlantısı. Sende olmayan parçalar yerlerini korur ve kütüphanene geldiklerinde kendiliğinden oraya yerleşir.",
@@ -3956,16 +3670,8 @@
     "lyricsNotSynced": "Bu şarkı sözleri bu videoyla eşleştirilemiyor, bu yüzden videoyla birlikte kaymıyor."
   },
   "errors": {
-    "offline": "Çevrimdışı mod açık.",
-    "offline_enrichment": "Çevrimdışı mod açık: bir eşleşmeyi uygulamak için kapatın.",
-    "offline_tag_fetch": "Çevrimdışı mod açık: etiketleri almak için kapatın.",
-    "offline_musicbrainz": "Çevrimdışı mod açık: MusicBrainz ile eşleştirmek için kapatın.",
-    "offline_lastfm": "Çevrimdışı mod açık: Last.fm'e giriş yapmak için kapatın.",
-    "offline_listenbrainz": "Çevrimdışı mod açık: ListenBrainz'i bağlamak için kapatın.",
     "offline_server_sign_in": "Çevrimdışı mod açık: sunucuya giriş yapmak için kapatın.",
     "offline_server": "Çevrimdışı mod açık: sunucuya ulaşmak için kapatın.",
-    "listenbrainz_token_empty": "ListenBrainz belirtecinizi girin.",
-    "listenbrainz_token_rejected": "ListenBrainz bu belirteci kabul etmedi.",
     "unsupported_image": "Bu görsel JPEG, PNG veya WebP biçiminde değil.",
     "image_file_empty": "Bu görsel dosyası boş.",
     "unsupported_video": "Bu video MP4 biçiminde değil.",

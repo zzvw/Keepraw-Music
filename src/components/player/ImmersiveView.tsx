@@ -6,7 +6,6 @@ import {
   PanelBottom,
   PanelRight,
   Mic2,
-  MoreHorizontal,
   Tv,
 } from "lucide-react";
 import { useModalA11y } from "../../hooks/useModalA11y";
@@ -33,13 +32,6 @@ import {
 } from "../../hooks/useImmersivePrefs";
 import { setProfileSetting } from "../../lib/tauri/profile";
 import { playerHoldDisplay } from "../../lib/tauri/player";
-import { useTrackCanvas } from "../../hooks/useTrackCanvas";
-import {
-  useCanvasEnabled,
-  setCanvasEnabled,
-} from "../../hooks/useCanvasEnabled";
-import { isRemoteCanvasUrl } from "../../lib/tauri/canvas";
-import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { isStreamTrack } from "../../lib/playerSources";
 import { PrecomputedBlur } from "../common/PrecomputedBlur";
 import { resolveArtwork } from "../../lib/tauri/artwork";
@@ -48,8 +40,6 @@ import { ImmersiveSidePanel, type ImmersiveTab } from "./ImmersiveSidePanel";
 import { ImmersiveLyricsColumn } from "./ImmersiveLyricsColumn";
 import { ImmersiveShareButton } from "./ImmersiveShareButton";
 import { shareableLyricLines } from "../../lib/lyricsCard";
-import { CanvasToggleButton } from "./CanvasToggleButton";
-import { CanvasPickerModal } from "../common/CanvasPickerModal";
 import { LINUX } from "../../hooks/usePlayableVideo";
 import { ClipStage } from "./ClipStage";
 import { openClipForTrack, useOpenClip } from "../../lib/clipPlayer";
@@ -188,49 +178,10 @@ export function ImmersiveView({
     clipSync.seekToSong,
     storedLocalization,
   );
+  const trackClip = useTrackClip(currentTrack);
   const lyricsNotice =
     clipSync.sync.status === "unsynced" ? t("clip.lyricsNotSynced") : null;
 
-  // Per-track Canvas (issue #442). Only a real library track can carry one
-  // (radio uses a negative sentinel id and has no local row), so the
-  // toggle + set/remove entry gate on that. The toggle only shows when the
-  // track actually has a Canvas and motion isn't reduced — never a dead
-  // control; the "⋯" set/remove entry shows for any eligible track.
-  const canvasEnabled = useCanvasEnabled();
-  const reducedMotion = usePrefersReducedMotion();
-  const canvasPath = useTrackCanvas(currentTrack);
-  // The playing track's music video, probed as the now-playing panel does.
-  const trackClip = useTrackClip(currentTrack);
-  const [canvasPickerOpen, setCanvasPickerOpen] = useState(false);
-  // Freeze the target track + its Canvas state when the picker opens, so an
-  // auto-advance to the next track mid-dialog can't redirect a set/remove
-  // onto the wrong track. Kept after close for the exit animation; the next
-  // open overwrites it with a fresh snapshot.
-  const [canvasPickerTarget, setCanvasPickerTarget] = useState<{
-    trackId: number;
-    hasCanvas: boolean;
-  } | null>(null);
-  // Two questions, and conflating them hid the server Canvas entirely.
-  //
-  // `canvasShowable` asks whether this track can DISPLAY one. A server track
-  // can: it plays under a negative sentinel, but its clip comes from the
-  // server, not from a local row. Requiring a non-negative id here left the
-  // "Show Canvas" toggle unrendered — and since the toggle defaults to OFF,
-  // that meant the clip could never be revealed at all.
-  //
-  // `canvasEditable` asks whether the PICKER may act on it, which does need a
-  // real library row: the picker writes `track_canvas` keyed on a rowid, and
-  // a server clip is not ours to replace or delete in any case.
-  const canvasShowable = currentTrack;
-  const canvasEditable =
-    canvasShowable && canvasShowable.id >= 0 ? canvasShowable : null;
-  const canvasAvailable = !!canvasPath && !reducedMotion;
-  // The picker sets/removes the MANUAL local Canvas only. A Canvas that came
-  // from a plugin (issue #473) or from the bound server is a URL, and must
-  // NOT read as "has a Canvas to remove" — neither is ours to delete.
-  // `canvasEditable` already keeps a server track out of the picker. Shared
-  // local-vs-remote split with CanvasStage.
-  const hasManualCanvas = !!canvasPath && !isRemoteCanvasUrl(canvasPath);
 
   // Escape close + focus trap. Only mounted while open → pass `true`.
   const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
@@ -700,37 +651,8 @@ export function ImmersiveView({
                 <Clapperboard size={22} />
               </button>
             )}
-            {/* Show Canvas toggle — only when the current track has a Canvas
-              and motion isn't reduced (never a dead control). */}
-            {canvasShowable && canvasAvailable && (
-              <CanvasToggleButton
-                enabled={canvasEnabled}
-                onToggle={() => setCanvasEnabled(!canvasEnabled)}
-                className={`p-2.5 rounded-full transition-colors ${
-                  canvasEnabled
-                    ? "bg-white/25 text-white"
-                    : "bg-white/10 hover:bg-white/20 text-white/80"
-                }`}
-              />
-            )}
-            {/* Set / remove the track's Canvas — the immersive "⋯". */}
-            {canvasEditable && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCanvasPickerTarget({
-                    trackId: canvasEditable.id,
-                    hasCanvas: hasManualCanvas,
-                  });
-                  setCanvasPickerOpen(true);
-                }}
-                aria-label={t("canvas.setTitle")}
-                title={t("canvas.setTitle")}
-                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white/80 transition-colors"
-              >
-                <MoreHorizontal size={22} />
-              </button>
-            )}
+
+
             {currentTrack && (
               <ImmersiveShareButton
                 track={currentTrack}
@@ -868,18 +790,7 @@ export function ImmersiveView({
         />
       )}
 
-      {canvasPickerTarget && (
-        <CanvasPickerModal
-          trackId={canvasPickerTarget.trackId}
-          hasCanvas={canvasPickerTarget.hasCanvas}
-          isOpen={canvasPickerOpen}
-          onClose={() => setCanvasPickerOpen(false)}
-          onSuccess={() => {
-            /* invalidateTrackCanvas already ran in the modal; the hooks
-               re-resolve on the next render tick. */
-          }}
-        />
-      )}
+
     </div>
   );
 }

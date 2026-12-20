@@ -53,13 +53,6 @@ finish-args:
   # access, which Flathub reviewers reject on sight.
   - --socket=pulseaudio
 
-  # Network: online lookups (Deezer, Last.fm, ListenBrainz, LRCLIB,
-  # MusicBrainz, TheAudioDB), podcasts and web radio, the plugin store,
-  # a WaveFlow Server, WebDAV and SMB shares, and the opt-in DLNA and MPD
-  # servers, which listen on the local network. Offline mode turns all
-  # of it off inside the app; the sandbox still has to allow it.
-  - --share=network
-
   # File access for music libraries: ~/Music read-write, the one folder
   # the app uses without being handed it. The tag editor writes the
   # files, lyrics can be saved as sidecars next to them, generated clips

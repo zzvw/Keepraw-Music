@@ -47,8 +47,6 @@ fn slugs_are_stable_and_distinct() {
         TaskKind::Thumbnails,
         TaskKind::DropImport,
         TaskKind::CacheMove,
-        TaskKind::Enrichment,
-        TaskKind::ReleaseRadar,
         TaskKind::TagWorkshop,
         TaskKind::ClipAlignment,
     ];

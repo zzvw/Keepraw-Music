@@ -2,8 +2,6 @@ import type { Dispatch, SetStateAction } from "react";
 import type { TaskSnapshot } from "../../../../lib/tauri/tasks";
 import type { Library } from "../../../../lib/tauri/library";
 import { useTranslation } from "react-i18next";
-import { ArtistBioSourceCard } from "../ArtistBioSourceCard";
-import { EnrichmentCard } from "../EnrichmentCard";
 import { SettingsCategoryHeader } from "../SettingsCategoryHeader";
 import { SettingsGroup } from "../SettingsGroup";
 import { ToggleSwitch } from "../ToggleSwitch";
@@ -21,18 +19,9 @@ import {
 interface LibrarySectionProps {
   analysisTask: TaskSnapshot | undefined;
   analyzeFailed: number;
-  artistFetchProgress: {
-    current: number;
-    total: number;
-    artistName: string;
-  } | null;
   autoAnalyze: boolean;
-  coverProgress: { current: number; total: number; albumTitle: string } | null;
-  coverResultMsg: string | null;
   handleAnalyzeLibrary: () => Promise<void>;
   handleCancelAnalyzeLibrary: () => Promise<void>;
-  handleFetchMissingArtistPictures: () => Promise<void>;
-  handleFetchMissingCovers: () => Promise<void>;
   handleRescan: () => Promise<void>;
   handleRescanLocalArtistImages: () => Promise<void>;
   handleToggleAutoAnalyze: () => void;
@@ -40,8 +29,6 @@ interface LibrarySectionProps {
   handleToggleScanOnStart: () => void;
   ignoreArticles: boolean;
   isAnalyzingLib: boolean;
-  isFetchingArtists: boolean;
-  isFetchingCovers: boolean;
   isRescanning: boolean;
   isRescanningLocalArtists: boolean;
   libraries: Library[];
@@ -55,14 +42,9 @@ interface LibrarySectionProps {
 export function LibrarySection({
   analysisTask,
   analyzeFailed,
-  artistFetchProgress,
   autoAnalyze,
-  coverProgress,
-  coverResultMsg,
   handleAnalyzeLibrary,
   handleCancelAnalyzeLibrary,
-  handleFetchMissingArtistPictures,
-  handleFetchMissingCovers,
   handleRescan,
   handleRescanLocalArtistImages,
   handleToggleAutoAnalyze,
@@ -70,8 +52,6 @@ export function LibrarySection({
   handleToggleScanOnStart,
   ignoreArticles,
   isAnalyzingLib,
-  isFetchingArtists,
-  isFetchingCovers,
   isRescanning,
   isRescanningLocalArtists,
   libraries,
@@ -332,120 +312,6 @@ export function LibrarySection({
             <span>{t("settings.localArtistImages.action")}</span>
           </button>
         </div>
-        <div className="settings-row flex items-center justify-between">
-          <div className="flex items-center space-x-4 flex-1 min-w-0">
-            <ImageIcon
-              size={16}
-              className="settings-row-icon"
-              aria-hidden="true"
-            />
-            <div className="min-w-0">
-              <div className="text-sm font-medium text-zinc-900 dark:text-white">
-                {t("settings.artistImages.title")}
-              </div>
-              {artistFetchProgress && isFetchingArtists ? (
-                <div className="text-xs text-zinc-500 mt-1 truncate">
-                  {t("settings.artistImages.progress", {
-                    current: artistFetchProgress.current,
-                    total: artistFetchProgress.total,
-                  })}
-                  {artistFetchProgress.artistName
-                    ? ` — ${artistFetchProgress.artistName}`
-                    : ""}
-                </div>
-              ) : (
-                <div className="text-xs settings-description">
-                  {t("settings.artistImages.subtitle")}
-                </div>
-              )}
-              {artistFetchProgress && artistFetchProgress.total > 0 && (
-                <div className="mt-2 h-1.5 w-full max-w-xs rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-500 transition-all"
-                    style={{
-                      width: `${Math.min(100, (artistFetchProgress.current / artistFetchProgress.total) * 100)}%`,
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleFetchMissingArtistPictures}
-            disabled={isFetchingArtists}
-            className="flex items-center space-x-2 px-4 py-2 rounded-xl border border-zinc-200 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <ImageIcon
-              size={14}
-              aria-hidden="true"
-              className={isFetchingArtists ? "animate-pulse" : ""}
-            />
-            <span>{t("settings.artistImages.action")}</span>
-          </button>
-        </div>
-        <div className="settings-row flex items-center justify-between">
-          <div className="flex items-center space-x-4 flex-1 min-w-0">
-            <ImageIcon
-              size={16}
-              className="settings-row-icon"
-              aria-hidden="true"
-            />
-            <div className="min-w-0">
-              <div className="text-sm font-medium text-zinc-900 dark:text-white">
-                {t("library.fetchMissingCovers")}
-              </div>
-              {coverProgress && isFetchingCovers ? (
-                <div className="text-xs text-zinc-500 mt-1 truncate">
-                  {t("library.fetchingCovers", {
-                    current: coverProgress.current,
-                    total: coverProgress.total,
-                  })}
-                  {coverProgress.albumTitle
-                    ? ` — ${coverProgress.albumTitle}`
-                    : ""}
-                </div>
-              ) : coverResultMsg ? (
-                <div className="text-xs text-emerald-600 dark:text-emerald-400 mt-1 truncate">
-                  {coverResultMsg}
-                </div>
-              ) : (
-                <div className="text-xs settings-description">
-                  {t("library.fetchMissingCoversSubtitle")}
-                </div>
-              )}
-              {coverProgress && coverProgress.total > 0 && (
-                <div className="mt-2 h-1.5 w-full max-w-xs rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-500 transition-all"
-                    style={{
-                      width: `${Math.min(100, (coverProgress.current / coverProgress.total) * 100)}%`,
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleFetchMissingCovers}
-            disabled={isFetchingCovers}
-            className="flex items-center space-x-2 px-4 py-2 rounded-xl border border-zinc-200 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <ImageIcon
-              size={14}
-              aria-hidden="true"
-              className={isFetchingCovers ? "animate-pulse" : ""}
-            />
-            <span>{t("settings.artistImages.action")}</span>
-          </button>
-        </div>
-      </SettingsGroup>
-      <SettingsGroup id="enrichment" reveal={targetGroup === "enrichment"}>
-        <EnrichmentCard />
-      </SettingsGroup>
-      <SettingsGroup id="biographies" reveal={targetGroup === "biographies"}>
-        <ArtistBioSourceCard />
       </SettingsGroup>
     </section>
   );

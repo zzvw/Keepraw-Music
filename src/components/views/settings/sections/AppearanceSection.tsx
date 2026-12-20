@@ -8,12 +8,10 @@ import { AccentCard } from "../AccentCard";
 import { ArtistHeroCard } from "../ArtistHeroCard";
 import { DetailRatingColumnCard } from "../DetailRatingColumnCard";
 import { ContrastCard } from "../ContrastCard";
-import { CoverSlideshowCard } from "../CoverSlideshowCard";
 import { EffectsCard } from "../EffectsCard";
 import { HiResBadgeCard } from "../HiResBadgeCard";
 import { ImmersiveViewCard } from "../ImmersiveViewCard";
 import { MiniPlayerBoundsCard } from "../MiniPlayerBoundsCard";
-import { MotionCoversCard } from "../MotionCoversCard";
 import { PlayerBarLayoutCard } from "../PlayerBarLayoutCard";
 import { ScrollTitlesCard } from "../ScrollTitlesCard";
 import { SettingsCategoryHeader } from "../SettingsCategoryHeader";
@@ -117,8 +115,6 @@ export function AppearanceSection({
       </SettingsGroup>
       <SettingsGroup id="immersive" reveal={targetGroup === "immersive"}>
         <ImmersiveViewCard />
-        <CoverSlideshowCard />
-        <MotionCoversCard />
       </SettingsGroup>
       <SettingsGroup id="pages" reveal={targetGroup === "pages"}>
         <ArtistHeroCard />

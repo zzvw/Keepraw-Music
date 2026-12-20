@@ -58,7 +58,6 @@ pub async fn regenerate_on_repeat(state: tauri::State<'_, AppState>) -> AppResul
 pub struct RegenerateAllSmartPlaylistsOutput {
     pub daily_mix_ids: Vec<i64>,
     pub on_repeat_id: Option<i64>,
-    pub release_radar_id: Option<i64>,
     pub artist_mix_ids: Vec<i64>,
     pub genre_mix_ids: Vec<i64>,
     pub decade_mix_ids: Vec<i64>,
@@ -80,18 +79,9 @@ pub async fn regenerate_all_smart_playlists(
     let artist_mix_ids = themed::regenerate_artist_mixes(&pool, &ctx, profile_id, &labels).await?;
     let genre_mix_ids = themed::regenerate_genre_mixes(&pool, &ctx, profile_id, &labels).await?;
     let decade_mix_ids = themed::regenerate_decade_mixes(&pool, &ctx, profile_id, &labels).await?;
-    // From what the radar already knows: no request goes out here.
-    let release_radar_id = waveflow_core::smart_playlists::release_radar::regenerate_release_radar(
-        &pool,
-        &ctx,
-        profile_id,
-        &labels.release_radar_description,
-    )
-    .await?;
     Ok(RegenerateAllSmartPlaylistsOutput {
         daily_mix_ids,
         on_repeat_id,
-        release_radar_id,
         artist_mix_ids,
         genre_mix_ids,
         decade_mix_ids,

@@ -198,23 +198,6 @@ macro_rules! error_kinds {
 }
 
 error_kinds! {
-    /// Offline mode refused a request to the network, with nothing more
-    /// specific to say about what it was for.
-    Offline,
-    /// Offline mode refused applying a MusicBrainz match.
-    OfflineEnrichment,
-    /// Offline mode refused fetching tags from MusicBrainz.
-    OfflineTagFetch,
-    /// Offline mode refused a MusicBrainz match in the tag workshop.
-    OfflineMusicbrainz,
-    /// Offline mode refused signing in to Last.fm.
-    OfflineLastfm,
-    /// Offline mode refused connecting ListenBrainz.
-    OfflineListenbrainz,
-    /// The ListenBrainz token field was left empty.
-    ListenbrainzTokenEmpty,
-    /// ListenBrainz did not accept the token.
-    ListenbrainzTokenRejected,
     /// An image whose format is not JPEG, PNG or WebP.
     UnsupportedImage,
     /// A picture file with nothing in it.
@@ -346,8 +329,8 @@ mod tests {
 
     #[test]
     fn a_shown_error_logs_its_english_message() {
-        let err = AppError::shown(ShownKind::Offline, "offline mode is enabled");
-        assert_eq!(err.to_string(), "offline mode is enabled");
+        let err = AppError::shown(ShownKind::ImageFileEmpty, "this image file is empty");
+        assert_eq!(err.to_string(), "this image file is empty");
     }
 
     #[test]
@@ -369,13 +352,7 @@ mod tests {
     fn kinds_are_named_in_snake_case() {
         // The locales' keys spell these; a rename here is a rename there.
         for (kind, word) in [
-            (ShownKind::Offline, "offline"),
-            (ShownKind::OfflineMusicbrainz, "offline_musicbrainz"),
             (ShownKind::FileTooLarge, "file_too_large"),
-            (
-                ShownKind::ListenbrainzTokenEmpty,
-                "listenbrainz_token_empty",
-            ),
             (ShownKind::NetworkTrackNotCached, "network_track_not_cached"),
         ] {
             assert_eq!(serde_json::to_value(kind).unwrap(), json!(word));

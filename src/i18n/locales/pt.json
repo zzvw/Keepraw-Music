@@ -12,11 +12,6 @@
     "playing": "A reproduzir",
     "paused": "Em pausa"
   },
-  "lastfmReauth": {
-    "title": "A sessão do Last.fm expirou",
-    "message": "Os teus scrobbles já não estão a ser enviados. Volta a iniciar sessão para continuares.",
-    "action": "Abrir as definições"
-  },
   "skinRecovery": {
     "title": "Studio restaurado",
     "message": "O WaveFlow iniciou em modo de segurança após um possível problema com o visual. O Studio está ativo para que possas voltar a usar a aplicação.",
@@ -123,31 +118,6 @@
       "lede": "O WaveFlow encontra letras sincronizadas online e deixa-te escrever as tuas. Escolhe onde as guardar e adiciona mais fontes.",
       "destination": "Onde guardá-las"
     },
-    "connections": {
-      "title": "As tuas ligações",
-      "lede": "Nada é enviado sem a tua autorização. Estas ligações estão em Definições → Ligações.",
-      "lastfm": {
-        "title": "Last.fm",
-        "benefit": "Regista o que ouves e enriquece as biografias e os artistas semelhantes.",
-        "connect": "Ligar o Last.fm",
-        "connected": "Ligado como {{user}}",
-        "keyHint": "Criar uma chave API do Last.fm",
-        "key": "Chave API",
-        "secret": "Segredo partilhado",
-        "user": "Nome de utilizador",
-        "password": "Palavra-passe",
-        "toggleSecret": "Mostrar ou ocultar o segredo",
-        "togglePassword": "Mostrar ou ocultar a palavra-passe",
-        "missingFields": "Preenche os quatro campos para iniciares sessão.",
-        "signIn": "Iniciar sessão"
-      },
-      "server": {
-        "title": "Servidor WaveFlow",
-        "benefit": "Ouve a biblioteca de um servidor WaveFlow e sincroniza-a com esta.",
-        "open": "Configurar nas Definições"
-      },
-      "enrichmentOffline": "Ativa-o em Definições → Biblioteca quando estiveres online."
-    },
     "done": {
       "title": "O teu WaveFlow está pronto",
       "lede": "A tua biblioteca já está no lugar. Boa música!",
@@ -170,8 +140,7 @@
   },
   "sidebar": {
     "nav": {
-      "home": "Página inicial",
-      "releaseRadar": "Release Radar"
+      "home": "Página inicial"
     },
     "sections": {
       "open": "Abrir",
@@ -458,10 +427,6 @@
       "plays_one": "{{count}} reprodução",
       "plays_other": "{{count}} reproduções",
       "plays_many": "{{count}} reproduções"
-    },
-    "releaseRadar": {
-      "label": "Release Radar",
-      "description": "As novidades dos teus artistas, da tua biblioteca"
     }
   },
   "library": {
@@ -1515,11 +1480,6 @@
       "show": "Mostrar",
       "hide": "Ocultar"
     },
-    "similar": {
-      "title": "Artistas semelhantes",
-      "inLibrary": "Na tua biblioteca",
-      "notInLibrary": "Fora da tua biblioteca"
-    },
     "editMetadata": "Editar info",
     "facts": {
       "title": "Ficha",
@@ -1537,31 +1497,8 @@
   },
   "artistBackdropPicker": {
     "title": "Alterar o banner do artista",
-    "suggestions": "Sugestões",
-    "suggestionLabel": "Sugestão de banner {{index}}",
-    "noneFound": "Não foi encontrada nenhuma imagem panorâmica para este artista. Escolhe antes um ficheiro local.",
-    "offline": "Desativa o modo offline para ver as sugestões.",
     "fileHint": "Uma imagem panorâmica funciona melhor: é recortada em banner.",
     "removeAction": "Voltar ao banner automático"
-  },
-  "motionCoverPicker": {
-    "title": "Capa animada manual",
-    "subtitle": "Escolhe um ficheiro MP4 local. Substitui a capa animada fornecida pelo plugin e nunca é sobrescrito por uma atualização.",
-    "pickFile": "Escolher um ficheiro MP4",
-    "replaceFile": "Substituir o ficheiro MP4",
-    "customSet": "Capa animada personalizada definida",
-    "removeAction": "Remover capa animada"
-  },
-  "canvas": {
-    "show": "Mostrar Canvas",
-    "hide": "Ocultar Canvas",
-    "setTitle": "Definir um Canvas"
-  },
-  "canvasPicker": {
-    "title": "Canvas da faixa",
-    "subtitle": "Escolhe um vídeo MP4 local e curto. É reproduzido em ciclo por trás da reprodução, no lugar da capa.",
-    "pickFile": "Escolher um ficheiro MP4",
-    "removeAction": "Remover Canvas"
   },
   "genreDetail": {
     "badge": "Género",
@@ -2172,7 +2109,6 @@
       "general": "Geral",
       "library": "Biblioteca",
       "playback": "Reprodução",
-      "integrations": "Integrações",
       "appearance": "Aparência",
       "storage": "Armazenamento e dados",
       "data": "Dados",
@@ -2204,37 +2140,10 @@
         "openFolder": "Reproduzir uma pasta sem a importar"
       }
     },
-    "offlineMode": {
-      "title": "Modo offline",
-      "subtitle": "Interrompe os serviços online, incluindo a procura de atualizações, e usa apenas a cache; o Discord Rich Presence e os servidores DLNA/MPD têm os seus próprios interruptores."
-    },
     "integrations": {
-      "lastfm": {
-        "title": "Last.fm",
-        "subtitle": "Biografias de artistas e scrobbling. Cria uma chave em last.fm/api/account/create",
-        "placeholder": "Chave API",
-        "secretPlaceholder": "Segredo partilhado",
-        "save": "Guardar",
-        "saved": "Guardado ✓",
-        "show": "Mostrar",
-        "hide": "Ocultar",
-        "connectedAs": "Sessão iniciada como",
-        "disconnect": "Sair",
-        "loginPrompt": "Inicia sessão para fazer scrobble das tuas reproduções:",
-        "usernamePlaceholder": "Nome de utilizador",
-        "passwordPlaceholder": "Palavra-passe",
-        "connect": "Iniciar sessão",
-        "connecting": "A iniciar sessão…"
-      },
       "notifications": {
         "title": "Notificações de mudança de faixa",
         "subtitle": "Mostra uma notificação do sistema no início de cada faixa (título + artista). Desativado por defeito."
-      },
-      "listenbrainz": {
-        "subtitle": "Envia as tuas audições e o que está a tocar para o ListenBrainz, o registo de audições aberto.",
-        "tokenPrompt": "Cola o token de utilizador da tua conta ListenBrainz.",
-        "getToken": "Encontrar o meu token",
-        "tokenPlaceholder": "Token de utilizador"
       }
     },
     "crossfade": {
@@ -2426,10 +2335,6 @@
           "size": "Tamanho"
         }
       }
-    },
-    "clipsInLibrary": {
-      "title": "Manter os clipes junto à música",
-      "subtitle": "Os Canvas e as capas animadas que escolhes ficam numa pasta oculta dentro da tua biblioteca e acompanham os ficheiros. O que as extensões obtêm fica nas caches acima."
     },
     "dataFolder": {
       "title": "Pasta de dados",
@@ -2773,13 +2678,6 @@
       "title": "Destino das letras guardadas",
       "subtitle": "Para onde vão as letras no disco: as que escreves e as que o WaveFlow obtém. Podes sempre escolher outro destino em cada edição, a partir do rodapé do editor."
     },
-    "artistBio": {
-      "title": "Fonte da biografia",
-      "subtitle": "Escolhe o serviço que fornece as biografias dos artistas.",
-      "lastfmHint": "Biografias em inglês. Requer a tua chave de API do Last.fm.",
-      "theaudiodbHint": "Biografias da comunidade em vários idiomas. Não requer chave.",
-      "languageLabel": "Idioma da biografia"
-    },
     "dsdPrecision": {
       "title": "Precisão DSD",
       "subtitle": "Nitidez do filtro de conversão DSD → PCM. Afeta apenas ficheiros DSD (.dsf / .dff); mais coeficientes = banda de transição mais nítida com maior custo de CPU.",
@@ -2815,14 +2713,6 @@
     "scrollTitles": {
       "title": "Deslocar títulos longos",
       "subtitle": "Os títulos longos deslocam-se em vez de serem truncados (barra do leitor + vista imersiva)."
-    },
-    "coverSlideshow": {
-      "title": "Apresentação capa / artista",
-      "subtitle": "Alterna suavemente a capa do álbum com a foto do artista por trás da reprodução (vista imersiva + painel A reproduzir)."
-    },
-    "motionCovers": {
-      "title": "Mostrar capas animadas",
-      "subtitle": "Capas animadas por trás da reprodução atual, fornecidas por um plugin ou escolhidas por ti. Desativado, nenhum plugin é consultado."
     },
     "artistHero": {
       "title": "Banner do artista",
@@ -2940,7 +2830,6 @@
         "playback": "Áudio",
         "appearance": "Aparência",
         "media": "Letras",
-        "integrations": "Ligações",
         "shortcuts": "Atalhos de teclado",
         "data": "Armazenamento e cópias",
         "diagnostics": "Manutenção"
@@ -2951,7 +2840,6 @@
         "playback": "Saída de áudio, transições entre faixas, volume e equalizador.",
         "appearance": "Estilo, tema, legibilidade e janelas.",
         "media": "De onde vêm as letras, como aparecem e no ambiente de trabalho.",
-        "integrations": "Liga os teus serviços, servidor e dispositivos de rede.",
         "shortcuts": "Escolhe atalhos de teclado para as ações habituais.",
         "data": "Gere perfis guardados, pastas e conteúdos em cache.",
         "diagnostics": "Atualizações, diagnóstico e reposição da aplicação."
@@ -2993,7 +2881,6 @@
         "lyricsDisplay": "Apresentação das letras",
         "diskUsage": "Espaço em disco",
         "globalShortcuts": "Atalhos globais",
-        "enrichment": "Enriquecimento",
         "understanding": "Compreender o áudio"
       },
       "navHints": {
@@ -3002,7 +2889,6 @@
         "playback": "Saída, volume, equalizador",
         "media": "Fontes, vista, ambiente de trabalho",
         "library": "Ficheiros, análise, capas",
-        "integrations": "Serviços, servidor, rede",
         "shortcuts": "Teclado e teclas multimédia",
         "data": "Cópias, pastas, caches",
         "diagnostics": "Atualizações, registos, reposição"
@@ -3044,7 +2930,6 @@
         "reset": "Recomeçar com uma aplicação nova",
         "diskUsage": "O que o WaveFlow guarda neste computador",
         "globalShortcuts": "A partir de qualquer aplicação",
-        "enrichment": "Géneros, datas, créditos e capas a partir do MusicBrainz",
         "understanding": "As palavras do som, em poucas frases"
       }
     },
@@ -3177,14 +3062,6 @@
           "label": "Imagens transferidas",
           "description": "Fotos de artistas e capas obtidas online, partilhadas por todos os perfis."
         },
-        "motionCache": {
-          "label": "Capas animadas",
-          "description": "Obtidas pelos plugins, transferidas de novo quando é preciso."
-        },
-        "canvasCache": {
-          "label": "Clips Canvas",
-          "description": "Obtidos pelos plugins, transferidos de novo quando é preciso."
-        },
         "remoteArtwork": {
           "label": "Capas do servidor",
           "description": "Miniaturas do teu servidor, transferidas de novo quando é preciso."
@@ -3196,10 +3073,6 @@
         "remoteDownloads": {
           "label": "Faixas do servidor offline",
           "description": "As que escolheste guardar offline. Removem-se a partir da faixa ou do álbum."
-        },
-        "manualMedia": {
-          "label": "Multimédia escolhida à mão",
-          "description": "Capas animadas e clips Canvas que definiste."
         },
         "databases": {
           "label": "Bases de dados",
@@ -3242,29 +3115,6 @@
       "assigned": "Atribuído pelo ambiente de trabalho: {{trigger}}",
       "waitingForDesktop": "Confirma no ambiente de trabalho…",
       "registering": "A registar…"
-    },
-    "enrichment": {
-      "title": "Enriquecimento da biblioteca",
-      "subtitle": "Completa géneros, datas de lançamento, créditos e capas em falta a partir do MusicBrainz. Só muda a base de dados do WaveFlow, nunca os teus ficheiros.",
-      "policy": "Uma correspondência segura é aplicada sozinha, e só onde falta alguma coisa. Os álbuns duvidosos e todos os artistas aguardam a tua revisão.",
-      "fieldsTitle": "O que é completado",
-      "run": "Executar agora",
-      "stop": "Parar",
-      "fields": {
-        "genres": "Géneros",
-        "dates": "Datas de lançamento",
-        "covers": "Capas em falta",
-        "credits": "Créditos (autoria, intérpretes, produção)"
-      },
-      "stats": {
-        "applied": "Álbuns completados",
-        "review": "Por rever",
-        "noMatch": "Sem correspondência",
-        "artists": "Artistas aceites"
-      },
-      "review_one": "Rever ({{count}})",
-      "review_many": "Rever ({{count}})",
-      "review_other": "Rever ({{count}})"
     },
     "onboardingReplay": {
       "title": "Percurso de descoberta",
@@ -3413,7 +3263,6 @@
       "thumbnails": "Miniaturas",
       "drop_import": "Cópia para a biblioteca",
       "cache_move": "A mover as caches",
-      "enrichment": "Enriquecimento da biblioteca",
       "release_radar": "Release Radar",
       "tag_workshop": "Oficina de etiquetas",
       "clip_alignment": "Sincronização da letra com um videoclipe",
@@ -3474,46 +3323,6 @@
       "addedInLastDays_many": "adicionada nos últimos {{count}} dias",
       "fakeLossless": "provável falso lossless"
     }
-  },
-  "tagFetch": {
-    "title": "Obter etiquetas",
-    "searching": "A procurar edições…",
-    "matching": "A associar faixas…",
-    "noSources": "Nenhuma edição encontrada para este álbum.",
-    "sourcesHint": "O mesmo álbum existe muitas vezes em várias edições, com alinhamentos diferentes. Escolhe a tua.",
-    "back": "Escolher outra edição",
-    "hint": "Nada é escrito até aplicares.",
-    "acceptColumn": "Todo o campo:",
-    "acceptTrack": "Toda a faixa",
-    "nothingToChange": "Esta edição contém exatamente os mesmos dados que os teus ficheiros.",
-    "trackUnchanged": "Nada a alterar nesta faixa.",
-    "noMatch": "Sem correspondência para {{file}}.",
-    "emptyValue": "(vazio)",
-    "unmatchedRemote": "Nesta edição, mas não na tua biblioteca: {{titles}}",
-    "apply": "Aplicar",
-    "confidence": {
-      "confident": "Correspondência segura",
-      "doubtful": "Verificar"
-    },
-    "fields": {
-      "title": "Título",
-      "artist": "Artista",
-      "album": "Álbum",
-      "year": "Ano",
-      "track_number": "N.º da faixa"
-    },
-    "trackCount_one": "{{count}} faixa",
-    "trackCount_many": "{{count}} faixas",
-    "trackCount_other": "{{count}} faixas",
-    "applyCount_one": "Aplicar {{count}} alteração",
-    "applyCount_many": "Aplicar {{count}} alterações",
-    "applyCount_other": "Aplicar {{count}} alterações",
-    "appliedCount_one": "{{count}} faixa atualizada.",
-    "appliedCount_many": "{{count}} faixas atualizadas.",
-    "appliedCount_other": "{{count}} faixas atualizadas.",
-    "failedCount_one": "Não foi possível gravar {{count}} faixa.",
-    "failedCount_many": "Não foi possível gravar {{count}} faixas.",
-    "failedCount_other": "Não foi possível gravar {{count}} faixas."
   },
   "desktopLyrics": {
     "title": "Letra no ambiente de trabalho",
@@ -3633,95 +3442,6 @@
     "title": "Não foi possível mostrar esta página",
     "description": "Um erro impediu o seu carregamento. O resto da aplicação continua a funcionar.",
     "retry": "Tentar novamente"
-  },
-  "enrichmentReview": {
-    "title": "Revisão do enriquecimento",
-    "tabs": {
-      "albums": "Álbuns por rever",
-      "artists": "Artistas por rever",
-      "applied": "Álbuns completados",
-      "accepted": "Artistas aceites",
-      "rejected": "Recusados"
-    },
-    "hints": {
-      "albums": "Correspondências incertas: verifica o lançamento antes de aceitar.",
-      "artists": "Cada artista aguarda a tua aprovação; a nota sob o nome distingue os homónimos.",
-      "applied": "Aplicados automaticamente. Anular retira exatamente o que foi preenchido.",
-      "accepted": "Estes dados aparecem na página do artista.",
-      "rejected": "Nunca mais propostos, a não ser que tentes de novo."
-    },
-    "empty": "Ainda não há nada aqui.",
-    "yourAlbum": "O teu álbum",
-    "yourArtist": "O teu artista",
-    "release": "Lançamento do MusicBrainz · {{score}}",
-    "noRelease": "Nenhum lançamento",
-    "fromName": "Encontrado pelo nome · {{score}}",
-    "accept": "Aceitar",
-    "reject": "Recusar",
-    "undo": "Anular",
-    "retry": "Tentar de novo",
-    "openMusicBrainz": "Ver no MusicBrainz",
-    "tracks_one": "{{count}} faixa",
-    "tracks_many": "{{count}} faixas",
-    "tracks_other": "{{count}} faixas",
-    "fromAlbums_one": "Creditado em {{count}} álbum reconhecido",
-    "fromAlbums_many": "Creditado em {{count}} álbuns reconhecidos",
-    "fromAlbums_other": "Creditado em {{count}} álbuns reconhecidos",
-    "acceptEvidenced_one": "Aceitar o artista creditado",
-    "acceptEvidenced_many": "Aceitar os {{count}} artistas creditados",
-    "acceptEvidenced_other": "Aceitar os {{count}} artistas creditados",
-    "openWorkshop": "Abrir na oficina de etiquetas"
-  },
-  "releaseRadar": {
-    "badge": "Novidades",
-    "subtitle": "Os lançamentos recentes dos artistas da tua biblioteca, segundo o MusicBrainz.",
-    "followed": "Artistas seguidos: {{n}}",
-    "lastChecked": "Última verificação: {{when}}",
-    "neverChecked": "Nunca verificado",
-    "scan": "Procurar novidades",
-    "rescan": "Verificar tudo de novo",
-    "scanning": "A procurar… {{checked}} / {{due}}",
-    "scanningIndeterminate": "A procurar…",
-    "stop": "Parar",
-    "playAll": "Reproduzir",
-    "openPlaylist": "Abrir a lista de reprodução",
-    "offline": "Modo offline: nenhuma pesquisa é enviada. Os lançamentos já encontrados continuam visíveis.",
-    "filter": {
-      "all": "Tudo",
-      "playable": "Na tua biblioteca",
-      "discovered": "Descobertos"
-    },
-    "state": {
-      "playable": "Na tua biblioteca ({{n}})",
-      "discovered": "Descoberto · ver no MusicBrainz"
-    },
-    "upcoming": "Em breve",
-    "play": "Reproduzir {{title}}",
-    "openMusicBrainz": "Ver no MusicBrainz",
-    "outcome": {
-      "rateLimited": "O MusicBrainz pede para abrandar. A próxima pesquisa continua onde esta parou.",
-      "failed": "A rede não responde. A próxima pesquisa continua onde esta parou.",
-      "cancelled": "Pesquisa parada. A próxima continua onde esta parou.",
-      "profileChanged": "O perfil mudou durante a pesquisa, por isso ela parou.",
-      "error": "A pesquisa falhou: {{detail}}"
-    },
-    "emptyTitle": "Bem-vindo ao Release Radar",
-    "emptyHint": "Inicia uma pesquisa para encontrar os lançamentos recentes dos artistas da tua biblioteca. Só são transferidas as suas informações e capas, nunca a música.",
-    "noneTitle": "Nenhum lançamento recente",
-    "noneHint": "O MusicBrainz não conhece nenhum lançamento dos últimos seis meses dos artistas seguidos.",
-    "filterEmpty": "Nenhum lançamento neste filtro.",
-    "credits": "Informações: MusicBrainz · Capas: Cover Art Archive",
-    "type": {
-      "album": "Álbum",
-      "single": "Single",
-      "ep": "EP",
-      "broadcast": "Emissão",
-      "other": "Outro",
-      "live": "Ao vivo",
-      "compilation": "Compilação",
-      "remix": "Remix",
-      "soundtrack": "Banda sonora"
-    }
   },
   "tagWorkshop": {
     "title": "Oficina de etiquetas",
@@ -3906,10 +3626,6 @@
         "title": "Lista de reprodução inteligente",
         "hint": "Algumas regras, e enche-se sozinha."
       },
-      "enrichment": {
-        "title": "Enriquecimento com MusicBrainz",
-        "hint": "Completa géneros, datas e capas em falta."
-      },
       "tagWorkshop": {
         "title": "Oficina de etiquetas",
         "hint": "Corrige as etiquetas de um álbum inteiro de uma só vez."
@@ -4031,16 +3747,6 @@
         "body": "As etiquetas de um álbum, de uma pasta ou de uma seleção numa só tabela: preencher, procurar e substituir, numerar ou partir de um lançamento do MusicBrainz. Nada é escrito antes de uma pré-visualização de cada alteração, e cada lote pode ser anulado. Experimentar abre o álbum a tocar, ou o último adicionado.",
         "keywords": "Em lote|Regex|Numeração|MusicBrainz|Pré-visualização|Anular"
       },
-      "enrichment": {
-        "title": "Uma biblioteca completada pelo MusicBrainz",
-        "body": "Géneros, datas, créditos, capas, fichas de artistas: o WaveFlow completa o que falta, apenas na sua base de dados, nunca nos teus ficheiros, e tudo pode ser anulado. Desativado por predefinição, porque precisa de ligação e envia ao MusicBrainz títulos de álbuns e nomes de artistas.",
-        "keywords": "Géneros|Datas de lançamento|Créditos|Capas|Artistas|MusicBrainz"
-      },
-      "releaseRadar": {
-        "title": "Release Radar, sem extensão",
-        "body": "Os lançamentos recentes dos artistas da tua biblioteca, diretamente no WaveFlow. Uma pesquisa precisa de ligação e demora algum tempo; o que já tens entra numa lista de reprodução Release Radar, à distância de um clique.",
-        "keywords": "Release Radar|Novos lançamentos|Artistas|Álbuns|Singles|MusicBrainz"
-      },
       "playlistImport": {
         "title": "Importa as tuas listas de reprodução",
         "body": "Um ficheiro M3U, CSV ou JSON, ou a ligação de uma lista de reprodução pública do Deezer. As faixas que não tens mantêm o seu lugar e ocupam-no sozinhas quando chegam à tua biblioteca.",
@@ -4065,16 +3771,8 @@
     "lyricsNotSynced": "Esta letra não pode ser sincronizada com este vídeo, por isso não avança com ele."
   },
   "errors": {
-    "offline": "O modo offline está ativado.",
-    "offline_enrichment": "O modo offline está ativado: desative-o para aplicar uma correspondência.",
-    "offline_tag_fetch": "O modo offline está ativado: desative-o para obter as etiquetas.",
-    "offline_musicbrainz": "O modo offline está ativado: desative-o para procurar correspondências no MusicBrainz.",
-    "offline_lastfm": "O modo offline está ativado: desative-o para iniciar sessão no Last.fm.",
-    "offline_listenbrainz": "O modo offline está ativado: desative-o para ligar o ListenBrainz.",
     "offline_server_sign_in": "O modo offline está ativado: desative-o para iniciar sessão no servidor.",
     "offline_server": "O modo offline está ativado: desative-o para contactar o servidor.",
-    "listenbrainz_token_empty": "Introduza o seu token do ListenBrainz.",
-    "listenbrainz_token_rejected": "O ListenBrainz não aceitou este token.",
     "unsupported_image": "Esta imagem não está no formato JPEG, PNG ou WebP.",
     "image_file_empty": "Este ficheiro de imagem está vazio.",
     "unsupported_video": "Este vídeo não está no formato MP4.",
