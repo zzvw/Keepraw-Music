@@ -136,10 +136,7 @@ pub(super) async fn read_cached_or_new_sidecar(
 
 /// Local tiers, in order: embedded lyrics tag → sidecar `.ttml`/`.lrc`/
 /// `.txt` → the generic description field. Returns the first hit, already
-/// cached, or `None` when none is present. Shared by the default
-/// (local-first) order and the `lyrics.prefer_lrclib`
-/// (local-as-fallback) order so the two never drift on how a local hit
-/// is read + persisted.
+/// cached, or `None` when none is present.
 ///
 /// The description comes last, and that ordering is the fix for a
 /// reported bug rather than a detail: it is the one tier that is a

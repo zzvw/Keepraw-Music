@@ -1745,7 +1745,7 @@
     "loading": "Mencari lirik…",
     "noTrack": "Tidak ada lagu yang diputar",
     "notFound": "Tidak ada lirik untuk lagu ini. Kamu bisa mengimpor berkas .lrc.",
-    "fetchError": "Tidak dapat menghubungi penyedia lirik. Coba lagi nanti.",
+    "fetchError": "Lirik tidak dapat dibaca.",
     "importTitle": "Impor berkas .lrc",
     "actions": {
       "import": "Impor berkas .lrc",
@@ -1754,7 +1754,6 @@
       "fullscreen": "Layar penuh",
       "edit": "Sunting lirik",
       "cycleLocalization": "Ganti baris tambahan",
-      "searchAnyway": "Tetap cari",
       "backToPlayback": "Kembali ke yang diputar"
     },
     "localization": {
@@ -1766,16 +1765,7 @@
       "embedded": "Lirik tertanam di berkas",
       "lrc_file": "Berkas .lrc yang diimpor",
       "api": "Sumber daring",
-      "manual": "Masukan manual",
-      "pickerHint": "Ganti sumber",
-      "openPage": "Lihat lirik di {{site}}"
-    },
-    "provider": {
-      "lrclib": "LRCLIB",
-      "genius": "Genius",
-      "net_ease": "NetEase",
-      "megalobiz": "Megalobiz",
-      "musixmatch": "Musixmatch"
+      "manual": "Masukan manual"
     },
     "format": {
       "lrc": "Tersinkronisasi",
@@ -1786,7 +1776,6 @@
     "toast": {
       "tagWriteSkipped": "TTML disimpan di database saja (tidak ditulis ke tag audio)"
     },
-    "excludedGenre": "Lirik tidak dicari secara daring untuk genre {{genre}} (Pengaturan → Lirik). Kamu bisa mengimpor berkas .lrc atau tetap mencari.",
     "share": {
       "open": "Bagikan kutipan",
       "title": "Bagikan kutipan lirik",
@@ -2422,15 +2411,6 @@
       "action": "Buka"
     },
     "openDataFolder": "Buka folder data",
-    "lyricsPrefetch": {
-      "title": "Unduh lirik lebih awal",
-      "subtitle": "Unduh lirik untuk seluruh pustaka agar bisa digunakan secara luring",
-      "result": "{{hits}} ditemukan, {{misses}} tidak ditemukan, {{failed}} gagal",
-      "offline": "Mode luring aktif",
-      "failed": "Pengunduhan awal gagal",
-      "action": "Unduh lebih awal",
-      "progress": "{{current}}/{{total}} diproses · {{hits}} ditemukan"
-    },
     "regenerateThumbnails": "Buat ulang gambar mini",
     "regenerateThumbnailsSubtitle": "Bangun ulang varian 1x/2x yang hilang untuk semua sampul",
     "regenerateThumbnailsAction": "Buat ulang",
@@ -2772,30 +2752,6 @@
         "lilac": "Lila",
         "rainbow": "Pelangi, satu warna per baris"
       }
-    },
-    "lyricsTranslation": {
-      "title": "Terjemahan lirik (Musixmatch)",
-      "subtitle": "Menampilkan terjemahan di bawah setiap baris LRC saat Musixmatch menyediakannya",
-      "off": "Nonaktif"
-    },
-    "lyricsPreferLrclib": {
-      "title": "Utamakan LRCLIB daripada lirik tertanam",
-      "subtitle": "Mencari lirik daring dulu; kembali ke lirik berkas jika tidak ada yang ditemukan"
-    },
-    "lyricsProviders": {
-      "title": "Penyedia lirik daring",
-      "subtitle": "Penyedia yang tidak dicentang tidak lagi ditanya secara otomatis. Lirik yang sudah diberikannya tetap tersimpan di cache: “Cari ulang” di panel lirik menggantinya.",
-      "alwaysOn": "selalu aktif",
-      "geniusNote": "tanpa stempel waktu, dan jarang menjawab tanpa cookie sesi"
-    },
-    "lyricsExcludedGenres": {
-      "title": "Genre yang dikecualikan dari pencarian daring",
-      "subtitle": "Lagu dalam genre ini tidak dicari secara daring; lirik di dalam berkas atau di .lrc di sebelahnya tetap dibaca, dan “Cari ulang” tetap mencari. Setiap genre mencakup variannya (Lo-fi mencakup Lofi dan lo-fi hip hop).",
-      "empty": "Tidak ada genre yang dikecualikan: setiap lagu dicari secara daring.",
-      "remove": "Hapus {{genre}}",
-      "placeholder": "Tambahkan genre…",
-      "add": "Tambah",
-      "reset": "Pulihkan genre bawaan"
     },
     "lyricsDestination": {
       "title": "Lokasi penyimpanan lirik",
@@ -3815,7 +3771,6 @@
     "kinds": {
       "library_scan": "Pemindaian pustaka",
       "analysis": "Analisis audio",
-      "lyrics_prefetch": "Pengambilan lirik",
       "catalogue_mirror": "Salinan katalog",
       "reconcile": "Rekonsiliasi",
       "upload": "Unggah",

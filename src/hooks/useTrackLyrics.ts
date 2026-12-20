@@ -10,25 +10,20 @@ import {
   isRemoteTrack,
 } from "../lib/playerSources";
 import { pickFile } from "../lib/tauri/dialog";
-import { remoteGetPlayQueue } from "../lib/tauri/remoteServer";
 import {
   clearLyrics,
   fetchFileLyrics,
   fetchLyrics,
-  fetchRadioLyrics,
-  fetchRemoteLyrics,
   importLrcFile,
-  lyricsExcludedGenre,
   refetchLyrics,
   type LyricsInterlude,
   type LyricsLine,
   type LyricsPayload,
-  type LyricsProvider,
 } from "../lib/tauri/lyrics";
 
 /**
  * Owns the full lyrics lifecycle for the currently-playing track: the
- * three-tier `fetch_lyrics` resolution (cache → embedded tag → LRCLIB),
+ * `fetch_lyrics` resolution (cache → embedded tag → local sidecar),
  * LRC parsing, synced active-line / active-word tracking, and the
  * user-triggered import / refetch / clear mutations — every one of the
  * mid-flight staleness guards that grew on `LyricsPanel` over time.
@@ -52,10 +47,6 @@ export interface TrackLyrics {
   payload: LyricsPayload | null;
   isFetching: boolean;
   error: string | null;
-  /** When the lookup came back empty because the track's genre is
-   *  excluded from the online search (#721): that genre, as tagged. The
-   *  panels then say nothing was searched, not that nothing was found. */
-  excludedGenre: string | null;
   /** Parsed lines (empty when plain / no payload). */
   lrcLines: LyricsLine[];
   /** True only for non-radio synced LRC — drives the karaoke highlight. */
@@ -100,7 +91,7 @@ export interface TrackLyrics {
   importLyrics: () => Promise<void>;
   /** Re-query lyrics (full waterfall when `provider` omitted, else that
    *  source only). */
-  refetch: (provider?: LyricsProvider) => Promise<void>;
+  refetch: () => Promise<void>;
   /** Drop the cached lyrics row for the current track. */
   clear: () => Promise<void>;
   /** Seek playback to a synced line's timestamp. */
@@ -126,7 +117,6 @@ export function useTrackLyrics(
   // effect has run, "nothing fetched yet" is not "no lyrics".
   const [isFetching, setIsFetching] = useState(() => currentTrack != null);
   const [error, setError] = useState<string | null>(null);
-  const [excludedGenre, setExcludedGenre] = useState<string | null>(null);
   // Bumped by a refetch. The automatic fetch reads it when it starts and
   // drops its answer if a refetch began in the meantime: otherwise a
   // fetch that started first but finished last would overwrite the
@@ -145,30 +135,12 @@ export function useTrackLyrics(
   // mid-play — and the library-row mutation actions (edit / import /
   // refetch / clear) are hidden by the consumers.
   const isRadio = isRadioTrack(currentTrack);
-  const radioArtist = isRadio ? (currentTrack?.artist_name ?? null) : null;
-  const radioTitle = isRadio ? (currentTrack?.title ?? null) : null;
 
-  // A remote-source track (RFC-005) also has no library row, but unlike
-  // radio it has a stable identity and a known length — so its lyrics are
-  // fetched from the server (by the queue's remote id) with an LRCLIB
-  // fallback, and rendered synced. The library-row mutations (import /
-  // refetch / clear / edit) still don't apply and the consumer hides them.
   const isRemote = isRemoteTrack(currentTrack);
-  const remoteArtist = isRemote ? (currentTrack?.artist_name ?? null) : null;
-  const remoteTitle = isRemote ? (currentTrack?.title ?? null) : null;
-  const remoteDurationMs = isRemote ? (currentTrack?.duration_ms ?? 0) : 0;
 
-  // A file played without importing it: no library row either. Its own
-  // lyrics are read from the file — its tag, the sidecar beside it — and
-  // the providers are asked by artist and title (#1128); rendered synced
-  // since its position is known.
   const isFile = isFileTrack(currentTrack);
   const filePath = isFile ? (currentTrack?.file_path ?? null) : null;
-  const fileArtist = isFile ? (currentTrack?.artist_name ?? null) : null;
-  const fileTitle = isFile ? (currentTrack?.title ?? null) : null;
 
-  // A podcast episode: a voice with no lyrics to look for, and its title sent to
-  // a lyrics provider would be one more thing leaving about what someone hears.
   const isPodcast = isPodcastTrack(currentTrack);
 
   // Live mirror of `trackId` so async handlers can detect when the user
@@ -193,7 +165,6 @@ export function useTrackLyrics(
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setPayload(null);
       setError(null);
-      setExcludedGenre(null);
       // Clear the spinner too — without this a fetch in flight when the
       // track drops to null leaves `isFetching` stuck true.
       setIsFetching(false);
@@ -216,63 +187,18 @@ export function useTrackLyrics(
     }
     setIsFetching(true);
     setError(null);
-    setExcludedGenre(null);
     const generation = fetchGenerationRef.current;
     const stale = () => cancelled || generation !== fetchGenerationRef.current;
-    // Radio: query by artist + title (no library row). A radio session
-    // with no parsed song yet (favicon-only, pre-ICY) has nothing to
-    // search — resolve to null so the consumer shows "not found" instead
-    // of firing a blank query.
-    const request = isPodcast
-      ? Promise.resolve<LyricsPayload | null>(null)
-      : isRadio
-        ? radioArtist && radioTitle
-          ? fetchRadioLyrics(radioArtist, radioTitle, trackId)
-          : Promise.resolve<LyricsPayload | null>(null)
-        : isRemote
-          ? remoteArtist && remoteTitle
-            ? // The lyrics are keyed by the server track id, which lives on
-              // the live remote queue's current entry (the synthesized Track
-              // only carries the negative sentinel). Resolve it, then fetch.
-              remoteGetPlayQueue().then((q) => {
-                const remoteId = q?.entries[q.index]?.id ?? null;
-                return remoteId
-                  ? fetchRemoteLyrics(
-                      remoteId,
-                      remoteArtist,
-                      remoteTitle,
-                      remoteDurationMs,
-                      trackId,
-                    )
-                  : null;
-              })
-            : Promise.resolve<LyricsPayload | null>(null)
-          : isFile
-            ? filePath
-              ? fetchFileLyrics(
-                  filePath,
-                  fileArtist ?? "",
-                  fileTitle ?? "",
-                  trackId,
-                )
-              : Promise.resolve<LyricsPayload | null>(null)
-            : fetchLyrics(trackId);
+    const request =
+      isFile && filePath
+        ? fetchFileLyrics(filePath, trackId)
+        : isStream
+          ? Promise.resolve<LyricsPayload | null>(null)
+          : fetchLyrics(trackId);
     request
       .then((p) => {
         if (stale()) return;
         setPayload(p);
-        // An empty answer for a library track may mean "not searched":
-        // ask why before the panel says "not found". A failure here only
-        // leaves the generic message.
-        if (!isStream && (p == null || p.content.trim() === "")) {
-          lyricsExcludedGenre(trackId)
-            .then((genre) => {
-              if (!stale()) setExcludedGenre(genre);
-            })
-            .catch((err) =>
-              console.error("[useTrackLyrics] excluded genre failed", err),
-            );
-        }
       })
       .catch((err) => {
         if (stale()) return;
@@ -286,22 +212,7 @@ export function useTrackLyrics(
     return () => {
       cancelled = true;
     };
-  }, [
-    trackId,
-    isRadio,
-    radioArtist,
-    radioTitle,
-    isRemote,
-    isStream,
-    remoteArtist,
-    remoteTitle,
-    remoteDurationMs,
-    isFile,
-    filePath,
-    fileArtist,
-    fileTitle,
-    isPodcast,
-  ]);
+  }, [trackId, isRadio, isRemote, isStream, isFile, filePath, isPodcast]);
 
   // ── Parse, and follow the position ───────────────────────────────
   const {
@@ -349,7 +260,6 @@ export function useTrackLyrics(
       setError(null);
       // Nor is the track left "not searched for its genre": it has lyrics
       // now, and a view that reads the exclusion as "none" would hide them.
-      setExcludedGenre(null);
     } catch (err) {
       console.error("[useTrackLyrics] import failed", err);
       if (requestedTrackId !== trackIdRef.current) return;
@@ -357,46 +267,35 @@ export function useTrackLyrics(
     }
   }, [trackId, t]);
 
-  const refetch = useCallback(
-    async (provider?: LyricsProvider) => {
-      if (trackId == null) return;
-      // Capture the requested track so we can detect a mid-flight switch
-      // by comparing against the live `trackIdRef` when the await
-      // resolves. Without this a refetch on track A that outlives the
-      // user's switch to track B would land its result into B's payload.
-      const requestedTrackId = trackId;
-      try {
-        // `refetchLyrics` drops the cache row + re-queries in one Tauri
-        // call. `provider = undefined` re-runs the full waterfall;
-        // `provider` set queries ONLY that source, bypassing local tiers
-        // — the path the user takes when the auto-fetch cached a
-        // low-quality hit and they want a different source (issue #284).
-        setIsFetching(true);
-        fetchGenerationRef.current += 1;
-        const next = await refetchLyrics(requestedTrackId, provider);
-        if (requestedTrackId !== trackIdRef.current) return;
-        setPayload(next);
-        setError(null);
-        // A refetch searches whatever the genre, so an empty answer now
-        // really is "not found".
-        setExcludedGenre(null);
-      } catch (err) {
-        console.error("[useTrackLyrics] refetch failed", err);
-        // Don't surface an error for a track the user no longer cares
-        // about — the new track's fetch effect handles its own state.
-        if (requestedTrackId !== trackIdRef.current) return;
-        setError(String(err));
-      } finally {
-        // Only clear the spinner when we're still on the same track.
-        // After a switch the fetch effect already flipped `isFetching`
-        // to `true` for its own request and our clear would race it.
-        if (requestedTrackId === trackIdRef.current) {
-          setIsFetching(false);
-        }
+  const refetch = useCallback(async () => {
+    if (trackId == null) return;
+    // Capture the requested track so we can detect a mid-flight switch
+    // by comparing against the live `trackIdRef` when the await
+    // resolves. Without this a refetch on track A that outlives the
+    // user's switch to track B would land its result into B's payload.
+    const requestedTrackId = trackId;
+    try {
+      setIsFetching(true);
+      fetchGenerationRef.current += 1;
+      const next = await refetchLyrics(requestedTrackId);
+      if (requestedTrackId !== trackIdRef.current) return;
+      setPayload(next);
+      setError(null);
+    } catch (err) {
+      console.error("[useTrackLyrics] refetch failed", err);
+      // Don't surface an error for a track the user no longer cares
+      // about — the new track's fetch effect handles its own state.
+      if (requestedTrackId !== trackIdRef.current) return;
+      setError(String(err));
+    } finally {
+      // Only clear the spinner when we're still on the same track.
+      // After a switch the fetch effect already flipped `isFetching`
+      // to `true` for its own request and our clear would race it.
+      if (requestedTrackId === trackIdRef.current) {
+        setIsFetching(false);
       }
-    },
-    [trackId],
-  );
+    }
+  }, [trackId]);
 
   const clear = useCallback(async () => {
     if (trackId == null) return;
@@ -428,7 +327,6 @@ export function useTrackLyrics(
     // cleanup in importLyrics / refetch, genre exclusion included.
     if (next != null) {
       setError(null);
-      setExcludedGenre(null);
     }
   }, []);
 
@@ -436,7 +334,6 @@ export function useTrackLyrics(
     payload: shownPayload,
     isFetching,
     error,
-    excludedGenre,
     lrcLines,
     isSynced,
     radioPlainText,

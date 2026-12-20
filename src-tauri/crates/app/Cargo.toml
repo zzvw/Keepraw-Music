@@ -41,7 +41,6 @@ serde_json = "1"
 # `sqlx::FromRow` derives on every domain type so the desktop command
 # handlers can still use them as `query_as` targets.
 waveflow-core = { path = "../core", features = ["sqlite", "playback", "musicbrainz", "lan"] }
-waveflow-syncedlyrics = { path = "../syncedlyrics" }
 
 # `macos-private-api`: a transparent window on macOS goes through a
 # private AppKit API, and the desktop lyrics overlay (#582) is one. It

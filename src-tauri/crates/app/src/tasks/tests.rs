@@ -44,7 +44,6 @@ fn slugs_are_stable_and_distinct() {
     let all = [
         TaskKind::LibraryScan,
         TaskKind::Analysis,
-        TaskKind::LyricsPrefetch,
         TaskKind::CatalogueMirror,
         TaskKind::Reconcile,
         TaskKind::ReconcileBulk,

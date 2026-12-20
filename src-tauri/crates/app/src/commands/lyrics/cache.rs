@@ -2,56 +2,18 @@
 //! and the sidecar exported after a fetch when the user asked for one.
 
 use std::path::Path;
+#[cfg(test)]
 use std::time::Duration;
-
-use waveflow_syncedlyrics::LyricsResult as ExternalLyricsResult;
 
 use crate::error::AppResult;
 
 use super::*;
 
-pub(super) async fn cache_external_lyrics(
-    pool: &sqlx::SqlitePool,
-    track_id: i64,
-    file_hash: &str,
-    result: ExternalLyricsResult,
-) -> AppResult<LyricsPayload> {
-    let format = external_format_to_app(result.format);
-    let source = LyricsSource::Api;
-    let provider = result.provider.as_str();
-    upsert_lyrics_until(
-        pool,
-        file_hash,
-        &result.content,
-        &format,
-        &source,
-        Some(provider),
-        result.source_url.as_deref(),
-        None,
-    )
-    .await?;
-    Ok(LyricsPayload {
-        track_id,
-        content: result.content,
-        format,
-        source,
-        provider: Some(provider.to_string()),
-        source_url: result.source_url,
-        tag_write_skipped: None,
-        associated: Vec::new(),
-    })
-}
-
 /// Write the primary lyrics row. The one spelling of that statement.
 ///
-/// Takes the connection rather than the pool so both callers can run it
-/// inside their own transaction — `upsert_lyrics` pairs it with clearing
-/// the bundle, `cache_lyrics_bundle` with inserting a new one, and
-/// neither can be allowed to commit half of that.
+/// Takes the connection so the row and its associated documents can be updated in one transaction.
 ///
-/// `language` is what the SOURCE said, not a user preference: only the
-/// v2 plugin world reports one today, and every other tier passes `None`
-/// exactly as this row has always been written.
+/// `language` records the source language, not a user preference.
 ///
 /// `retry_after` is written on every call, `NULL` included, so a row that
 /// replaces a partial miss never inherits its expiry — lyrics found after
@@ -129,10 +91,12 @@ async fn read_associated(
 /// again. Long enough that a provider down for good costs one lookup per
 /// track per week instead of one per panel open; short enough that a
 /// provider which was only briefly down gets its chance.
+#[cfg(test)]
 const PARTIAL_MISS_RETRY: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 
 /// When a miss written now should be looked up again: never for a
 /// complete one, after [`PARTIAL_MISS_RETRY`] for a partial one.
+#[cfg(test)]
 pub(super) fn miss_retry_after(partial: bool) -> Option<i64> {
     partial.then(|| now_ms() + PARTIAL_MISS_RETRY.as_millis() as i64)
 }
@@ -142,6 +106,7 @@ pub(super) fn miss_retry_after(partial: bool) -> Option<i64> {
 /// re-search via "Refetch" in the lyrics panel (clears the row, re-runs
 /// the waterfall). `provider = None` — attribution to a specific provider
 /// would be misleading when every provider returned nothing.
+#[cfg(test)]
 pub(super) async fn cache_lyrics_miss(
     pool: &sqlx::SqlitePool,
     track_id: i64,

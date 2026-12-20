@@ -6,32 +6,6 @@ import { announceSettingWrite } from "../settingWrites";
 export type LyricsFormat = "plain" | "lrc" | "enhanced_lrc" | "ttml";
 export type LyricsSource = "embedded" | "lrc_file" | "api" | "manual";
 
-/**
- * Sub-provider identifier returned by the backend on API-sourced rows.
- * Matches `waveflow_syncedlyrics::Provider::as_str()`. Pre-1.5.1 cached
- * rows AND non-API tiers (embedded / sidecar / manual) leave the field
- * `null` — the UI then renders the broad `source` label without a
- * provider chip.
- */
-export type LyricsProvider =
-  "lrclib" | "genius" | "net_ease" | "megalobiz" | "musixmatch";
-
-/**
- * Stable list of providers the picker UI cycles through. Mirrors
- * `Provider::defaults()` order on the backend — Musixmatch first
- * because it's the only word-timed source, then LRCLIB, then the
- * query-based fallbacks. `refetchLyrics` accepts any of these
- * strings as the override; an `undefined` override re-runs the full
- * waterfall.
- */
-export const LYRICS_PROVIDERS: LyricsProvider[] = [
-  "musixmatch",
-  "lrclib",
-  "net_ease",
-  "megalobiz",
-  "genius",
-];
-
 /** What an extra document is, relative to the primary lyrics. */
 export type AssociatedLyricsKind = "translation" | "pronunciation";
 
@@ -58,22 +32,6 @@ export interface LyricsPayload {
   content: string;
   format: LyricsFormat;
   source: LyricsSource;
-  /**
-   * Sub-provider that produced this row when `source === "api"`. One
-   * of `LYRICS_PROVIDERS`, or `null` / absent for embedded / sidecar
-   * / manual / pre-1.5.1 rows. The lyrics panel reads this to render
-   * an accurate badge (e.g. "Genius" instead of the hardcoded
-   * "LRCLIB" the panel previously always showed) and to drive the
-   * default selection of the provider picker.
-   */
-  provider?: LyricsProvider | null;
-  /**
-   * The page the lyrics come from, when their provider's terms ask for a
-   * link back to it wherever they are shown (Megalobiz). Read through
-   * `lyricsSourcePage`, which opens nothing but an https page on that
-   * provider's own site. Absent for every other source.
-   */
-  source_url?: string | null;
   /**
    * Set by `save_lyrics` when the user picked destination = `"tag"`
    * but the audio container can't carry the chosen format (currently
@@ -107,114 +65,26 @@ export function getLyrics(trackId: number): Promise<LyricsPayload | null> {
  * Three-tier lookup: cache → embedded tag → LRCLIB.
  * Caches the first hit. Returns null if every tier failed.
  */
-/**
- * The genre that keeps this track out of the online lyrics search (#721),
- * or `null`. `fetchLyrics` answers `null` both when nothing was found and
- * when nothing was searched; this tells the two apart for the panel.
- */
-export function lyricsExcludedGenre(trackId: number): Promise<string | null> {
-  return invoke<string | null>("lyrics_excluded_genre", { trackId });
-}
-
 export function fetchLyrics(trackId: number): Promise<LyricsPayload | null> {
   return invoke<LyricsPayload | null>("fetch_lyrics", { trackId }).then(
     showableLyrics,
   );
 }
 
-/**
- * Lyrics for a file played without importing it (#1128): its own tag and
- * the sidecar beside it first, then the providers asked by artist and
- * title (the other way round under "prefer LRCLIB"). `path` is the file's
- * path; the backend reads beside it only if the session opened it.
- */
 export function fetchFileLyrics(
   path: string,
-  artist: string,
-  title: string,
   trackId: number,
 ): Promise<LyricsPayload | null> {
   return invoke<LyricsPayload | null>("fetch_file_lyrics", {
     path,
-    artist,
-    title,
     trackId,
   }).then(showableLyrics);
 }
 
-/**
- * Fetch + cache lyrics for a now-playing Web Radio song.
- *
- * Radio has no library row (negative sentinel id, live stream), so the
- * regular `fetchLyrics` waterfall can't help — this keys a dedicated
- * `radio_lyrics` cache by the (artist, title) parsed from the ICY title
- * and queries the external providers. `trackId` is the radio sentinel id
- * (echoed into the payload, never a cache key). Returns null when the
- * song has no lyrics, when offline with nothing cached, or on a
- * transient provider error. The lyrics may be synced (LRC) but the panel
- * renders them statically — the live stream position can't align to a
- * song the listener joined mid-play.
- */
-export function fetchRadioLyrics(
-  artist: string,
-  title: string,
-  trackId: number,
-): Promise<LyricsPayload | null> {
-  return invoke<LyricsPayload | null>("fetch_radio_lyrics", {
-    artist,
-    title,
-    trackId,
-  }).then(showableLyrics);
-}
-
-/**
- * Fetch lyrics for a now-playing remote-source track (RFC-005).
- *
- * The server (`GET /api/v2/tracks/{id}/lyrics`) is the priority source;
- * on a miss the backend falls back to LRCLIB + the query chain by
- * (artist, title, duration). Unlike radio, a remote track has a stable
- * identity and known length, so synced lyrics align and the panel renders
- * the karaoke highlight. `trackId` is the negative sentinel echoed into
- * the payload; `remoteTrackId` is the server UUID the lyrics are keyed by.
- * Returns null when neither source has lyrics. `sync_v2` builds only.
- */
-export function fetchRemoteLyrics(
-  remoteTrackId: string,
-  artist: string,
-  title: string,
-  durationMs: number,
-  trackId: number,
-): Promise<LyricsPayload | null> {
-  return invoke<LyricsPayload | null>("fetch_remote_lyrics", {
-    remoteTrackId,
-    artist,
-    title,
-    durationMs,
-    trackId,
-  }).then(showableLyrics);
-}
-
-/**
- * Force a re-fetch for a single track, dropping the cached row first
- * so the waterfall (or single-provider query below) is guaranteed to
- * re-query.
- *
- * - `provider = undefined` → re-runs the full waterfall identical to
- *   the legacy "Clear + Refetch" gesture.
- * - `provider = "<id>"` → bypasses local tiers (embedded / sidecar)
- *   and queries ONLY the named provider. A miss caches an empty row
- *   attributed to the requested provider so the badge reflects what
- *   the user just tried — picking a different provider and trying
- *   again is then the natural next step (issue #284).
- */
-export function refetchLyrics(
-  trackId: number,
-  provider?: LyricsProvider,
-): Promise<LyricsPayload | null> {
-  return invoke<LyricsPayload | null>("refetch_lyrics", {
-    trackId,
-    provider: provider ?? null,
-  }).then(showableLyrics);
+export function refetchLyrics(trackId: number): Promise<LyricsPayload | null> {
+  return invoke<LyricsPayload | null>("refetch_lyrics", { trackId }).then(
+    showableLyrics,
+  );
 }
 
 /**
@@ -254,48 +124,6 @@ export function exportLyricsToPath(
     targetPath,
     content,
   });
-}
-
-/**
- * Read the per-profile Musixmatch translation target language.
- * `null` when the user hasn't opted in — the lyrics fetch waterfall
- * then runs without translation enrichment.
- */
-export function getLyricsTranslationLang(): Promise<string | null> {
-  return invoke<string | null>("get_lyrics_translation_lang");
-}
-
-/**
- * Persist the per-profile Musixmatch translation target language.
- * Pass `null` to clear (default: no translation). The backend
- * whitelists the value against the WaveFlow UI locale set; passing
- * anything else rejects with an error so a typo can't silently
- * disable the feature.
- */
-export function setLyricsTranslationLang(
-  lang: string | null,
-): Promise<string | null> {
-  return announceSettingWrite(
-    invoke<string | null>("set_lyrics_translation_lang", { lang }),
-  );
-}
-
-/**
- * Read the per-profile "prefer LRCLIB" flag. `true` makes the on-demand
- * lyrics waterfall try the online providers (LRCLIB / Musixmatch / the
- * fallback chain) before the track's own embedded + sidecar lyrics
- * (issue #378). Default `false` — local lyrics win.
- */
-export function getPreferLrclib(): Promise<boolean> {
-  return invoke<boolean>("get_prefer_lrclib");
-}
-
-/**
- * Persist the per-profile "prefer LRCLIB" flag. `false` clears the row
- * and restores the local-first default.
- */
-export function setPreferLrclib(enabled: boolean): Promise<void> {
-  return announceSettingWrite(invoke<void>("set_prefer_lrclib", { enabled }));
 }
 
 /**
@@ -354,38 +182,6 @@ export function setLyricsDefaultDestination(
       destination,
     }),
   );
-}
-
-export interface LyricsPrefetchProgress {
-  processed: number;
-  total: number;
-  hits: number;
-  misses: number;
-  failed: number;
-  current_title: string | null;
-}
-
-export interface LyricsPrefetchSummary {
-  processed: number;
-  hits: number;
-  misses: number;
-  failed: number;
-  cancelled: boolean;
-}
-
-/**
- * Walk every uncached track in the active profile and try to populate
- * its lyric (embedded → LRCLIB, throttled at ~2 req/s). Emits
- * `lyrics:prefetch-progress` events the UI can render as a progress
- * bar. Resolves with a summary once the run finishes (or is cancelled).
- */
-export function prefetchLibraryLyrics(): Promise<LyricsPrefetchSummary> {
-  return invoke<LyricsPrefetchSummary>("prefetch_library_lyrics");
-}
-
-/** Flip the prefetch cancel flag. Returns `true` if one was running. */
-export function cancelLyricsPrefetch(): Promise<boolean> {
-  return invoke<boolean>("cancel_lyrics_prefetch");
 }
 
 // ── Lyrics parsers (LRC + Enhanced LRC + TTML) ──────────────────────

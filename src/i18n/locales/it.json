@@ -1810,7 +1810,7 @@
     "loading": "Ricerca dei testi…",
     "noTrack": "Nessun brano in riproduzione",
     "notFound": "Nessun testo trovato per questo brano. Puoi importare un file .lrc.",
-    "fetchError": "Impossibile contattare i fornitori dei testi. Riprova più tardi.",
+    "fetchError": "Impossibile leggere il testo.",
     "importTitle": "Importa un file .lrc",
     "actions": {
       "import": "Importa un file .lrc",
@@ -1819,7 +1819,6 @@
       "fullscreen": "Schermo intero",
       "edit": "Modifica i testi",
       "cycleLocalization": "Cambia la lettura aggiuntiva",
-      "searchAnyway": "Cerca comunque",
       "backToPlayback": "Torna alla riproduzione"
     },
     "localization": {
@@ -1831,16 +1830,7 @@
       "embedded": "Testi incorporati nel file",
       "lrc_file": "File .lrc importato",
       "api": "Fonte online",
-      "manual": "Inserimento manuale",
-      "pickerHint": "Cambia fonte",
-      "openPage": "Vedi il testo su {{site}}"
-    },
-    "provider": {
-      "lrclib": "LRCLIB",
-      "genius": "Genius",
-      "net_ease": "NetEase",
-      "megalobiz": "Megalobiz",
-      "musixmatch": "Musixmatch"
+      "manual": "Inserimento manuale"
     },
     "format": {
       "lrc": "Sincronizzati",
@@ -1851,7 +1841,6 @@
     "toast": {
       "tagWriteSkipped": "TTML salvato solo nel database (non scritto nel tag audio)"
     },
-    "excludedGenre": "I testi non vengono cercati online per il genere {{genre}} (Impostazioni → Testi). Puoi importare un file .lrc o cercare comunque.",
     "share": {
       "open": "Condividi un estratto",
       "title": "Condividi un estratto del testo",
@@ -2492,15 +2481,6 @@
       "action": "Apri"
     },
     "openDataFolder": "Apri la cartella dei dati",
-    "lyricsPrefetch": {
-      "title": "Precarica i testi",
-      "subtitle": "Scarica i testi per l'intera libreria da usare offline",
-      "result": "{{hits}} trovati, {{misses}} non trovati, {{failed}} falliti",
-      "offline": "La modalità offline è attiva",
-      "failed": "Precaricamento non riuscito",
-      "action": "Precarica",
-      "progress": "{{current}}/{{total}} elaborati · {{hits}} trovati"
-    },
     "regenerateThumbnails": "Rigenera le miniature",
     "regenerateThumbnailsSubtitle": "Ricostruisce le varianti 1x/2x mancanti per tutte le copertine",
     "regenerateThumbnailsAction": "Rigenera",
@@ -2844,30 +2824,6 @@
         "lilac": "Lilla",
         "rainbow": "Arcobaleno, un colore per riga"
       }
-    },
-    "lyricsTranslation": {
-      "title": "Traduzione dei testi (Musixmatch)",
-      "subtitle": "Mostra una traduzione sotto ogni riga LRC quando Musixmatch ne fornisce una",
-      "off": "Disattivata"
-    },
-    "lyricsPreferLrclib": {
-      "title": "Preferisci LRCLIB ai testi incorporati",
-      "subtitle": "Cerca prima i testi online; usa quelli del file se non ne trova nessuno"
-    },
-    "lyricsProviders": {
-      "title": "Fornitori di testi online",
-      "subtitle": "Un fornitore deselezionato non viene più interrogato automaticamente. I testi che ha già fornito restano in cache: «Cerca di nuovo» nel pannello dei testi li sostituisce.",
-      "alwaysOn": "sempre attivo",
-      "geniusNote": "senza marcature temporali, e raramente risponde senza un cookie di sessione"
-    },
-    "lyricsExcludedGenres": {
-      "title": "Generi esclusi dalla ricerca online",
-      "subtitle": "I brani di questi generi non vengono cercati online; i testi nel file o in un .lrc accanto vengono comunque letti, e «Cerca di nuovo» cerca comunque. Ogni genere copre le sue varianti (Lo-fi copre Lofi e lo-fi hip hop).",
-      "empty": "Nessun genere escluso: ogni brano viene cercato online.",
-      "remove": "Rimuovi {{genre}}",
-      "placeholder": "Aggiungi un genere…",
-      "add": "Aggiungi",
-      "reset": "Ripristina i generi predefiniti"
     },
     "lyricsDestination": {
       "title": "Destinazione dei testi salvati",
@@ -3932,7 +3888,6 @@
     "kinds": {
       "library_scan": "Scansione della libreria",
       "analysis": "Analisi audio",
-      "lyrics_prefetch": "Recupero dei testi",
       "catalogue_mirror": "Copia del catalogo",
       "reconcile": "Riconciliazione",
       "upload": "Caricamento",

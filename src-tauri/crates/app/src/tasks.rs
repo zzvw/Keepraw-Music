@@ -12,7 +12,7 @@
 //!
 //! **It is not a new cancellation mechanism.** Contrary to the issue's
 //! premise, five of these tasks could already be stopped
-//! (`cancel_library_analysis`, `cancel_lyrics_prefetch`,
+//! (`cancel_library_analysis`,
 //! `remote_cancel_upload`, `remote_cancel_catalogue_mirror`,
 //! `remote_cancel_reconcile_scan`), each with its own notion of a safe
 //! stopping point. A registry that re-implemented cancellation would
@@ -68,7 +68,6 @@ const PROGRESS_THROTTLE: Duration = Duration::from_millis(250);
 pub enum TaskKind {
     LibraryScan,
     Analysis,
-    LyricsPrefetch,
     // The server source's three walks (`crate::remote`), which only a
     // `sync_v2` build starts. Kept in the enum without it, so the slug
     // contract and its test do not depend on the feature set.
@@ -122,7 +121,6 @@ impl TaskKind {
         match self {
             Self::LibraryScan => "library_scan",
             Self::Analysis => "analysis",
-            Self::LyricsPrefetch => "lyrics_prefetch",
             Self::CatalogueMirror => "catalogue_mirror",
             Self::Reconcile => "reconcile",
             Self::ReconcileBulk => "reconcile_bulk",

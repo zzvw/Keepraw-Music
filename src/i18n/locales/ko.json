@@ -1745,7 +1745,7 @@
     "loading": "가사 검색 중…",
     "noTrack": "재생 중인 곡 없음",
     "notFound": "이 곡에 대한 가사가 없습니다. .lrc 파일을 가져올 수 있습니다.",
-    "fetchError": "가사 제공 서비스에 연결할 수 없습니다. 나중에 다시 시도해 주세요.",
+    "fetchError": "가사를 읽을 수 없습니다.",
     "importTitle": ".lrc 파일 가져오기",
     "actions": {
       "import": ".lrc 파일 가져오기",
@@ -1754,7 +1754,6 @@
       "fullscreen": "전체 화면",
       "edit": "가사 편집",
       "cycleLocalization": "보조 표기 전환",
-      "searchAnyway": "그래도 검색",
       "backToPlayback": "재생 위치로 돌아가기"
     },
     "localization": {
@@ -1766,16 +1765,7 @@
       "embedded": "파일에 가사가 포함되어 있음",
       "lrc_file": "가져온 .lrc 파일",
       "api": "온라인 소스",
-      "manual": "수동 입력",
-      "pickerHint": "소스 전환",
-      "openPage": "{{site}}에서 가사 보기"
-    },
-    "provider": {
-      "lrclib": "LRCLIB",
-      "genius": "Genius",
-      "net_ease": "NetEase",
-      "megalobiz": "Megalobiz",
-      "musixmatch": "Musixmatch"
+      "manual": "수동 입력"
     },
     "format": {
       "lrc": "동기화됨",
@@ -1786,7 +1776,6 @@
     "toast": {
       "tagWriteSkipped": "TTML은 데이터베이스에만 저장되었습니다(오디오 태그에는 기록되지 않음)"
     },
-    "excludedGenre": "{{genre}} 장르는 온라인에서 가사를 검색하지 않습니다(설정 → 가사). .lrc 파일을 가져오거나 그래도 검색할 수 있습니다.",
     "share": {
       "open": "발췌 공유",
       "title": "가사 발췌 공유",
@@ -2434,15 +2423,6 @@
       "action": "열기"
     },
     "openDataFolder": "데이터 폴더 열기",
-    "lyricsPrefetch": {
-      "title": "가사 미리 가져오기",
-      "subtitle": "오프라인 사용을 위해 전체 라이브러리의 가사를 다운로드합니다",
-      "result": "{{hits}}곡 찾음, {{misses}}곡 없음, {{failed}}곡 실패",
-      "offline": "오프라인 모드가 활성화됨",
-      "failed": "미리 가져오기 실패",
-      "action": "미리 가져오기",
-      "progress": "{{current}}/{{total}} 처리됨 · {{hits}}곡 찾음"
-    },
     "regenerateThumbnails": "썸네일 재생성",
     "regenerateThumbnailsSubtitle": "모든 커버에 대해 누락된 1x/2x 버전을 재생성합니다",
     "regenerateThumbnailsAction": "재생성",
@@ -2772,30 +2752,6 @@
         "lilac": "라일락",
         "rainbow": "무지개(줄마다 다른 색)"
       }
-    },
-    "lyricsTranslation": {
-      "title": "가사 번역(Musixmatch)",
-      "subtitle": "Musixmatch에 번역이 있을 때 각 LRC 줄 아래에 번역을 표시합니다",
-      "off": "사용 안 함"
-    },
-    "lyricsPreferLrclib": {
-      "title": "내장 가사보다 LRCLIB 우선",
-      "subtitle": "먼저 온라인에서 가사를 검색하고, 없으면 파일의 가사를 사용합니다"
-    },
-    "lyricsProviders": {
-      "title": "온라인 가사 제공처",
-      "subtitle": "체크를 해제한 제공처에는 더 이상 자동으로 요청하지 않습니다. 이미 받아 온 가사는 유지되며, 가사 패널의 “다시 검색”으로 바꿀 수 있습니다.",
-      "alwaysOn": "항상 켜짐",
-      "geniusNote": "타임스탬프가 없고, 세션 쿠키 없이는 거의 응답하지 않음"
-    },
-    "lyricsExcludedGenres": {
-      "title": "온라인 검색에서 제외할 장르",
-      "subtitle": "이 장르의 곡은 온라인에서 검색하지 않습니다. 파일 안이나 옆의 .lrc에 있는 가사는 계속 읽고, “다시 검색”을 누르면 그래도 온라인에서 검색합니다. 각 장르는 변형 표기도 포함합니다(Lo-fi는 Lofi와 lo-fi hip hop도 포함).",
-      "empty": "제외된 장르가 없습니다. 모든 곡을 온라인에서 검색합니다.",
-      "remove": "{{genre}} 제거",
-      "placeholder": "장르 추가…",
-      "add": "추가",
-      "reset": "기본 장르로 복원"
     },
     "lyricsDestination": {
       "title": "저장되는 가사의 위치",
@@ -3815,7 +3771,6 @@
     "kinds": {
       "library_scan": "라이브러리 스캔",
       "analysis": "오디오 분석",
-      "lyrics_prefetch": "가사 미리 가져오기",
       "catalogue_mirror": "카탈로그 복사",
       "reconcile": "대조",
       "upload": "업로드",

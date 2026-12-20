@@ -1748,7 +1748,7 @@
     "loading": "Songtekst zoeken…",
     "noTrack": "Geen nummer wordt afgespeeld",
     "notFound": "Geen songtekst gevonden voor dit nummer. Je kunt een .lrc-bestand importeren.",
-    "fetchError": "Kan de songtekstbronnen niet bereiken. Probeer het later opnieuw.",
+    "fetchError": "Kon de songtekst niet lezen.",
     "importTitle": "Een .lrc-bestand importeren",
     "actions": {
       "import": "Een .lrc-bestand importeren",
@@ -1757,7 +1757,6 @@
       "fullscreen": "Volledig scherm",
       "edit": "Songtekst bewerken",
       "cycleLocalization": "Extra regel wisselen",
-      "searchAnyway": "Toch zoeken",
       "backToPlayback": "Terug naar het afspelen"
     },
     "localization": {
@@ -1769,16 +1768,7 @@
       "embedded": "Songtekst ingebed in het bestand",
       "lrc_file": "Geïmporteerd .lrc-bestand",
       "api": "Online bron",
-      "manual": "Handmatige invoer",
-      "pickerHint": "Bron wisselen",
-      "openPage": "Songtekst bekijken op {{site}}"
-    },
-    "provider": {
-      "lrclib": "LRCLIB",
-      "genius": "Genius",
-      "net_ease": "NetEase",
-      "megalobiz": "Megalobiz",
-      "musixmatch": "Musixmatch"
+      "manual": "Handmatige invoer"
     },
     "format": {
       "lrc": "Gesynchroniseerd",
@@ -1789,7 +1779,6 @@
     "toast": {
       "tagWriteSkipped": "TTML alleen in de database bewaard (niet naar de audiotag geschreven)"
     },
-    "excludedGenre": "Voor het genre {{genre}} worden songteksten niet online gezocht (Instellingen → Songteksten). Je kunt een .lrc-bestand importeren of toch zoeken.",
     "share": {
       "open": "Fragment delen",
       "title": "Songtekstfragment delen",
@@ -2425,15 +2414,6 @@
       "action": "Openen"
     },
     "openDataFolder": "Gegevensmap openen",
-    "lyricsPrefetch": {
-      "title": "Songteksten vooraf laden",
-      "subtitle": "Download songteksten voor de hele bibliotheek voor offline gebruik",
-      "result": "{{hits}} gevonden, {{misses}} niet gevonden, {{failed}} mislukt",
-      "offline": "Offlinemodus staat aan",
-      "failed": "Vooraf laden mislukt",
-      "action": "Vooraf laden",
-      "progress": "{{current}}/{{total}} verwerkt · {{hits}} gevonden"
-    },
     "regenerateThumbnails": "Miniaturen opnieuw genereren",
     "regenerateThumbnailsSubtitle": "Maakt de ontbrekende 1x-/2x-varianten van alle albumhoezen opnieuw aan",
     "regenerateThumbnailsAction": "Opnieuw genereren",
@@ -2775,30 +2755,6 @@
         "lilac": "Lila",
         "rainbow": "Regenboog, één kleur per regel"
       }
-    },
-    "lyricsTranslation": {
-      "title": "Songtekstvertaling (Musixmatch)",
-      "subtitle": "Toont onder elke LRC-regel een vertaling wanneer Musixmatch er een aanbiedt",
-      "off": "Uit"
-    },
-    "lyricsPreferLrclib": {
-      "title": "LRCLIB verkiezen boven ingesloten songteksten",
-      "subtitle": "Zoekt songteksten eerst online; valt terug op die van het bestand als er geen worden gevonden"
-    },
-    "lyricsProviders": {
-      "title": "Online songtekstbronnen",
-      "subtitle": "Een uitgevinkte bron wordt niet meer automatisch geraadpleegd. Songteksten die ze al leverde blijven bewaard: ‘Opnieuw zoeken’ in het songtekstpaneel vervangt ze.",
-      "alwaysOn": "altijd aan",
-      "geniusNote": "zonder tijdcodes, en antwoordt zelden zonder sessiecookie"
-    },
-    "lyricsExcludedGenres": {
-      "title": "Genres uitgesloten van online zoeken",
-      "subtitle": "Nummers in deze genres worden niet online opgezocht; songteksten in het bestand of in een .lrc ernaast worden nog steeds gelezen, en ‘Opnieuw zoeken’ zoekt toch. Elk genre dekt zijn varianten (Lo-fi dekt Lofi en lo-fi hip hop).",
-      "empty": "Geen genre uitgesloten: elk nummer wordt online opgezocht.",
-      "remove": "{{genre}} verwijderen",
-      "placeholder": "Genre toevoegen…",
-      "add": "Toevoegen",
-      "reset": "Standaardgenres herstellen"
     },
     "lyricsDestination": {
       "title": "Bestemming voor opgeslagen songteksten",
@@ -3818,7 +3774,6 @@
     "kinds": {
       "library_scan": "Bibliotheekscan",
       "analysis": "Audioanalyse",
-      "lyrics_prefetch": "Songteksten ophalen",
       "catalogue_mirror": "Catalogus kopiëren",
       "reconcile": "Afstemming",
       "upload": "Uploaden",

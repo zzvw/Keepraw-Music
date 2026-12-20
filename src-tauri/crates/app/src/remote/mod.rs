@@ -126,7 +126,6 @@ pub mod dto;
 pub mod events;
 pub mod hashing;
 pub mod import;
-pub mod lyrics;
 pub mod mirror;
 pub mod mutation;
 pub mod playback;

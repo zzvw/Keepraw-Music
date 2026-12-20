@@ -12,7 +12,7 @@ import { DEFAULT_EFFECTS_LEVEL, type EffectsLevel } from "./effects";
 import { DEFAULT_SKIN_ID, type SkinId } from "./skins";
 import { DEFAULT_THEME_ID } from "./themes";
 import type { BioLanguage, BioSource } from "./tauri/integration";
-import type { LyricsDestination, LyricsProvider } from "./tauri/lyrics";
+import type { LyricsDestination } from "./tauri/lyrics";
 import type { DsdPrecisionTaps, ReplayGainMode } from "./tauri/player";
 import type { ShortcutAction } from "./shortcuts";
 import type { GlobalShortcutAction } from "./tauri/globalShortcuts";
@@ -632,34 +632,6 @@ export const SETTINGS = {
 
   // ---- Lyrics --------------------------------------------------------
   /** `null` is "no translation"; the backend deletes the row for it. */
-  "lyrics.translation_lang": setting<string | null>(
-    "media",
-    "profile",
-    "string",
-    null,
-    "settings.lyricsTranslation.title",
-  ),
-  "lyrics.prefer_lrclib": setting(
-    "media",
-    "profile",
-    "bool",
-    false,
-    "settings.lyricsPreferLrclib.title",
-  ),
-  "lyrics.disabled_providers": setting<readonly LyricsProvider[]>(
-    "media",
-    "profile",
-    "json",
-    ["genius"],
-    "settings.lyricsProviders.title",
-  ),
-  "lyrics.excluded_genres": setting<readonly string[]>(
-    "media",
-    "profile",
-    "json",
-    ["Instrumental", "Lo-fi"],
-    "settings.lyricsExcludedGenres.title",
-  ),
   "lyrics.default_destination": setting<LyricsDestination>(
     "media",
     "app",
@@ -862,7 +834,6 @@ export const SETTINGS = {
     false,
     "settings.clipsInLibrary.title",
   ),
-
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

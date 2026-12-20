@@ -1748,7 +1748,7 @@
     "loading": "Sözler aranıyor…",
     "noTrack": "Çalan parça yok",
     "notFound": "Bu parça için söz bulunamadı. Bir .lrc dosyası içe aktarabilirsin.",
-    "fetchError": "Şarkı sözü sağlayıcılarına ulaşılamadı. Daha sonra tekrar dene.",
+    "fetchError": "Şarkı sözleri okunamadı.",
     "importTitle": ".lrc dosyası içe aktar",
     "actions": {
       "import": ".lrc dosyası içe aktar",
@@ -1757,7 +1757,6 @@
       "fullscreen": "Tam ekran",
       "edit": "Sözleri düzenle",
       "cycleLocalization": "Ek metni değiştir",
-      "searchAnyway": "Yine de ara",
       "backToPlayback": "Çalan satıra dön"
     },
     "localization": {
@@ -1769,16 +1768,7 @@
       "embedded": "Dosyada gömülü sözler",
       "lrc_file": "İçe aktarılan .lrc dosyası",
       "api": "Çevrimiçi kaynak",
-      "manual": "Manuel giriş",
-      "pickerHint": "Kaynağı değiştir",
-      "openPage": "Sözleri {{site}} üzerinde gör"
-    },
-    "provider": {
-      "lrclib": "LRCLIB",
-      "genius": "Genius",
-      "net_ease": "NetEase",
-      "megalobiz": "Megalobiz",
-      "musixmatch": "Musixmatch"
+      "manual": "Manuel giriş"
     },
     "format": {
       "lrc": "Senkronize",
@@ -1789,7 +1779,6 @@
     "toast": {
       "tagWriteSkipped": "TTML yalnızca veritabanına kaydedildi (ses etiketine yazılmadı)"
     },
-    "excludedGenre": "{{genre}} türü için şarkı sözleri çevrimiçi aranmıyor (Ayarlar → Şarkı sözleri). Bir .lrc dosyası içe aktarabilir ya da yine de arayabilirsin.",
     "share": {
       "open": "Alıntı paylaş",
       "title": "Şarkı sözlerinden alıntı paylaş",
@@ -2425,15 +2414,6 @@
       "action": "Aç"
     },
     "openDataFolder": "Veri klasörünü aç",
-    "lyricsPrefetch": {
-      "title": "Şarkı sözlerini önceden indir",
-      "subtitle": "Çevrimdışı kullanım için kütüphanendeki tüm parçaların şarkı sözlerini indirir",
-      "result": "{{hits}} bulundu, {{misses}} bulunamadı, {{failed}} başarısız",
-      "offline": "Çevrimdışı mod etkin",
-      "failed": "Şarkı sözleri önceden indirilemedi",
-      "action": "Önceden indir",
-      "progress": "{{current}}/{{total}} işlendi · {{hits}} bulundu"
-    },
     "regenerateThumbnails": "Kapak önizlemelerini yeniden oluştur",
     "regenerateThumbnailsSubtitle": "Tüm kapaklar için eksik 1x/2x varyantlarını yeniden inşa eder",
     "regenerateThumbnailsAction": "Yeniden oluştur",
@@ -2775,30 +2755,6 @@
         "lilac": "Leylak",
         "rainbow": "Gökkuşağı, her satıra bir renk"
       }
-    },
-    "lyricsTranslation": {
-      "title": "Şarkı sözü çevirisi (Musixmatch)",
-      "subtitle": "Musixmatch çevirisi varsa her LRC satırının altında çeviriyi gösterir",
-      "off": "Kapalı"
-    },
-    "lyricsPreferLrclib": {
-      "title": "Gömülü sözler yerine LRCLIB'i tercih et",
-      "subtitle": "Sözleri önce çevrimiçi arar; bulunamazsa dosyadaki sözlere geri döner"
-    },
-    "lyricsProviders": {
-      "title": "Çevrimiçi şarkı sözü sağlayıcıları",
-      "subtitle": "İşareti kaldırılan bir sağlayıcıya artık otomatik olarak sorulmaz. Daha önce sağladığı şarkı sözleri önbellekte kalır: şarkı sözü panelindeki “Tekrar ara” bunları değiştirir.",
-      "alwaysOn": "her zaman açık",
-      "geniusNote": "zaman damgası yok ve oturum çerezi olmadan nadiren yanıt verir"
-    },
-    "lyricsExcludedGenres": {
-      "title": "Çevrimiçi aramadan çıkarılan türler",
-      "subtitle": "Bu türlerdeki parçalar çevrimiçi aranmaz; dosyadaki veya yanındaki bir .lrc dosyasındaki sözler yine okunur ve “Tekrar ara” yine de arar. Her tür kendi varyantlarını kapsar (Lo-fi, Lofi ve lo-fi hip hop'u kapsar).",
-      "empty": "Hiçbir tür çıkarılmadı: her parça çevrimiçi aranır.",
-      "remove": "{{genre}} türünü kaldır",
-      "placeholder": "Tür ekle…",
-      "add": "Ekle",
-      "reset": "Varsayılan türleri geri yükle"
     },
     "lyricsDestination": {
       "title": "Kayıtlı şarkı sözü hedefi",
@@ -3818,7 +3774,6 @@
     "kinds": {
       "library_scan": "Kütüphane taraması",
       "analysis": "Ses analizi",
-      "lyrics_prefetch": "Şarkı sözü indirme",
       "catalogue_mirror": "Katalog kopyası",
       "reconcile": "Eşleştirme",
       "upload": "Yükleme",

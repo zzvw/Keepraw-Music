@@ -237,7 +237,6 @@ export function ImmersiveSidePanel({
           activeInterlude={lyrics.activeInterlude}
           isFetching={lyrics.isFetching}
           error={lyrics.error}
-          excludedGenre={lyrics.excludedGenre}
           staticText={lyrics.radioPlainText}
           // Hides the import / refetch CTA — neither applies without a
           // library row, which a remote-source stream also lacks.

@@ -1808,7 +1808,7 @@
     "loading": "A pesquisar letras…",
     "noTrack": "Nenhuma faixa em reprodução",
     "notFound": "Não foram encontradas letras para esta faixa. Podes importar um ficheiro .lrc.",
-    "fetchError": "Não foi possível contactar os fornecedores de letras. Tenta novamente mais tarde.",
+    "fetchError": "Não foi possível ler a letra.",
     "importTitle": "Importar um ficheiro .lrc",
     "actions": {
       "import": "Importar um ficheiro .lrc",
@@ -1817,7 +1817,6 @@
       "fullscreen": "Ecrã inteiro",
       "edit": "Editar a letra",
       "cycleLocalization": "Mudar a leitura adicional",
-      "searchAnyway": "Procurar na mesma",
       "backToPlayback": "Voltar à reprodução"
     },
     "localization": {
@@ -1829,16 +1828,7 @@
       "embedded": "Letra incluída no ficheiro",
       "lrc_file": "Ficheiro .lrc importado",
       "api": "Fonte online",
-      "manual": "Introdução manual",
-      "pickerHint": "Mudar fonte",
-      "openPage": "Ver a letra em {{site}}"
-    },
-    "provider": {
-      "lrclib": "LRCLIB",
-      "genius": "Genius",
-      "net_ease": "NetEase",
-      "megalobiz": "Megalobiz",
-      "musixmatch": "Musixmatch"
+      "manual": "Introdução manual"
     },
     "format": {
       "lrc": "Sincronizado",
@@ -1849,7 +1839,6 @@
     "toast": {
       "tagWriteSkipped": "TTML guardado apenas na base de dados (não escrito nas etiquetas do ficheiro de áudio)"
     },
-    "excludedGenre": "As letras não são procuradas online para o género {{genre}} (Definições → Letras). Podes importar um ficheiro .lrc ou procurar na mesma.",
     "share": {
       "open": "Partilhar um excerto",
       "title": "Partilhar um excerto da letra",
@@ -2502,15 +2491,6 @@
       "action": "Abrir"
     },
     "openDataFolder": "Abrir a pasta de dados",
-    "lyricsPrefetch": {
-      "title": "Pré-carregar letras",
-      "subtitle": "Descarrega as letras de toda a biblioteca para uso offline",
-      "result": "{{hits}} encontradas, {{misses}} não encontradas, {{failed}} falhadas",
-      "offline": "Modo offline ativado",
-      "failed": "Pré-carregamento falhou",
-      "action": "Pré-carregar",
-      "progress": "{{current}}/{{total}} processadas · {{hits}} encontradas"
-    },
     "regenerateThumbnails": "Regenerar miniaturas",
     "regenerateThumbnailsSubtitle": "Recriar as variantes 1x/2x em falta para todas as capas",
     "regenerateThumbnailsAction": "Regenerar",
@@ -2842,30 +2822,6 @@
         "lilac": "Lilás",
         "rainbow": "Arco-íris, uma cor por linha"
       }
-    },
-    "lyricsTranslation": {
-      "title": "Tradução das letras (Musixmatch)",
-      "subtitle": "Mostra uma tradução sob cada linha LRC quando o Musixmatch oferece uma",
-      "off": "Desativada"
-    },
-    "lyricsPreferLrclib": {
-      "title": "Preferir o LRCLIB às letras incorporadas",
-      "subtitle": "Procura as letras online primeiro; recorre às do ficheiro se não encontrar nenhuma"
-    },
-    "lyricsProviders": {
-      "title": "Fornecedores de letras online",
-      "subtitle": "Um fornecedor desmarcado deixa de ser consultado automaticamente. As letras que já forneceu ficam em cache: «Reiniciar a pesquisa» no painel de letras substitui-as.",
-      "alwaysOn": "sempre ativo",
-      "geniusNote": "sem marcas de tempo, e raramente responde sem um cookie de sessão"
-    },
-    "lyricsExcludedGenres": {
-      "title": "Géneros excluídos da pesquisa online",
-      "subtitle": "As faixas destes géneros não são pesquisadas online; as letras no ficheiro ou num .lrc ao lado continuam a ser lidas, e «Reiniciar a pesquisa» pesquisa na mesma. Cada género abrange as suas variantes (Lo-fi abrange Lofi e lo-fi hip hop).",
-      "empty": "Nenhum género excluído: todas as faixas são pesquisadas online.",
-      "remove": "Remover {{genre}}",
-      "placeholder": "Adicionar um género…",
-      "add": "Adicionar",
-      "reset": "Repor os géneros predefinidos"
     },
     "lyricsDestination": {
       "title": "Destino das letras guardadas",
@@ -3930,7 +3886,6 @@
     "kinds": {
       "library_scan": "Análise da biblioteca",
       "analysis": "Análise de áudio",
-      "lyrics_prefetch": "Obtenção de letras",
       "catalogue_mirror": "Cópia do catálogo",
       "reconcile": "Reconciliação",
       "upload": "Envio",

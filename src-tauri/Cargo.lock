@@ -7091,7 +7091,6 @@ dependencies = [
  "walkdir 3.1.1",
  "wasapi",
  "waveflow-core",
- "waveflow-syncedlyrics",
  "webview2-com",
  "windows",
  "windows-core",
@@ -7152,21 +7151,6 @@ dependencies = [
  "uuid 1.29.3",
  "wavicle",
  "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "waveflow-syncedlyrics"
-version = "1.4.0"
-dependencies = [
- "httpdate",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "unicode-normalization",
- "url",
 ]
 
 [[package]]

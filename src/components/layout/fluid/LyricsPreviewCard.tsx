@@ -1,8 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { usePlayer } from "../../../hooks/usePlayer";
 import { useTrackLyrics } from "../../../hooks/useTrackLyrics";
-import { LyricsSourceLink } from "../../common/LyricsSourceLink";
 
 /** How many lines the card shows: the one being sung and its neighbours. */
 const PREVIEW_LINES = 3;
@@ -13,23 +11,11 @@ const PREVIEW_LINES = 3;
  * lines of an unsynced text, on a quiet card that opens the Lyrics tab.
  * Mounted only inside that tab, so the second fetch path the hook opens
  * exists only there, and the hook's own cache answers it.
- *
- * Lyrics whose provider asks for a link back to its page (Megalobiz) get
- * it under the card, as a control of its own: the card is one button, and
- * a button inside a button is neither valid nor reachable by keyboard.
  */
 export function LyricsPreviewCard({ onOpen }: { onOpen: () => void }) {
   const { t } = useTranslation();
-  const { currentTrack } = usePlayer();
-  const {
-    payload,
-    error,
-    lrcLines,
-    isSynced,
-    activeIndex,
-    radioPlainText,
-    isRadio,
-  } = useTrackLyrics();
+  const { payload, lrcLines, isSynced, activeIndex, radioPlainText, isRadio } =
+    useTrackLyrics();
 
   let lines: { text: string; active: boolean }[] = [];
   if (isSynced && lrcLines.length > 0) {
@@ -87,14 +73,7 @@ export function LyricsPreviewCard({ onOpen }: { onOpen: () => void }) {
           <ArrowUpRight size={13} strokeWidth={2} />
         </span>
       </button>
-      <div className="mt-2 flex justify-end empty:hidden">
-        <LyricsSourceLink
-          payload={payload}
-          trackId={currentTrack?.id}
-          error={error}
-          variant="card"
-        />
-      </div>
+      <div className="mt-2 flex justify-end empty:hidden"></div>
     </>
   );
 }

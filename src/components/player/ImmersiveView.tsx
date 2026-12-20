@@ -341,9 +341,7 @@ export function ImmersiveView({
   // lyrics in a row do not flash it open in between. A failed lookup is
   // not "no lyrics" — the column carries its retry.
   const lyricsAreEmpty =
-    (lyrics.payload == null ||
-      lyrics.payload.content.trim() === "" ||
-      lyrics.excludedGenre != null) &&
+    (lyrics.payload == null || lyrics.payload.content.trim() === "") &&
     lyrics.error == null;
   const [settledEmpty, setSettledEmpty] = useState(false);
   if (!lyrics.isFetching && settledEmpty !== lyricsAreEmpty) {
@@ -743,7 +741,6 @@ export function ImmersiveView({
                   lyrics.isFetching ? [] : shareableLyricLines(lyrics)
                 }
                 activeLyricIndex={shownLyrics.activeIndex}
-                lyricsSource={{ payload: lyrics.payload, error: lyrics.error }}
               />
             )}
             <button
@@ -843,7 +840,6 @@ export function ImmersiveView({
                   activeInterlude={shownLyrics.activeInterlude}
                   isFetching={shownLyrics.isFetching}
                   error={shownLyrics.error}
-                  excludedGenre={shownLyrics.excludedGenre}
                   staticText={shownLyrics.radioPlainText}
                   isRadio={shownLyrics.isRadio || shownLyrics.isPodcast}
                   onSeek={shownLyrics.seekToLine}

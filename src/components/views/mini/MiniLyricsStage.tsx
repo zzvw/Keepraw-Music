@@ -10,7 +10,6 @@ import {
 import { Fragment, useEffect, useRef } from "react";
 import { useKaraokeWordFill } from "../../../hooks/useKaraokeWordFill";
 import { wordSeparators } from "../../../lib/tauri/lyrics";
-import { LyricsSourceLink } from "../../common/LyricsSourceLink";
 
 /** Fades the first and last lines out instead of slicing them in half. */
 /** The interlude dots, at the mini-player's active-line size. */
@@ -306,14 +305,7 @@ export function MiniLyricsStage({ artworkUrl }: { artworkUrl: string | null }) {
       {currentTrack != null &&
         !error &&
         ((isSynced && lrcLines.length > 0) || plainText) && (
-          <div className="absolute bottom-1.5 end-1.5">
-            <LyricsSourceLink
-              payload={payload}
-              trackId={currentTrack?.id}
-              error={error}
-              variant="mini"
-            />
-          </div>
+          <div className="absolute bottom-1.5 end-1.5"></div>
         )}
     </div>
   );

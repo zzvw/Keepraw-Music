@@ -1,18 +1,4 @@
-//! Lyrics for a file played without importing it (#1128).
-//!
-//! Such a file has no library row, so the waterfall of [`fetch_lyrics`]
-//! cannot run on it: there is no hash to cache under and no row to read
-//! the path from. It used to be looked up like a radio song, by artist and
-//! title only, and the lyrics sitting beside it, or in its own tag, were
-//! never read: offline, or for a song no provider has, the panel stayed
-//! empty with the `.lrc` right there.
-//!
-//! The local tiers now run on the file itself, in the library's order —
-//! the tag, the sidecar, the description — and the query-based lookup of
-//! [`fetch_radio_lyrics`] after them. `lyrics.prefer_lrclib` swaps the two
-//! as it does for a library track. Nothing local is cached: there is no
-//! row to key it on, and reading a tag and a directory costs less than
-//! the cache lookup would.
+//! Local lyrics for a file played without importing it.
 
 use std::path::{Path, PathBuf};
 
@@ -20,44 +6,14 @@ use crate::{error::AppResult, external_playback::ExternalEntry, state::AppState}
 
 use super::*;
 
-/// Lyrics for the file at `path`, played without importing it: its own
-/// (tag, sidecar, description), then the providers asked by `artist` and
-/// `title`, or the other way round under `lyrics.prefer_lrclib`.
-///
-/// `path` must name a file of the queue of files played without importing
-/// them: this reads beside it, and a path the session never opened is not
-/// one to read from. Anything else gets the provider lookup alone.
+/// Read lyrics only for a file in the current external playback queue.
 #[tauri::command]
 pub async fn fetch_file_lyrics(
     state: tauri::State<'_, AppState>,
     path: String,
-    artist: String,
-    title: String,
     track_id: i64,
 ) -> AppResult<Option<LyricsPayload>> {
-    let prefer_lrclib = {
-        let pool = state.require_profile_pool().await?;
-        read_prefer_lrclib(&pool).await?
-    };
-
-    if !prefer_lrclib {
-        let local = local_file_payload(queued_path(&state, &path), track_id).await;
-        if local.is_some() {
-            return Ok(local);
-        }
-        return fetch_radio_lyrics(state, artist, title, track_id).await;
-    }
-    let online = fetch_radio_lyrics(state.clone(), artist, title, track_id).await;
-    if let Ok(Some(_)) = online {
-        return online;
-    }
-    // Nothing online, or the lookup failed: the file's own lyrics still
-    // beat an empty panel. The queue is asked again, since the user may
-    // have opened other files while the providers were asked.
-    match local_file_payload(queued_path(&state, &path), track_id).await {
-        Some(local) => Ok(Some(local)),
-        None => online,
-    }
+    Ok(local_file_payload(queued_path(&state, &path), track_id).await)
 }
 
 /// The path of the session's file that `path` names, or `None` when the

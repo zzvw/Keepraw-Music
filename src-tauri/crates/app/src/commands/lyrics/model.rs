@@ -29,17 +29,7 @@ pub struct LyricsPayload {
     pub content: String,
     pub format: LyricsFormat,
     pub source: LyricsSource,
-    /// Sub-provider that produced this row when `source` is
-    /// `LyricsSource::Api`. Matches `Provider::as_str()` from
-    /// `waveflow_syncedlyrics` (snake_case identifier:
-    /// `"lrclib"` / `"genius"` / `"net_ease"` / `"megalobiz"` /
-    /// `"musixmatch"`). `None` for embedded / sidecar / manual rows
-    /// and for pre-1.5.1 cached entries that pre-date the
-    /// `lyrics.provider` column. The UI surfaces this in the source
-    /// badge so the user knows whether they're looking at LRCLIB-
-    /// curated lyrics or a Genius scrape — important when the latter
-    /// occasionally returns junk (issue #284) and the user wants to
-    /// re-fetch from a different provider.
+    /// Provider recorded by older versions for cached lyrics.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider: Option<String>,
     /// The page the lyrics come from, when their provider's terms ask for
@@ -122,43 +112,22 @@ pub(super) fn source_to_db(src: &LyricsSource) -> &'static str {
     }
 }
 
-/// Look up the track's metadata needed to call LRCLIB and to read the
-/// embedded tag.
 pub(super) async fn read_track_meta(
     pool: &sqlx::SqlitePool,
     track_id: i64,
 ) -> AppResult<Option<TrackMeta>> {
-    let row: Option<(String, String, String, Option<String>, Option<String>, i64)> =
-        sqlx::query_as(
-            "SELECT t.file_path, t.file_hash, t.title,
-                    ar.name AS artist_name,
-                    al.title AS album_title,
-                    t.duration_ms
-               FROM track t
-               LEFT JOIN artist ar ON ar.id = t.primary_artist
-               LEFT JOIN album  al ON al.id = t.album_id
-              WHERE t.id = ?",
-        )
-        .bind(track_id)
-        .fetch_optional(pool)
-        .await?;
-    Ok(row.map(
-        |(file_path, file_hash, title, artist_name, album_title, duration_ms)| TrackMeta {
-            file_path,
-            file_hash,
-            title,
-            artist_name,
-            album_title,
-            duration_ms,
-        },
-    ))
+    let row: Option<(String, String)> =
+        sqlx::query_as("SELECT file_path, file_hash FROM track WHERE id = ?")
+            .bind(track_id)
+            .fetch_optional(pool)
+            .await?;
+    Ok(row.map(|(file_path, file_hash)| TrackMeta {
+        file_path,
+        file_hash,
+    }))
 }
 
 pub(super) struct TrackMeta {
     pub(super) file_path: String,
     pub(super) file_hash: String,
-    pub(super) title: String,
-    pub(super) artist_name: Option<String>,
-    pub(super) album_title: Option<String>,
-    pub(super) duration_ms: i64,
 }

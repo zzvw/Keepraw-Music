@@ -16,8 +16,6 @@ import { useLyricsFollow } from "../../hooks/useLyricsFollow";
 import { useKaraokeWordFill } from "../../hooks/useKaraokeWordFill";
 import { isHeldNote } from "../../lib/heldNote";
 import { HeldNoteText } from "./HeldNote";
-import { LyricsSourceLink } from "../common/LyricsSourceLink";
-import { shownLyricsSourcePage } from "../../lib/lyricsSourcePage";
 import { useHeldNoteGlow } from "../../hooks/useHeldNoteGlow";
 import {
   lyricsHighlightColor,
@@ -56,7 +54,6 @@ interface ImmersiveLyricsColumnProps {
   error: string | null;
   /** Genre that kept the track out of the online search, when that is
    *  why there are no lyrics (see `useTrackLyrics`). */
-  excludedGenre?: string | null;
   /** Radio: timestamp-stripped static text (overrides `payload.content`
    *  in the non-synced branch). `null` falls back to the raw content. */
   staticText: string | null;
@@ -105,7 +102,6 @@ export function ImmersiveLyricsColumn({
   activeInterlude,
   isFetching,
   error,
-  excludedGenre = null,
   staticText,
   isRadio,
   onSeek,
@@ -246,11 +242,7 @@ export function ImmersiveLyricsColumn({
             ) : !payload || payload.content.trim() === "" ? (
               <CenteredMessage
                 icon={<Music2 size={56} />}
-                text={
-                  excludedGenre
-                    ? t("lyrics.excludedGenre", { genre: excludedGenre })
-                    : t("lyrics.notFound")
-                }
+                text={t("lyrics.notFound")}
                 // Discreet recovery CTA — hidden for radio (no library row
                 // to import-to / refetch-for).
                 actions={
@@ -275,11 +267,7 @@ export function ImmersiveLyricsColumn({
                         ) : (
                           <RefreshCcw size={15} />
                         )}
-                        {/* A refetch ignores the excluded genres, so here
-                          it is the way to search anyway. */}
-                        {excludedGenre
-                          ? t("lyrics.actions.searchAnyway")
-                          : t("lyrics.actions.refetch")}
+                        {t("lyrics.actions.refetch")}
                       </button>
                     </div>
                   )
@@ -563,26 +551,6 @@ export function ImmersiveLyricsColumn({
             )}
           </div>
         </div>
-        {/* The page the lyrics come from, for a provider whose terms ask
-            for a link wherever its lyrics are shown (Megalobiz): this
-            view has no source label to sit beside. Outside the scroll, so
-            it stays put while the lines move; chrome in the theater view,
-            hidden with the buttons while idle. */}
-        {payload &&
-          payload.content.trim() !== "" &&
-          shownLyricsSourcePage(payload, track.id, error) && (
-            <div
-              data-theater-chrome
-              className="shrink-0 px-8 py-3 flex justify-end"
-            >
-              <LyricsSourceLink
-                payload={payload}
-                trackId={track.id}
-                error={error}
-                variant="immersive"
-              />
-            </div>
-          )}
         {follow.browsing && (
           <LyricsResumeButton onClick={follow.backToLine} variant="immersive" />
         )}

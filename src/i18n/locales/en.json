@@ -1748,7 +1748,7 @@
     "loading": "Searching for lyrics…",
     "noTrack": "No track playing",
     "notFound": "No lyrics found for this track. You can import a .lrc file.",
-    "fetchError": "Couldn't reach lyrics providers. Try again later.",
+    "fetchError": "Couldn’t read lyrics.",
     "importTitle": "Import an .lrc file",
     "actions": {
       "import": "Import an .lrc file",
@@ -1757,7 +1757,6 @@
       "fullscreen": "Fullscreen",
       "edit": "Edit lyrics",
       "cycleLocalization": "Change the additional lyrics text",
-      "searchAnyway": "Search anyway",
       "backToPlayback": "Back to playback"
     },
     "localization": {
@@ -1769,16 +1768,7 @@
       "embedded": "Lyrics embedded in file",
       "lrc_file": "Imported .lrc file",
       "api": "Online source",
-      "manual": "Manual entry",
-      "pickerHint": "Switch source",
-      "openPage": "View lyrics on {{site}}"
-    },
-    "provider": {
-      "lrclib": "LRCLIB",
-      "genius": "Genius",
-      "net_ease": "NetEase",
-      "megalobiz": "Megalobiz",
-      "musixmatch": "Musixmatch"
+      "manual": "Manual entry"
     },
     "format": {
       "lrc": "Synchronised",
@@ -1789,7 +1779,6 @@
     "toast": {
       "tagWriteSkipped": "TTML kept in the database only (not written to the audio tag)"
     },
-    "excludedGenre": "Lyrics aren't searched online for the {{genre}} genre (Settings → Lyrics). You can import a .lrc file or search anyway.",
     "share": {
       "open": "Share an excerpt",
       "title": "Share a lyrics excerpt",
@@ -2425,15 +2414,6 @@
       "action": "Open"
     },
     "openDataFolder": "Open the data folder",
-    "lyricsPrefetch": {
-      "title": "Prefetch lyrics",
-      "subtitle": "Download lyrics for the entire library for offline use",
-      "result": "{{hits}} found, {{misses}} not found, {{failed}} failed",
-      "offline": "Offline mode is enabled",
-      "failed": "Prefetch failed",
-      "action": "Prefetch",
-      "progress": "{{current}}/{{total}} processed · {{hits}} found"
-    },
     "regenerateThumbnails": "Regenerate thumbnails",
     "regenerateThumbnailsSubtitle": "Rebuild the missing 1x/2x variants for all covers",
     "regenerateThumbnailsAction": "Regenerate",
@@ -2775,30 +2755,6 @@
         "lilac": "Lilac",
         "rainbow": "Rainbow, one colour per line"
       }
-    },
-    "lyricsTranslation": {
-      "title": "Lyrics translation (Musixmatch)",
-      "subtitle": "Displays a translation under each LRC line when Musixmatch has one",
-      "off": "Off"
-    },
-    "lyricsPreferLrclib": {
-      "title": "Prefer LRCLIB over embedded lyrics",
-      "subtitle": "Look up lyrics online first; fall back to the file's own lyrics when none are found"
-    },
-    "lyricsProviders": {
-      "title": "Online lyrics providers",
-      "subtitle": "An unchecked provider is no longer asked automatically. Lyrics it already supplied are kept: “Search again” in the lyrics panel replaces them.",
-      "alwaysOn": "always on",
-      "geniusNote": "no timestamps, and rarely answers without a session cookie"
-    },
-    "lyricsExcludedGenres": {
-      "title": "Genres left out of the online search",
-      "subtitle": "Tracks in these genres are not looked up online; lyrics in the file or in a .lrc next to it are still read, and “Search again” still searches. Each genre covers its variants (Lo-fi covers Lofi and lo-fi hip hop).",
-      "empty": "No genre left out: every track is looked up online.",
-      "remove": "Remove {{genre}}",
-      "placeholder": "Add a genre…",
-      "add": "Add",
-      "reset": "Restore the default genres"
     },
     "lyricsDestination": {
       "title": "Saved-lyrics destination",
@@ -3818,7 +3774,6 @@
     "kinds": {
       "library_scan": "Library scan",
       "analysis": "Audio analysis",
-      "lyrics_prefetch": "Lyrics prefetch",
       "catalogue_mirror": "Catalogue copy",
       "reconcile": "Reconciliation",
       "upload": "Upload",

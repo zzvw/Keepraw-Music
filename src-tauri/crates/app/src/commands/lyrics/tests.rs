@@ -1,8 +1,6 @@
 use lofty::tag::ItemKey;
-use waveflow_syncedlyrics::Provider;
 
 use super::*;
-use crate::commands::lyrics_providers;
 
 /// A profile pool with the real `app` schema attached, the way the
 /// application attaches it.
@@ -464,10 +462,6 @@ fn meta_for(file_hash: &str) -> TrackMeta {
     TrackMeta {
         file_path: String::new(),
         file_hash: file_hash.to_string(),
-        title: "T".into(),
-        artist_name: None,
-        album_title: None,
-        duration_ms: 300_000,
     }
 }
 
@@ -754,27 +748,6 @@ fn lyrics_quality_follows_the_timing_the_renderer_reads() {
 /// exact-match `/api/get`; this pass is the fuzzy one, and dropping
 /// it is what let Genius answer for tracks LRCLIB actually carries
 /// (issue #463).
-#[test]
-fn fallback_chain_asks_lrclib_before_the_catch_all_providers() {
-    let chain = lyrics_providers::CHAIN;
-    let pos = |p: Provider| chain.iter().position(|c| *c == p);
-
-    let lrclib = pos(Provider::Lrclib).expect("lrclib is in the chain");
-    for catch_all in [Provider::NetEase, Provider::Megalobiz, Provider::Genius] {
-        let other = pos(catch_all).expect("provider is in the chain");
-        assert!(
-            lrclib < other,
-            "lrclib must precede {catch_all:?} in the fallback chain"
-        );
-    }
-
-    // Musixmatch stays out: the dedicated enhanced tier owns it, and
-    // listing it here would re-issue the identical request.
-    assert!(
-        pos(Provider::Musixmatch).is_none(),
-        "musixmatch belongs to its own tier, not this chain"
-    );
-}
 
 /// The cached half of the same bug. The waterfall never refetches
 /// once a row exists, so correcting the reader alone would have
@@ -1501,117 +1474,19 @@ fn timed_lyrics_saved_into_a_flac_with_no_room_get_their_synced_key() {
     assert_eq!(flac.pictures().len(), 2, "both images");
 }
 
-fn megalobiz_hit(page: Option<&str>) -> waveflow_syncedlyrics::LyricsResult {
-    waveflow_syncedlyrics::LyricsResult {
-        content: "[00:01.00]One\n[00:02.00]Two".into(),
-        format: waveflow_syncedlyrics::LyricsFormat::Lrc,
-        provider: Provider::Megalobiz,
-        source_url: page.map(str::to_string),
-    }
-}
-
-/// Megalobiz's terms ask for a link to the sheet's page wherever its
-/// lyrics are shown: the page is cached with the row and served with it
-/// on the next open, not only on the fetch that found it.
 #[tokio::test]
-async fn a_megalobiz_page_is_cached_and_read_back_with_its_lyrics() {
+async fn local_lookup_reads_a_sidecar_when_the_old_online_cache_was_empty() {
     let dir = tempfile::tempdir().unwrap();
     let pool = pool_with_app_schema(dir.path()).await;
-    seed_track(&pool, &dir.path().join("Song.flac"), "h1").await;
-    let page = "https://megalobiz.com/lrc/2914/hello";
-
-    let fetched = cache_external_lyrics(&pool, 1, "h1", megalobiz_hit(Some(page)))
+    let audio = dir.path().join("Song.flac");
+    seed_track(&pool, &audio, "local-only").await;
+    cache_lyrics_miss(&pool, 1, &meta_for("local-only"), false)
         .await
         .unwrap();
-    assert_eq!(fetched.source_url.as_deref(), Some(page));
+    assert!(lookup_local_lyrics(&pool, 1).await.unwrap().is_none());
 
-    let cached = read_cached(&pool, 1).await.unwrap().expect("cached");
-    assert_eq!(cached.provider.as_deref(), Some("megalobiz"));
-    assert_eq!(cached.source_url.as_deref(), Some(page));
-}
-
-/// Lyrics from another source replace the row whole: they must not keep
-/// the link of the lyrics they replaced.
-#[tokio::test]
-async fn lyrics_from_another_source_drop_the_previous_page() {
-    let dir = tempfile::tempdir().unwrap();
-    let pool = pool_with_app_schema(dir.path()).await;
-    seed_track(&pool, &dir.path().join("Song.flac"), "h1").await;
-    cache_external_lyrics(
-        &pool,
-        1,
-        "h1",
-        megalobiz_hit(Some("https://megalobiz.com/lrc/1/x")),
-    )
-    .await
-    .unwrap();
-
-    upsert_lyrics(
-        &pool,
-        "h1",
-        "[00:01.00]Other",
-        &LyricsFormat::Lrc,
-        &LyricsSource::Api,
-        Some("lrclib"),
-    )
-    .await
-    .unwrap();
-    let cached = read_cached(&pool, 1).await.unwrap().expect("cached");
-    assert_eq!(cached.provider.as_deref(), Some("lrclib"));
-    assert_eq!(cached.source_url, None);
-
-    // A miss written over them, the same.
-    cache_external_lyrics(
-        &pool,
-        1,
-        "h1",
-        megalobiz_hit(Some("https://megalobiz.com/lrc/1/x")),
-    )
-    .await
-    .unwrap();
-    cache_lyrics_miss(&pool, 1, &meta_for("h1"), false)
-        .await
-        .unwrap();
-    let miss = read_cached(&pool, 1).await.unwrap().expect("a miss");
-    assert_eq!(miss.source_url, None);
-}
-
-/// The radio cache keeps the page beside its lyrics, and a later write
-/// of the same song rewrites it, `NULL` included.
-#[tokio::test]
-async fn a_radio_row_keeps_its_page_until_rewritten() {
-    let dir = tempfile::tempdir().unwrap();
-    let pool = pool_with_app_schema(dir.path()).await;
-    let page = "https://megalobiz.com/lrc/2914/hello";
-
-    upsert_radio_lyrics(
-        &pool,
-        "k",
-        "Adele",
-        "Hello",
-        "[00:01.00]One",
-        &LyricsFormat::Lrc,
-        Some("megalobiz"),
-        Some(page),
-    )
-    .await
-    .unwrap();
-    let (_, _, _, provider, source_url) = read_radio_cached(&pool, "k").await.unwrap().unwrap();
-    assert_eq!(provider.as_deref(), Some("megalobiz"));
-    assert_eq!(source_url.as_deref(), Some(page));
-
-    upsert_radio_lyrics(
-        &pool,
-        "k",
-        "Adele",
-        "Hello",
-        "",
-        &LyricsFormat::Plain,
-        None,
-        None,
-    )
-    .await
-    .unwrap();
-    let (_, _, _, _, source_url) = read_radio_cached(&pool, "k").await.unwrap().unwrap();
-    assert_eq!(source_url, None);
+    std::fs::write(dir.path().join("Song.lrc"), "[00:01.00]Local lyrics\n").unwrap();
+    let lyrics = lookup_local_lyrics(&pool, 1).await.unwrap().unwrap();
+    assert!(matches!(lyrics.source, LyricsSource::LrcFile));
+    assert_eq!(lyrics.content, "[00:01.00]Local lyrics");
 }

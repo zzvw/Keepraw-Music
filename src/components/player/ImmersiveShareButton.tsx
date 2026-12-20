@@ -2,10 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Share2, Download, Copy, Loader2, Check, Quote } from "lucide-react";
 import type { Track } from "../../lib/tauri/track";
-import {
-  useLyricsShare,
-  type LyricsShareSource,
-} from "../../hooks/useLyricsShare";
+import { useLyricsShare } from "../../hooks/useLyricsShare";
 import { useShareImage } from "../../hooks/useShareImage";
 import { renderNowPlayingCard } from "../../lib/nowPlayingCard";
 
@@ -16,8 +13,6 @@ interface ImmersiveShareButtonProps {
   lyricLines: string[];
   /** The line playing, selected first in the excerpt picker. */
   activeLyricIndex: number;
-  /** The lyrics those lines come from, for the link to their page. */
-  lyricsSource: LyricsShareSource;
 }
 
 /**
@@ -34,7 +29,6 @@ export function ImmersiveShareButton({
   track,
   lyricLines,
   activeLyricIndex,
-  lyricsSource,
 }: ImmersiveShareButtonProps) {
   const { t } = useTranslation();
   const [shareOpen, setShareOpen] = useState(false);
@@ -100,12 +94,7 @@ export function ImmersiveShareButton({
               type="button"
               onClick={() => {
                 setShareOpen(false);
-                lyricsShare.open(
-                  track,
-                  lyricLines,
-                  activeLyricIndex,
-                  lyricsSource,
-                );
+                lyricsShare.open(track, lyricLines, activeLyricIndex);
               }}
               className="w-full px-4 py-3 flex items-center gap-3 hover:bg-white/10 transition-colors text-sm border-t border-white/5"
             >

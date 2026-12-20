@@ -91,11 +91,7 @@ import {
 import { getAutoAnalyze, setAutoAnalyze } from "../../../lib/tauri/analysis";
 import {
   getLyricsDefaultDestination,
-  getLyricsTranslationLang,
-  getPreferLrclib,
   setLyricsDefaultDestination,
-  setLyricsTranslationLang,
-  setPreferLrclib,
 } from "../../../lib/tauri/lyrics";
 import { getOfflineMode, setOfflineMode } from "../../../lib/tauri/offline";
 import {
@@ -172,12 +168,6 @@ import {
   parseMode as parseWrappedBannerMode,
   WRAPPED_BANNER_EVENT,
 } from "../../../hooks/useWrappedBannerVisibility";
-import {
-  LYRICS_DISABLED_PROVIDERS_EVENT,
-  LYRICS_EXCLUDED_GENRES_EVENT,
-  parseDisabled,
-  parseGenres,
-} from "../../../hooks/useLyricsLookupSettings";
 import { FULLSCREEN_LYRICS_CENTERING_EVENT } from "../../../hooks/useFullscreenLyricsCentering";
 import { ESTIMATED_KARAOKE_EVENT } from "../../../hooks/useEstimatedKaraoke";
 import { HELD_NOTE_GLOW_EVENT } from "../../../hooks/useHeldNoteGlow";
@@ -986,30 +976,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
   }),
 
   // ---- Lyrics --------------------------------------------------------
-  "lyrics.translation_lang": command(
-    "lyrics.translation_lang",
-    getLyricsTranslationLang,
-    setLyricsTranslationLang,
-  ),
-  "lyrics.prefer_lrclib": command(
-    "lyrics.prefer_lrclib",
-    getPreferLrclib,
-    setPreferLrclib,
-  ),
-  "lyrics.disabled_providers": profileRow("lyrics.disabled_providers", {
-    parse: parseDisabled,
-    serialize: (ids) => JSON.stringify(ids),
-    valueType: "json",
-    event: LYRICS_DISABLED_PROVIDERS_EVENT,
-    same: sameMembers,
-  }),
-  "lyrics.excluded_genres": profileRow("lyrics.excluded_genres", {
-    parse: parseGenres,
-    serialize: (genres) => JSON.stringify(genres),
-    valueType: "json",
-    event: LYRICS_EXCLUDED_GENRES_EVENT,
-    same: sameMembers,
-  }),
   "lyrics.default_destination": command(
     "lyrics.default_destination",
     getLyricsDefaultDestination,
@@ -1213,7 +1179,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
     getClipsInLibrary,
     setClipsInLibrary,
   ),
-
 };
 
 async function readTranscodeFormat(

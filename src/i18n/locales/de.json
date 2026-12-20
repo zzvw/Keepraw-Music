@@ -1748,7 +1748,7 @@
     "loading": "Songtext wird gesucht…",
     "noTrack": "Kein Titel wird gespielt",
     "notFound": "Kein Songtext für diesen Titel gefunden. Du kannst eine .lrc-Datei importieren.",
-    "fetchError": "Songtext-Anbieter nicht erreichbar. Bitte später erneut versuchen.",
+    "fetchError": "Der Liedtext konnte nicht gelesen werden.",
     "importTitle": ".lrc-Datei importieren",
     "actions": {
       "import": ".lrc-Datei importieren",
@@ -1757,7 +1757,6 @@
       "fullscreen": "Vollbild",
       "edit": "Songtext bearbeiten",
       "cycleLocalization": "Zusatzzeile wechseln",
-      "searchAnyway": "Trotzdem suchen",
       "backToPlayback": "Zurück zur Wiedergabe"
     },
     "localization": {
@@ -1769,16 +1768,7 @@
       "embedded": "In Datei eingebetteter Songtext",
       "lrc_file": "Importierte .lrc-Datei",
       "api": "Online-Quelle",
-      "manual": "Manuelle Eingabe",
-      "pickerHint": "Quelle wechseln",
-      "openPage": "Songtext auf {{site}} ansehen"
-    },
-    "provider": {
-      "lrclib": "LRCLIB",
-      "genius": "Genius",
-      "net_ease": "NetEase",
-      "megalobiz": "Megalobiz",
-      "musixmatch": "Musixmatch"
+      "manual": "Manuelle Eingabe"
     },
     "format": {
       "lrc": "Synchronisiert",
@@ -1789,7 +1779,6 @@
     "toast": {
       "tagWriteSkipped": "TTML nur in der Datenbank gespeichert (nicht in den Audio-Tag geschrieben)"
     },
-    "excludedGenre": "Für das Genre {{genre}} werden keine Songtexte online gesucht (Einstellungen → Songtexte). Du kannst eine .lrc-Datei importieren oder trotzdem suchen.",
     "share": {
       "open": "Auszug teilen",
       "title": "Songtext-Auszug teilen",
@@ -2425,15 +2414,6 @@
       "action": "Öffnen"
     },
     "openDataFolder": "Datenordner öffnen",
-    "lyricsPrefetch": {
-      "title": "Songtexte vorab laden",
-      "subtitle": "Lädt Songtexte für die gesamte Bibliothek für die Offline-Nutzung herunter",
-      "result": "{{hits}} abgerufen, {{misses}} nicht gefunden, {{failed}} fehlgeschlagen",
-      "offline": "Offline-Modus ist aktiviert",
-      "failed": "Vorabladen fehlgeschlagen",
-      "action": "Vorab laden",
-      "progress": "{{current}}/{{total}} verarbeitet · {{hits}} gefunden"
-    },
     "regenerateThumbnails": "Vorschaubilder neu erzeugen",
     "regenerateThumbnailsSubtitle": "Fehlende 1x-/2x-Varianten für alle Cover neu erstellen",
     "regenerateThumbnailsAction": "Neu erzeugen",
@@ -2775,30 +2755,6 @@
         "lilac": "Flieder",
         "rainbow": "Regenbogen, eine Farbe pro Zeile"
       }
-    },
-    "lyricsTranslation": {
-      "title": "Songtextübersetzung (Musixmatch)",
-      "subtitle": "Zeigt unter jeder LRC-Zeile eine Übersetzung an, sofern Musixmatch eine bereitstellt",
-      "off": "Aus"
-    },
-    "lyricsPreferLrclib": {
-      "title": "LRCLIB gegenüber eingebetteten Texten bevorzugen",
-      "subtitle": "Sucht Songtexte zuerst online; greift auf die in der Datei gespeicherten zurück, wenn keine gefunden werden"
-    },
-    "lyricsProviders": {
-      "title": "Online-Songtextanbieter",
-      "subtitle": "Ein abgewählter Anbieter wird nicht mehr automatisch abgefragt. Bereits gelieferte Songtexte bleiben gespeichert: „Erneut suchen“ im Songtextbereich ersetzt sie.",
-      "alwaysOn": "immer aktiv",
-      "geniusNote": "ohne Zeitstempel und antwortet ohne Sitzungs-Cookie nur selten"
-    },
-    "lyricsExcludedGenres": {
-      "title": "Von der Online-Suche ausgeschlossene Genres",
-      "subtitle": "Titel dieser Genres werden nicht online gesucht; Songtexte in der Datei oder in einer .lrc daneben werden weiterhin gelesen, und „Erneut suchen“ sucht trotzdem. Jedes Genre deckt seine Varianten ab (Lo-fi deckt Lofi und lo-fi hip hop ab).",
-      "empty": "Kein Genre ausgeschlossen: Für jeden Titel wird online nach Songtext gesucht.",
-      "remove": "{{genre}} entfernen",
-      "placeholder": "Genre hinzufügen…",
-      "add": "Hinzufügen",
-      "reset": "Standardgenres wiederherstellen"
     },
     "lyricsDestination": {
       "title": "Speicherort für Songtexte",
@@ -3818,7 +3774,6 @@
     "kinds": {
       "library_scan": "Bibliotheksscan",
       "analysis": "Audioanalyse",
-      "lyrics_prefetch": "Songtexte laden",
       "catalogue_mirror": "Katalogkopie",
       "reconcile": "Abgleich",
       "upload": "Hochladen",

@@ -1807,7 +1807,7 @@
     "loading": "Recherche des paroles…",
     "noTrack": "Aucun titre en cours",
     "notFound": "Aucune parole trouvée pour ce titre. Vous pouvez importer un fichier .lrc.",
-    "fetchError": "Impossible de joindre les fournisseurs de paroles. Réessayez plus tard.",
+    "fetchError": "Impossible de lire les paroles.",
     "importTitle": "Importer un fichier .lrc",
     "actions": {
       "import": "Importer un fichier .lrc",
@@ -1816,7 +1816,6 @@
       "fullscreen": "Plein écran",
       "edit": "Modifier les paroles",
       "cycleLocalization": "Changer le texte supplémentaire",
-      "searchAnyway": "Chercher quand même",
       "backToPlayback": "Revenir à la lecture"
     },
     "localization": {
@@ -1828,16 +1827,7 @@
       "embedded": "Paroles intégrées au fichier",
       "lrc_file": "Fichier .lrc importé",
       "api": "Source en ligne",
-      "manual": "Saisie manuelle",
-      "pickerHint": "Changer de source",
-      "openPage": "Voir les paroles sur {{site}}"
-    },
-    "provider": {
-      "lrclib": "LRCLIB",
-      "genius": "Genius",
-      "net_ease": "NetEase",
-      "megalobiz": "Megalobiz",
-      "musixmatch": "Musixmatch"
+      "manual": "Saisie manuelle"
     },
     "format": {
       "lrc": "Synchronisées",
@@ -1848,7 +1838,6 @@
     "toast": {
       "tagWriteSkipped": "TTML conservé en base (non écrit dans le tag audio)"
     },
-    "excludedGenre": "Les paroles ne sont pas cherchées en ligne pour le genre {{genre}} (Paramètres → Paroles). Vous pouvez importer un fichier .lrc ou chercher quand même.",
     "share": {
       "open": "Partager un extrait",
       "title": "Partager un extrait des paroles",
@@ -2569,39 +2558,6 @@
       "action": "Ouvrir"
     },
     "openDataFolder": "Ouvrir le dossier de données",
-    "lyricsPrefetch": {
-      "title": "Préchargement des paroles",
-      "subtitle": "Télécharger les paroles de toute la bibliothèque pour usage hors ligne",
-      "result": "{{hits}} trouvés, {{misses}} introuvables, {{failed}} échecs",
-      "offline": "Mode hors ligne activé",
-      "failed": "Échec du préchargement",
-      "action": "Précharger",
-      "progress": "{{current}}/{{total}} traités · {{hits}} trouvés"
-    },
-    "lyricsTranslation": {
-      "title": "Traduction des paroles (Musixmatch)",
-      "subtitle": "Affiche une traduction sous chaque ligne LRC quand Musixmatch en propose une",
-      "off": "Désactivée"
-    },
-    "lyricsPreferLrclib": {
-      "title": "Privilégier LRCLIB aux paroles intégrées",
-      "subtitle": "Cherche les paroles en ligne d'abord ; se rabat sur celles du fichier si aucune n'est trouvée"
-    },
-    "lyricsProviders": {
-      "title": "Fournisseurs de paroles en ligne",
-      "subtitle": "Un fournisseur décoché n'est plus interrogé automatiquement. Les paroles qu'il a déjà fournies restent enregistrées : « Relancer la recherche » dans le panneau des paroles les remplace.",
-      "alwaysOn": "toujours actif",
-      "geniusNote": "sans horodatage, et répond rarement sans cookie de session"
-    },
-    "lyricsExcludedGenres": {
-      "title": "Genres exclus de la recherche en ligne",
-      "subtitle": "Les titres de ces genres ne sont pas recherchés en ligne ; les paroles du fichier ou d'un .lrc voisin restent lues, et « Relancer la recherche » cherche quand même. Chaque genre couvre ses variantes (Lo-fi couvre Lofi et lo-fi hip hop).",
-      "empty": "Aucun genre exclu : chaque titre est recherché en ligne.",
-      "remove": "Retirer {{genre}}",
-      "placeholder": "Ajouter un genre…",
-      "add": "Ajouter",
-      "reset": "Rétablir les genres par défaut"
-    },
     "regenerateThumbnails": "Régénérer les vignettes",
     "regenerateThumbnailsSubtitle": "Reconstruire les variantes 1x/2x manquantes pour toutes les pochettes",
     "regenerateThumbnailsAction": "Régénérer",
@@ -3929,7 +3885,6 @@
     "kinds": {
       "library_scan": "Scan de la bibliothèque",
       "analysis": "Analyse audio",
-      "lyrics_prefetch": "Récupération des paroles",
       "catalogue_mirror": "Copie du catalogue",
       "reconcile": "Réconciliation",
       "upload": "Téléversement",
