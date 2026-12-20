@@ -14,7 +14,7 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            bundles: nsis,msi
+            bundles: msi
           - os: ubuntu-22.04
             bundles: deb,rpm,appimage
           - os: macos-latest
@@ -41,8 +41,6 @@ jobs:
           from pathlib import Path
           from shutil import copy2
           names = {
-              ".exe": "windows-x86_64-setup.exe",
-              ".msi": "windows-x86_64.msi",
               ".deb": "linux-x86_64.deb",
               ".rpm": "linux-x86_64.rpm",
               ".AppImage": "linux-x86_64.AppImage",
@@ -52,7 +50,9 @@ jobs:
           destination.mkdir()
           version = os.environ["GITHUB_REF_NAME"].removeprefix("v")
           for path in Path("src-tauri/target").glob("**/release/bundle/*/*"):
-              if path.is_file() and path.suffix in names:
+              if path.is_file() and path.suffix == ".msi":
+                  copy2(path, destination / f"KeeprawMusic-{version}-x64.msi")
+              elif path.is_file() and path.suffix in names:
                   copy2(path, destination / f"Keepraw.Music_{version}_{names[path.suffix]}")
           PY
       - uses: actions/upload-artifact@v4

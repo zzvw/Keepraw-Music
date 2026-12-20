@@ -24,7 +24,9 @@ const CONFIG_PATH = "src-tauri/crates/app/tauri.conf.json";
 const PLATFORM_CONFIG_PATH =
   process.platform === "linux"
     ? "src-tauri/crates/app/tauri.linux.conf.json"
-    : null;
+    : process.platform === "win32"
+      ? "src-tauri/crates/app/tauri.windows.conf.json"
+      : null;
 
 // `--config` is a per-subcommand flag on the Tauri CLI, not a global
 // one, and not every subcommand accepts it. Empirically (Tauri CLI

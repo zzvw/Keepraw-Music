@@ -1,0 +1,8 @@
+{
+  "bundle": {
+    "targets": ["msi"],
+    "windows": {
+      "webviewInstallMode": { "type": "skip" }
+    }
+  }
+}

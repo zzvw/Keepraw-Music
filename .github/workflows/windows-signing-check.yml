@@ -1,7 +1,7 @@
 name: Windows signing check
 
-# Runs the Windows half of a release (build, two SignPath requests, updater
-# signature, Authenticode verification) and then stops: no tag, no release,
+# Runs the Windows half of a release (build, two SignPath requests,
+# Authenticode verification) and then stops: no tag, no release,
 # no upload, nothing reaches the mirror. It exists to prove the SignPath
 # wiring, and to try a signing policy before a release depends on it.
 #
@@ -41,11 +41,6 @@ jobs:
         run: |
           VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('src-tauri/crates/app/tauri.conf.json','utf8')).version)")
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          if [[ "$VERSION" == *-* ]]; then
-            echo "IS_PRERELEASE=true" >> "$GITHUB_ENV"
-          else
-            echo "IS_PRERELEASE=false" >> "$GITHUB_ENV"
-          fi
           echo "Checking version $VERSION"
 
       - name: Ensure cmake is available
@@ -79,37 +74,23 @@ jobs:
         uses: ./.github/actions/windows-signed-bundle
         with:
           version: ${{ env.VERSION }}
-          is-prerelease: ${{ env.IS_PRERELEASE }}
-          tauri-signing-private-key: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          tauri-signing-private-key-password: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           signpath-api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           signpath-organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           signpath-project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
           signpath-signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
 
-      - name: Install the setup silently and check what it wrote
+      - name: Install and uninstall the signed MSI
         shell: pwsh
-        env:
-          POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-        # The one place the uninstaller can be seen signed: the installer
-        # writes it next to the app. A throwaway runner, so nothing to clean.
         run: |
           $ErrorActionPreference = 'Stop'
-          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
-          $dir = Join-Path $env:RUNNER_TEMP 'keepraw-music-install'
-          # /D must be the last argument and takes no quotes.
-          $install = Start-Process -FilePath $setup.FullName -ArgumentList '/S', "/D=$dir" -Wait -PassThru
-          if ($install.ExitCode -ne 0) { throw "the setup exited with $($install.ExitCode)" }
-          foreach ($name in 'keepraw-music.exe', 'uninstall.exe') {
-            $f = Join-Path $dir $name
-            if (-not (Test-Path $f)) { throw "$name was not installed" }
-            $sig = Get-AuthenticodeSignature -LiteralPath $f
-            Write-Host "[install] $name`: $($sig.Status) | $($sig.SignerCertificate.Subject)"
-            if ($sig.Status -notin 'Valid', 'UnknownError' -or -not $sig.SignerCertificate) {
-              if ($name -eq 'uninstall.exe' -and $env:POLICY -ne 'release-signing') {
-                Write-Host "::warning::uninstall.exe has no usable signature ($($sig.Status)); the release policy refuses that"
-              } else {
-                throw "$name has no usable signature ($($sig.Status))"
-              }
-            }
+          $msi = Get-ChildItem src-tauri/target/release/bundle/msi/*.msi | Select-Object -First 1
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs/Keepraw Music/keepraw-music.exe'
+          $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Keepraw Music.lnk'
+          $install = Start-Process msiexec.exe -ArgumentList "/i `"$($msi.FullName)`" /qn" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "MSI install exited with $($install.ExitCode)" }
+          if (!(Test-Path $shortcut) -or !(Get-AuthenticodeSignature -LiteralPath $exe).SignerCertificate) {
+            throw 'The Start menu shortcut or signed executable was not installed'
           }
+          $uninstall = Start-Process msiexec.exe -ArgumentList "/x `"$($msi.FullName)`" /qn" -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0) { throw "MSI uninstall exited with $($uninstall.ExitCode)" }
+          if ((Test-Path $shortcut) -or (Test-Path $exe)) { throw 'Uninstall left entries behind' }

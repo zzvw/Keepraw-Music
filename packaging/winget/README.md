@@ -11,20 +11,20 @@ winget upgrade  Keepraw.KeeprawMusic
 winget uninstall Keepraw.KeeprawMusic
 ```
 
-Both the NSIS `.exe` (per-user install under `%LOCALAPPDATA%`) and
-the MSI (machine-wide install under `Program Files`) are listed —
-winget picks the right one based on `--scope user|machine`.
+New releases provide one x64 MSI for the current user, installed under
+`%LOCALAPPDATA%\Programs\Keepraw Music`. The checked-in 1.0.0 manifests
+describe historical artifacts, not the new MSI.
 
 ## How releases land in winget
 
 The flow is fully automated for every tagged release. Once
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml)
-finishes uploading the `*-setup.exe` and `*.msi` artefacts to GitHub
+finishes uploading the `KeeprawMusic-<version>-x64.msi` to GitHub
 Releases, [`.github/workflows/winget.yml`](../../.github/workflows/winget.yml)
 fires on the `release: published` event and:
 
-1. downloads both Windows installers from the release,
-2. computes their SHA-256 digests,
+1. downloads the Windows MSI from the release,
+2. computes its SHA-256 digest,
 3. fills the manifest: the new version, URLs and hashes, on top of the
    manifest **last published in winget-pkgs**, whose locale strings
    (description, tags, privacy link) carry over unchanged,

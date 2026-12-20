@@ -13,14 +13,14 @@ Keepraw Music 是面向 Windows、macOS 和 Linux 的离线桌面音乐播放器
 
 ## 下载与构建
 
-从 [GitHub Releases](https://github.com/zzvw/Keepraw-Music/releases) 获取发行版。Windows x64 提供 NSIS 安装程序和 MSI。分发二进制时，同一仓库的对应 Release 会同时提供该版本的完整对应源码归档。
+从 [GitHub Releases](https://github.com/zzvw/Keepraw-Music/releases) 获取发行版。Windows x64 提供 `KeeprawMusic-<version>-x64.msi`，按当前用户安装到 `%LOCALAPPDATA%\Programs\Keepraw Music`，不要求管理员权限。可运行 `msiexec /i "KeeprawMusic-<version>-x64.msi" /qn` 静默安装。应用需要已安装的 WebView2 运行时；安装程序不联网下载它。分发二进制时，同一仓库的对应 Release 会同时提供该版本的完整对应源码归档。
 
 需要 Bun、Rust 和 [Tauri 2 平台依赖](https://v2.tauri.app/start/prerequisites/)。Windows 需要 Microsoft C++ Build Tools、CMake 和 WebView2。
 
 ```sh
 bun install --frozen-lockfile
 bun run tauri dev
-bun run tauri build --bundles nsis,msi # Windows
+bun run tauri build # Windows 默认只构建 MSI
 ```
 
 新版本使用标识符 `com.keepraw.music` 和独立的应用数据目录，不迁移或读写上游的应用数据目录。隐私说明见 [PRIVACY.md](PRIVACY.md)；问题和建议可到 [项目仓库](https://github.com/zzvw/Keepraw-Music) 反馈。

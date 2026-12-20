@@ -1,8 +1,8 @@
 name: Winget
 
 # Runs after the Release workflow has published artefacts to GitHub.
-# Fetches the freshly-uploaded NSIS + MSI installers, regenerates a
-# winget manifest from the existing template under packaging/winget/,
+# Fetches the freshly uploaded per-user MSI, updates the existing
+# winget manifest,
 # and opens a PR against microsoft/winget-pkgs via wingetcreate.
 #
 # Required repository secret:
@@ -63,7 +63,7 @@ jobs:
         with:
           identifier: Keepraw.KeeprawMusic
           version: ${{ env.VERSION }}
-          installers-regex: '^Keepraw.Music_.*_windows-x86_64(-setup\.exe|\.msi)$'
+          installers-regex: '^KeeprawMusic-.*-x64\.msi$'
           release-tag: ${{ env.TAG_NAME }}
           token: ${{ secrets.WINGET_PAT }}
           fork-user: Keepraw

@@ -92,10 +92,9 @@
       "entitlements": "keepraw-music.entitlements"
     },
     "windows": {
-      "nsis": {
-        "installerHooks": "windows/open-with.nsh"
-      },
       "wix": {
+        "template": "windows/per-user.wxs",
+        "upgradeCode": "2630f405-6cf3-5112-bd62-e5116ef67fae",
         "fragmentPaths": [
           "windows/open-with.wxs"
         ],

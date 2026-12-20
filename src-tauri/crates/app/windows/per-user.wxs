@@ -1,0 +1,60 @@
+<?if $(sys.BUILDARCH)="x86"?>
+    <?define Win64 = "no" ?>
+<?else?>
+    <?define Win64 = "yes" ?>
+<?endif?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Product Id="*" Name="{{product_name}}" UpgradeCode="{{upgrade_code}}"
+             Language="!(loc.TauriLanguage)" Manufacturer="{{manufacturer}}" Version="{{version}}">
+        <Package Id="*" InstallerVersion="500" Compressed="yes" InstallScope="perUser"
+                 InstallPrivileges="limited" SummaryCodepage="!(loc.TauriCodepage)" />
+        <MajorUpgrade Schedule="afterInstallInitialize"
+                      DowngradeErrorMessage="A later version of Keepraw Music is already installed." />
+        <MediaTemplate EmbedCab="yes" />
+        <Icon Id="ProductIcon" SourceFile="{{icon_path}}" />
+        <Property Id="ARPPRODUCTICON" Value="ProductIcon" />
+        <Property Id="ARPURLINFOABOUT" Value="{{homepage}}" />
+        <Property Id="ARPNOREPAIR" Value="1" />
+        <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLDIR]" After="CostFinalize" />
+
+        <Directory Id="TARGETDIR" Name="SourceDir">
+            <Directory Id="LocalAppDataFolder">
+                <Directory Id="UserProgramsFolder" Name="Programs">
+                    <Directory Id="INSTALLDIR" Name="{{product_name}}">
+                        <Component Id="AppExecutable" Guid="D221AD4A-D996-4F76-AFD7-790B00E1D24D" Win64="$(var.Win64)">
+                            <File Id="Path" Source="{{main_binary_path}}" />
+                            <RemoveFolder Id="RemoveInstallDir" On="uninstall" />
+                            <RemoveFolder Id="RemoveUserProgramsDir" Directory="UserProgramsFolder" On="uninstall" />
+                            <RegistryValue Root="HKCU" Key="Software\Keepraw\Keepraw Music"
+                                           Name="InstallDir" Type="string" Value="[INSTALLDIR]" KeyPath="yes" />
+                        </Component>
+                    </Directory>
+                </Directory>
+            </Directory>
+            <Directory Id="ProgramMenuFolder">
+                <Component Id="StartMenuShortcut" Guid="6227A56D-57C3-4D43-83E4-0E025FF151EB">
+                    <Shortcut Id="AppShortcut" Name="{{product_name}}" Target="[!Path]"
+                              Icon="ProductIcon" WorkingDirectory="INSTALLDIR">
+                        <ShortcutProperty Key="System.AppUserModel.ID" Value="{{bundle_id}}" />
+                    </Shortcut>
+                    <RemoveFolder Id="RemoveProgramMenu" On="uninstall" />
+                    <RegistryValue Root="HKCU" Key="Software\Keepraw\Keepraw Music"
+                                   Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+                </Component>
+            </Directory>
+        </Directory>
+
+        <Feature Id="Application" Title="{{product_name}}" Level="1">
+            <ComponentRef Id="AppExecutable" />
+            <ComponentRef Id="StartMenuShortcut" />
+            {{#each component_refs}}
+            <ComponentRef Id="{{this}}" />
+            {{/each}}
+        </Feature>
+
+        {{#if license}}
+        <WixVariable Id="WixUILicenseRtf" Value="{{license}}" />
+        {{/if}}
+        <UIRef Id="WixUI_Minimal" />
+    </Product>
+</Wix>
