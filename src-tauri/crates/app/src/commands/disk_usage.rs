@@ -12,8 +12,8 @@
 //! - **kept** — what the user would have to redo: the library's own
 //!   covers (the database points at them), downloaded artist pictures,
 //!   the clips and covers set by hand, the offline copies asked of a
-//!   server, the podcast episodes downloaded, the databases and the copies taken before an upgrade, the
-//!   backups, the logs, the plugins. Shown, with no button: the place to
+//!   server, the podcast episodes downloaded, the databases and pre-upgrade
+//!   snapshots, the logs, the plugins. Shown, with no button: the place to
 //!   act on each is its own card, where the consequence is explained.
 //!
 //! Per-profile items are the active profile's; shared ones cover every
@@ -135,24 +135,13 @@ fn is_database_snapshot(path: &Path) -> bool {
     (name.starts_with("app.db.pre-") || name.starts_with("data.db.pre-")) && name.ends_with(".bak")
 }
 
-/// A finished backup archive or one being written (`backup.rs`).
-fn is_backup_archive(path: &Path) -> bool {
-    let name = file_name(path);
-    name.ends_with(".waveflow")
-        || name
-            .strip_suffix(waveflow_core::atomic_write::PARTIAL_SUFFIX)
-            .is_some_and(|archive| archive.ends_with(".waveflow"))
-}
-
 /// One item and where it lives, resolved before the walk so the walk
 /// itself needs nothing but paths.
 struct Item {
     id: &'static str,
     roots: Vec<PathBuf>,
     keep: fn(&Path) -> bool,
-    /// Whole trees for the caches; one level for the databases and the
-    /// backups, which sit side by side in a folder — the backup folder
-    /// can be the user's Documents, and a walk of that would count it.
+    /// Whole trees for caches; one level for databases and snapshots.
     recursive: bool,
     rebuildable: bool,
 }
@@ -208,26 +197,13 @@ fn measure(items: Vec<Item>) -> DiskUsage {
 
 /// Measure every item. A few seconds at worst on a large library.
 #[tauri::command]
-pub async fn disk_usage(
-    app: tauri::AppHandle,
-    state: tauri::State<'_, AppState>,
-) -> AppResult<DiskUsage> {
+pub async fn disk_usage(state: tauri::State<'_, AppState>) -> AppResult<DiskUsage> {
     let paths = state.paths.clone();
     let profile = state
         .require_profile_snapshot()
         .await
         .ok()
         .map(|(_, id)| id);
-    let backup_folder = crate::backup::read_config(&state, &app)
-        .await
-        .ok()
-        .map(|c| {
-            if c.folder.trim().is_empty() {
-                PathBuf::from(c.default_folder)
-            } else {
-                PathBuf::from(c.folder)
-            }
-        });
     let plugins = paths.plugin_paths();
 
     // The databases sit in the app-data root (`app.db`) and in each
@@ -301,9 +277,6 @@ pub async fn disk_usage(
         db_dirs,
         is_database_snapshot,
     ));
-    if let Some(folder) = backup_folder {
-        items.push(Item::files_in("backups", vec![folder], is_backup_archive));
-    }
     if let Some(dir) = crate::logging::log_dir() {
         items.push(Item::tree("logs", vec![dir.clone()], false));
     }

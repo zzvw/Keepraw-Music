@@ -9,7 +9,7 @@ fn rows_keep_their_insertion_order() {
     for (id, kind) in [
         (1u64, TaskKind::LibraryScan),
         (2, TaskKind::Analysis),
-        (3, TaskKind::Backup),
+        (3, TaskKind::Thumbnails),
     ] {
         inner.entries.insert(
             id,
@@ -33,7 +33,7 @@ fn rows_keep_their_insertion_order() {
         .iter()
         .filter_map(|id| inner.entries.get(id).map(|e| e.kind.slug()))
         .collect();
-    assert_eq!(slugs, vec!["library_scan", "backup"]);
+    assert_eq!(slugs, vec!["library_scan", "thumbnails"]);
 }
 
 /// A kind's slug is a wire contract with the frontend's i18n keys.
@@ -50,7 +50,6 @@ fn slugs_are_stable_and_distinct() {
         TaskKind::ReconcileBulk,
         TaskKind::ServerPush,
         TaskKind::Upload,
-        TaskKind::Backup,
         TaskKind::Thumbnails,
         TaskKind::DropImport,
         TaskKind::CacheMove,
@@ -66,7 +65,7 @@ fn slugs_are_stable_and_distinct() {
     for kind in all {
         assert!(seen.insert(kind.slug()), "duplicate slug {}", kind.slug());
     }
-    assert_eq!(seen.len(), 20);
+    assert_eq!(seen.len(), 18);
     assert_eq!(TaskKind::LibraryScan.slug(), "library_scan");
     assert_eq!(TaskKind::CatalogueMirror.slug(), "catalogue_mirror");
 }

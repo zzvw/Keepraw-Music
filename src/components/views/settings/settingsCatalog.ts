@@ -743,7 +743,6 @@ export const SETTINGS_CATEGORIES = [
           "settings.diskUsage.items.canvasCache.label",
           "settings.diskUsage.items.remoteStream.label",
           "settings.diskUsage.items.podcastDownloads.label",
-          "settings.diskUsage.items.backups.label",
           "settings.diskUsage.items.logs.label",
           "settings.diskUsage.items.databases.label",
         ],
@@ -757,16 +756,6 @@ export const SETTINGS_CATEGORIES = [
           "settings.profileIo.subtitle",
           "settings.profileIo.export.action",
           "settings.profileIo.import.action",
-          "settings.backup.pickFolderTitle",
-          "settings.backup.neverRun",
-          "settings.backup.title",
-          "settings.backup.subtitle",
-          "settings.backup.intervalLabel",
-          "settings.backup.retentionLabel",
-          "settings.backup.includeMetadataArtworkLabel",
-          "settings.backup.includeMetadataArtworkHint",
-          "settings.backup.changeFolder",
-          "settings.backup.runNow",
         ],
       },
       {
@@ -814,18 +803,6 @@ export const SETTINGS_CATEGORIES = [
     descriptionKey: "settings.organization.descriptions.diagnostics",
     hintKey: "settings.organization.navHints.diagnostics",
     groups: [
-      {
-        id: "updates",
-        labelKey: "settings.organization.groups.updates",
-        hintKey: "settings.organization.groupHints.updates",
-        searchKeys: [
-          "settings.updateCheck.title",
-          "settings.updateCheck.subtitle",
-          "settings.updateCheck.checkNow",
-          "settings.updateChannel.title",
-          "settings.updateChannel.subtitle",
-        ],
-      },
       {
         id: "diagnostics",
         labelKey: "settings.organization.groups.diagnostics",

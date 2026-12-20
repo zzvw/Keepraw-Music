@@ -47,24 +47,6 @@
       "software-unavailable": "此平台沒有軟體繪製"
     }
   },
-  "updater": {
-    "available": {
-      "title": "有更新可用（版本 {{version}}）",
-      "message": "WaveFlow 的新版本已準備就緒，可供安裝。",
-      "action": "立即安裝",
-      "later": "稍後"
-    },
-    "downloading": {
-      "title": "正在下載更新…"
-    },
-    "installed": {
-      "title": "已安裝更新",
-      "message": "重新啟動 WaveFlow 以套用新版本。"
-    },
-    "error": {
-      "title": "更新失敗"
-    }
-  },
   "onboarding": {
     "defaultLibraryName": "音樂",
     "phase": {
@@ -2593,31 +2575,6 @@
         "treble_booster": "高音增強"
       }
     },
-    "backup": {
-      "title": "自動備份",
-      "subtitle": "定期在所選資料夾中建立每個個人檔案的 .waveflow 封存檔。",
-      "intervalLabel": "頻率",
-      "intervalDays_one": "每天",
-      "intervalDays_other": "每 {{count}} 天",
-      "retentionLabel": "保留的封存檔數量",
-      "retentionKeep_one": "每個個人檔案保留 {{count}} 份封存檔",
-      "retentionKeep_other": "每個個人檔案保留 {{count}} 份封存檔",
-      "includeMetadataArtworkLabel": "包含 Deezer 封面快取",
-      "includeMetadataArtworkHint": "備份較大，可完全離線還原。取消勾選可獲得精簡封存檔（快取將依需求重新下載）。",
-      "changeFolder": "變更資料夾",
-      "pickFolderTitle": "選擇備份資料夾",
-      "lastRun": "上次備份：{{when}}",
-      "neverRun": "從未",
-      "runNow": "立即備份",
-      "runOk_one": "已寫入 {{count}} 份封存檔。",
-      "runOk_other": "已寫入 {{count}} 份封存檔。",
-      "runPartial": "已寫入 {{created}} 個，失敗 {{failed}} 個。請檢查記錄。",
-      "errors": {
-        "loadFailed": "無法載入備份設定。",
-        "saveFailed": "儲存失敗。請重試。",
-        "runFailed": "備份失敗。請檢查記錄。"
-      }
-    },
     "uiZoom": {
       "title": "介面縮放",
       "subtitle": "縮放整個介面（Ctrl+= / Ctrl+- / Ctrl+0 同樣生效）",
@@ -2933,22 +2890,6 @@
       "title": "已儲存歌詞的位置",
       "subtitle": "歌詞儲存到磁碟的位置：你輸入的歌詞和 WaveFlow 取得的歌詞都適用。每次編輯時仍可在編輯器底部另行選擇。"
     },
-    "updateCheck": {
-      "title": "自動檢查更新",
-      "subtitle": "在啟動時和切換通道時檢查新版本。離線模式也會停止檢查。",
-      "checkNow": "立即檢查",
-      "checking": "正在檢查…",
-      "upToDate": "WaveFlow 已是最新版本。",
-      "available": "版本 {{version}} 可用。",
-      "offline": "離線模式已開啟：未進行檢查。",
-      "unavailable": "此版本不會自行更新：請透過安裝它的方式進行更新。",
-      "failed": "檢查失敗，請稍後重試。",
-      "saveFailed": "儲存失敗，請重試。"
-    },
-    "updateChannel": {
-      "title": "測試版通道",
-      "subtitle": "在穩定版發布前接收預先發行版本。測試版可能不穩定。"
-    },
     "artistBio": {
       "title": "簡介來源",
       "subtitle": "選擇提供藝人簡介的服務。",
@@ -3220,7 +3161,6 @@
         "backups": "個人檔案備份",
         "storage": "資料夾與快取",
         "cleanup": "圖片維護",
-        "updates": "更新",
         "diagnostics": "診斷",
         "reset": "重設應用程式",
         "desktopLyrics": "桌面歌詞",
@@ -3281,7 +3221,6 @@
         "backups": "匯出、匯入及備份你的個人檔案",
         "storage": "WaveFlow 存放資料和快取的位置",
         "cleanup": "已快取的縮圖和封面",
-        "updates": "穩定版或測試版",
         "diagnostics": "記錄檔與圖形算繪",
         "reset": "將應用程式還原為全新狀態",
         "diskUsage": "WaveFlow 在這台電腦上保存的內容",
@@ -3448,10 +3387,6 @@
         "databaseSnapshots": {
           "label": "升級前的副本",
           "description": "每次資料庫升級前建立，只保留最近的幾份。"
-        },
-        "backups": {
-          "label": "備份",
-          "description": "自動和手動備份的封存檔。"
         },
         "logs": {
           "label": "記錄檔",
@@ -4049,7 +3984,6 @@
       "catalogue_mirror": "目錄副本",
       "reconcile": "比對",
       "upload": "上傳",
-      "backup": "備份",
       "thumbnails": "縮圖",
       "drop_import": "複製到音樂庫",
       "cache_move": "正在移動快取",

@@ -47,24 +47,6 @@
       "software-unavailable": "bu platformda yazılımla görüntüleme yok"
     }
   },
-  "updater": {
-    "available": {
-      "title": "Güncelleme mevcut (v{{version}})",
-      "message": "WaveFlow'un yeni sürümü yüklenmeye hazır.",
-      "action": "Şimdi yükle",
-      "later": "Sonra"
-    },
-    "downloading": {
-      "title": "Güncelleme indiriliyor…"
-    },
-    "installed": {
-      "title": "Güncelleme yüklendi",
-      "message": "Yeni sürümü uygulamak için WaveFlow'u yeniden başlat."
-    },
-    "error": {
-      "title": "Güncelleme başarısız oldu"
-    }
-  },
   "onboarding": {
     "defaultLibraryName": "Müzik",
     "phase": {
@@ -2675,31 +2657,6 @@
         "treble_booster": "Tiz güçlendirici"
       }
     },
-    "backup": {
-      "title": "Otomatik yedekleme",
-      "subtitle": "Seçilen klasöre her profil için periyodik olarak bir .waveflow arşivi oluşturur.",
-      "intervalLabel": "Sıklık",
-      "intervalDays_one": "Her gün",
-      "intervalDays_other": "Her {{count}} günde bir",
-      "retentionLabel": "Saklanan arşivler",
-      "retentionKeep_one": "Profil başına {{count}} arşiv",
-      "retentionKeep_other": "Profil başına {{count}} arşiv",
-      "includeMetadataArtworkLabel": "Deezer kapak önbelleğini dahil et",
-      "includeMetadataArtworkHint": "Daha büyük yedek, tamamen çevrimdışı geri yükleme. Daha hafif arşivler için işareti kaldır (önbellek istek üzerine yeniden alınır).",
-      "changeFolder": "Klasörü değiştir",
-      "pickFolderTitle": "Yedek klasörünü seç",
-      "lastRun": "Son yedek: {{when}}",
-      "neverRun": "hiç",
-      "runNow": "Şimdi yedekle",
-      "runOk_one": "{{count}} arşiv yazıldı.",
-      "runOk_other": "{{count}} arşiv yazıldı.",
-      "runPartial": "Yazılan: {{created}}, başarısız: {{failed}}. Günlükleri kontrol et.",
-      "errors": {
-        "loadFailed": "Yedekleme yapılandırması yüklenemedi.",
-        "saveFailed": "Kaydedilemedi. Tekrar dene.",
-        "runFailed": "Yedekleme başarısız oldu. Günlükleri kontrol et."
-      }
-    },
     "uiZoom": {
       "title": "Arayüz yakınlaştırması",
       "subtitle": "Tüm arayüzü ölçeklendirir (Ctrl+= / Ctrl+- / Ctrl+0 da çalışır)",
@@ -2935,22 +2892,6 @@
     "lyricsDestination": {
       "title": "Kayıtlı şarkı sözü hedefi",
       "subtitle": "Şarkı sözlerinin diskte nereye kaydedileceği: hem senin yazdıkların hem de WaveFlow'un indirdikleri. Her düzenlemede, düzenleyicinin alt kısmından yine de farklı bir seçim yapabilirsin."
-    },
-    "updateCheck": {
-      "title": "Güncellemeleri otomatik denetle",
-      "subtitle": "Başlangıçta ve kanal değiştirdiğinde yeni sürüm arar. Çevrimdışı mod da bunu durdurur.",
-      "checkNow": "Şimdi denetle",
-      "checking": "Denetleniyor…",
-      "upToDate": "WaveFlow güncel.",
-      "available": "{{version}} sürümü mevcut.",
-      "offline": "Çevrimdışı mod açık: denetim yapılmadı.",
-      "unavailable": "Bu derleme kendini güncellemez: kurulduğu yoldan güncellenir.",
-      "failed": "Denetim başarısız oldu. Daha sonra yeniden dene.",
-      "saveFailed": "Kaydedilemedi. Yeniden dene."
-    },
-    "updateChannel": {
-      "title": "Beta kanalı",
-      "subtitle": "Kararlı sürümden önce beta derlemelerini al. Beta sürümleri kararsız olabilir."
     },
     "artistBio": {
       "title": "Biyografi kaynağı",
@@ -3223,7 +3164,6 @@
         "backups": "Profil yedekleri",
         "storage": "Klasörler ve önbellekler",
         "cleanup": "Görsel bakımı",
-        "updates": "Güncellemeler",
         "diagnostics": "Tanılama",
         "reset": "Uygulamayı sıfırla",
         "desktopLyrics": "Masaüstü şarkı sözleri",
@@ -3284,7 +3224,6 @@
         "backups": "Profillerini dışa aktar, içe aktar ve yedekle",
         "storage": "WaveFlow'un verilerini ve önbelleklerini tuttuğu yer",
         "cleanup": "Önbellekteki küçük resimler ve kapaklar",
-        "updates": "Kararlı veya beta sürümler",
         "diagnostics": "Günlükler ve grafik işleme",
         "reset": "Uygulamayı sıfırdan başlat",
         "diskUsage": "WaveFlow'un bu bilgisayarda tuttukları",
@@ -3451,10 +3390,6 @@
         "databaseSnapshots": {
           "label": "Yükseltme öncesi kopyalar",
           "description": "Her veritabanı yükseltmesinden önce alınır; yalnızca son birkaçı tutulur."
-        },
-        "backups": {
-          "label": "Yedekler",
-          "description": "Otomatik ve elle alınan yedeklerin arşivleri."
         },
         "logs": {
           "label": "Günlükler",
@@ -4052,7 +3987,6 @@
       "catalogue_mirror": "Katalog kopyası",
       "reconcile": "Eşleştirme",
       "upload": "Yükleme",
-      "backup": "Yedekleme",
       "thumbnails": "Kapak önizlemeleri",
       "drop_import": "Kütüphaneye kopyalama",
       "cache_move": "Önbellekler taşınıyor",

@@ -47,24 +47,6 @@
       "software-unavailable": "platform ini tidak punya render perangkat lunak"
     }
   },
-  "updater": {
-    "available": {
-      "title": "Pembaruan tersedia (v{{version}})",
-      "message": "Versi baru WaveFlow siap untuk dipasang.",
-      "action": "Pasang sekarang",
-      "later": "Nanti"
-    },
-    "downloading": {
-      "title": "Mengunduh pembaruan…"
-    },
-    "installed": {
-      "title": "Pembaruan terpasang",
-      "message": "Mulai ulang WaveFlow untuk menerapkan versi baru."
-    },
-    "error": {
-      "title": "Pembaruan gagal"
-    }
-  },
   "onboarding": {
     "defaultLibraryName": "Musik",
     "phase": {
@@ -2672,31 +2654,6 @@
         "treble_booster": "Treble Booster"
       }
     },
-    "backup": {
-      "title": "Cadangan otomatis",
-      "subtitle": "Membuat arsip .waveflow tiap profil secara berkala di folder yang dipilih.",
-      "intervalLabel": "Frekuensi",
-      "intervalDays_one": "Setiap hari",
-      "intervalDays_other": "Setiap {{count}} hari",
-      "retentionLabel": "Arsip yang disimpan",
-      "retentionKeep_one": "{{count}} arsip per profil",
-      "retentionKeep_other": "{{count}} arsip per profil",
-      "includeMetadataArtworkLabel": "Sertakan cache sampul Deezer",
-      "includeMetadataArtworkHint": "Cadangan lebih besar, pemulihan sepenuhnya luring. Hilangkan centang untuk arsip ringan (cache akan diambil ulang saat diperlukan).",
-      "changeFolder": "Ganti folder",
-      "pickFolderTitle": "Pilih folder cadangan",
-      "lastRun": "Cadangan terakhir: {{when}}",
-      "neverRun": "tidak pernah",
-      "runNow": "Cadangkan sekarang",
-      "runOk_one": "{{count}} arsip ditulis.",
-      "runOk_other": "{{count}} arsip ditulis.",
-      "runPartial": "Ditulis: {{created}}, gagal: {{failed}}. Periksa log.",
-      "errors": {
-        "loadFailed": "Tidak dapat memuat konfigurasi cadangan.",
-        "saveFailed": "Gagal menyimpan. Coba lagi.",
-        "runFailed": "Pencadangan gagal. Periksa log."
-      }
-    },
     "uiZoom": {
       "title": "Zoom antarmuka",
       "subtitle": "Skala seluruh antarmuka (Ctrl+= / Ctrl+- / Ctrl+0 juga berfungsi)",
@@ -2932,22 +2889,6 @@
     "lyricsDestination": {
       "title": "Lokasi penyimpanan lirik",
       "subtitle": "Tempat lirik disimpan di disk: yang kamu tulis dan yang diambil WaveFlow. Kamu tetap bisa memilih tujuan lain untuk setiap suntingan, dari bagian bawah editor."
-    },
-    "updateCheck": {
-      "title": "Periksa pembaruan secara otomatis",
-      "subtitle": "Mencari versi baru saat aplikasi dibuka dan saat saluran diganti. Mode luring juga menghentikannya.",
-      "checkNow": "Periksa sekarang",
-      "checking": "Memeriksa…",
-      "upToDate": "WaveFlow sudah versi terbaru.",
-      "available": "Versi {{version}} tersedia.",
-      "offline": "Mode luring aktif: tidak ada pemeriksaan yang dilakukan.",
-      "unavailable": "Versi ini tidak mendukung pembaruan otomatis: perbarui melalui cara yang sama seperti saat memasangnya.",
-      "failed": "Pemeriksaan gagal. Coba lagi nanti.",
-      "saveFailed": "Gagal menyimpan. Coba lagi."
-    },
-    "updateChannel": {
-      "title": "Saluran beta",
-      "subtitle": "Terima versi prarilis sebelum rilis stabil. Versi beta mungkin tidak stabil."
     },
     "artistBio": {
       "title": "Sumber biografi",
@@ -3220,7 +3161,6 @@
         "backups": "Cadangan profil",
         "storage": "Folder dan cache",
         "cleanup": "Pemeliharaan gambar",
-        "updates": "Pembaruan",
         "diagnostics": "Diagnostik",
         "reset": "Atur ulang aplikasi",
         "desktopLyrics": "Lirik desktop",
@@ -3281,7 +3221,6 @@
         "backups": "Ekspor, impor, dan cadangkan profilmu",
         "storage": "Tempat WaveFlow menyimpan data dan cache-nya",
         "cleanup": "Gambar mini dan sampul dalam cache",
-        "updates": "Versi stabil atau beta",
         "diagnostics": "Log dan rendering grafis",
         "reset": "Mulai lagi dengan aplikasi yang bersih",
         "diskUsage": "Apa yang disimpan WaveFlow di komputer ini",
@@ -3448,10 +3387,6 @@
         "databaseSnapshots": {
           "label": "Salinan sebelum peningkatan",
           "description": "Dibuat sebelum setiap peningkatan basis data; hanya yang terbaru disimpan."
-        },
-        "backups": {
-          "label": "Cadangan",
-          "description": "Arsip dari pencadangan otomatis dan manual."
         },
         "logs": {
           "label": "Log",
@@ -4049,7 +3984,6 @@
       "catalogue_mirror": "Salinan katalog",
       "reconcile": "Rekonsiliasi",
       "upload": "Unggah",
-      "backup": "Cadangan",
       "thumbnails": "Gambar mini",
       "drop_import": "Menyalin ke pustaka",
       "cache_move": "Memindahkan cache",

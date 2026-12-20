@@ -1,6 +1,5 @@
 import type { Profile } from "../../../../lib/tauri/profile";
 import { useTranslation } from "react-i18next";
-import { BackupCard } from "../BackupCard";
 import { CacheLocationCard } from "../CacheLocationCard";
 import { ClipsInLibraryCard } from "../ClipsInLibraryCard";
 import { NetworkLibraryCard } from "../NetworkLibraryCard";
@@ -136,7 +135,6 @@ export function DataSection({
             </div>
           )}
         </div>
-        <BackupCard language={i18n.resolvedLanguage ?? i18n.language} />
       </SettingsGroup>
       <SettingsGroup id="storage" reveal={targetGroup === "storage"}>
         <CacheLocationCard language={i18n.resolvedLanguage ?? i18n.language} />

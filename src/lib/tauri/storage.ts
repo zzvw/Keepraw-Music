@@ -61,7 +61,6 @@ export interface DiskUsageEntry {
     | "manualMedia"
     | "databases"
     | "databaseSnapshots"
-    | "backups"
     | "logs"
     | "plugins";
   bytes: number;

@@ -47,24 +47,6 @@
       "software-unavailable": "esta plataforma não tem renderização por software"
     }
   },
-  "updater": {
-    "available": {
-      "title": "Atualização disponível (v{{version}})",
-      "message": "Uma nova versão do WaveFlow está pronta para ser instalada.",
-      "action": "Instalar agora",
-      "later": "Mais tarde"
-    },
-    "downloading": {
-      "title": "Baixando a atualização…"
-    },
-    "installed": {
-      "title": "Atualização instalada",
-      "message": "Reinicie o WaveFlow para aplicar a nova versão."
-    },
-    "error": {
-      "title": "Falha na atualização"
-    }
-  },
   "onboarding": {
     "defaultLibraryName": "Música",
     "phase": {
@@ -2746,34 +2728,6 @@
         "treble_booster": "Reforço de agudos"
       }
     },
-    "backup": {
-      "title": "Backup automático",
-      "subtitle": "Cria periodicamente um arquivo .waveflow de cada perfil na pasta escolhida.",
-      "intervalLabel": "Frequência",
-      "intervalDays_one": "Todo dia",
-      "intervalDays_other": "A cada {{count}} dias",
-      "intervalDays_many": "A cada {{count}} dias",
-      "retentionLabel": "Backups mantidos",
-      "retentionKeep_one": "{{count}} arquivo por perfil",
-      "retentionKeep_other": "{{count}} arquivos por perfil",
-      "retentionKeep_many": "{{count}} arquivos por perfil",
-      "includeMetadataArtworkLabel": "Incluir cache de imagens Deezer",
-      "includeMetadataArtworkHint": "Backup maior, restauração totalmente offline. Desmarque para arquivos leves (o cache será baixado novamente sob demanda).",
-      "changeFolder": "Alterar pasta",
-      "pickFolderTitle": "Escolher pasta do backup",
-      "lastRun": "Último backup: {{when}}",
-      "neverRun": "nunca",
-      "runNow": "Fazer backup agora",
-      "runOk_one": "{{count}} arquivo gravado.",
-      "runOk_other": "{{count}} arquivos gravados.",
-      "runOk_many": "{{count}} arquivos gravados.",
-      "runPartial": "Criados: {{created}}, com falha: {{failed}}. Confira os registros.",
-      "errors": {
-        "loadFailed": "Não foi possível carregar a configuração.",
-        "saveFailed": "Falha ao salvar. Tente novamente.",
-        "runFailed": "Falha no backup. Consulte os registros."
-      }
-    },
     "uiZoom": {
       "title": "Zoom da interface",
       "subtitle": "Redimensiona toda a interface (Ctrl+= / Ctrl+- / Ctrl+0 também funcionam)",
@@ -3009,22 +2963,6 @@
     "lyricsDestination": {
       "title": "Destino das letras salvas",
       "subtitle": "Para onde vão as letras no disco: as que você digita e as que o WaveFlow baixa. Você ainda pode escolher outro destino a cada edição, no rodapé do editor."
-    },
-    "updateCheck": {
-      "title": "Procurar atualizações automaticamente",
-      "subtitle": "Procura uma nova versão ao iniciar e ao trocar de canal. O modo offline também interrompe isso.",
-      "checkNow": "Verificar agora",
-      "checking": "Verificando…",
-      "upToDate": "O WaveFlow está atualizado.",
-      "available": "A versão {{version}} está disponível.",
-      "offline": "O modo offline está ativado: nenhuma verificação foi feita.",
-      "unavailable": "Esta versão não se atualiza sozinha: ela é atualizada por onde foi instalada.",
-      "failed": "A verificação falhou. Tente mais tarde.",
-      "saveFailed": "Não foi possível salvar. Tente de novo."
-    },
-    "updateChannel": {
-      "title": "Canal beta",
-      "subtitle": "Receba versões de pré-lançamento antes da versão estável. As betas podem ser instáveis."
     },
     "artistBio": {
       "title": "Fonte da biografia",
@@ -3298,7 +3236,6 @@
         "backups": "Backups de perfis",
         "storage": "Pastas e caches",
         "cleanup": "Manutenção de imagens",
-        "updates": "Atualizações",
         "diagnostics": "Diagnóstico",
         "reset": "Redefinir o aplicativo",
         "desktopLyrics": "Letra na área de trabalho",
@@ -3359,7 +3296,6 @@
         "backups": "Exportar, importar e fazer backup dos seus perfis",
         "storage": "Onde o WaveFlow guarda os dados e caches",
         "cleanup": "Miniaturas e capas em cache",
-        "updates": "Versões estáveis ou beta",
         "diagnostics": "Registros e renderização gráfica",
         "reset": "Recomeçar com um aplicativo novo",
         "diskUsage": "O que o WaveFlow guarda neste computador",
@@ -3529,10 +3465,6 @@
         "databaseSnapshots": {
           "label": "Cópias antes de atualizações",
           "description": "Feitas antes de cada atualização de banco de dados; só as últimas são mantidas."
-        },
-        "backups": {
-          "label": "Backups",
-          "description": "Arquivos dos backups automáticos e manuais."
         },
         "logs": {
           "label": "Registros",
@@ -4174,7 +4106,6 @@
       "catalogue_mirror": "Cópia do catálogo",
       "reconcile": "Reconciliação",
       "upload": "Envio",
-      "backup": "Backup",
       "thumbnails": "Miniaturas",
       "drop_import": "Cópia para a biblioteca",
       "cache_move": "Movendo os caches",

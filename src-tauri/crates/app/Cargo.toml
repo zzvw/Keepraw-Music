@@ -18,18 +18,11 @@ name = "waveflow_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]
-# The in-app auto-updater is on by default for the Tauri-bundled installers
-# (NSIS, MSI, .deb, .rpm, .dmg, .AppImage). It is incompatible with package
-# managers that own update flow themselves — notably Flatpak (read-only
-# /app), the Microsoft Store, the Mac App Store and any future repo where
-# the system updater owns the binary. Those builds opt out via
-# `cargo build --no-default-features`.
-default = ["updater", "sync_v2"]
-updater = ["dep:tauri-plugin-updater"]
+default = ["sync_v2"]
 # Remote music source + user-data sync v2 (RFC-005). Now ON by default —
 # the remote-source surface is promoted into shipped builds. A build that
 # wants to compile it out (e.g. to trim binary size) can still opt out via
-# `--no-default-features` + re-adding `updater`. The `sync_v1` protocol it
+# `--no-default-features`. The `sync_v1` protocol it
 # replaced was removed in the RFC-005 cutover (the server no longer speaks
 # it); `mod sync` is now permanently the no-op stub so the ~70 CRUD emit
 # call sites still compile, and v2 does not touch them — local-entity CRUD
@@ -79,7 +72,6 @@ rfd = { version = "0.18", default-features = false, features = [
     "gtk3",
     "common-controls-v6",
 ] }
-tauri-plugin-updater = { version = "2", optional = true }
 # Single-instance lock: a second `waveflow` invocation surrenders to the
 # first, which surfaces and focuses its main window. Prevents two audio
 # engines fighting over the same SQLite file and cpal device.
@@ -236,14 +228,7 @@ sha2 = "0.11"
 # `url` is already in our transitive tree via reqwest.
 url = "2"
 
-# Compare the stable and beta updater manifests' versions (#793).
-# Already in our transitive tree via tauri-plugin-updater.
-semver = "1"
-
-# Tiny synchronous HTTP server bound to 127.0.0.1:0 — used solely to
-# serve cover-art bytes to Windows SMTC, which only accepts http(s)
-# URIs in `RandomAccessStreamReference::CreateFromUri` (file:// is
-# rejected). The server is gated to localhost.
+# Local callback server for remote authentication.
 tiny_http = "0.12"
 
 # DLNA / UPnP MediaServer.

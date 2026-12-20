@@ -13,13 +13,7 @@
 //!   - `avatar.png` — the profile's picture, when it has one. Made again
 //!     from its bytes on import, never copied: an archive may have been
 //!     written by hand.
-//!   - `metadata_artwork/**` — *optional*, gated by the
-//!     `backup.include_metadata_artwork` app setting (default ON). This
-//!     is the shared Deezer cover/artist-picture cache; bundling it
-//!     means a restore on an offline machine still shows the artwork
-//!     immediately. Users who want lean archives can disable the toggle
-//!     in Settings → Sauvegardes and re-fetch on demand via "Récupérer
-//!     toutes les pochettes manquantes".
+//!   - `metadata_artwork/**` — shared cached artwork, if present.
 //!
 //! What we deliberately **don't** bundle:
 //!   - The shared `app.db` (Last.fm key, Discord opt-in, app-wide

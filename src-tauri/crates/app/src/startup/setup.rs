@@ -15,9 +15,8 @@ use crate::state::AppState;
 use crate::taskbar_buttons;
 use crate::watcher::WatcherManager;
 use crate::{
-    backup, backup_prompt, commands, desktop_lyrics, discord_presence, dlna, global_shortcuts,
-    launch_args, logging, media_controls, mpd, plugin_attention, render_mode, scrobbler,
-    skin_recovery, tasks,
+    backup_prompt, commands, desktop_lyrics, discord_presence, dlna, global_shortcuts, launch_args,
+    logging, media_controls, mpd, plugin_attention, render_mode, scrobbler, skin_recovery, tasks,
 };
 
 use super::resume_point::{current_resume_point, write_resume_point};
@@ -389,13 +388,6 @@ pub(crate) fn setup(
     // profile switches because it always reads the active
     // profile's pool fresh per tick.
     scrobbler::spawn(app.handle().clone());
-
-    // Auto-backup loop. Idle while `backup.enabled` is off
-    // (parks on a Notify channel), wakes immediately when the
-    // user toggles via Settings. See [`backup`] module docs.
-    let backup_handle = backup::BackupHandle::new();
-    app.manage(backup_handle.clone());
-    backup::spawn_backup_loop(app.handle().clone(), backup_handle);
 
     // Podcast refresh timer. Runs no timer while `podcasts.enabled` is off, and
     // never asks anybody for anything at startup: the six hours count from the

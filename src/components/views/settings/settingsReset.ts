@@ -119,13 +119,6 @@ import {
   setClipsInLibrary,
 } from "../../../lib/tauri/libraryMedia";
 import {
-  getUpdateAutoCheck,
-  getUpdateChannel,
-  setUpdateChannel,
-  UPDATER_RECHECK_EVENT,
-} from "../../../lib/tauri/updater";
-import { setUpdateAutoCheck } from "../../../hooks/useUpdateAutoCheck";
-import {
   displayBackendSetXwayland,
   displayBackendStatus,
   type DisplayBackendStatus,
@@ -1237,23 +1230,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
     setClipsInLibrary,
   ),
 
-  // ---- Maintenance -----------------------------------------------------
-  // Through the switch's own setter, so the card shows the value put back.
-  "updater.auto_check": command(
-    "updater.auto_check",
-    getUpdateAutoCheck,
-    setUpdateAutoCheck,
-  ),
-  "updater.channel": command(
-    "updater.channel",
-    getUpdateChannel,
-    async (channel) => {
-      await setUpdateChannel(channel);
-      // What the card does after a switch: look again on the channel now
-      // in force.
-      window.dispatchEvent(new CustomEvent(UPDATER_RECHECK_EVENT));
-    },
-  ),
 };
 
 async function readTranscodeFormat(

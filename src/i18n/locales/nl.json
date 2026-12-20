@@ -47,24 +47,6 @@
       "software-unavailable": "dit platform heeft geen softwarematige weergave"
     }
   },
-  "updater": {
-    "available": {
-      "title": "Update beschikbaar (v{{version}})",
-      "message": "Een nieuwe versie van WaveFlow staat klaar om te installeren.",
-      "action": "Nu installeren",
-      "later": "Later"
-    },
-    "downloading": {
-      "title": "Update wordt gedownload…"
-    },
-    "installed": {
-      "title": "Update geïnstalleerd",
-      "message": "Herstart WaveFlow om de nieuwe versie toe te passen."
-    },
-    "error": {
-      "title": "Update mislukt"
-    }
-  },
   "onboarding": {
     "defaultLibraryName": "Muziek",
     "phase": {
@@ -2675,31 +2657,6 @@
         "treble_booster": "Hogetonenversterker"
       }
     },
-    "backup": {
-      "title": "Automatische back-up",
-      "subtitle": "Maakt periodiek een .waveflow-archief van elk profiel in de gekozen map.",
-      "intervalLabel": "Frequentie",
-      "intervalDays_one": "Elke dag",
-      "intervalDays_other": "Elke {{count}} dagen",
-      "retentionLabel": "Bewaarde archieven",
-      "retentionKeep_one": "{{count}} archief per profiel",
-      "retentionKeep_other": "{{count}} archieven per profiel",
-      "includeMetadataArtworkLabel": "Deezer-albumhoezencache opnemen",
-      "includeMetadataArtworkHint": "Grotere back-up, volledig offline herstel mogelijk. Vink uit voor lichtere archieven (de cache wordt op aanvraag opnieuw opgehaald).",
-      "changeFolder": "Map wijzigen",
-      "pickFolderTitle": "Kies de back-upmap",
-      "lastRun": "Laatste back-up: {{when}}",
-      "neverRun": "nooit",
-      "runNow": "Nu een back-up maken",
-      "runOk_one": "{{count}} archief geschreven.",
-      "runOk_other": "{{count}} archieven geschreven.",
-      "runPartial": "Geschreven: {{created}}, mislukt: {{failed}}. Bekijk de logboeken.",
-      "errors": {
-        "loadFailed": "De back-upconfiguratie kon niet worden geladen.",
-        "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
-        "runFailed": "Back-up mislukt. Bekijk de logboeken."
-      }
-    },
     "uiZoom": {
       "title": "UI-zoom",
       "subtitle": "Schaal de hele interface (Ctrl+= / Ctrl+- / Ctrl+0 werken ook)",
@@ -2935,22 +2892,6 @@
     "lyricsDestination": {
       "title": "Bestemming voor opgeslagen songteksten",
       "subtitle": "Waar songteksten op schijf terechtkomen — die je zelf schrijft en die WaveFlow ophaalt. Per bewerking kun je nog anders kiezen, onderaan de songtekstbewerker."
-    },
-    "updateCheck": {
-      "title": "Automatisch naar updates zoeken",
-      "subtitle": "Zoekt bij het starten en bij een kanaalwissel naar een nieuwe versie. De offlinemodus stopt dit ook.",
-      "checkNow": "Nu controleren",
-      "checking": "Bezig met controleren…",
-      "upToDate": "WaveFlow is up-to-date.",
-      "available": "Versie {{version}} is beschikbaar.",
-      "offline": "De offlinemodus staat aan: er is niet gecontroleerd.",
-      "unavailable": "Deze build werkt zichzelf niet bij: hij wordt bijgewerkt via de weg waarlangs hij is geïnstalleerd.",
-      "failed": "Controleren is mislukt. Probeer het later opnieuw.",
-      "saveFailed": "Opslaan is mislukt. Probeer het opnieuw."
-    },
-    "updateChannel": {
-      "title": "Bètakanaal",
-      "subtitle": "Ontvang voorlopige versies vóór de stabiele release. Bèta's kunnen instabiel zijn."
     },
     "artistBio": {
       "title": "Biografiebron",
@@ -3223,7 +3164,6 @@
         "backups": "Profielback-ups",
         "storage": "Mappen en caches",
         "cleanup": "Afbeeldingsonderhoud",
-        "updates": "Updates",
         "diagnostics": "Diagnostiek",
         "reset": "App resetten",
         "desktopLyrics": "Songtekst op bureaublad",
@@ -3284,7 +3224,6 @@
         "backups": "Je profielen exporteren, importeren en back-uppen",
         "storage": "Waar WaveFlow zijn gegevens en caches bewaart",
         "cleanup": "Gecachete miniaturen en hoezen",
-        "updates": "Stabiele of bètaversies",
         "diagnostics": "Logboeken en grafische weergave",
         "reset": "Opnieuw beginnen met een verse app",
         "diskUsage": "Wat WaveFlow op deze computer bewaart",
@@ -3451,10 +3390,6 @@
         "databaseSnapshots": {
           "label": "Kopieën vóór upgrades",
           "description": "Gemaakt vóór elke database-upgrade; alleen de laatste worden bewaard."
-        },
-        "backups": {
-          "label": "Back-ups",
-          "description": "Archieven van automatische en handmatige back-ups."
         },
         "logs": {
           "label": "Logboeken",
@@ -4052,7 +3987,6 @@
       "catalogue_mirror": "Catalogus kopiëren",
       "reconcile": "Afstemming",
       "upload": "Uploaden",
-      "backup": "Back-up",
       "thumbnails": "Miniaturen",
       "drop_import": "Kopiëren naar de bibliotheek",
       "cache_move": "Caches verplaatsen",

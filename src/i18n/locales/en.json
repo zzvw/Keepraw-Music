@@ -47,24 +47,6 @@
       "software-unavailable": "this platform has no software rendering"
     }
   },
-  "updater": {
-    "available": {
-      "title": "Update available (v{{version}})",
-      "message": "A new version of WaveFlow is ready to install.",
-      "action": "Install now",
-      "later": "Later"
-    },
-    "downloading": {
-      "title": "Downloading the update…"
-    },
-    "installed": {
-      "title": "Update installed",
-      "message": "Restart WaveFlow to apply the new version."
-    },
-    "error": {
-      "title": "Update failed"
-    }
-  },
   "onboarding": {
     "defaultLibraryName": "Music",
     "phase": {
@@ -2675,31 +2657,6 @@
         "treble_booster": "Treble booster"
       }
     },
-    "backup": {
-      "title": "Automatic backup",
-      "subtitle": "Periodically creates a .waveflow archive of every profile in the chosen folder.",
-      "intervalLabel": "Frequency",
-      "intervalDays_one": "Every day",
-      "intervalDays_other": "Every {{count}} days",
-      "retentionLabel": "Archives kept",
-      "retentionKeep_one": "{{count}} archive per profile",
-      "retentionKeep_other": "{{count}} archives per profile",
-      "includeMetadataArtworkLabel": "Include Deezer artwork cache",
-      "includeMetadataArtworkHint": "Larger backup, fully offline restore. Uncheck for lean archives (cache will be re-fetched on demand).",
-      "changeFolder": "Change folder",
-      "pickFolderTitle": "Pick the backup folder",
-      "lastRun": "Last backup: {{when}}",
-      "neverRun": "never",
-      "runNow": "Back up now",
-      "runOk_one": "{{count}} archive written.",
-      "runOk_other": "{{count}} archives written.",
-      "runPartial": "Written: {{created}}, failed: {{failed}}. Check the logs.",
-      "errors": {
-        "loadFailed": "Could not load the backup configuration.",
-        "saveFailed": "Failed to save. Try again.",
-        "runFailed": "Backup failed. Check the logs."
-      }
-    },
     "uiZoom": {
       "title": "UI zoom",
       "subtitle": "Scale the whole interface (Ctrl+= / Ctrl+- / Ctrl+0 also work)",
@@ -2935,22 +2892,6 @@
     "lyricsDestination": {
       "title": "Saved-lyrics destination",
       "subtitle": "Where lyrics land on disk — the ones you write and the ones WaveFlow fetches. You can still choose differently for each edit, from the editor's footer."
-    },
-    "updateCheck": {
-      "title": "Check for updates automatically",
-      "subtitle": "Looks for a new version at launch and when you change channel. Offline mode stops it too.",
-      "checkNow": "Check now",
-      "checking": "Checking…",
-      "upToDate": "WaveFlow is up to date.",
-      "available": "Version {{version}} is available.",
-      "offline": "Offline mode is on: no check was made.",
-      "unavailable": "This build does not update itself: it is updated the way it was installed.",
-      "failed": "The check failed. Try again later.",
-      "saveFailed": "Could not save it. Try again."
-    },
-    "updateChannel": {
-      "title": "Beta channel",
-      "subtitle": "Receive pre-release builds before the stable release. Betas may be unstable."
     },
     "artistBio": {
       "title": "Biography source",
@@ -3223,7 +3164,6 @@
         "backups": "Profile backups",
         "storage": "Folders and caches",
         "cleanup": "Artwork maintenance",
-        "updates": "Updates",
         "diagnostics": "Diagnostics",
         "reset": "Reset application",
         "desktopLyrics": "Desktop lyrics",
@@ -3284,7 +3224,6 @@
         "backups": "Export, import and back up your profiles",
         "storage": "Where WaveFlow keeps its data and caches",
         "cleanup": "Cached thumbnails and covers",
-        "updates": "Stable or beta releases",
         "diagnostics": "Logs and rendering",
         "reset": "Start over with a fresh app",
         "diskUsage": "What WaveFlow keeps on this computer",
@@ -3451,10 +3390,6 @@
         "databaseSnapshots": {
           "label": "Copies before upgrades",
           "description": "Taken before each database upgrade; only the latest are kept."
-        },
-        "backups": {
-          "label": "Backups",
-          "description": "Archives from automatic and manual backups."
         },
         "logs": {
           "label": "Logs",
@@ -4052,7 +3987,6 @@
       "catalogue_mirror": "Catalogue copy",
       "reconcile": "Reconciliation",
       "upload": "Upload",
-      "backup": "Backup",
       "thumbnails": "Thumbnails",
       "drop_import": "Copying to the library",
       "cache_move": "Moving the caches",

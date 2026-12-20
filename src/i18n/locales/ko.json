@@ -47,24 +47,6 @@
       "software-unavailable": "이 플랫폼에는 소프트웨어 렌더링이 없습니다"
     }
   },
-  "updater": {
-    "available": {
-      "title": "새 업데이트가 있습니다({{version}} 버전)",
-      "message": "새 WaveFlow 버전을 설치할 수 있습니다.",
-      "action": "지금 설치하기",
-      "later": "나중에"
-    },
-    "downloading": {
-      "title": "업데이트 다운로드 중…"
-    },
-    "installed": {
-      "title": "업데이트 설치됨",
-      "message": "WaveFlow를 다시 시작하여 새 버전을 적용해 주세요."
-    },
-    "error": {
-      "title": "업데이트 실패"
-    }
-  },
   "onboarding": {
     "defaultLibraryName": "음악",
     "phase": {
@@ -2672,31 +2654,6 @@
         "treble_booster": "고음 부스터"
       }
     },
-    "backup": {
-      "title": "자동 백업",
-      "subtitle": "선택한 폴더에 각 프로필의 .waveflow 아카이브를 주기적으로 생성합니다.",
-      "intervalLabel": "주기",
-      "intervalDays_one": "매일",
-      "intervalDays_other": "{{count}}일마다",
-      "retentionLabel": "보관할 아카이브",
-      "retentionKeep_one": "프로필당 {{count}}개",
-      "retentionKeep_other": "프로필당 {{count}}개",
-      "includeMetadataArtworkLabel": "Deezer 이미지 캐시 포함",
-      "includeMetadataArtworkHint": "백업이 커지지만 완전 오프라인으로 복원할 수 있습니다. 가벼운 아카이브를 원하면 체크 해제하세요(필요 시 캐시가 다시 다운로드됩니다).",
-      "changeFolder": "폴더 변경",
-      "pickFolderTitle": "백업 폴더 선택",
-      "lastRun": "마지막 백업: {{when}}",
-      "neverRun": "백업한 적 없음",
-      "runNow": "지금 백업",
-      "runOk_one": "{{count}}개 아카이브가 저장되었습니다.",
-      "runOk_other": "{{count}}개 아카이브가 저장되었습니다.",
-      "runPartial": "저장됨: {{created}}개, 실패: {{failed}}개. 로그를 확인하세요.",
-      "errors": {
-        "loadFailed": "백업 설정을 불러올 수 없습니다.",
-        "saveFailed": "저장에 실패했습니다. 다시 시도하세요.",
-        "runFailed": "백업에 실패했습니다. 로그를 확인하세요."
-      }
-    },
     "uiZoom": {
       "title": "UI 확대/축소",
       "subtitle": "전체 인터페이스의 크기를 조절합니다(Ctrl+= / Ctrl+- / Ctrl+0으로도 조절 가능).",
@@ -2932,22 +2889,6 @@
     "lyricsDestination": {
       "title": "저장되는 가사의 위치",
       "subtitle": "가사를 디스크의 어디에 저장할지 정합니다. 직접 입력한 가사와 WaveFlow가 가져온 가사 모두에 적용됩니다. 각 편집 화면 아래에서 따로 변경할 수 있습니다."
-    },
-    "updateCheck": {
-      "title": "자동으로 업데이트 확인",
-      "subtitle": "실행할 때와 채널을 바꿀 때 새 버전을 확인합니다. 오프라인 모드에서도 멈춥니다.",
-      "checkNow": "지금 확인",
-      "checking": "확인 중…",
-      "upToDate": "WaveFlow가 최신 버전입니다.",
-      "available": "{{version}} 버전을 사용할 수 있습니다.",
-      "offline": "오프라인 모드가 켜져 있어 확인하지 않았습니다.",
-      "unavailable": "이 빌드는 스스로 업데이트되지 않습니다. 설치한 방식으로 업데이트해 주세요.",
-      "failed": "확인하지 못했습니다. 나중에 다시 시도해 주세요.",
-      "saveFailed": "저장하지 못했습니다. 다시 시도해 주세요."
-    },
-    "updateChannel": {
-      "title": "베타 채널",
-      "subtitle": "안정 버전 출시 전에 사전 출시 빌드를 받습니다. 베타 버전은 불안정할 수 있습니다."
     },
     "artistBio": {
       "title": "소개 출처",
@@ -3220,7 +3161,6 @@
         "backups": "프로필 백업",
         "storage": "폴더 및 캐시",
         "cleanup": "이미지 유지 관리",
-        "updates": "업데이트",
         "diagnostics": "진단",
         "reset": "앱 초기화",
         "desktopLyrics": "데스크톱 가사",
@@ -3281,7 +3221,6 @@
         "backups": "프로필 내보내기, 가져오기 및 백업",
         "storage": "WaveFlow가 데이터와 캐시를 보관하는 위치",
         "cleanup": "캐시된 썸네일과 커버",
-        "updates": "안정 버전 또는 베타 버전",
         "diagnostics": "로그 및 그래픽 렌더링",
         "reset": "처음 설치한 상태로 다시 시작",
         "diskUsage": "WaveFlow가 이 컴퓨터에 보관하는 것",
@@ -3448,10 +3387,6 @@
         "databaseSnapshots": {
           "label": "업그레이드 전 사본",
           "description": "데이터베이스 업그레이드 전에 만들어지며, 최신 사본만 보관됩니다."
-        },
-        "backups": {
-          "label": "백업",
-          "description": "자동 및 수동 백업 보관 파일."
         },
         "logs": {
           "label": "로그",
@@ -4049,7 +3984,6 @@
       "catalogue_mirror": "카탈로그 복사",
       "reconcile": "대조",
       "upload": "업로드",
-      "backup": "백업",
       "thumbnails": "썸네일",
       "drop_import": "라이브러리로 복사",
       "cache_move": "캐시 이동 중",

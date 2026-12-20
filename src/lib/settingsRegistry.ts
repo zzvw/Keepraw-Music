@@ -16,7 +16,6 @@ import type { LyricsDestination, LyricsProvider } from "./tauri/lyrics";
 import type { DsdPrecisionTaps, ReplayGainMode } from "./tauri/player";
 import type { ShortcutAction } from "./shortcuts";
 import type { GlobalShortcutAction } from "./tauri/globalShortcuts";
-import type { UpdateChannel } from "./tauri/updater";
 
 /**
  * Where a preference is kept.
@@ -871,23 +870,6 @@ export const SETTINGS = {
     "settings.clipsInLibrary.title",
   ),
 
-  // ---- Maintenance -----------------------------------------------------
-  /** On: the backend reads a missing row as on, the check every launch
-   *  made before the switch existed. */
-  "updater.auto_check": setting(
-    "diagnostics",
-    "app",
-    "bool",
-    true,
-    "settings.updateCheck.title",
-  ),
-  "updater.channel": setting<UpdateChannel>(
-    "diagnostics",
-    "app",
-    "string",
-    "stable",
-    "settings.updateChannel.title",
-  ),
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

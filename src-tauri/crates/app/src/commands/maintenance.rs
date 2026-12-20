@@ -13,9 +13,7 @@ use tauri::AppHandle;
 
 use crate::{
     audio::AudioEngine,
-    commands::profile_io::{
-        read_include_metadata_artwork, write_archive, ArchiveManifest, ARCHIVE_VERSION,
-    },
+    commands::profile_io::{write_archive, ArchiveManifest, ARCHIVE_VERSION},
     error::{AppError, AppResult},
     state::AppState,
 };
@@ -481,9 +479,6 @@ async fn safety_backup_all_profiles(state: &AppState) -> Option<PathBuf> {
         let guard = state.profile.read().await;
         guard.as_ref().map(|p| p.profile_id)
     };
-    let include_meta = read_include_metadata_artwork(&state.app_db)
-        .await
-        .unwrap_or(true);
     let stamp = Utc::now().format("%Y%m%d-%H%M%S").to_string();
 
     let mut written = 0usize;
@@ -491,7 +486,7 @@ async fn safety_backup_all_profiles(state: &AppState) -> Option<PathBuf> {
         let profile_dir = state.paths.profile_dir(profile_id);
         let db_path = state.paths.profile_db(profile_id);
         let artwork_dir = state.paths.profile_artwork_dir(profile_id);
-        let metadata_artwork_dir = include_meta.then(|| state.paths.metadata_artwork_dir.clone());
+        let metadata_artwork_dir = state.paths.metadata_artwork_dir.clone();
 
         let final_target = target_dir.join(format!(
             "pre-reset-{}-{profile_id}-{stamp}.waveflow",
@@ -546,7 +541,7 @@ async fn safety_backup_all_profiles(state: &AppState) -> Option<PathBuf> {
                     &profile_dir,
                     &snapshot_db,
                     &artwork_dir,
-                    metadata_artwork_dir.as_deref(),
+                    Some(&metadata_artwork_dir),
                     &manifest,
                 )
             }

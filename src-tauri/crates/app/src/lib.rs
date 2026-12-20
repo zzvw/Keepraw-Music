@@ -8,7 +8,6 @@ mod adwaita_frame;
 mod analysis;
 mod audio;
 mod autoplay;
-mod backup;
 mod backup_prompt;
 mod commands;
 mod db;
@@ -76,10 +75,6 @@ mod webview_memory;
 use std::sync::atomic::AtomicBool;
 
 use tauri::WebviewUrl;
-// Only release builds use the updater: name it so a debug build does not
-// report the dependency as unused.
-#[cfg(all(debug_assertions, feature = "updater"))]
-use tauri_plugin_updater as _;
 
 use state::AppState;
 
@@ -224,25 +219,6 @@ pub fn run() {
     let global_shortcut_backend = global_shortcuts::initial_backend();
     if global_shortcut_backend == global_shortcuts::Backend::Native {
         builder = builder.plugin(tauri_plugin_global_shortcut::Builder::new().build());
-    }
-
-    // Auto-updater is wired in release builds only. In dev (`tauri dev`)
-    // the binary points at the local source tree, the version is the
-    // working copy, and there's no signed manifest to fetch — the
-    // plugin would just spam errors. Ship-only by design.
-    //
-    // Also gated on the `updater` Cargo feature (default-on) so the
-    // Flatpak / app-store builds can compile it out — those channels
-    // manage updates themselves and the in-app updater would clash
-    // with their read-only install root.
-    #[cfg(all(not(debug_assertions), feature = "updater"))]
-    {
-        builder = builder
-            .plugin(tauri_plugin_updater::Builder::new().build())
-            // Holds the verified Update between `check_for_update` and
-            // `install_update` (see commands/updater.rs). Gated on the
-            // same build conditions as the plugin itself.
-            .manage(commands::updater::PendingUpdate::default());
     }
 
     builder
@@ -727,12 +703,6 @@ pub fn run() {
             commands::preferences::get_main_window_bounds,
             commands::preferences::set_main_window_bounds,
             commands::preferences::clear_main_window_bounds,
-            commands::updater::get_update_channel,
-            commands::updater::set_update_channel,
-            commands::updater::get_update_auto_check,
-            commands::updater::set_update_auto_check,
-            commands::updater::check_for_update,
-            commands::updater::install_update,
             commands::tray::set_tray_labels,
             commands::desktop_lyrics::desktop_lyrics_status,
             commands::desktop_lyrics::open_desktop_lyrics,
@@ -871,9 +841,6 @@ pub fn run() {
             commands::maintenance::regenerate_thumbnails,
             commands::maintenance::prune_cached_album_covers,
             commands::maintenance::reset_app,
-            commands::backup::get_backup_config,
-            commands::backup::set_backup_config,
-            commands::backup::run_backup_now,
             commands::stats::export_stats_json,
             commands::wrapped::get_wrapped,
             commands::wrapped::available_wrapped_years,

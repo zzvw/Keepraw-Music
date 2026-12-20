@@ -3,7 +3,7 @@
 //! Long operations reported themselves inconsistently: a scan emitted
 //! `scan:progress` and the Library view rendered it, an analysis sweep
 //! emitted `analysis:progress` and a settings card rendered *that*, and
-//! a mirror walk or a backup reported nowhere at all. So the question
+//! a mirror walk reported nowhere at all. So the question
 //! users actually ask — "why is this machine busy" — had no answer, and
 //! somebody who started an analysis over forty thousand tracks and
 //! wanted their laptop back had to quit the application.
@@ -87,7 +87,6 @@ pub enum TaskKind {
     ServerPush,
     #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
     Upload,
-    Backup,
     Thumbnails,
     /// Files dropped on the window, copied into the folder WaveFlow
     /// manages under the user's music ([`crate::drop_import`]).
@@ -129,7 +128,6 @@ impl TaskKind {
             Self::ReconcileBulk => "reconcile_bulk",
             Self::ServerPush => "server_push",
             Self::Upload => "upload",
-            Self::Backup => "backup",
             Self::Thumbnails => "thumbnails",
             Self::DropImport => "drop_import",
             Self::CacheMove => "cache_move",

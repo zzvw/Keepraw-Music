@@ -47,24 +47,6 @@
       "software-unavailable": "このプラットフォームにソフトウェア描画はありません"
     }
   },
-  "updater": {
-    "available": {
-      "title": "アップデートを利用できます（v{{version}}）",
-      "message": "WaveFlow の新しいバージョンをインストールできます。",
-      "action": "今すぐインストール",
-      "later": "後で"
-    },
-    "downloading": {
-      "title": "アップデートのダウンロード中…"
-    },
-    "installed": {
-      "title": "アップデートをインストールしました",
-      "message": "WaveFlowを再起動して、新しいバージョンを適用してください。"
-    },
-    "error": {
-      "title": "アップデートに失敗しました"
-    }
-  },
   "onboarding": {
     "defaultLibraryName": "音楽",
     "phase": {
@@ -2593,31 +2575,6 @@
         "treble_booster": "高音ブースト"
       }
     },
-    "backup": {
-      "title": "自動バックアップ",
-      "subtitle": "選択したフォルダに各プロフィールの.waveflowアーカイブを定期的に作成します。",
-      "intervalLabel": "頻度",
-      "intervalDays_one": "毎日",
-      "intervalDays_other": "{{count}}日ごと",
-      "retentionLabel": "保持するアーカイブ",
-      "retentionKeep_one": "プロフィールあたり{{count}}件",
-      "retentionKeep_other": "プロフィールあたり{{count}}件",
-      "includeMetadataArtworkLabel": "Deezer 画像キャッシュを含める",
-      "includeMetadataArtworkHint": "バックアップは大きくなりますが、完全オフラインで復元できます。チェックを外すと軽量なアーカイブになります（必要に応じてキャッシュを再取得）。",
-      "changeFolder": "フォルダを変更",
-      "pickFolderTitle": "バックアップフォルダを選択",
-      "lastRun": "最終バックアップ：{{when}}",
-      "neverRun": "なし",
-      "runNow": "今すぐバックアップ",
-      "runOk_one": "{{count}}件のアーカイブを保存しました。",
-      "runOk_other": "{{count}}件のアーカイブを保存しました。",
-      "runPartial": "作成：{{created}}件、失敗：{{failed}}件。ログを確認してください。",
-      "errors": {
-        "loadFailed": "バックアップ設定を読み込めませんでした。",
-        "saveFailed": "保存に失敗しました。もう一度お試しください。",
-        "runFailed": "バックアップに失敗しました。ログを確認してください。"
-      }
-    },
     "uiZoom": {
       "title": "UI ズーム",
       "subtitle": "インターフェース全体を拡大縮小（Ctrl+= / Ctrl+- / Ctrl+0 も利用可）",
@@ -2933,22 +2890,6 @@
       "title": "歌詞の保存先",
       "subtitle": "入力した歌詞と WaveFlow が取得した歌詞の保存先を選びます。エディタ下部から編集ごとに変更することもできます。"
     },
-    "updateCheck": {
-      "title": "アップデートを自動で確認",
-      "subtitle": "起動時とチャンネル変更時に新しいバージョンを確認します。オフラインモードでも停止します。",
-      "checkNow": "今すぐ確認",
-      "checking": "確認中…",
-      "upToDate": "WaveFlow は最新です。",
-      "available": "バージョン {{version}} を利用できます。",
-      "offline": "オフラインモードがオンのため、確認しませんでした。",
-      "unavailable": "このビルドは自動では更新されません。インストールした方法で更新してください。",
-      "failed": "確認に失敗しました。後でもう一度お試しください。",
-      "saveFailed": "保存できませんでした。もう一度お試しください。"
-    },
-    "updateChannel": {
-      "title": "ベータチャンネル",
-      "subtitle": "安定版より前にプレリリースビルドを受け取ります。ベータ版は不安定な場合があります。"
-    },
     "artistBio": {
       "title": "バイオグラフィーの取得元",
       "subtitle": "アーティストのバイオグラフィーを取得するサービスを選びます。",
@@ -3220,7 +3161,6 @@
         "backups": "プロフィールのバックアップ",
         "storage": "フォルダとキャッシュ",
         "cleanup": "画像のメンテナンス",
-        "updates": "更新",
         "diagnostics": "診断",
         "reset": "アプリのリセット",
         "desktopLyrics": "デスクトップ歌詞",
@@ -3281,7 +3221,6 @@
         "backups": "プロフィールのエクスポート、インポート、バックアップ",
         "storage": "WaveFlow のデータとキャッシュの保存場所",
         "cleanup": "キャッシュ済みのサムネイルとジャケット",
-        "updates": "安定版またはベータ版",
         "diagnostics": "ログと描画",
         "reset": "アプリを初期状態からやり直す",
         "diskUsage": "WaveFlow がこのコンピューターに保存しているもの",
@@ -3448,10 +3387,6 @@
         "databaseSnapshots": {
           "label": "アップグレード前のコピー",
           "description": "データベースのアップグレードごとに作成され、最新のものだけが保持されます。"
-        },
-        "backups": {
-          "label": "バックアップ",
-          "description": "自動・手動バックアップのアーカイブ。"
         },
         "logs": {
           "label": "ログ",
@@ -4049,7 +3984,6 @@
       "catalogue_mirror": "カタログのコピー",
       "reconcile": "照合",
       "upload": "アップロード",
-      "backup": "バックアップ",
       "thumbnails": "サムネイル",
       "drop_import": "ライブラリへのコピー",
       "cache_move": "キャッシュを移動中",

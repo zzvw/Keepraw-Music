@@ -3,7 +3,6 @@
 use std::path::Path;
 
 use chrono::Utc;
-use sqlx::SqlitePool;
 
 use crate::{
     error::{AppError, AppResult},
@@ -53,11 +52,7 @@ async fn export_profile_inner(
     let profile_dir = state.paths.profile_dir(profile_id);
     let db_path = state.paths.profile_db(profile_id);
     let artwork_dir = state.paths.profile_artwork_dir(profile_id);
-    let metadata_artwork_dir = if read_include_metadata_artwork(&state.app_db).await? {
-        Some(state.paths.metadata_artwork_dir.clone())
-    } else {
-        None
-    };
+    let metadata_artwork_dir = state.paths.metadata_artwork_dir.clone();
 
     let manifest = ArchiveManifest {
         archive_version: ARCHIVE_VERSION,
@@ -77,7 +72,7 @@ async fn export_profile_inner(
             &profile_dir,
             &db_path,
             &artwork_dir,
-            metadata_artwork_dir.as_deref(),
+            Some(&metadata_artwork_dir),
             &manifest,
         )
     })
@@ -85,16 +80,4 @@ async fn export_profile_inner(
     .map_err(|e| AppError::Other(format!("export task join: {e}")))??;
 
     Ok(())
-}
-
-/// Read the `backup.include_metadata_artwork` app setting. Defaults to
-/// `true` so a fresh install + first manual export produces a complete
-/// archive without the user having to opt in.
-pub(crate) async fn read_include_metadata_artwork(app_db: &SqlitePool) -> AppResult<bool> {
-    let row: Option<String> = sqlx::query_scalar(
-        "SELECT value FROM app_setting WHERE key = 'backup.include_metadata_artwork'",
-    )
-    .fetch_optional(app_db)
-    .await?;
-    Ok(row.map(|v| v == "true" || v == "1").unwrap_or(true))
 }

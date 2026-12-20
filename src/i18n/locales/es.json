@@ -47,24 +47,6 @@
       "software-unavailable": "esta plataforma no tiene renderizado por software"
     }
   },
-  "updater": {
-    "available": {
-      "title": "Actualización disponible (v{{version}})",
-      "message": "Una nueva versión de WaveFlow está lista para instalar.",
-      "action": "Instalar ahora",
-      "later": "Más tarde"
-    },
-    "downloading": {
-      "title": "Descargando la actualización…"
-    },
-    "installed": {
-      "title": "Actualización instalada",
-      "message": "Reinicia WaveFlow para aplicar la nueva versión."
-    },
-    "error": {
-      "title": "La actualización ha fallado"
-    }
-  },
   "onboarding": {
     "defaultLibraryName": "Música",
     "phase": {
@@ -2741,34 +2723,6 @@
         "treble_booster": "Potenciador de agudos"
       }
     },
-    "backup": {
-      "title": "Copia de seguridad automática",
-      "subtitle": "Crea periódicamente un archivo .waveflow de cada perfil en la carpeta elegida.",
-      "intervalLabel": "Frecuencia",
-      "intervalDays_one": "Cada día",
-      "intervalDays_other": "Cada {{count}} días",
-      "intervalDays_many": "Cada {{count}} días",
-      "retentionLabel": "Archivos conservados",
-      "retentionKeep_one": "{{count}} archivo por perfil",
-      "retentionKeep_other": "{{count}} archivos por perfil",
-      "retentionKeep_many": "{{count}} archivos por perfil",
-      "includeMetadataArtworkLabel": "Incluir caché de portadas de Deezer",
-      "includeMetadataArtworkHint": "Copia más grande, restauración totalmente sin conexión. Desmarca para copias ligeras (la caché se vuelve a obtener bajo demanda).",
-      "changeFolder": "Cambiar carpeta",
-      "pickFolderTitle": "Elige la carpeta de copia",
-      "lastRun": "Última copia: {{when}}",
-      "neverRun": "nunca",
-      "runNow": "Hacer copia ahora",
-      "runOk_one": "{{count}} archivo escrito.",
-      "runOk_other": "{{count}} archivos escritos.",
-      "runOk_many": "{{count}} archivos escritos.",
-      "runPartial": "Escritas: {{created}}, con error: {{failed}}. Revisa los registros.",
-      "errors": {
-        "loadFailed": "No se ha podido cargar la configuración de copia.",
-        "saveFailed": "No se ha podido guardar. Inténtalo de nuevo.",
-        "runFailed": "La copia ha fallado. Revisa los registros."
-      }
-    },
     "uiZoom": {
       "title": "Zoom de la interfaz",
       "subtitle": "Escala toda la interfaz (Ctrl+= / Ctrl+- / Ctrl+0 también funcionan)",
@@ -3004,22 +2958,6 @@
     "lyricsDestination": {
       "title": "Destino de las letras guardadas",
       "subtitle": "Dónde se guardan las letras en el disco: las que escribes y las que WaveFlow descarga. Aun así, puedes elegir otro destino en cada edición, desde la parte inferior del editor."
-    },
-    "updateCheck": {
-      "title": "Buscar actualizaciones automáticamente",
-      "subtitle": "Busca una nueva versión al iniciar y al cambiar de canal. El modo sin conexión también lo detiene.",
-      "checkNow": "Comprobar ahora",
-      "checking": "Comprobando…",
-      "upToDate": "WaveFlow está actualizado.",
-      "available": "La versión {{version}} está disponible.",
-      "offline": "El modo sin conexión está activado: no se ha hecho ninguna comprobación.",
-      "unavailable": "Esta compilación no se actualiza sola: se actualiza por donde se instaló.",
-      "failed": "La comprobación ha fallado. Inténtalo más tarde.",
-      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
-    },
-    "updateChannel": {
-      "title": "Canal beta",
-      "subtitle": "Recibe versiones preliminares antes del lanzamiento estable. Las betas pueden ser inestables."
     },
     "artistBio": {
       "title": "Fuente de la biografía",
@@ -3293,7 +3231,6 @@
         "backups": "Copias de perfiles",
         "storage": "Carpetas y cachés",
         "cleanup": "Mantenimiento de imágenes",
-        "updates": "Actualizaciones",
         "diagnostics": "Diagnóstico",
         "reset": "Restablecer la aplicación",
         "desktopLyrics": "Letras en el escritorio",
@@ -3354,7 +3291,6 @@
         "backups": "Exportar, importar y respaldar tus perfiles",
         "storage": "Dónde guarda WaveFlow sus datos y cachés",
         "cleanup": "Miniaturas y portadas en caché",
-        "updates": "Versiones estables o beta",
         "diagnostics": "Registros y renderizado gráfico",
         "reset": "Volver a empezar con la aplicación como nueva",
         "diskUsage": "Lo que WaveFlow guarda en este equipo",
@@ -3524,10 +3460,6 @@
         "databaseSnapshots": {
           "label": "Copias previas a actualizaciones",
           "description": "Tomadas antes de cada actualización de una base de datos; solo se guardan las últimas."
-        },
-        "backups": {
-          "label": "Copias de seguridad",
-          "description": "Archivos de las copias automáticas y manuales."
         },
         "logs": {
           "label": "Registros",
@@ -4167,7 +4099,6 @@
       "catalogue_mirror": "Copia del catálogo",
       "reconcile": "Reconciliación",
       "upload": "Subida",
-      "backup": "Copia de seguridad",
       "thumbnails": "Miniaturas",
       "drop_import": "Copia a la biblioteca",
       "cache_move": "Moviendo las cachés",

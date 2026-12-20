@@ -126,8 +126,7 @@ export default defineConfig(async () => ({
           if (
             id.includes("/node_modules/@tauri-apps/api/") ||
             id.includes("/node_modules/@tauri-apps/plugin-dialog/") ||
-            id.includes("/node_modules/@tauri-apps/plugin-opener/") ||
-            id.includes("/node_modules/@tauri-apps/plugin-updater/")
+            id.includes("/node_modules/@tauri-apps/plugin-opener/")
           ) {
             return "vendor-tauri";
           }
