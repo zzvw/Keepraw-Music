@@ -252,7 +252,7 @@ export function ListeningCanvas({
       {/* Artwork: the largest thing on the page, sitting on its own glow,
           with the last five records hanging off its corner. */}
       <div className="fe-canvas__art relative">
-        <figure className="relative w-[clamp(15rem,27vw,27rem)]">
+        <figure className="relative w-[clamp(15rem,27vw,27rem)] max-w-full">
           <Artwork
             path={track?.artwork_path ?? null}
             path1x={track?.artwork_path_1x ?? null}

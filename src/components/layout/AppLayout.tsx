@@ -252,11 +252,24 @@ export function AppLayout() {
       return "full";
     }
   });
-  const cycleSidebar = useCallback(() => {
-    setSidebarMode((prev) =>
-      prev === "full" ? "icons" : prev === "icons" ? "hidden" : "full",
-    );
+  const [compactWorkspace, setCompactWorkspace] = useState(
+    () => window.matchMedia("(max-width: 1023px)").matches,
+  );
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 1023px)");
+    const update = () => setCompactWorkspace(query.matches);
+    query.addEventListener("change", update);
+    update();
+    return () => query.removeEventListener("change", update);
   }, []);
+  const effectiveSidebarMode =
+    compactWorkspace && sidebarMode === "full" ? "icons" : sidebarMode;
+  const cycleSidebar = useCallback(() => {
+    setSidebarMode((prev) => {
+      if (compactWorkspace) return prev === "hidden" ? "icons" : "hidden";
+      return prev === "full" ? "icons" : prev === "icons" ? "hidden" : "full";
+    });
+  }, [compactWorkspace]);
   // Persisted here rather than in the updater, which React may run twice
   // and which has to stay pure.
   useEffect(() => {
@@ -266,7 +279,8 @@ export function AppLayout() {
       // Private mode / quota — UI still works for this session.
     }
   }, [sidebarMode]);
-  const isSidebarHidden = sidebarMode === "hidden";
+  const isSidebarHidden = effectiveSidebarMode === "hidden";
+  const sidebarWidth = { hidden: 0, icons: 80, full: 256 }[effectiveSidebarMode];
 
   // First-run onboarding: prompt the user to point Keepraw Music at a
   // music folder when no library has been populated yet.
@@ -802,7 +816,7 @@ export function AppLayout() {
           )}
 
           {/* Main Container */}
-          <div className="flex flex-1 overflow-hidden">
+          <div className="app-workspace relative flex min-h-0 flex-1 overflow-hidden">
             {/* Sidebar wrapper. Animates `width` between 0 and the
               Sidebar's intrinsic `w-64` (256 px) so the toggle
               actually frees the screen real estate instead of just
@@ -827,13 +841,13 @@ export function AppLayout() {
             <motion.div
               initial={false}
               animate={{
-                width: isSidebarHidden ? 0 : sidebarMode === "icons" ? 80 : 256,
+                width: sidebarWidth,
               }}
               transition={{ duration: 0.22, ease: "easeOut" }}
               className="skin-sidebar-shell shrink-0 overflow-hidden"
               // The skins narrow their padding on it: theirs is sized for
               // 256 px and would leave the icons no room at 80.
-              data-collapsed={sidebarMode === "icons" ? "" : undefined}
+              data-collapsed={effectiveSidebarMode === "icons" ? "" : undefined}
               aria-hidden={isSidebarHidden}
               inert={isSidebarHidden}
             >
@@ -848,7 +862,7 @@ export function AppLayout() {
                 navigateToAlbum={navigateToAlbum}
                 activeArtistId={activeArtistId}
                 navigateToArtist={navigateToArtist}
-                collapsed={sidebarMode === "icons"}
+                collapsed={effectiveSidebarMode === "icons"}
               />
             </motion.div>
 
@@ -874,14 +888,14 @@ export function AppLayout() {
                 canGoForward={canGoForward}
                 onGoBack={goBack}
                 onGoForward={goForward}
-                sidebarMode={sidebarMode}
+                sidebarMode={effectiveSidebarMode}
                 onCycleSidebar={cycleSidebar}
               />
 
               {/* Main Scrollable Content */}
               <main
                 ref={pageScrollRef}
-                className="flex-1 overflow-y-auto p-8 relative"
+                className="app-page flex-1 overflow-y-auto p-8 relative"
               >
                 <PageScrollContext.Provider value={pageScrollRef}>
                   {/* A view that fails to load or to render is contained
@@ -929,9 +943,8 @@ export function AppLayout() {
               <NowPlayingChevronTab />
             </div>
 
-            {/* Right Panels — siblings of the center column so opening
-              one shrinks the content area instead of overlapping it
-              (Spotify-style responsive layout). Only one is mounted at
+            {/* Right Panels — docked on wide windows and overlaid on
+              narrow windows. Only one is mounted at
               a time; the conditional render is the structural mutex.
               Wrapped in AnimatePresence so width/opacity exit animations
               play before unmount. */}

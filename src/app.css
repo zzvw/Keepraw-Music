@@ -1102,3 +1102,106 @@ select:not([multiple], [size]:not([size="1"])) {
 :root[data-contrast="high"] .wf-mini-lyrics-wash {
   display: none;
 }
+
+@media (max-width: 1023px) {
+  .app-workspace > aside {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 40;
+    max-width: 100%;
+  }
+
+  .app-page,
+  :root[data-layout="fluid"] main.app-page {
+    padding-inline: 1rem !important;
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-layout="fluid"] .fe-canvas {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+  }
+
+  :root[data-layout="fluid"] .fe-canvas > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  :root[data-layout="fluid"] .fe-canvas__aura {
+    inset-inline: 0;
+  }
+
+  :root[data-layout="fluid"] .fe-canvas__art {
+    grid-row: auto;
+    margin-top: 2.5rem;
+    width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  [data-topbar],
+  :root[data-layout="fluid"] [data-topbar] {
+    gap: 0.25rem;
+    padding-inline: 0.5rem !important;
+  }
+
+  [data-topbar-search],
+  :root[data-layout="fluid"] [data-topbar-search] {
+    min-width: 0;
+    margin-inline: 0.25rem !important;
+  }
+
+  [data-topbar-search] input {
+    min-width: 0;
+  }
+
+  [data-topbar-profile] > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .app-player-controls,
+  :root[data-layout="fluid"] footer > .app-player-controls[class*="h-24"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto !important;
+    gap: 0.25rem 0.5rem;
+    padding: 0.375rem 0.5rem;
+  }
+
+  .app-player-controls > div {
+    width: 100%;
+  }
+
+  .app-player-controls > div:last-child {
+    grid-column: 1 / -1;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 500px) {
+  [data-topbar],
+  :root[data-layout="fluid"] [data-topbar],
+  :root[data-skin="studio"] [data-topbar] {
+    flex-wrap: wrap;
+    height: auto !important;
+    padding-block: 0.25rem !important;
+  }
+
+  [data-topbar-search],
+  :root[data-layout="fluid"] [data-topbar-search] {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  :root[data-layout="fluid"] .fe-canvas__art figure > ul {
+    position: static;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
+}

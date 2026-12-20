@@ -105,7 +105,7 @@ export function PlayerBar({
     <>
       <footer className="flex flex-col z-50 border-t bg-white border-zinc-200 text-zinc-600 dark:bg-surface-dark-elevated dark:border-zinc-800 dark:text-zinc-300">
         {topProgress && <ProgressBar variant={topProgress} />}
-        <div className="h-24 px-4 flex items-center justify-between">
+        <div className="app-player-controls h-24 px-4 flex items-center justify-between">
           {/* Left: Track Info */}
           <div className="w-1/3 flex items-center space-x-3 min-w-0">
             {/* Click the cover — action driven by `ui.cover_action`
