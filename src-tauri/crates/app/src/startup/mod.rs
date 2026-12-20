@@ -6,6 +6,8 @@
 mod csp_tests;
 mod events;
 mod fatal;
+#[cfg(windows)]
+mod legacy_import;
 mod preflight;
 pub(crate) mod resume_point;
 mod setup;

@@ -20,6 +20,12 @@ use super::fatal::{exit_on_request, report_fatal_and_exit};
 pub(crate) fn preflight_render_mode(identifier: &str) {
     match paths::AppPaths::root_for_identifier(identifier) {
         Ok(root) => {
+            #[cfg(windows)]
+            if let Err(err) = super::legacy_import::import(&root) {
+                report_fatal_and_exit(&AppError::Other(format!(
+                    "Couldn't copy the WaveFlow library. Close WaveFlow, then restart Keepraw Music. The original library was not changed.\n\n{err}"
+                )));
+            }
             // Before anything builds a window, like the renderer: GTK
             // reads `GDK_BACKEND` when it initialises (#894).
             display_backend::decide(&root);

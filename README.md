@@ -23,4 +23,4 @@ bun run tauri dev
 bun run tauri build # 只构建 MSI
 ```
 
-新版本使用标识符 `com.keepraw.music` 和独立的应用数据目录，不迁移或读写上游的应用数据目录。隐私说明见 [PRIVACY.md](PRIVACY.md)；问题和建议可到 [项目仓库](https://github.com/zzvw/Keepraw-Music) 反馈。
+Keepraw Music 使用 `com.keepraw.music` 下独立的应用数据目录。首次启动前请关闭 WaveFlow；如果 Keepraw Music 的数据目录为空或不存在，会从旧目录复制曲库、歌单、收藏、播放记录和设置，不会修改旧目录。缓存位置不会沿用，视频、插件等已移除的功能不会恢复。隐私说明见 [PRIVACY.md](PRIVACY.md)；问题和建议可到 [项目仓库](https://github.com/zzvw/Keepraw-Music) 反馈。
