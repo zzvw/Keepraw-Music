@@ -1,6 +1,6 @@
 [package]
 name = "keepraw-music"
-version = "2.5.0"
+version = "1.0.0"
 description = "Local music player for desktop — real-time audio engine, your files stay on your machine."
 authors = ["Keepraw <49091395+keepraw@users.noreply.github.com>"]
 edition = "2021"

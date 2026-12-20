@@ -2516,7 +2516,7 @@ dependencies = [
 
 [[package]]
 name = "keepraw-music"
-version = "2.5.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -2579,7 +2579,7 @@ dependencies = [
 
 [[package]]
 name = "keepraw-music-core"
-version = "2.5.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "ape-decoder",
