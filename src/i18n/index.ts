@@ -20,7 +20,7 @@ export const SUPPORTED_LANGUAGES: readonly SupportedLanguage[] = [
   { code: "zh-CN", nativeLabel: "简体中文" },
 ];
 
-const LOCAL_STORAGE_KEY = "waveflow-language";
+const LOCAL_STORAGE_KEY = "keepraw-music-language";
 const SUPPORTED_LANGUAGE_CODES = SUPPORTED_LANGUAGES.map((lang) => lang.code);
 const localeLoaders: Record<string, () => Promise<{ default: ResourceLanguage }>> = {
   en: () => import("./locales/en.json"),

@@ -227,13 +227,13 @@ jobs:
       - name: cargo check
         run: cargo check --manifest-path src-tauri/Cargo.toml --workspace --all-targets
 
-      - name: cargo check (waveflow-core, server profile)
+      - name: cargo check (keepraw-music-core, server profile)
         # Exercises the PostgreSQL-only build the server consumes.
         if: runner.os == 'Linux'
         run: >-
           cargo check
           --manifest-path src-tauri/Cargo.toml
-          -p waveflow-core
+          -p keepraw-music-core
           --no-default-features
           --features postgres
 
@@ -242,21 +242,21 @@ jobs:
         run: cargo test --manifest-path src-tauri/Cargo.toml --workspace
 
       - name: cargo test (Windows — exclude the Tauri app crate)
-        # The `waveflow` app-crate test binary links the Tauri / WebView2
+        # The `keepraw-music` app-crate test binary links the Tauri / WebView2
         # runtime and fails to START headless on windows-latest with
         # STATUS_ENTRYPOINT_NOT_FOUND (exit 0xc0000139) — the loader
         # can't resolve the webview DLL's imports next to a bare test
         # exe. Its unit tests are pure logic and already run on Linux
-        # above; the portable crates (`waveflow-core`, …) still run here,
+        # above; the portable crates (`keepraw-music-core`, …) still run here,
         # and `cargo check --all-targets` above already exercises the app
         # crate's Windows compilation. So skip only the app crate's test
         # binary on Windows rather than losing the whole Windows matrix
         # slot.
         if: runner.os == 'Windows'
-        run: cargo test --manifest-path src-tauri/Cargo.toml --workspace --exclude waveflow
+        run: cargo test --manifest-path src-tauri/Cargo.toml --workspace --exclude keepraw-music
 
-      - name: cargo test (waveflow-core, sqlite backend)
-        # `sqlite` is NOT a default feature of waveflow-core, so the
+      - name: cargo test (keepraw-music-core, sqlite backend)
+        # `sqlite` is NOT a default feature of keepraw-music-core, so the
         # module tree behind it — including the scanner passes that talk
         # to SQLite and their tests — only compiles when something in the
         # build graph turns it on. The Linux `--workspace` run gets that
@@ -267,7 +267,7 @@ jobs:
         run: >
           cargo test
           --manifest-path src-tauri/Cargo.toml
-          -p waveflow-core
+          -p keepraw-music-core
           --features sqlite
 
       - name: Disk margin

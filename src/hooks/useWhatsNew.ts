@@ -23,8 +23,8 @@ import {
   type WhatsNewRelease,
 } from "../lib/whatsNew";
 
-export const WHATS_NEW_AUTO_OPEN_EVENT = "waveflow:whats-new-auto-open";
-export const WHATS_NEW_BUTTON_EVENT = "waveflow:whats-new-button";
+export const WHATS_NEW_AUTO_OPEN_EVENT = "keepraw:whats-new-auto-open";
+export const WHATS_NEW_BUTTON_EVENT = "keepraw:whats-new-button";
 
 /** How long the way has to stay clear before the panel opens by itself: a
  *  dialog closing is often the first of several, and something opened next

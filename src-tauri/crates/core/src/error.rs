@@ -1,16 +1,16 @@
-//! Generic error type shared by every `waveflow-core` function — and,
+//! Generic error type shared by every `keepraw-music-core` function — and,
 //! through a `#[from]` bridge in `crates/app/src/error.rs`, by the
 //! Tauri command surface.
 //!
 //! Variants here are deliberately storage- and runtime-agnostic so
 //! the same type can flow through axum handlers in the future
-//! `waveflow-server`. Anything Tauri-specific (the command serialisation
+//! `keepraw-music-server`. Anything Tauri-specific (the command serialisation
 //! bridge, `tauri::Error`, the `MissingAppDataDir` shape that depends on
 //! `dirs::data_dir()`) lives in the app crate's `AppError`.
 
 use thiserror::Error;
 
-/// Top-level error type for `waveflow-core`.
+/// Top-level error type for `keepraw-music-core`.
 #[derive(Debug, Error)]
 pub enum CoreError {
     #[error("database error: {0}")]

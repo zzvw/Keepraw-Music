@@ -5,7 +5,7 @@ const KEY = "ui.detail_rating_column";
 
 /** Broadcast after a successful write so every mounted consumer (the
  *  Settings card, the album page, the playlist page) re-reads in one go. */
-export const DETAIL_RATING_COLUMN_EVENT = "waveflow:detail-rating-column";
+export const DETAIL_RATING_COLUMN_EVENT = "keepraw:detail-rating-column";
 
 const DEFAULT_ENABLED = SETTINGS[KEY].defaultValue;
 

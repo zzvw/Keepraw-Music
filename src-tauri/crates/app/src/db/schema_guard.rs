@@ -20,7 +20,7 @@
 //! None of the ways to get here are exotic: trying a beta then going
 //! back to stable, double-clicking an older AppImage still sitting in
 //! `~/Downloads`, a distro package rolled back after a bad update, or
-//! two versions sharing one `~/.local/share/app.waveflow`.
+//! two versions sharing one `~/.local/share/com.keepraw.music`.
 //!
 //! ## What this module does
 //!
@@ -64,7 +64,7 @@ impl DbScope {
     /// `Display`, the startup dialog — puts it first in a sentence.
     pub fn label(self) -> &'static str {
         match self {
-            DbScope::App => "WaveFlow's application database",
+            DbScope::App => "Keepraw Music's application database",
             DbScope::Profile => "This profile's library",
         }
     }
@@ -74,10 +74,10 @@ impl DbScope {
     /// `app.db`, which every profile goes through.
     pub fn remedy(self) -> &'static str {
         match self {
-            DbScope::App => "Install WaveFlow again from the version you were using before.",
+            DbScope::App => "Install Keepraw Music again from the version you were using before.",
             DbScope::Profile => {
-                "Install WaveFlow again from the version you were using before, \
-                 or start WaveFlow with a different profile."
+                "Install Keepraw Music again from the version you were using before, \
+                 or start Keepraw Music with a different profile."
             }
         }
     }

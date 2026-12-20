@@ -16,7 +16,7 @@
 //! # Why the scoring lives here
 //!
 //! It is arithmetic over four numbers, it decides what the user hears,
-//! and none of it needs a database. Keeping it in `waveflow-core` is
+//! and none of it needs a database. Keeping it in `keepraw-music-core` is
 //! what lets it be tested against values rather than against a
 //! library — the tempo octave rule below is impossible to be sure of
 //! any other way.

@@ -5,7 +5,7 @@ use std::str::FromStr;
 
 /// The real migrator, `foreign_keys` on, as the browse tests do.
 async fn pool() -> SqlitePool {
-    let options = waveflow_core::repository::sqlite::collation::register(
+    let options = keepraw_music_core::repository::sqlite::collation::register(
         SqliteConnectOptions::from_str(":memory:")
             .unwrap()
             .foreign_keys(true),

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AlertCircle, Globe, UserRound } from "lucide-react";
 import { normalizeSupportedLanguageCode } from "../../../i18n";
 import { LanguageDropdown } from "../../views/settings/LanguageDropdown";
-import { WaveFlowLogo } from "../../common/WaveFlowLogo";
+import { KeeprawLogo } from "../../common/KeeprawLogo";
 import { StepHeading } from "./StepHeading";
 
 /**
@@ -40,7 +40,7 @@ export function WelcomeStep({
 
   return (
     <div className="mx-auto max-w-xl py-4">
-      <WaveFlowLogo className="mb-6 h-12 w-12 text-emerald-500" />
+      <KeeprawLogo className="mb-6 h-12 w-12 text-emerald-500" />
       <StepHeading
         title={t("onboarding.welcome.title")}
         lede={t("onboarding.welcome.lede")}

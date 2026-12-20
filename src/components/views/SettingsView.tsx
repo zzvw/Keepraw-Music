@@ -118,7 +118,7 @@ interface SettingsViewProps {
 
 export type { SettingsCategory } from "./settings/settingsCatalog";
 
-const SETTINGS_CATEGORY_STORAGE_KEY = "waveflow.settings.activeCategory";
+const SETTINGS_CATEGORY_STORAGE_KEY = "keepraw-music.settings.activeCategory";
 const SETTINGS_CATEGORY_IDS = new Set<SettingsCategory>(
   SETTINGS_CATEGORIES.map((c) => c.id),
 );
@@ -663,7 +663,7 @@ function SettingsViewContent({
   const [dsdDop, setDsdDop] = useState<boolean>(
     SETTINGS["audio.dsd_dop"].defaultValue,
   );
-  // DoP needs exclusive device access, which WaveFlow has on every
+  // DoP needs exclusive device access, which Keepraw Music has on every
   // desktop OS: WASAPI Exclusive (Windows), raw ALSA `hw:` (Linux),
   // CoreAudio hog mode (macOS). Hidden on mobile (#495 / #497). UA sniff
   // like the ExclusiveModeCard; the WebView is platform-pinned. Shared
@@ -720,8 +720,8 @@ function SettingsViewContent({
     if (!activeProfile) return;
     const safeName = activeProfile.name.replace(/[^\w.-]+/g, "_");
     const target = await pickSaveFile(
-      `${safeName || "profile"}.waveflow`,
-      ["waveflow"],
+      `${safeName || "profile"}.keepraw`,
+      ["keepraw-music"],
       t("settings.profileIo.export.dialogTitle") ?? undefined,
     );
     if (!target) return;
@@ -752,7 +752,7 @@ function SettingsViewContent({
   const handleImportProfile = useCallback(async () => {
     if (profileIoBusy) return;
     const source = await pickFile(
-      ["waveflow"],
+      ["keepraw-music"],
       t("settings.profileIo.import.dialogTitle") ?? undefined,
     );
     if (!source) return;

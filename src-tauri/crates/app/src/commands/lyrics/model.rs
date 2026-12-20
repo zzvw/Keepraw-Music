@@ -12,7 +12,7 @@ pub(super) fn now_ms() -> i64 {
 
 /// Format flags exchanged with the frontend: the lyrics document model's
 /// own, so the editor and the payloads name formats the same way.
-pub use waveflow_core::lyrics::Format as LyricsFormat;
+pub use keepraw_music_core::lyrics::Format as LyricsFormat;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -50,7 +50,7 @@ pub struct LyricsPayload {
     /// Translations and pronunciations that came with `content`, as the
     /// provider served them (issue #585). Empty for every source that
     /// only yields one document, which is all of them except a
-    /// `waveflow:metadata/v2` plugin today.
+    /// `keepraw:metadata/v2` plugin today.
     ///
     /// Cached and replaced as a unit with the primary document, so these
     /// always belong to the same fetch — a Musixmatch original can never

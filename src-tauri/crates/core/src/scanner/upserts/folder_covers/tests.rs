@@ -5,7 +5,7 @@ use std::fs;
 /// Minimal slice of the profile schema — only the columns
 /// `refresh_folder_covers` actually reads or writes. Kept hand-rolled
 /// (rather than running the real migrations) because those live in
-/// the app crate, out of reach from `waveflow-core`.
+/// the app crate, out of reach from `keepraw-music-core`.
 async fn fixture_pool() -> SqlitePool {
     let pool = SqlitePool::connect("sqlite::memory:").await.unwrap();
     sqlx::raw_sql(
@@ -580,7 +580,7 @@ async fn a_local_sidecar_that_replaces_the_cover_forgets_the_network_stamp() {
 }
 
 fn locator(path: &str) -> String {
-    format!("wfnet://11111111-aaaa/{path}")
+    format!("keepraw-net://11111111-aaaa/{path}")
 }
 
 fn cover_of(bytes: &[u8]) -> ExtractedCover {

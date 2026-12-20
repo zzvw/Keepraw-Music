@@ -36,7 +36,7 @@ import { ToggleSwitch } from "../../common/ToggleSwitch";
  * library dependency for no measurable user gain.
  *
  * Writes flow through [`setProfileSetting`] then a single
- * `waveflow:playerbar-layout-changed` window event so the player
+ * `keepraw:playerbar-layout-changed` window event so the player
  * bar's `usePlayerBarLayout` hook re-reads in one go (no per-key
  * event proliferation).
  */

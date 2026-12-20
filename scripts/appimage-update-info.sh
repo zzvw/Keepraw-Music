@@ -86,7 +86,7 @@ if [ -z "$update_info" ]; then
   if [ -z "$owner" ] || [ -z "$repo" ] || [ "$owner" = "$GITHUB_REPOSITORY" ]; then
     die "GITHUB_REPOSITORY is not owner/repo: $GITHUB_REPOSITORY"
   fi
-  update_info="gh-releases-zsync|${owner}|${repo}|latest|WaveFlow_*_linux-x86_64.AppImage.zsync"
+  update_info="gh-releases-zsync|${owner}|${repo}|latest|Keepraw.Music_*_linux-x86_64.AppImage.zsync"
 fi
 
 if [ -z "$img" ]; then

@@ -23,7 +23,7 @@ interface Shown {
  * What adding to the library did, where the scan's own card cannot say:
  * a folder refused for overlapping one already in the library, and what a
  * drop copied into the managed folder and what it passed over. Fed by
- * `waveflow:import-notice` ({@link announceImport}), so the four places
+ * `keepraw:import-notice` ({@link announceImport}), so the four places
  * that add a folder and the drop are covered without each knowing.
  *
  * Also the library folders a scan could not read, however that scan started:

@@ -2,7 +2,7 @@ import { invoke } from "./invoke";
 
 import type { LyricsFormat } from "./lyrics";
 
-// Mirrors of the lyrics document model (`waveflow_core::lyrics::model`).
+// Mirrors of the lyrics document model (`keepraw_music_core::lyrics::model`).
 // Every time is in milliseconds and optional: a document is edited while
 // it is still being synced, and the writers decide what an untimed unit
 // means for their format.

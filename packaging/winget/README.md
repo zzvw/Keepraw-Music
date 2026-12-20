@@ -1,14 +1,14 @@
 # Winget distribution
 
-WaveFlow is published to the [Microsoft Windows Package Manager
+Keepraw Music is published to the [Microsoft Windows Package Manager
 Community Repository](https://github.com/microsoft/winget-pkgs) as
-**`InstaZDLL.WaveFlow`** so Windows users can install / upgrade /
+**`Keepraw.KeeprawMusic`** so Windows users can install / upgrade /
 uninstall via the native `winget` CLI:
 
 ```pwsh
-winget install InstaZDLL.WaveFlow
-winget upgrade  InstaZDLL.WaveFlow
-winget uninstall InstaZDLL.WaveFlow
+winget install Keepraw.KeeprawMusic
+winget upgrade  Keepraw.KeeprawMusic
+winget uninstall Keepraw.KeeprawMusic
 ```
 
 Both the NSIS `.exe` (per-user install under `%LOCALAPPDATA%`) and
@@ -30,7 +30,7 @@ fires on the `release: published` event and:
    (description, tags, privacy link) carry over unchanged,
 4. validates locally via `winget validate`,
 5. forks `microsoft/winget-pkgs` under the maintainer's account,
-6. opens a PR with the new `manifests/i/InstaZDLL/WaveFlow/<v>/` dir.
+6. opens a PR with the new `manifests/i/zzvw/Keepraw-Music/<v>/` dir.
 
 A Microsoft "Service-and-Reliability" bot reviews the PR — when the
 manifest is clean and the installers match their declared hashes,
@@ -51,7 +51,7 @@ write access to fork `microsoft/winget-pkgs` and push a branch with
 the manifest. Create a Personal Access Token (classic) with
 `public_repo` scope:
 
-1. <https://github.com/settings/tokens/new?scopes=public_repo&description=WaveFlow%20winget%20auto-submit>
+1. <https://github.com/settings/tokens/new?scopes=public_repo&description=Keepraw Music%20winget%20auto-submit>
 2. Generate, copy.
 3. Push it to the repo secrets:
 
@@ -62,7 +62,7 @@ the manifest. Create a Personal Access Token (classic) with
 ### 2. Hand-submit the v1.0.0 manifest (only the very first time)
 
 The auto-submit workflow can update an existing winget package, but
-the very first submission of a brand-new identifier (`InstaZDLL.WaveFlow`)
+the very first submission of a brand-new identifier (`Keepraw.KeeprawMusic`)
 benefits from a manual PR so a human reviewer can confirm the
 publisher attribution. After that, all subsequent versions land via
 the workflow with no manual step.
@@ -73,15 +73,15 @@ git clone https://github.com/<your-user>/winget-pkgs.git
 cd winget-pkgs
 
 # Copy this directory's contents into the right path:
-$src = "<path-to-WaveFlow>/packaging/winget/1.0.0"
-$dst = "manifests/i/InstaZDLL/WaveFlow/1.0.0"
+$src = "<path-to-Keepraw Music>/packaging/winget/1.0.0"
+$dst = "manifests/i/zzvw/Keepraw-Music/1.0.0"
 New-Item -ItemType Directory -Path $dst -Force | Out-Null
 Copy-Item "$src/*.yaml" $dst
 
-git checkout -b InstaZDLL.WaveFlow-1.0.0
-git add manifests/i/InstaZDLL/WaveFlow/1.0.0
-git commit -m "New version: InstaZDLL.WaveFlow 1.0.0"
-git push origin InstaZDLL.WaveFlow-1.0.0
+git checkout -b Keepraw.KeeprawMusic-1.0.0
+git add manifests/i/zzvw/Keepraw-Music/1.0.0
+git commit -m "New version: Keepraw.KeeprawMusic 1.0.0"
+git push origin Keepraw.KeeprawMusic-1.0.0
 
 # Then open a PR against microsoft/winget-pkgs (the bot bots-bots
 # verifies the SHA-256 against the URLs and auto-merges if clean).
@@ -95,16 +95,16 @@ it: each release copies the locale strings of the manifest last
 published in winget-pkgs. So when the description, the tags or the
 privacy link change, the change reaches winget only by hand, once:
 
-1. update `InstaZDLL.WaveFlow.locale.en-US.yaml` here, so the reference
+1. update `Keepraw.KeeprawMusic.locale.en-US.yaml` here, so the reference
    says it;
 2. when the workflow opens the PR for the next version in
    `microsoft/winget-pkgs`, edit that PR's
-   `InstaZDLL.WaveFlow.locale.en-US.yaml` (keep its `PackageVersion`)
+   `Keepraw.KeeprawMusic.locale.en-US.yaml` (keep its `PackageVersion`)
    with the same fields before it merges; every later release then
    carries them over.
 3. if the bot merged that PR first, open one more PR in
    `microsoft/winget-pkgs` that changes only
-   `manifests/i/InstaZDLL/WaveFlow/<version>/InstaZDLL.WaveFlow.locale.en-US.yaml`
+   `manifests/i/zzvw/Keepraw-Music/<version>/Keepraw.KeeprawMusic.locale.en-US.yaml`
    for the version just published; a metadata-only change to a
    published version is accepted, and the next release copies it.
 

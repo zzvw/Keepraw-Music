@@ -21,7 +21,7 @@
 //! fits the padding, and keeps the inode — with it the permissions, the
 //! ACL, the extended attributes and the hard links. When it does not
 //! fit, the rewrite runs through
-//! [`waveflow_core::tagio::rewrite_via_temp`] (#598): a sibling
+//! [`keepraw_music_core::tagio::rewrite_via_temp`] (#598): a sibling
 //! `.wf-tmp` beside the original, replaced by a single `rename`. That
 //! one cannot be interrupted into a half-written file, which is the
 //! point — but it hands back a **new inode**, so hard links to the old

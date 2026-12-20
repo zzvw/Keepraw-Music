@@ -11,10 +11,10 @@
 //! own extension — and the old file goes to the system's trash. The
 //! order is chosen so that every step before the last can be undone:
 //!
-//! 1. copy the new file into the folder's reserved `.waveflow/` directory
+//! 1. copy the new file into the folder's reserved `.keepraw/` directory
 //!    (same volume, so the moves below are renames; invisible to the
 //!    scanner and the watcher);
-//! 2. move the old file aside, into `.waveflow/` as well;
+//! 2. move the old file aside, into `.keepraw/` as well;
 //! 3. point the row at the target — **before** the file is there, so a
 //!    scan running meanwhile finds a row for it rather than an unknown
 //!    file to add as a new track — then rename the copy into place;
@@ -88,7 +88,7 @@ pub struct ReplacementCheck {
 #[serde(rename_all = "snake_case", tag = "kind")]
 pub enum OldFileFate {
     Trashed,
-    /// The trash refused it; it is still under `.waveflow/`, at `path`.
+    /// The trash refused it; it is still under `.keepraw/`, at `path`.
     KeptAside {
         path: String,
         message: String,
@@ -188,11 +188,11 @@ async fn check(
             (source.to_path_buf(), named.clone(), current.path.clone());
         tokio::task::spawn_blocking(move || {
             (
-                waveflow_core::scanner::extract::probe_playable_stream(&source),
+                keepraw_music_core::scanner::extract::probe_playable_stream(&source),
                 // The scanner's own test and not the extension list: a hybrid
                 // WavPack or a Speex `.ogg` has a listed extension and would be
                 // swapped in for a track the scanner then refuses to index.
-                waveflow_core::scanner::extract::is_scannable_audio(&source),
+                keepraw_music_core::scanner::extract::is_scannable_audio(&source),
                 target.exists(),
                 same_path(&target, &current_path),
                 same_path(&source, &current_path),
@@ -543,7 +543,7 @@ fn prepare(source: &Path, old: &Path, target: &Path, adopts: bool) -> Result<Swa
     let folder = old
         .parent()
         .ok_or_else(|| "the track's file has no folder".to_string())?;
-    let reserved = folder.join(waveflow_core::scanner::RESERVED_DIR_NAME);
+    let reserved = folder.join(keepraw_music_core::scanner::RESERVED_DIR_NAME);
     let aside_dir = reserved.join("replaced");
     std::fs::create_dir_all(&aside_dir)
         .map_err(|e| format!("create {}: {e}", aside_dir.display()))?;

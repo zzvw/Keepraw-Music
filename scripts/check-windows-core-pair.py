@@ -225,7 +225,7 @@ def checked_pairs(graph: Graph) -> list[str]:
 
 ALIGNED = """
 [[package]]
-name = "waveflow"
+name = "keepraw-music"
 version = "1.7.0"
 dependencies = [
  "windows 0.62.2",
@@ -271,7 +271,7 @@ SPLIT = ALIGNED.replace(' "windows-core 0.62.2",\n]', ' "windows-core 0.61.2",\n
 # that a string comparison calls a match.
 EQUAL_NUMBERS_STILL_WRONG = """
 [[package]]
-name = "waveflow"
+name = "keepraw-music"
 version = "1.7.0"
 dependencies = [
  "windows 0.61.3",
@@ -301,7 +301,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 # shipped, and the one a string comparison rejects out of hand.
 UNEQUAL_NUMBERS_STILL_RIGHT = """
 [[package]]
-name = "waveflow"
+name = "keepraw-music"
 version = "1.7.0"
 dependencies = [
  "windows 0.61.3",
@@ -328,7 +328,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 # collapses the two into whichever was read last.
 SAME_VERSION_TWO_SOURCES = """
 [[package]]
-name = "waveflow"
+name = "keepraw-music"
 version = "1.7.0"
 dependencies = [
  "windows 0.62.2",
@@ -368,7 +368,7 @@ TWO_SOURCES_BUT_AGREED = SAME_VERSION_TWO_SOURCES.replace(
 # — then reports a clean graph it never examined.
 BARE_NAMES = """
 [[package]]
-name = "waveflow"
+name = "keepraw-music"
 version = "1.7.0"
 dependencies = [
  "windows",
@@ -398,7 +398,7 @@ BARE_NAME_BUT_AMBIGUOUS = ALIGNED.replace(
 # Nothing to keep in step: no `windows-core` edge of its own.
 NOT_CONCERNED = """
 [[package]]
-name = "waveflow-core"
+name = "keepraw-music-core"
 version = "1.7.0"
 dependencies = [
  "windows 0.62.2",
@@ -422,7 +422,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 # match, and the walk has to say so rather than dereference `None`.
 NO_CORE_UNDER_WINDOWS = """
 [[package]]
-name = "waveflow"
+name = "keepraw-music"
 version = "1.7.0"
 dependencies = [
  "windows 0.44.0",
@@ -443,7 +443,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 # A registry package whose own pair is split. Not ours to fix, so not
 # ours to fail on: only the crates we can edit are checked.
 THEIR_PROBLEM = SPLIT.replace(
-    'name = "waveflow"\nversion = "1.7.0"',
+    'name = "keepraw-music"\nversion = "1.7.0"',
     'name = "someone-else"\nversion = "1.0.0"\n'
     'source = "registry+https://github.com/rust-lang/crates.io-index"',
 )
@@ -491,7 +491,7 @@ def self_test() -> int:
 
     # An empty listing is what `main` refuses to call success, so it has
     # to actually be empty in the shape that means it.
-    if checked_pairs(Graph.parse(ALIGNED)) != ["waveflow -> windows-core 0.62.2"]:
+    if checked_pairs(Graph.parse(ALIGNED)) != ["keepraw-music -> windows-core 0.62.2"]:
         failures.append(f"the real shape lists nothing: {checked_pairs(Graph.parse(ALIGNED))}")
     if checked_pairs(Graph.parse(NOT_CONCERNED)) != []:
         failures.append("a crate that does not name windows-core was listed as checked")

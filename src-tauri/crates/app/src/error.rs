@@ -8,9 +8,9 @@ use serde::{Serialize, Serializer};
 /// user's language (see the `Serialize` impl).
 ///
 /// During the Phase 1.a refactor (RFC-001) this type lives at the
-/// boundary: it wraps `waveflow_core::error::CoreError` for everything
+/// boundary: it wraps `keepraw_music_core::error::CoreError` for everything
 /// portable (storage, IO, profile invariants) and carries the
-/// Tauri-specific variants that have no place in a `waveflow-server`
+/// Tauri-specific variants that have no place in a `keepraw-music-server`
 /// build (`tauri::Error`, `MissingAppDataDir` from `dirs::data_dir()`,
 /// the audio engine's `cpal`/`rubato` error wrappers). The legacy
 /// generic variants (`Database`, `Io`, `ProfileNotFound`, …) are kept
@@ -19,11 +19,11 @@ use serde::{Serialize, Serializer};
 /// into `crates/core`.
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
-    /// Errors raised by `waveflow-core` functions. Stays at the top of
+    /// Errors raised by `keepraw-music-core` functions. Stays at the top of
     /// the enum so reviewers immediately see where new error sources
     /// land once the bulk of the migration completes.
     #[error(transparent)]
-    Core(#[from] waveflow_core::error::CoreError),
+    Core(#[from] keepraw_music_core::error::CoreError),
 
     #[error("database error: {0}")]
     Database(#[from] sqlx::Error),
@@ -32,13 +32,13 @@ pub enum AppError {
     Migration(#[from] sqlx::migrate::MigrateError),
 
     /// The database holds a migration this build doesn't ship — it was
-    /// written by a newer version of WaveFlow. Split out of the generic
+    /// written by a newer version of Keepraw Music. Split out of the generic
     /// `Migration` variant because it's the one migration failure with
     /// a remedy the user can act on, and startup turns it into a dialog
     /// instead of a panic (issue #526). Raised by
     /// [`crate::db::schema_guard::ensure_not_from_the_future`].
     #[error(
-        "{} was written by a newer version of WaveFlow (database schema {version})",
+        "{} was written by a newer version of Keepraw Music (database schema {version})",
         scope.label()
     )]
     SchemaFromTheFuture {
@@ -61,7 +61,7 @@ pub enum AppError {
     /// hook. Raised by
     /// [`crate::db::schema_guard::ensure_no_foreign_migration`].
     #[error(
-        "{} was written by a different build of WaveFlow (migration {version} does not match)",
+        "{} was written by a different build of Keepraw Music (migration {version} does not match)",
         scope.label()
     )]
     SchemaWrittenElsewhere {
@@ -137,7 +137,7 @@ pub enum AppError {
     FileChangedOnDisk,
 
     /// A folder that overlaps a library folder: the same one, one under
-    /// it, or one holding it ([`waveflow_core::scanner::folders`]). Both
+    /// it, or one holding it ([`keepraw_music_core::scanner::folders`]). Both
     /// would claim the files they share. The frontend recognises the
     /// message (`parseFolderOverlap` in `src/lib/tauri/library.ts`) to
     /// say which folder is in the way, so the wording is part of the
@@ -147,7 +147,7 @@ pub enum AppError {
         overlap_phrase(relation)
     )]
     FolderOverlap {
-        relation: waveflow_core::scanner::folders::FolderRelation,
+        relation: keepraw_music_core::scanner::folders::FolderRelation,
         existing: String,
     },
 
@@ -236,8 +236,8 @@ impl AppError {
     }
 }
 
-fn overlap_phrase(relation: &waveflow_core::scanner::folders::FolderRelation) -> &'static str {
-    use waveflow_core::scanner::folders::FolderRelation;
+fn overlap_phrase(relation: &keepraw_music_core::scanner::folders::FolderRelation) -> &'static str {
+    use keepraw_music_core::scanner::folders::FolderRelation;
     match relation {
         FolderRelation::Same => "is",
         FolderRelation::Inside => "is inside",

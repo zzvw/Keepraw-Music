@@ -1,4 +1,4 @@
-//! Magic-byte sniffing for the image formats WaveFlow stores as covers.
+//! Magic-byte sniffing for the image formats Keepraw Music stores as covers.
 //!
 //! "Check the magic bytes, don't fully parse": enough to name a file's
 //! extension, refuse something that is not an image at all, or type a cover

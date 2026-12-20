@@ -959,7 +959,7 @@ fn edit_artist(path: &Path, artist: &str) {
     patch_file(path, &TagPatch::Fields(&edit)).expect("patch");
 }
 
-/// An artist edited in WaveFlow has to win at the next scan: an `ARTISTS`
+/// An artist edited in Keepraw Music has to win at the next scan: an `ARTISTS`
 /// left behind would bring the old names back over it. One container per
 /// shape of the tag.
 #[tokio::test]
@@ -1084,7 +1084,7 @@ async fn a_dsf_credits_every_artist_and_an_edit_replaces_them() {
 #[tokio::test]
 async fn the_workshop_reads_every_artist() {
     use crate::commands::tag_workshop::read_values;
-    use waveflow_core::tag_workshop::Field;
+    use keepraw_music_core::tag_workshop::Field;
 
     let library = Library::new().await;
     let path = library.flac(
@@ -1445,7 +1445,7 @@ async fn an_album_already_merged_is_not_split_by_a_scan() {
     library.scan().await;
     // The state an older build left: one row under Various Artists.
     let mut tx = library.pool.begin().await.unwrap();
-    let va = waveflow_core::scanner::upsert_artist(&mut tx, "Various Artists")
+    let va = keepraw_music_core::scanner::upsert_artist(&mut tx, "Various Artists")
         .await
         .unwrap()
         .unwrap();
@@ -1784,11 +1784,11 @@ async fn a_track_on_a_share_is_never_a_candidate() {
     let library = Library::new().await;
     let new = library.flac("a.flac", &[("TITLE", "a")]);
     let size = std::fs::metadata(&new).unwrap().len() as i64;
-    let hash = waveflow_core::scanner::hash_file(&new).unwrap();
+    let hash = keepraw_music_core::scanner::hash_file(&new).unwrap();
     std::fs::remove_file(&new).unwrap();
     sqlx::query(
         "INSERT INTO library_folder (id, library_id, path, last_scanned_at, is_watched)
-         VALUES (2, 1, 'wfnet://0f0f/music', 0, 0)",
+         VALUES (2, 1, 'keepraw-net://0f0f/music', 0, 0)",
     )
     .execute(&library.pool)
     .await
@@ -1796,7 +1796,7 @@ async fn a_track_on_a_share_is_never_a_candidate() {
     sqlx::query(
         "INSERT INTO track (id, library_id, folder_id, file_path, file_hash, file_size,
                             file_modified, title, duration_ms, added_at, is_available)
-         VALUES (77, 1, 2, 'wfnet://0f0f/music/a.flac', ?, ?, 0, 'a', 1000, 0, 0)",
+         VALUES (77, 1, 2, 'keepraw-net://0f0f/music/a.flac', ?, ?, 0, 'a', 1000, 0, 0)",
     )
     .bind(hash)
     .bind(size)
@@ -1807,7 +1807,10 @@ async fn a_track_on_a_share_is_never_a_candidate() {
     library.flac_at(&new, &[("TITLE", "a")]);
     library.scan().await;
     assert_eq!(library.track_count().await, 2);
-    assert_eq!(library.track_path(77).await, "wfnet://0f0f/music/a.flac");
+    assert_eq!(
+        library.track_path(77).await,
+        "keepraw-net://0f0f/music/a.flac"
+    );
 }
 
 // ─── A tag no parser survives ───────────────────────────────────────────
@@ -2784,10 +2787,10 @@ impl Library {
     async fn workshop_write(
         &self,
         path: &Path,
-        values: &[(waveflow_core::tag_workshop::Field, &str)],
-    ) -> waveflow_core::tag_workshop::Values {
+        values: &[(keepraw_music_core::tag_workshop::Field, &str)],
+    ) -> keepraw_music_core::tag_workshop::Values {
         use crate::commands::tag_workshop::read::{read_values, to_db_edit, to_edit};
-        use waveflow_core::tag_workshop::{diff, with_implied_ids, Values};
+        use keepraw_music_core::tag_workshop::{diff, with_implied_ids, Values};
 
         let asked: Values = values.iter().map(|(f, v)| (*f, v.to_string())).collect();
         let current = read_values(path).unwrap();
@@ -2812,7 +2815,7 @@ impl Library {
 
     /// The workshop's undo of one file: `restore` written back, then the
     /// database mirrored with the restored file's spelling.
-    async fn workshop_undo(&self, path: &Path, restore: &waveflow_core::tag_workshop::Values) {
+    async fn workshop_undo(&self, path: &Path, restore: &keepraw_music_core::tag_workshop::Values) {
         use crate::commands::tag_workshop::read::{read_values, to_db_edit, to_edit};
 
         patch_file(path, &TagPatch::Fields(&to_edit(restore))).unwrap();
@@ -2855,7 +2858,7 @@ impl Library {
 /// stays hers. The undo puts the names and the ids back.
 #[tokio::test]
 async fn a_workshop_re_credit_survives_a_rescan_and_its_undo_restores_the_ids() {
-    use waveflow_core::tag_workshop::Field;
+    use keepraw_music_core::tag_workshop::Field;
 
     let library = Library::new().await;
     let tagged = |title: &'static str| {
@@ -2912,7 +2915,7 @@ async fn a_workshop_re_credit_survives_a_rescan_and_its_undo_restores_the_ids() 
 /// with what a scan of the file reads.
 #[tokio::test]
 async fn a_workshop_album_artist_id_beside_two_album_artists_is_nobodys() {
-    use waveflow_core::tag_workshop::Field;
+    use keepraw_music_core::tag_workshop::Field;
 
     let library = Library::new().await;
     let path = library.flac(
@@ -2947,7 +2950,7 @@ async fn a_workshop_album_artist_id_beside_two_album_artists_is_nobodys() {
 /// removed with it rather than become that name's.
 #[tokio::test]
 async fn a_workshop_spelling_fix_beside_a_second_album_artist_drops_the_id() {
-    use waveflow_core::tag_workshop::Field;
+    use keepraw_music_core::tag_workshop::Field;
 
     let library = Library::new().await;
     let path = library.flac(
@@ -3138,7 +3141,7 @@ impl Library {
         for (from, to) in misread {
             // The keys the old build computed from the text it had, so that
             // the scan does not find these rows again by the right spelling.
-            let key = waveflow_core::scanner::canonical_name(to);
+            let key = keepraw_music_core::scanner::canonical_name(to);
             for sql in [
                 "UPDATE track SET title = ?1 WHERE title = ?2 AND ?3 = ?3",
                 "UPDATE album SET title = ?1, canonical_title = ?3 WHERE title = ?2",

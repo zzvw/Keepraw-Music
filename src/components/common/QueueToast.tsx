@@ -22,7 +22,7 @@ interface Shown extends QueueAddedDetail {
  * the click had done anything — and tried again, queueing the tracks
  * twice.
  *
- * Fed by `waveflow:queue-added`, which `playerPlayNext` /
+ * Fed by `keepraw:queue-added`, which `playerPlayNext` /
  * `playerAddToQueue` dispatch once the backend accepted the tracks: every
  * place that queues tracks is covered without each of them knowing. Sits
  * above the selection bar, which most multi-track queueing comes from.

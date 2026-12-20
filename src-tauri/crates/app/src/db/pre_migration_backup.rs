@@ -484,7 +484,7 @@ fn sweep_partials(target: &Path, own: &Path) {
             .and_then(|meta| meta.modified())
             .ok()
             .and_then(|modified| now.duration_since(modified).ok())
-            .is_some_and(|age| age >= waveflow_core::atomic_write::STALE_PARTIAL_AGE);
+            .is_some_and(|age| age >= keepraw_music_core::atomic_write::STALE_PARTIAL_AGE);
         if stale {
             let _ = std::fs::remove_file(entry.path());
         }

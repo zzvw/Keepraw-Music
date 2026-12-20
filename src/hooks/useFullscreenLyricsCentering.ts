@@ -11,7 +11,7 @@ const KEY = "lyrics.fullscreen_sync_centered";
  * itself) re-reads from the same profile_setting in one go.
  */
 export const FULLSCREEN_LYRICS_CENTERING_EVENT =
-  "waveflow:fullscreen-lyrics-centering";
+  "keepraw:fullscreen-lyrics-centering";
 
 const DEFAULT_CENTERED = SETTINGS[KEY].defaultValue;
 

@@ -30,7 +30,7 @@ type ImmersiveToggleKey = keyof typeof IMMERSIVE_PREF_KEYS;
  *
  * The defaults are in the settings registry. Writes flow through
  * `setProfileSetting` then a single
- * `waveflow:immersive-prefs-changed` event so every mounted consumer
+ * `keepraw:immersive-prefs-changed` event so every mounted consumer
  * (the hook in `ImmersiveView`) re-reads in one go.
  */
 export function ImmersiveViewCard() {

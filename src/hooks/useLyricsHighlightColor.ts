@@ -7,7 +7,7 @@ const KEY = "ui.lyrics_highlight_color";
 /** Window event `useProfileSetting` re-reads on, within one webview. The
  *  other windows — the mini-player above all — hear about a write through
  *  the cross-window bridge (#741). */
-export const LYRICS_HIGHLIGHT_COLOR_EVENT = "waveflow:lyrics-highlight-color";
+export const LYRICS_HIGHLIGHT_COLOR_EVENT = "keepraw:lyrics-highlight-color";
 
 /**
  * The pastels on offer, in hue order — which is also the order `rainbow`

@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, MessageSquare, Mail, ArrowRight } from "lucide-react";
+import { ArrowLeft, MessageSquare, ExternalLink, ArrowRight } from "lucide-react";
 import { openUrl } from "../../lib/tauri/external";
 import type { ViewId } from "../../types";
 
-const FEEDBACK_EMAIL = "contact@waveflow.app";
+const PROJECT_URL = "https://github.com/zzvw/Keepraw-Music";
 
 interface FeedbackViewProps {
   onNavigate: (view: ViewId) => void;
@@ -65,19 +65,19 @@ export function FeedbackView({ onNavigate }: FeedbackViewProps) {
           <button
             type="button"
             onClick={() =>
-              openUrl(`mailto:${FEEDBACK_EMAIL}`).catch((err) =>
-                console.error("[FeedbackView] open mailto failed", err),
+              openUrl(PROJECT_URL).catch((err) =>
+                console.error("[FeedbackView] open project failed", err),
               )
             }
             className="w-full flex items-center justify-between p-5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
           >
             <div className="flex items-center space-x-4">
               <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center dark:bg-emerald-950/60 dark:text-emerald-400">
-                <Mail size={22} aria-hidden="true" />
+                <ExternalLink size={22} aria-hidden="true" />
               </div>
               <div className="text-start">
                 <div className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-                  {FEEDBACK_EMAIL}
+                  GitHub · Keepraw Music
                 </div>
                 <div className="text-xs text-zinc-400">
                   {t("feedback.contact.subtitle")}

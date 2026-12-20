@@ -1,4 +1,4 @@
-//! Track-related DTOs shared by every WaveFlow client surface.
+//! Track-related DTOs shared by every Keepraw Music client surface.
 //!
 //! These types describe what the UI sees and what the SQLite
 //! repository loads (`TrackRow`). The frontend-facing `Track` carries

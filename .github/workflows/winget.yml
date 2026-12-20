@@ -61,9 +61,9 @@ jobs:
         # day or two.
         uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
         with:
-          identifier: InstaZDLL.WaveFlow
+          identifier: Keepraw.KeeprawMusic
           version: ${{ env.VERSION }}
-          installers-regex: '^WaveFlow_.*_windows-x86_64(-setup\.exe|\.msi)$'
+          installers-regex: '^Keepraw.Music_.*_windows-x86_64(-setup\.exe|\.msi)$'
           release-tag: ${{ env.TAG_NAME }}
           token: ${{ secrets.WINGET_PAT }}
-          fork-user: InstaZDLL
+          fork-user: Keepraw

@@ -70,7 +70,7 @@ export function setGlobalShortcut(
 }
 
 /** Set the registrations aside while a combination is recorded, so one
- *  WaveFlow already holds reaches the page instead of running. */
+ *  Keepraw Music already holds reaches the page instead of running. */
 export function suspendGlobalShortcuts(
   suspended: boolean,
 ): Promise<GlobalShortcutsSnapshot> {

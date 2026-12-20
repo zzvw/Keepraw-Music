@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WaveFlow</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Keepraw Music</title>
+    <link rel="icon" href="/keepraw/brand/icon.svg" type="image/svg+xml" />
   </head>
 
   <body>
@@ -36,8 +36,8 @@
         }
         try {
           var id =
-            localStorage.getItem("waveflow.theme.id") ||
-            (localStorage.getItem("waveflow.theme.is_dark") === "false"
+            localStorage.getItem("keepraw.theme.id") ||
+            (localStorage.getItem("keepraw.theme.is_dark") === "false"
               ? "default"
               : "default-dark");
           var LIGHT_IDS = {
@@ -99,7 +99,7 @@
           var skin =
             new URLSearchParams(location.search).get("safe-mode") === "1"
               ? "studio"
-              : localStorage.getItem("waveflow.skin.id");
+              : localStorage.getItem("keepraw.skin.id");
           // Nothing cached (a first launch, a cleared store): the
           // default skin, which the context will confirm from the profile.
           // An own property only: a cached "constructor" would otherwise
@@ -120,7 +120,7 @@
           // know what `auto` resolved to. `ContrastProvider` re-stamps
           // it a few ms later from the database row, which is what
           // corrects a stale cache after a profile switch.
-          var contrast = localStorage.getItem("waveflow.contrast");
+          var contrast = localStorage.getItem("keepraw.contrast");
           if (contrast !== "high" && contrast !== "normal") contrast = "auto";
           var high =
             contrast === "high" ||
@@ -135,11 +135,11 @@
           // does: `auto` (the default) reduces when this launch draws in
           // software (the native side says so in the URL) or when the
           // last probe found a software rasteriser.
-          var effects = localStorage.getItem("waveflow.effects");
+          var effects = localStorage.getItem("keepraw.effects");
           var noGpu =
             new URLSearchParams(location.search).get("renderer") ===
               "software" ||
-            localStorage.getItem("waveflow.effects.software-gl") === "1";
+            localStorage.getItem("keepraw.effects.software-gl") === "1";
           root.setAttribute(
             "data-effects",
             effects === "reduced" || (effects !== "full" && noGpu)
@@ -153,7 +153,7 @@
           // the real one. Only plain `oklch(...)` values are let through:
           // this writes straight into the root's style.
           var cachedAccent = JSON.parse(
-            localStorage.getItem("waveflow.accent.scale") || "null",
+            localStorage.getItem("keepraw.accent.scale") || "null",
           );
           var stops = cachedAccent && cachedAccent.stops;
           var SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];

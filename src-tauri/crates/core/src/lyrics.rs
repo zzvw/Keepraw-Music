@@ -1,5 +1,5 @@
 //! Synced lyrics as a document: one model, and readers and writers for
-//! the formats WaveFlow stores — plain text, LRC, Enhanced LRC and TTML.
+//! the formats Keepraw Music stores — plain text, LRC, Enhanced LRC and TTML.
 //! A podcast's timed transcript reads into the same model, through [`vtt`],
 //! [`srt`] and [`transcript_json`], so the panel that follows it can reuse the
 //! line renderer. Those three are readers only, and are not a [`Format`]: a
@@ -13,7 +13,7 @@
 //! frontend parser rather than this one.
 //!
 //! ```
-//! use waveflow_core::lyrics::{lrc, ttml, Document};
+//! use keepraw_music_core::lyrics::{lrc, ttml, Document};
 //!
 //! let doc = lrc::parse("[00:01.00]first line\n[00:03.50]second line\n");
 //! assert!(doc.is_line_synced());

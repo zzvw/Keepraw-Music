@@ -1,12 +1,11 @@
 [package]
-name = "waveflow"
+name = "keepraw-music"
 version = "2.5.0"
 description = "Local music player for desktop — real-time audio engine, your files stay on your machine."
-authors = ["InstaZDLL <github.105mh@8shield.net>"]
+authors = ["Keepraw <49091395+keepraw@users.noreply.github.com>"]
 edition = "2021"
 license = "GPL-3.0-only"
-repository = "https://github.com/InstaZDLL/WaveFlow"
-homepage = "https://waveflow.app"
+repository = "https://github.com/zzvw/Keepraw-Music"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -14,7 +13,7 @@ homepage = "https://waveflow.app"
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "waveflow_lib"
+name = "keepraw_music_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -28,11 +27,11 @@ serde_json = "1"
 # Workspace-local: the business-logic crate. `sqlite` enables the
 # `sqlx::FromRow` derives on every domain type so the desktop command
 # handlers can still use them as `query_as` targets.
-waveflow-core = { path = "../core", features = ["sqlite", "playback"] }
+keepraw-music-core = { path = "../core", features = ["sqlite", "playback"] }
 
 # `macos-private-api`: a transparent window on macOS goes through a
 # private AppKit API, and the desktop lyrics overlay (#582) is one. It
-# rules out the Mac App Store, which WaveFlow does not ship through.
+# rules out the Mac App Store, which Keepraw Music does not ship through.
 tauri = { version = "2", features = ["protocol-asset", "image-png", "macos-private-api"] }
 tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
@@ -56,7 +55,7 @@ rfd = { version = "0.18", default-features = false, features = [
     "gtk3",
     "common-controls-v6",
 ] }
-# Single-instance lock: a second `waveflow` invocation surrenders to the
+# Single-instance lock: a second `keepraw-music` invocation surrenders to the
 # first, which surfaces and focuses its main window. Prevents two audio
 # engines fighting over the same SQLite file and cpal device.
 tauri-plugin-single-instance = "2"
@@ -123,7 +122,7 @@ id3 = "1"
 blake3 = "1"
 
 # Audio playback: symphonia decodes, cpal outputs, rubato resamples (in
-# `waveflow_core::playback`),
+# `keepraw_music_core::playback`),
 # rtrb is the SPSC ring between decoder thread and audio callback,
 # crossbeam-channel carries AudioCmd from tokio commands to the decoder.
 symphonia = { version = "0.6", default-features = false, features = [
@@ -186,7 +185,7 @@ quick-xml = { version = "0.42", features = ["serialize"] }
 uuid = { version = "1", features = ["v4", "v5"] }
 
 # Profile export / import: bundle the per-profile `data.db` + the
-# user's manual artwork into a single `.waveflow` (zip) file. We pick
+# user's manual artwork into a single `.keepraw` (zip) file. We pick
 # zip 8.x for its `deflate` feature with a pure-Rust backend (no
 # native libz dep), keeping the cross-compile story clean. (The earlier
 # "zip 4.x" mention here drifted from the actual major after the bump
@@ -239,7 +238,7 @@ zbus = { version = "5", features = ["p2p"] }
 # OS-level media controls on Windows (SMTC) and macOS
 # (MediaRemoteCommandCenter), behind souvlaki; the integration lives in
 # `media_controls/`. On Windows the session's shuffle and repeat, which
-# souvlaki leaves alone, are set by `media_controls/smtc.rs`. Not on Linux: there WaveFlow publishes its own MPRIS
+# souvlaki leaves alone, are set by `media_controls/smtc.rs`. Not on Linux: there Keepraw Music publishes its own MPRIS
 # object over the zbus below (`media_controls/mpris.rs`), because
 # souvlaki's has no `Shuffle` or `LoopStatus` and cannot be given them.
 [target.'cfg(not(target_os = "linux"))'.dependencies]

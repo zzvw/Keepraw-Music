@@ -1,8 +1,8 @@
-//! Files handed to WaveFlow on its command line: a double-click on an
-//! audio file, "Open with WaveFlow", `waveflow song.flac` in a terminal.
+//! Files handed to Keepraw Music on its command line: a double-click on an
+//! audio file, "Open with Keepraw Music", `keepraw-music song.flac` in a terminal.
 //!
 //! They come two ways. The first launch reads its own arguments. A launch
-//! while WaveFlow already runs is turned away by the single-instance plugin,
+//! while Keepraw Music already runs is turned away by the single-instance plugin,
 //! which hands its arguments and working directory to the running one, so
 //! a second double-click plays in the window already open instead of being
 //! dropped. Both end in [`crate::external_playback::play_paths`].
@@ -21,7 +21,7 @@
 //! since those arrive in no reliable order ([`play_order`]).
 //!
 //! A launch can also carry `--handoff <file>`: another player (QuickPlay)
-//! handing over what it was playing ([`waveflow_core::handoff`]). That one
+//! handing over what it was playing ([`keepraw_music_core::handoff`]). That one
 //! is not gathered: it names its whole queue, and plays as soon as the
 //! player is up ([`take_over_when_ready`]).
 
@@ -66,7 +66,7 @@ where
 }
 
 /// `path` with its `.` and `..` resolved by name, the way the library stores
-/// a track's path, so `waveflow ../Music/song.flac` still finds the library
+/// a track's path, so `keepraw-music ../Music/song.flac` still finds the library
 /// track. Lexical on purpose: `canonicalize` would also follow links and,
 /// on Windows, add a `\\?\` prefix no stored path has.
 fn normalize(path: &Path) -> PathBuf {
@@ -126,7 +126,7 @@ fn gather(paths: &mut Vec<PathBuf>, more: Vec<PathBuf>) {
 }
 
 /// The order a gathered open plays in. One launch keeps the order it named
-/// its files in (`waveflow b.flac a.flac` plays b first). Files from several
+/// its files in (`keepraw-music b.flac a.flac` plays b first). Files from several
 /// launches are put in path order: the launches reach the running window in
 /// no reliable order (measured: Explorer's three files arrived third,
 /// second, first, the first launch's own arguments read last, after its
@@ -146,7 +146,7 @@ where
     I::Item: Into<OsString>,
 {
     let args: Vec<OsString> = args.into_iter().map(Into::into).collect();
-    match waveflow_core::handoff::file_from_args(args.iter().cloned(), cwd) {
+    match keepraw_music_core::handoff::file_from_args(args.iter().cloned(), cwd) {
         Some(file) => take_over_when_ready(app, file),
         None => play_when_ready(app, paths_from_args(args, cwd)),
     }
@@ -193,8 +193,8 @@ fn take_over_when_ready(app: &AppHandle, file: PathBuf) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let read = tokio::task::spawn_blocking(move || {
-            let handoff = waveflow_core::handoff::Handoff::read(&file);
-            if waveflow_core::handoff::is_handoff_file(&file) {
+            let handoff = keepraw_music_core::handoff::Handoff::read(&file);
+            if keepraw_music_core::handoff::is_handoff_file(&file) {
                 let _ = std::fs::remove_file(&file);
             }
             handoff
@@ -281,14 +281,14 @@ pub fn play_when_ready(app: &AppHandle, paths: Vec<PathBuf>) {
             .unwrap_or_default();
         let Some(intent) = intent else {
             tracing::warn!(
-                "the player never came up; not playing the files WaveFlow was opened with"
+                "the player never came up; not playing the files Keepraw Music was opened with"
             );
             return;
         };
         if let Err(err) =
             crate::external_playback::play_paths_with_intent(&app, paths, intent).await
         {
-            tracing::warn!(%err, "could not play the files WaveFlow was opened with");
+            tracing::warn!(%err, "could not play the files Keepraw Music was opened with");
         }
     });
 }

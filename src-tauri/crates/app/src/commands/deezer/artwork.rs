@@ -1,11 +1,11 @@
 use tauri::{AppHandle, Emitter};
 
-use waveflow_core::artwork::image_format::detect_image_format;
+use keepraw_music_core::artwork::image_format::detect_image_format;
 // Shared with the scanner: takes a connection so the caller controls
 // the transaction (see CLAUDE.md, "Single writer to SQLite"). This
 // module used to carry a pool-taking copy of it, which is what kept
 // these paths non-transactional.
-use waveflow_core::scanner::{upsert_artwork, ArtworkSource};
+use keepraw_music_core::scanner::{upsert_artwork, ArtworkSource};
 
 use crate::{
     error::{AppError, AppResult},
@@ -32,7 +32,7 @@ pub async fn set_album_artwork_from_file(
 
     let hash = blake3::hash(&bytes).to_hex().to_string();
     let target = profile_artwork_dir.join(format!("{hash}.{format}"));
-    waveflow_core::atomic_write::store_content_addressed(&target, &bytes)?;
+    keepraw_music_core::atomic_write::store_content_addressed(&target, &bytes)?;
     crate::thumbnails::spawn_thumbnail_job(target, profile_artwork_dir.clone(), hash.clone());
 
     // One transaction so the artwork row and the album link land
@@ -80,7 +80,7 @@ pub async fn set_artist_artwork_from_file(
 
     let hash = blake3::hash(&bytes).to_hex().to_string();
     let target = profile_artwork_dir.join(format!("{hash}.{format}"));
-    waveflow_core::atomic_write::store_content_addressed(&target, &bytes)?;
+    keepraw_music_core::atomic_write::store_content_addressed(&target, &bytes)?;
     crate::thumbnails::spawn_thumbnail_job(target, profile_artwork_dir.clone(), hash.clone());
 
     // Same transaction discipline as the album paths above. The

@@ -42,7 +42,7 @@ interface FolderBrowserProps {
   onDensity: (density: "grid" | "list") => void;
   t: Translator;
   /** The UI's language, for the sizes: a decimal separator is not the
-   *  same in every locale WaveFlow ships, and the browser's own locale
+   *  same in every locale Keepraw Music ships, and the browser's own locale
    *  is not necessarily the one the user picked here. */
   locale: string;
   /** Descend into a child directory. */

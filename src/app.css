@@ -78,7 +78,7 @@
 
    ## Why only four shades
 
-   The issue assumed colour already lived in WaveFlow's theme tokens.
+   The issue assumed colour already lived in Keepraw Music's theme tokens.
    It does not — only the accent does. The greys are raw Tailwind
    utilities, ~1 900 of them, so the lever is Tailwind's own
    `--color-zinc-*` scale, re-pointed above at variables we own.
@@ -723,7 +723,7 @@ select:not([multiple], [size]:not([size="1"])) {
   }
 }
 
-/* WaveFlow Wrapped — story-style slide animations. The segment fill
+/* Keepraw Music Wrapped — story-style slide animations. The segment fill
    width drives the per-slide progress indicator at the top of the
    overlay; duration is overridden inline so the bar matches whatever
    SLIDE_MS the React component picks. */

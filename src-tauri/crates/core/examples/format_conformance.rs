@@ -7,10 +7,10 @@
 //! does, through `audio_format::probe()` and `audio_format::opus::codecs()`.
 //!
 //! ```text
-//! cargo run --release -p waveflow-core --example format_conformance -- decode in.wv out.raw
+//! cargo run --release -p keepraw-music-core --example format_conformance -- decode in.wv out.raw
 //! wvunpack --raw in.wv -o ref.raw     # mac in.ape ref.wav -d, for Monkey's Audio
 //! cmp out.raw ref.raw
-//! cargo run --release -p waveflow-core --example format_conformance -- seek in.wv
+//! cargo run --release -p keepraw-music-core --example format_conformance -- seek in.wv
 //! ```
 //!
 //! `decode` writes interleaved little-endian PCM at the file's own width,
@@ -50,7 +50,7 @@ fn open(path: &str) -> Result<Opened, String> {
     {
         hint.with_extension(ext);
     }
-    let format = waveflow_core::audio_format::probe()
+    let format = keepraw_music_core::audio_format::probe()
         .probe(
             &hint,
             MediaSourceStream::new(Box::new(file), Default::default()),
@@ -68,7 +68,7 @@ fn open(path: &str) -> Result<Opened, String> {
         .and_then(|p| p.audio())
         .ok_or("no audio params")?
         .clone();
-    let decoder = waveflow_core::audio_format::opus::codecs()
+    let decoder = keepraw_music_core::audio_format::opus::codecs()
         .make_audio_decoder(&params, &AudioDecoderOptions::default())
         .map_err(|e| format!("codec: {e}"))?;
     Ok(Opened {

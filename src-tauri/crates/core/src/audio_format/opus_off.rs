@@ -3,7 +3,7 @@
 //! Same function, same registry, minus the libopus decoder: the three
 //! places that open a stream keep calling [`codecs`] and simply cannot
 //! decode Opus. That is a build only a consumer that decodes elsewhere
-//! asks for — `waveflow-server` hands every stream to FFmpeg and uses
+//! asks for — `keepraw-music-server` hands every stream to FFmpeg and uses
 //! this crate for tags, so compiling libopus (and needing cmake to do
 //! it) bought it nothing. The desktop keeps the feature through the
 //! default set.

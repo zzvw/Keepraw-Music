@@ -1,6 +1,6 @@
 //! Profile export / import.
 //!
-//! Bundles a profile's per-user state into a single `.waveflow` (zip)
+//! Bundles a profile's per-user state into a single `.keepraw` (zip)
 //! file the user can shuttle between machines or stash as a backup.
 //!
 //! What ends up in the archive:
@@ -35,7 +35,7 @@ pub use import::*;
 pub(crate) use migrations::*;
 pub use preview::*;
 
-/// Bumped when the on-disk shape of a `.waveflow` archive changes in
+/// Bumped when the on-disk shape of a `.keepraw` archive changes in
 /// an incompatible way (renamed manifest fields, removed `artwork/`
 /// dir, etc.). Schema-level differences inside `data.db` are caught
 /// by sqlx migration replay at first switch — see `import_profile`.
@@ -46,7 +46,7 @@ const MANIFEST_FILENAME: &str = "manifest.json";
 #[derive(Debug, Serialize, Deserialize)]
 pub(crate) struct ArchiveManifest {
     pub archive_version: u32,
-    /// `CARGO_PKG_VERSION` of the WaveFlow build that produced the
+    /// `CARGO_PKG_VERSION` of the Keepraw Music build that produced the
     /// archive. Surfaced for diagnostics; not used for compatibility
     /// gating (versions diverge faster than the archive shape).
     pub app_version: String,

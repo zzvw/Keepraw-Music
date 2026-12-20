@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useProfileSetting } from "./useProfileSetting";
 
 const KEY = "lyrics.editor_reaction_ms";
-const EVENT = "waveflow:lyrics-editor-reaction-changed";
+const EVENT = "keepraw:lyrics-editor-reaction-changed";
 /** No correction until the user measures their own. */
 const DEFAULT = 0;
 /** A reaction slower than half a second is not one a key can help. */

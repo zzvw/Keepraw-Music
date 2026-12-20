@@ -16,7 +16,8 @@ import {
   Megaphone,
 } from "lucide-react";
 import type { ViewId } from "../../types";
-import { WaveFlowLogo } from "../common/WaveFlowLogo";
+import { openUrl } from "../../lib/tauri/external";
+import { KeeprawLogo } from "../common/KeeprawLogo";
 import { getChangelog, type ChangelogEntry } from "../../lib/tauri/changelog";
 import { getSqliteVersion } from "../../lib/tauri/appInfo";
 import { useWhatsNewRelease } from "../../hooks/useWhatsNew";
@@ -305,11 +306,11 @@ export function AboutView({
         </div>
         <div className="relative z-10">
           <div className="flex items-center space-x-2 mb-2">
-            <WaveFlowLogo className="w-8 h-8 text-emerald-500 dark:text-emerald-400" />
+            <KeeprawLogo className="w-8 h-8 text-emerald-500 dark:text-emerald-400" />
             <h2 className="text-3xl font-black">
-              Wave
+              Keepraw{" "}
               <span className="text-emerald-600 dark:text-emerald-400">
-                Flow
+                Music
               </span>
             </h2>
           </div>
@@ -330,15 +331,20 @@ export function AboutView({
           </div>
           <button
             type="button"
+            onClick={() =>
+              openUrl("https://github.com/zzvw/Keepraw-Music").catch((err) =>
+                console.error("[AboutView] open project failed", err),
+              )
+            }
             className="flex items-center space-x-2 px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
           >
             <ExternalLink size={14} aria-hidden="true" />
-            <span>{t("about.hero.checkUpdates")}</span>
+            <span>GitHub</span>
           </button>
           <p className="text-xs text-zinc-600 dark:text-zinc-500 mt-4">
             {t("about.hero.developedBy")}{" "}
             <span className="font-semibold text-zinc-800 dark:text-zinc-300">
-              WaveFlow Team
+              Keepraw Music Team
             </span>
           </p>
         </div>

@@ -26,7 +26,7 @@ use super::analytics::AnalyticsMsg;
 use super::engine::{AudioCmd, LoadIntent};
 use super::events::{emit_radio_metadata, RadioMetadataPayload};
 use super::state::{PlayerState, SharedPlayback};
-use waveflow_core::playback::stream::ActiveStream;
+use keepraw_music_core::playback::stream::ActiveStream;
 
 mod control;
 mod dop;
@@ -98,7 +98,7 @@ impl ErrorPayload {
 }
 
 fn was_released(error: &str) -> bool {
-    error.contains(waveflow_core::playback::read_ahead::READ_RELEASED)
+    error.contains(keepraw_music_core::playback::read_ahead::READ_RELEASED)
 }
 
 /// Common path for file playback — fire the right
@@ -262,7 +262,7 @@ pub fn spawn_decoder_thread(
     analytics_tx: UnboundedSender<AnalyticsMsg>,
 ) -> std::io::Result<JoinHandle<()>> {
     std::thread::Builder::new()
-        .name("waveflow-audio-decoder".into())
+        .name("keepraw-music-audio-decoder".into())
         .spawn(move || {
             // The decoder owns its `Producer<f32>`. It is never lent
             // out across threads; only swapped wholesale via

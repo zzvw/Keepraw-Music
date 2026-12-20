@@ -2,7 +2,7 @@
 """Point an updater manifest at a copy of its payloads on another host.
 
     mirror-manifest.py --manifest latest.json --assets <dir> \\
-        --base-url https://download.waveflow.app/releases/v2.0.0 --out <file>
+        --base-url https://github.com/zzvw/Keepraw-Music/releases/download/v2.5.0 --out <file>
 
 Every platform's `url` becomes `<base-url>/<the file name it ends with>`.
 Nothing else changes: the signature covers the payload's bytes, not the
@@ -74,15 +74,15 @@ def self_test() -> int:
 
     with tempfile.TemporaryDirectory() as tmp:
         assets = pathlib.Path(tmp)
-        (assets / "WaveFlow_2.0.0_linux-x86_64.AppImage").write_bytes(b"x")
-        (assets / "WaveFlow_2.0.0_linux-x86_64.AppImage.sig").write_text("SIG\n", encoding="utf-8")
+        (assets / "Keepraw.Music_2.0.0_linux-x86_64.AppImage").write_bytes(b"x")
+        (assets / "Keepraw.Music_2.0.0_linux-x86_64.AppImage.sig").write_text("SIG\n", encoding="utf-8")
         gh = "https://github.com/o/r/releases/download/v2.0.0"
         manifest = {
             "version": "2.0.0",
             "notes": "",
             "pub_date": "2026-11-06T00:00:00.000Z",
             "platforms": {
-                "linux-x86_64": {"signature": "SIG", "url": f"{gh}/WaveFlow_2.0.0_linux-x86_64.AppImage"},
+                "linux-x86_64": {"signature": "SIG", "url": f"{gh}/Keepraw.Music_2.0.0_linux-x86_64.AppImage"},
             },
         }
         base = "https://download.example/releases/v2.0.0/"
@@ -90,7 +90,7 @@ def self_test() -> int:
         expect(
             "url rewritten onto the base, trailing slash dropped",
             out["platforms"]["linux-x86_64"]["url"]
-            == "https://download.example/releases/v2.0.0/WaveFlow_2.0.0_linux-x86_64.AppImage",
+            == "https://download.example/releases/v2.0.0/Keepraw.Music_2.0.0_linux-x86_64.AppImage",
         )
         expect("signature and version kept", out["platforms"]["linux-x86_64"]["signature"] == "SIG"
                and out["version"] == "2.0.0")

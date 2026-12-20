@@ -2,7 +2,7 @@
 //! into the one shape every surface draws.
 //!
 //! The file is hostile input. It comes from anywhere on the disk, and
-//! from a `.waveflow` archive someone else may have written, so before a
+//! from a `.keepraw` archive someone else may have written, so before a
 //! decoder sees it:
 //!
 //! - its size is capped ([`MAX_AVATAR_SOURCE_BYTES`]);

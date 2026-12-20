@@ -87,7 +87,7 @@ function sessionElement(session: number, source: ClipSource): HTMLVideoElement {
   const element = document.createElement("video");
   owned = { session, element };
   // No browser controls, picture-in-picture or menu: they offer saving the
-  // file and controls WaveFlow does not have.
+  // file and controls Keepraw Music does not have.
   element.playsInline = true;
   element.disablePictureInPicture = true;
   element.className = "h-full w-full bg-black object-contain";
@@ -167,10 +167,10 @@ function sessionElement(session: number, source: ClipSource): HTMLVideoElement {
 
 /**
  * The music video (#1073), in whichever surface shows it — the now-playing
- * panel or the immersive view. Driven by WaveFlow's own controls through
+ * panel or the immersive view. Driven by Keepraw Music's own controls through
  * [`clipPlayer`](../../lib/clipPlayer.ts): no browser controls, no
  * picture-in-picture, no browser menu, so what is offered does not depend
- * on the webview and offers nothing WaveFlow does not do (downloading the
+ * on the webview and offers nothing Keepraw Music does not do (downloading the
  * file, a playback rate of its own).
  *
  * Every opening is a session with one `<video>` of its own (the same clip

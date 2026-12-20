@@ -147,7 +147,7 @@ fn decoded_hash(path: &Path) -> blake3::Hash {
         hint.with_extension(ext);
     }
     let file = std::fs::File::open(path).expect("open");
-    let mut format = waveflow_core::audio_format::probe()
+    let mut format = keepraw_music_core::audio_format::probe()
         .probe(
             &hint,
             MediaSourceStream::new(Box::new(file), Default::default()),
@@ -161,7 +161,7 @@ fn decoded_hash(path: &Path) -> blake3::Hash {
         .and_then(|params| params.audio())
         .expect("audio params")
         .clone();
-    let mut decoder = waveflow_core::audio_format::opus::codecs()
+    let mut decoder = keepraw_music_core::audio_format::opus::codecs()
         .make_audio_decoder(&params, &AudioDecoderOptions::default())
         .expect("decoder");
 

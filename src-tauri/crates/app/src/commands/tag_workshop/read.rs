@@ -9,8 +9,8 @@
 
 use std::path::Path;
 
-use waveflow_core::scanner::split_genres;
-use waveflow_core::tag_workshop::{normalize, validate, Field, Values};
+use keepraw_music_core::scanner::split_genres;
+use keepraw_music_core::tag_workshop::{normalize, validate, Field, Values};
 
 use crate::commands::edit::{
     read_musicbrainz_id3, IdSlot, MusicBrainzEdit, TrackEdit, ALBUM_ARTIST, ARTIST, RECORDING,
@@ -60,7 +60,7 @@ fn read_lofty(path: &Path) -> Result<Values, String> {
     use lofty::prelude::*;
     use lofty::tag::ItemKey;
 
-    let tagged = waveflow_core::scanner::extract::read_tagged_file(path)?;
+    let tagged = keepraw_music_core::scanner::extract::read_tagged_file(path)?;
     let mut values = Values::new();
     let Some(tag) = tagged.primary_tag().or_else(|| tagged.first_tag()) else {
         return Ok(values);
@@ -76,7 +76,7 @@ fn read_lofty(path: &Path) -> Result<Values, String> {
     put(
         &mut values,
         Field::Artist,
-        waveflow_core::scanner::extract_artists(tag),
+        keepraw_music_core::scanner::extract_artists(tag),
     );
     put(
         &mut values,
@@ -124,7 +124,7 @@ fn read_dsf(path: &Path) -> Result<Values, String> {
     use std::io::{Seek, SeekFrom};
 
     let mut file = std::fs::File::open(path).map_err(|e| e.to_string())?;
-    let layout = waveflow_core::tagio::read_dsf_layout(&mut file)
+    let layout = keepraw_music_core::tagio::read_dsf_layout(&mut file)
         .map_err(|e| e.to_string())?
         .ok_or("this DSF file's header does not describe itself")?;
     let mut values = Values::new();
@@ -133,7 +133,7 @@ fn read_dsf(path: &Path) -> Result<Values, String> {
     }
     file.seek(SeekFrom::Start(layout.metadata_offset))
         .map_err(|e| e.to_string())?;
-    let tag = match waveflow_core::tagio::chapter_nesting::read_id3_tag(&mut file) {
+    let tag = match keepraw_music_core::tagio::chapter_nesting::read_id3_tag(&mut file) {
         Ok(tag) => tag,
         Err(err) if matches!(err.kind, id3::ErrorKind::NoTag) => return Ok(values),
         Err(err) => return Err(err.to_string()),
@@ -143,7 +143,7 @@ fn read_dsf(path: &Path) -> Result<Values, String> {
     put(
         &mut values,
         Field::Artist,
-        waveflow_core::audio_format::dsd::metadata::id3_artists(&tag),
+        keepraw_music_core::audio_format::dsd::metadata::id3_artists(&tag),
     );
     put(&mut values, Field::Album, tag.album().map(str::to_owned));
     put(

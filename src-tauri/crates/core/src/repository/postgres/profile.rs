@@ -1,4 +1,4 @@
-//! Tenant-scoped Postgres profile repository for `waveflow-server`.
+//! Tenant-scoped Postgres profile repository for `keepraw-music-server`.
 //!
 //! Unlike [`crate::repository::sqlite::profile::SqliteProfileRepository`],
 //! this type deliberately **does not implement [`ProfileRepository`]**.
@@ -26,7 +26,7 @@
 //!   touch disjoint rows and proceed in parallel.
 //!
 //! Schema (`profile.user_id BIGINT NOT NULL REFERENCES users(id)
-//! ON DELETE CASCADE`) lives in `waveflow-server/migrations/`
+//! ON DELETE CASCADE`) lives in `keepraw-music-server/migrations/`
 //! (see RFC-001 §6.5).
 
 use sqlx::PgPool;
@@ -50,7 +50,7 @@ impl PostgresProfileRepository {
     // ===== Tenant-scoped inherent methods =====
     //
     // The trait above is single-tenant: it acts on the `profile` table
-    // without filtering by owner. `waveflow-server` is multi-tenant, so
+    // without filtering by owner. `keepraw-music-server` is multi-tenant, so
     // it needs the same operations scoped to a `user_id`. These methods
     // live as **inherent** impls (not on `ProfileRepository`) so the
     // desktop's `SqliteProfileRepository` doesn't have to gain a fake

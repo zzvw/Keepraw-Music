@@ -15,8 +15,8 @@ fn partials(dir: &Path) -> usize {
 #[test]
 fn the_partial_sits_beside_the_target_and_keeps_its_extension_last() {
     assert_eq!(
-        partial_path(Path::new("/backups/Main-2026.waveflow"), "7-1"),
-        Path::new("/backups/Main-2026.7-1.waveflow.partial")
+        partial_path(Path::new("/backups/Main-2026.keepraw"), "7-1"),
+        Path::new("/backups/Main-2026.7-1.keepraw.partial")
     );
     assert_eq!(
         partial_path(Path::new("/exports/list"), "7-2"),
@@ -29,20 +29,17 @@ fn the_partial_sits_beside_the_target_and_keeps_its_extension_last() {
 #[test]
 fn the_replaced_backup_is_not_a_partial() {
     let backup = sibling_path(
-        Path::new("/backups/Main-2026.waveflow"),
+        Path::new("/backups/Main-2026.keepraw"),
         "7-3",
         REPLACED_SUFFIX,
     );
-    assert_eq!(
-        backup,
-        Path::new("/backups/Main-2026.7-3.waveflow.replaced")
-    );
+    assert_eq!(backup, Path::new("/backups/Main-2026.7-3.keepraw.replaced"));
     assert!(!backup.to_string_lossy().ends_with(PARTIAL_SUFFIX));
 }
 
 #[test]
 fn a_partial_is_recognised_as_its_target_s_and_no_other_s() {
-    let target = Path::new("/exports/Main.waveflow");
+    let target = Path::new("/exports/Main.keepraw");
     let own = partial_path(target, "4242-7");
     assert!(is_partial_of(target, own.file_name().unwrap()));
 
@@ -51,11 +48,11 @@ fn a_partial_is_recognised_as_its_target_s_and_no_other_s() {
     assert!(is_partial_of(bare, own.file_name().unwrap()));
 
     for other in [
-        "Main.waveflow",
-        "Main.old.4242-7.waveflow.partial",
-        "Main.4242-7.waveflow.replaced",
-        "Main.notes-1.waveflow.partial",
-        "Main.4242-.waveflow.partial",
+        "Main.keepraw",
+        "Main.old.4242-7.keepraw.partial",
+        "Main.4242-7.keepraw.replaced",
+        "Main.notes-1.keepraw.partial",
+        "Main.4242-.keepraw.partial",
         "Main.4242-7.m3u8.partial",
     ] {
         assert!(!is_partial_of(target, OsStr::new(other)), "{other}");
@@ -67,12 +64,12 @@ fn a_partial_is_recognised_as_its_target_s_and_no_other_s() {
 #[test]
 fn a_partial_of_a_name_that_is_not_utf8_is_recognised() {
     use std::os::unix::ffi::OsStrExt;
-    let target = Path::new("/exports").join(OsStr::from_bytes(b"Caf\xe9.waveflow"));
+    let target = Path::new("/exports").join(OsStr::from_bytes(b"Caf\xe9.keepraw"));
     let own = partial_path(&target, "12-0");
     assert!(is_partial_of(&target, own.file_name().unwrap()));
     assert!(!is_partial_of(
         &target,
-        OsStr::from_bytes(b"Caf\xe9.old.12-0.waveflow.partial")
+        OsStr::from_bytes(b"Caf\xe9.old.12-0.keepraw.partial")
     ));
 }
 
@@ -82,7 +79,7 @@ fn a_partial_of_a_name_that_is_not_utf8_is_recognised() {
 #[test]
 fn the_next_write_removes_a_stale_partial_of_its_target() {
     let dir = tempfile::tempdir().unwrap();
-    let target = dir.path().join("Main.waveflow");
+    let target = dir.path().join("Main.keepraw");
     let old = SystemTime::now() - STALE_PARTIAL_AGE - Duration::from_secs(60);
     let leave = |path: &Path, modified: SystemTime| {
         std::fs::File::create(path)
@@ -94,7 +91,7 @@ fn the_next_write_removes_a_stale_partial_of_its_target() {
     leave(&stale, old);
     let fresh = partial_path(&target, "1-1");
     leave(&fresh, SystemTime::now());
-    let foreign = partial_path(&dir.path().join("Other.waveflow"), "1-0");
+    let foreign = partial_path(&dir.path().join("Other.keepraw"), "1-0");
     leave(&foreign, old);
 
     write_bytes(&target, b"new").unwrap();
@@ -127,7 +124,7 @@ fn a_complete_write_replaces_the_target_and_leaves_nothing_behind() {
 #[test]
 fn a_failed_write_keeps_the_previous_content() {
     let dir = tempfile::tempdir().unwrap();
-    let target = dir.path().join("archive.waveflow");
+    let target = dir.path().join("archive.keepraw");
     std::fs::write(&target, b"last week's archive").unwrap();
 
     let result: io::Result<()> = write_with(&target, |file| {
@@ -145,7 +142,7 @@ fn a_failed_write_keeps_the_previous_content() {
 #[test]
 fn a_failed_first_write_leaves_no_target() {
     let dir = tempfile::tempdir().unwrap();
-    let target = dir.path().join("archive.waveflow");
+    let target = dir.path().join("archive.keepraw");
 
     let result: io::Result<()> = write_with(&target, |file| {
         file.write_all(b"partial")?;
@@ -179,7 +176,7 @@ fn another_partial_of_the_same_target_is_left_alone() {
 fn a_replaced_file_keeps_its_permissions() {
     use std::os::unix::fs::PermissionsExt;
     let dir = tempfile::tempdir().unwrap();
-    let target = dir.path().join("private.waveflow");
+    let target = dir.path().join("private.keepraw");
     std::fs::write(&target, b"old").unwrap();
     std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o600)).unwrap();
 

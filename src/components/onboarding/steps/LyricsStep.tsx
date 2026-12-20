@@ -15,7 +15,7 @@ const DESTINATIONS = [
 ] as const;
 
 /**
- * Lyrics: where the ones WaveFlow finds or the user writes are kept
+ * Lyrics: where the ones Keepraw Music finds or the user writes are kept
  * (the same choice as Settings → Lyrics, written at once), and the
  * sources the store adds, word-synced ones first.
  */

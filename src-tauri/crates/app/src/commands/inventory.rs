@@ -40,11 +40,13 @@
 use serde::Serialize;
 use sqlx::Row;
 
-use waveflow_core::album_completeness::{album_completeness, AlbumCompleteness, NumberedTrack};
-use waveflow_core::inventory::{chain_by_duration, DURATION_TOLERANCE_MS};
-use waveflow_core::metadata::name_match::normalize_name;
+use keepraw_music_core::album_completeness::{
+    album_completeness, AlbumCompleteness, NumberedTrack,
+};
+use keepraw_music_core::inventory::{chain_by_duration, DURATION_TOLERANCE_MS};
+use keepraw_music_core::metadata::name_match::normalize_name;
 
-use waveflow_core::scanner::canonical_name;
+use keepraw_music_core::scanner::canonical_name;
 
 use super::artist_split::split_fragments;
 use super::browse::{
@@ -215,7 +217,7 @@ const CATEGORIES: &[&str] = &[
 const PROBABLE: &str = "probable_duplicate";
 
 /// Albums missing a first or last track, or a whole disc: computed in
-/// Rust too, by [`waveflow_core::album_completeness`].
+/// Rust too, by [`keepraw_music_core::album_completeness`].
 const MISSING_ENDS: &str = "album_missing_tracks";
 
 /// The members of a category computed in Rust, `None` for the others.
@@ -442,7 +444,7 @@ pub async fn inventory_phantom_artists(
 /// title+artist, which it can do over the whole library in one
 /// round-trip; the duration chaining then runs per group in Rust,
 /// because it is a transitive rule and SQL has no clean way to express
-/// one. See [`waveflow_core::inventory::chain_by_duration`] for why
+/// one. See [`keepraw_music_core::inventory::chain_by_duration`] for why
 /// chaining rather than pairwise comparison is what makes the list
 /// usable.
 async fn probable_duplicate_ids(pool: &sqlx::SqlitePool) -> AppResult<Vec<i64>> {

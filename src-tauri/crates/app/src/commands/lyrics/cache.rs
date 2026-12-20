@@ -215,7 +215,7 @@ pub(super) async fn upsert_lyrics_until(
 /// lyrics the user **typed**; anything fetched from LRCLIB, Musixmatch or
 /// a plugin stayed in `app.lyrics` alone, so a library carefully set to
 /// "sidecar file" still ended up with its fetched lyrics locked inside
-/// WaveFlow's database. Now they travel with the music: a reinstall, a
+/// Keepraw Music's database. Now they travel with the music: a reinstall, a
 /// copy to another machine, another player reading the same folder.
 ///
 /// Four rules, each of them a refusal:
@@ -265,7 +265,7 @@ pub(super) async fn export_fetched_sidecar(
     // elsewhere. Each copy is a file the user may open in another player,
     // so each gets its own sidecar; in practice there is one row.
     let paths: Vec<String> = match sqlx::query_scalar(
-        "SELECT file_path FROM track WHERE file_hash = ? AND file_path NOT LIKE 'wfnet://%'",
+        "SELECT file_path FROM track WHERE file_hash = ? AND file_path NOT LIKE 'keepraw-net://%'",
     )
     .bind(file_hash)
     .fetch_all(pool)

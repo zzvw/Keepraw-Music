@@ -235,7 +235,7 @@ pub(crate) async fn refresh_custom_after_change(
     pool: &sqlx::SqlitePool,
     app: Option<&AppHandle>,
 ) -> usize {
-    use waveflow_core::error::CoreError;
+    use keepraw_music_core::error::CoreError;
     let mut changed = Vec::new();
     let mut backoff = std::time::Duration::from_millis(50);
     for attempt in 1..=REFRESH_ATTEMPTS {

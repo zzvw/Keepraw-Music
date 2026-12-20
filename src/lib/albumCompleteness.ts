@@ -1,6 +1,6 @@
 /**
  * What an album is missing, as `get_album_detail` reports it
- * (`waveflow_core::album_completeness`). Empty lists mean the album is
+ * (`keepraw_music_core::album_completeness`). Empty lists mean the album is
  * complete — or could not be judged, which the backend never reports as
  * incomplete.
  */

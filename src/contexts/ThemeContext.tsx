@@ -27,10 +27,10 @@ const PROFILE_SETTING_KEY = "appearance.theme.id";
 /// source of truth — this key just lets the initial React render paint
 /// the right theme synchronously, avoiding the ~100 ms flash that an
 /// async DB read at mount would otherwise produce.
-const THEME_CACHE_KEY = "waveflow.theme.id";
+const THEME_CACHE_KEY = "keepraw.theme.id";
 // Legacy key used by the previous binary light/dark toggle. We migrate
 // it once at boot then keep writing to the new key only.
-const LEGACY_DARK_KEY = "waveflow.theme.is_dark";
+const LEGACY_DARK_KEY = "keepraw.theme.is_dark";
 
 // Read the cached preset synchronously so the very first render
 // already matches the user's last choice. Falls back to the legacy

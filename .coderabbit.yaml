@@ -63,14 +63,14 @@ reviews:
         un repository/helper core qui pourrait être déléguée.
     - path: "src-tauri/crates/app/**"
       instructions: >-
-        Code Tauri-spécifique (binaire `waveflow`). Aucune restriction sur
+        Code Tauri-spécifique (binaire `keepraw-music`). Aucune restriction sur
         `tauri::*`, `cpal`, `souvlaki`, `discord-rich-presence`. Vérifie que la
         logique réutilisable côté serveur reste poussée vers `crates/core/`
         plutôt que dupliquée ici.
     - path: "src-tauri/crates/core/**"
       instructions: >-
-        Crate portable `waveflow-core` (logique métier réutilisable par le
-        futur `waveflow-server`). Refuse toute dépendance directe à `tauri`,
+        Crate portable `keepraw-music-core` (logique métier réutilisable par le
+        futur `keepraw-music-server`). Refuse toute dépendance directe à `tauri`,
         `cpal`, `souvlaki`, `tauri-plugin-*`. Le code SQLite doit rester
         derrière la feature `sqlite`. Privilégie les traits + impl SQLite pour
         toute nouvelle CRUD plutôt que des fonctions concrètes liées à

@@ -14,13 +14,13 @@
   },
   "skinRecovery": {
     "title": "已恢复 Studio 界面风格",
-    "message": "WaveFlow 检测到界面风格可能导致问题，已通过安全模式启动并启用 Studio，方便你继续使用应用。",
+    "message": "Keepraw Music 检测到界面风格可能导致问题，已通过安全模式启动并启用 Studio，方便你继续使用应用。",
     "saveFailed": "保存失败，请重试。"
   },
   "rendering": {
     "banner": {
       "title": "已切换到软件渲染",
-      "message": "上次启动时界面始终未能显示。WaveFlow 已关闭硬件加速以恢复启动；界面绘制速度可能较慢。",
+      "message": "上次启动时界面始终未能显示。Keepraw Music 已关闭硬件加速以恢复启动；界面绘制速度可能较慢。",
       "action": "查看详情"
     },
     "card": {
@@ -35,7 +35,7 @@
     },
     "reason": {
       "default": "默认设置",
-      "forced": "由 WAVEFLOW_RENDERER 指定",
+      "forced": "由 KEEPRAW_RENDERER 指定",
       "previous-launch-never-painted": "上次启动没有显示任何内容",
       "remembered": "沿用上次成功启动的设置",
       "software-did-not-help": "软件渲染也没有改善，已恢复默认设置",
@@ -46,7 +46,7 @@
     "defaultLibraryName": "音乐",
     "phase": {
       "setup": "快速上手 · {{current}}/{{total}}",
-      "compose": "打造你的 WaveFlow · {{current}}/{{total}}"
+      "compose": "打造你的 Keepraw Music · {{current}}/{{total}}"
     },
     "actions": {
       "close": "关闭引导",
@@ -59,8 +59,8 @@
       "back": "返回"
     },
     "welcome": {
-      "title": "欢迎使用 WaveFlow",
-      "lede": "你的音乐，就在你的电脑上。WaveFlow 播放你已经拥有的文件：无需订阅，未经你的同意，任何内容都不会离开你的电脑。",
+      "title": "欢迎使用 Keepraw Music",
+      "lede": "你的音乐，就在你的电脑上。Keepraw Music 播放你已经拥有的文件：无需订阅，未经你的同意，任何内容都不会离开你的电脑。",
       "language": "语言",
       "languageFallback": "暂不支持你的系统语言，请选择一种适合你的语言。",
       "name": "你的名字或昵称",
@@ -74,10 +74,10 @@
     },
     "folder": {
       "title": "你的音乐在哪里？",
-      "lede": "选择存放专辑的文件夹。WaveFlow 会立即在后台读取，你可以继续完成引导。",
+      "lede": "选择存放专辑的文件夹。Keepraw Music 会立即在后台读取，你可以继续完成引导。",
       "pick": "选择文件夹",
       "drop": "或将文件夹或文件拖放到窗口上",
-      "hint": "拖入的文件会被复制到“音乐”文件夹中的 WaveFlow 文件夹。之后还可以添加其他文件夹。"
+      "hint": "拖入的文件会被复制到“音乐”文件夹中的 Keepraw Music 文件夹。之后还可以添加其他文件夹。"
     },
     "scan": {
       "preparing": "正在准备你的音乐库…",
@@ -107,16 +107,16 @@
     },
     "lyrics": {
       "title": "你的歌词",
-      "lede": "WaveFlow 会在线查找同步歌词，也可以让你自己编写。选择保存位置，并添加更多来源。",
+      "lede": "Keepraw Music 会在线查找同步歌词，也可以让你自己编写。选择保存位置，并添加更多来源。",
       "destination": "保存位置"
     },
     "done": {
-      "title": "你的 WaveFlow 已准备就绪",
+      "title": "你的 Keepraw Music 已准备就绪",
       "lede": "音乐库已就位。祝你聆听愉快！",
       "ledeEmpty": "随时都能添加音乐：在首页、音乐库中添加，或把文件夹拖到窗口上。",
       "ledeFailed": "扫描中断了。请从音乐库重新开始扫描：你的设置已保存。",
       "ledeScanning": "扫描仍在后台进行：已找到的曲目现在就可以播放。",
-      "firstSteps": "首页上的“新手入门”会带你了解 WaveFlow 的更多功能。",
+      "firstSteps": "首页上的“新手入门”会带你了解 Keepraw Music 的更多功能。",
       "nothingYet": "暂无曲目：扫描尚未找到任何曲目。",
       "library": "前往音乐库",
       "play": "开始播放",
@@ -709,7 +709,7 @@
   "feedback": {
     "title": "反馈",
     "hero": {
-      "title": "请帮助我们改进 WaveFlow",
+      "title": "请帮助我们改进 Keepraw Music",
       "description": "发现了问题、有改进想法，或者只是想分享反馈？我们会阅读每一条消息，并认真考虑你的建议。"
     },
     "contact": {
@@ -1259,7 +1259,7 @@
       "stage": {
         "none": {
           "title": "无处理",
-          "body": "WaveFlow 按文件原样送出声音。"
+          "body": "Keepraw Music 按文件原样送出声音。"
         },
         "dop": {
           "title": "原生 DSD",
@@ -1267,15 +1267,15 @@
         },
         "dsdToPcm": {
           "title": "DSD 已转换",
-          "body": "你的输出设备无法直接接收 DSD：WaveFlow 将其转换为设备能读取的格式，听不出损失。"
+          "body": "你的输出设备无法直接接收 DSD：Keepraw Music 将其转换为设备能读取的格式，听不出损失。"
         },
         "resample": {
           "title": "采样率已适配",
-          "body": "你的文件是 {{source}}，输出设备以 {{output}} 运行：WaveFlow 在两者之间转换，听不出损失。"
+          "body": "你的文件是 {{source}}，输出设备以 {{output}} 运行：Keepraw Music 在两者之间转换，听不出损失。"
         },
         "downmix": {
           "title": "声道已合并",
-          "body": "你的文件是 {{source}}，输出设备是 {{output}}：WaveFlow 混合各声道，不会遗漏任何声音。"
+          "body": "你的文件是 {{source}}，输出设备是 {{output}}：Keepraw Music 混合各声道，不会遗漏任何声音。"
         },
         "eq": {
           "title": "均衡器",
@@ -1305,7 +1305,7 @@
         },
         "volume": {
           "title": "音量",
-          "body": "WaveFlow 在送出前将声音降至 {{value}}%。"
+          "body": "Keepraw Music 在送出前将声音降至 {{value}}%。"
         },
         "speed": {
           "title": "速度",
@@ -1326,14 +1326,14 @@
       },
       "verdict": {
         "bitPerfect": "声音以与文件完全一致的形式传送到输出设备。",
-        "shared": "WaveFlow 没有做任何修改，但系统仍会将声音与其他应用的声音混合。"
+        "shared": "Keepraw Music 没有做任何修改，但系统仍会将声音与其他应用的声音混合。"
       },
       "output": {
         "title": "输出",
-        "shared": "共享模式：系统将 WaveFlow 与电脑上的其他声音混合。适合日常使用。",
-        "exclusive": "独占模式：WaveFlow 独占输出，不混入其他任何声音。",
-        "dop": "独占模式：WaveFlow 独占输出，并将 DSD 原样送出。",
-        "exclusiveRefused": "输出设备拒绝了独占模式：WaveFlow 以共享模式播放。"
+        "shared": "共享模式：系统将 Keepraw Music 与电脑上的其他声音混合。适合日常使用。",
+        "exclusive": "独占模式：Keepraw Music 独占输出，不混入其他任何声音。",
+        "dop": "独占模式：Keepraw Music 独占输出，并将 DSD 原样送出。",
+        "exclusiveRefused": "输出设备拒绝了独占模式：Keepraw Music 以共享模式播放。"
       }
     },
     "outputMode": {
@@ -1454,7 +1454,7 @@
     },
     "import": {
       "title": "添加到音乐库",
-      "hint": "复制到“音乐”文件夹中的 WaveFlow 文件夹"
+      "hint": "复制到“音乐”文件夹中的 Keepraw Music 文件夹"
     }
   },
   "abLoop": {
@@ -1595,8 +1595,8 @@
         "hint": "在音频文件同目录下生成 .lrc / .txt / .ttml 文件。文件标签不受影响。"
       },
       "db_only": {
-        "label": "仅 WaveFlow 数据库",
-        "hint": "仅保留在 WaveFlow 数据库中。不会触碰任何文件或标签。"
+        "label": "仅 Keepraw Music 数据库",
+        "hint": "仅保留在 Keepraw Music 数据库中。不会触碰任何文件或标签。"
       }
     },
     "stepsLabel": "编辑器步骤",
@@ -1830,7 +1830,7 @@
     },
     "autoStart": {
       "title": "开机启动",
-      "subtitle": "系统启动时自动启动 WaveFlow"
+      "subtitle": "系统启动时自动启动 Keepraw Music"
     },
     "minimizeToTray": {
       "title": "最小化到系统托盘",
@@ -1907,7 +1907,7 @@
         "title": "重置整个应用？",
         "warning": "此操作将删除每个个人资料、音乐库、播放列表、评分、收听历史和缓存的封面。应用将重启并进入初始设置。此操作无法撤销。",
         "typeToConfirm": "输入 RESET 以确认",
-        "error": "重置失败。请关闭任何占用 WaveFlow 文件的外部程序（已打开的音乐播放器、数据文件夹中的文件资源管理器），然后重试。",
+        "error": "重置失败。请关闭任何占用 Keepraw Music 文件的外部程序（已打开的音乐播放器、数据文件夹中的文件资源管理器），然后重试。",
         "cancel": "取消",
         "confirmButton": "重置并重启"
       }
@@ -2108,17 +2108,17 @@
     },
     "profileIo": {
       "title": "个人资料备份",
-      "subtitle": "将完整个人资料（播放列表、已喜欢的曲目、统计、EQ、快捷键）导出或导入为单个 .waveflow 文件。",
+      "subtitle": "将完整个人资料（播放列表、已喜欢的曲目、统计、EQ、快捷键）导出或导入为单个 .keepraw 文件。",
       "export": {
         "action": "导出",
-        "dialogTitle": "导出 WaveFlow 个人资料",
+        "dialogTitle": "导出 Keepraw Music 个人资料",
         "done": "个人资料导出成功。",
         "busy": "正在导出… 音乐库较大时可能需要几分钟。",
         "failed": "导出失败。详情请查看日志。"
       },
       "import": {
         "action": "导入",
-        "dialogTitle": "导入 WaveFlow 个人资料",
+        "dialogTitle": "导入 Keepraw Music 个人资料",
         "done": "个人资料已导入为“{{name}}”。请从个人资料菜单切换到它。",
         "busy": "正在导入… 音乐库较大时可能需要几分钟。",
         "failed": "导入失败。文件可能已损坏或不兼容。"
@@ -2126,12 +2126,12 @@
       "preview": {
         "title": "导入“{{name}}”？",
         "titleUnknown": "导入个人资料",
-        "origin": "于 {{date}} 使用 WaveFlow {{version}} 导出。",
+        "origin": "于 {{date}} 使用 Keepraw Music {{version}} 导出。",
         "loading": "正在读取归档…",
-        "unreadable": "无法读取此文件：它已损坏，或不是 WaveFlow 个人资料归档。",
+        "unreadable": "无法读取此文件：它已损坏，或不是 Keepraw Music 个人资料归档。",
         "failed": "无法读取归档。详情请查看日志。",
-        "newer": "此归档来自更新版本的 WaveFlow。请更新 WaveFlow 后再导入。",
-        "differentBuild": "此归档来自另一个版本的 WaveFlow，其数据库与当前版本不同，无法导入。",
+        "newer": "此归档来自更新版本的 Keepraw Music。请更新 Keepraw Music 后再导入。",
+        "differentBuild": "此归档来自另一个版本的 Keepraw Music，其数据库与当前版本不同，无法导入。",
         "unsupported": "已不再支持此归档的格式。",
         "schema": "数据库版本：{{archive}}（本应用：{{local}}）。",
         "schemaUnknown": "数据库版本未知（本应用：{{local}}）。",
@@ -2193,11 +2193,11 @@
       "subtitle": "在符合条件的曲目旁以及播放栏的艺人名称下方显示“Hi-Res 24-bit”、“DSD128”或“Lossless”（无损，CD 音质）标识。默认开启。"
     },
     "serverAccount": {
-      "title": "WaveFlow 服务器账户",
-      "subtitle": "将此个人资料关联到你的 waveflow-server 实例，以启用多设备同步和浏览器播放。",
+      "title": "Keepraw Music 服务器账户",
+      "subtitle": "将此个人资料关联到你的 keepraw-music-server 实例，以启用多设备同步和浏览器播放。",
       "signedIn": "已登录",
       "urlLabel": "服务器 URL",
-      "urlPlaceholder": "https://api.waveflow.app",
+      "urlPlaceholder": "https://github.com/zzvw/Keepraw-Music",
       "urlSave": "保存",
       "tokenLabel": "JWT 令牌",
       "tokenHint": "在浏览器中登录服务器，复制 Better Auth 颁发的 JWT，然后粘贴到此处。",
@@ -2205,10 +2205,10 @@
       "tokenSave": "保存",
       "openLogin": "打开登录页面",
       "signOut": "退出登录",
-      "webUrlLabel": "WaveFlow Web URL",
-      "webUrlPlaceholder": "https://waveflow.app",
+      "webUrlLabel": "Keepraw Music Web URL",
+      "webUrlPlaceholder": "https://github.com/zzvw/Keepraw-Music",
       "signInWithBrowser": "通过浏览器登录",
-      "signInWithBrowserHint": "在浏览器中打开 WaveFlow Web 并登录，应用会通过本地握手自动获取 JWT。",
+      "signInWithBrowserHint": "在浏览器中打开 Keepraw Music Web 并登录，应用会通过本地握手自动获取 JWT。",
       "loginInProgress": "等待浏览器…",
       "modeLabel": "同步模式",
       "modes": {
@@ -2256,7 +2256,7 @@
     },
     "lyricsDestination": {
       "title": "已保存歌词的位置",
-      "subtitle": "歌词在磁盘上的保存位置：你输入的歌词和 WaveFlow 获取的歌词都适用。每次编辑时仍可在编辑器底部另行选择。"
+      "subtitle": "歌词在磁盘上的保存位置：你输入的歌词和 Keepraw Music 获取的歌词都适用。每次编辑时仍可在编辑器底部另行选择。"
     },
     "dsdPrecision": {
       "title": "DSD 精度",
@@ -2310,7 +2310,7 @@
     },
     "windowChrome": {
       "title": "窗口边框",
-      "subtitle": "选择由桌面系统还是 WaveFlow 绘制窗口顶部的标题栏。",
+      "subtitle": "选择由桌面系统还是 Keepraw Music 绘制窗口顶部的标题栏。",
       "options": {
         "system": {
           "label": "系统",
@@ -2318,14 +2318,14 @@
         },
         "adwaita": {
           "label": "GNOME",
-          "hint": "桌面的边框，采用新版 GNOME 应用的样式和 WaveFlow 的配色。"
+          "hint": "桌面的边框，采用新版 GNOME 应用的样式和 Keepraw Music 的配色。"
         },
         "app": {
-          "label": "WaveFlow",
-          "hint": "由 WaveFlow 绘制，窗口按钮位于应用自己的标题栏中。"
+          "label": "Keepraw Music",
+          "hint": "由 Keepraw Music 绘制，窗口按钮位于应用自己的标题栏中。"
         }
       },
-      "needsXwayland": "在此 Wayland 会话中，合成器始终会绘制窗口边框，WaveFlow 无法用自己的标题栏取代它。请启用 XWayland 以使用此选项。"
+      "needsXwayland": "在此 Wayland 会话中，合成器始终会绘制窗口边框，Keepraw Music 无法用自己的标题栏取代它。请启用 XWayland 以使用此选项。"
     },
     "dsdDop": {
       "title": "原生 DSD（DoP）",
@@ -2470,7 +2470,7 @@
       "groupHints": {
         "profile": "它在应用中的样子",
         "language": "立即生效，无需重启",
-        "startup": "WaveFlow 打开和关闭时的行为",
+        "startup": "Keepraw Music 打开和关闭时的行为",
         "listening": "曲目如何开始播放以及接下来播放什么",
         "skin": "界面的布局与质感",
         "theme": "界面颜色与强调色",
@@ -2493,15 +2493,15 @@
         "biographies": "艺人介绍文字的来源",
         "connectivity": "切断所有互联网访问",
         "services": "Last.fm、ListenBrainz 和 Discord",
-        "remote": "你的 WaveFlow 服务器及其音乐库",
+        "remote": "你的 Keepraw Music 服务器及其音乐库",
         "network": "本地网络中的 DLNA 和 MPD",
         "keyboard": "常用操作的快捷键",
         "backups": "导出、导入和备份你的个人资料",
-        "storage": "WaveFlow 存放数据和缓存的位置",
+        "storage": "Keepraw Music 存放数据和缓存的位置",
         "cleanup": "已缓存的缩略图和封面",
         "diagnostics": "日志与图形渲染",
         "reset": "将应用恢复到全新状态",
-        "diskUsage": "WaveFlow 在这台电脑上保存的内容",
+        "diskUsage": "Keepraw Music 在这台电脑上保存的内容",
         "globalShortcuts": "在任何应用中",
         "understanding": "几句话讲清声音的术语"
       }
@@ -2562,8 +2562,8 @@
     "xwayland": {
       "title": "通过 XWayland 运行",
       "subtitle": "在 Wayland 下，合成器会忽略“始终置顶”，并自行决定窗口位置。通过 XWayland 运行后，迷你播放器和桌面歌词会保持置顶并停在你放置的位置；使用分数缩放时文字可能略不清晰。",
-      "nextStart": "将在下次启动 WaveFlow 时生效。",
-      "active": "已启用：WaveFlow 正通过 XWayland 运行。",
+      "nextStart": "将在下次启动 Keepraw Music 时生效。",
+      "active": "已启用：Keepraw Music 正通过 XWayland 运行。",
       "setByUser": "由你环境中的 GDK_BACKEND 变量决定。"
     },
     "modified": {
@@ -2605,14 +2605,14 @@
     },
     "outputMode": {
       "title": "输出模式",
-      "subtitle": "与系统共享设备，或让 WaveFlow 独占。",
+      "subtitle": "与系统共享设备，或让 Keepraw Music 独占。",
       "shared": {
         "label": "共享输出",
         "hint": "声音与其他应用的声音一起经过系统混音器。适合日常使用。"
       }
     },
     "diskUsage": {
-      "total": "WaveFlow 在这台电脑上占用 {{size}}。",
+      "total": "Keepraw Music 在这台电脑上占用 {{size}}。",
       "measuring": "正在测量…",
       "refresh": "重新测量",
       "failed": "无法测量磁盘空间。",
@@ -2663,7 +2663,7 @@
       "incomplete": "有文件夹无法完整读取：实际大小更大。"
     },
     "globalShortcuts": {
-      "subtitle": "即使 WaveFlow 在后台，也能在任何应用中控制播放。在你设置之前，任何快捷键都不会生效。",
+      "subtitle": "即使 Keepraw Music 在后台，也能在任何应用中控制播放。在你设置之前，任何快捷键都不会生效。",
       "captureHelp": "将 Ctrl、Alt 或 Windows / Cmd 键与另一个键组合，或单独使用 F13 至 F24。如果按下组合键后没有反应，说明它已被其他应用占用。",
       "clearAll": "全部清除",
       "backend": {
@@ -2711,7 +2711,7 @@
     },
     "networkLibrary": {
       "title": "网络共享（WebDAV、SMB）",
-      "subtitle": "直接读取共享，无需系统挂载。WaveFlow 只读取：共享上的文件绝不会被修改。",
+      "subtitle": "直接读取共享，无需系统挂载。Keepraw Music 只读取：共享上的文件绝不会被修改。",
       "add": "添加共享",
       "addConfirm": "添加并扫描",
       "cancel": "取消",
@@ -2731,7 +2731,7 @@
       "folder": "共享上的文件夹（可选）",
       "username": "用户名",
       "password": "密码",
-      "passwordNotice": "密码与 WaveFlow 的其他凭据一样以明文保存在个人资料的数据库中，绝不会进入个人资料导出或备份。建议使用只读账户。",
+      "passwordNotice": "密码与 Keepraw Music 的其他凭据一样以明文保存在个人资料的数据库中，绝不会进入个人资料导出或备份。建议使用只读账户。",
       "plainHttpWarning": "我同意不加密发送此密码和我的音乐：使用 http:// 时，此网络上的任何人都能读取它们。",
       "plainHttpBadge": "未加密的连接（http://）",
       "passwordMissing": "请重新输入密码：导入个人资料或恢复备份时不会恢复密码。",
@@ -2747,8 +2747,8 @@
       "failure": {
         "offline": "离线模式已开启。",
         "unreachable": "此地址没有响应。",
-        "handshake": "此服务器在协商期间关闭了连接。WaveFlow 支持 SMB 2 及更新版本；仅支持 SMB 1 的服务器会出现这种情况。",
-        "tls": "此服务器的证书被拒绝。WaveFlow 始终验证证书：需要有效的证书，或在可信网络上使用 http://。",
+        "handshake": "此服务器在协商期间关闭了连接。Keepraw Music 支持 SMB 2 及更新版本；仅支持 SMB 1 的服务器会出现这种情况。",
+        "tls": "此服务器的证书被拒绝。Keepraw Music 始终验证证书：需要有效的证书，或在可信网络上使用 http://。",
         "auth": "用户名或密码被拒绝。",
         "session-refused": "服务器在验证密码前拒绝了会话。此账户可能没有访问权限，或服务器要求的加密方式不受当前连接支持。",
         "not-found": "此共享或文件夹不存在。",
@@ -2778,18 +2778,18 @@
       },
       "resampling": {
         "term": "重采样",
-        "body": "当输出设备的采样率与文件不同时，WaveFlow 会进行转换。做得好就听不出来。"
+        "body": "当输出设备的采样率与文件不同时，Keepraw Music 会进行转换。做得好就听不出来。"
       },
       "replayGain": {
         "term": "ReplayGain",
-        "body": "每首歌响度的测量值，从文件中读取或由 WaveFlow 计算。开启后，不必在歌曲之间反复调音量，声音的其他方面也不会改变。"
+        "body": "每首歌响度的测量值，从文件中读取或由 Keepraw Music 计算。开启后，不必在歌曲之间反复调音量，声音的其他方面也不会改变。"
       },
       "exclusive": {
         "term": "独占模式",
-        "body": "通常系统会混合所有应用的声音。在独占模式下，WaveFlow 独占输出：系统不再改动声音，但其他应用的声音不会从该输出播放。"
+        "body": "通常系统会混合所有应用的声音。在独占模式下，Keepraw Music 独占输出：系统不再改动声音，但其他应用的声音不会从该输出播放。"
       },
-      "stripShown": "播放器下方的音质信息条会把这些术语用在当前歌曲上：将鼠标悬停其上，即可查看 WaveFlow 做了什么。",
-      "stripHidden": "音质信息条会把这些术语用在当前歌曲上。在播放器下方显示它，再将鼠标悬停其上，即可查看 WaveFlow 做了什么。",
+      "stripShown": "播放器下方的音质信息条会把这些术语用在当前歌曲上：将鼠标悬停其上，即可查看 Keepraw Music 做了什么。",
+      "stripHidden": "音质信息条会把这些术语用在当前歌曲上。在播放器下方显示它，再将鼠标悬停其上，即可查看 Keepraw Music 做了什么。",
       "showStrip": "显示音质信息条"
     },
     "similar": {
@@ -2897,7 +2897,7 @@
     "added_other": "已将 {{count}} 首曲目加入播放队列"
   },
   "ratingNotice": {
-    "notInFile": "评分仅保存在 WaveFlow 中：无法写入文件。"
+    "notInFile": "评分仅保存在 Keepraw Music 中：无法写入文件。"
   },
   "writeFailed": {
     "like": "未能更新“已喜欢”。请稍后再试。",
@@ -2988,7 +2988,7 @@
       "duplicates_other": "已跳过 {{count}} 个重复项"
     },
     "errors": {
-      "unsupported": "此文件不是 WaveFlow 能读取的播放列表（M3U、CSV 或 JSON）。",
+      "unsupported": "此文件不是 Keepraw Music 能读取的播放列表（M3U、CSV 或 JSON）。",
       "unreadable": "无法读取该文件。",
       "noTitleColumn": "CSV 没有标题列。第一行须列出列名，至少包含标题。",
       "empty": "播放列表中没有任何条目。"
@@ -3142,7 +3142,7 @@
   },
   "firstSteps": {
     "kicker": "新手入门",
-    "title": "WaveFlow 能做什么",
+    "title": "Keepraw Music 能做什么",
     "progress": "已探索：{{done}} / {{total}}",
     "hide": "隐藏新手入门",
     "done": "（已完成）",
@@ -3305,7 +3305,7 @@
     "unsupported_video": "此视频不是 MP4 格式。",
     "file_too_large": "文件过大（最大 {{max}}）。",
     "network_track_not_cached": "此曲目位于网络共享上，尚未缓存到这台电脑。",
-    "generated_playlist_cover": "此播放列表由 WaveFlow 生成，使用其自带的封面。",
+    "generated_playlist_cover": "此播放列表由 Keepraw Music 生成，使用其自带的封面。",
     "reconciliation_bulk_running": "关联之间的复制已在进行中。",
     "reconciliation_profile_changed": "另一个配置文件已激活：未复制任何内容。",
     "reconciliation_binding_changed": "已登录另一个服务器账户：复制已停止，已复制的内容保持不变。",

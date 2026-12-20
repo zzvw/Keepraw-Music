@@ -1,6 +1,6 @@
 use super::*;
+use keepraw_music_core::scanner::extra_tags::COMPOSER_KEY;
 use std::path::{Path, PathBuf};
-use waveflow_core::scanner::extra_tags::COMPOSER_KEY;
 
 fn copy_fixture(name: &str) -> (tempfile::TempDir, PathBuf) {
     let source = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -21,8 +21,8 @@ fn scanned(path: &Path) -> (Option<String>, Option<String>) {
     let album_artist = tagged
         .primary_tag()
         .or_else(|| tagged.first_tag())
-        .and_then(waveflow_core::scanner::extract_album_artist);
-    let composer = waveflow_core::scanner::extra_tags::read_extra_tags(path)
+        .and_then(keepraw_music_core::scanner::extract_album_artist);
+    let composer = keepraw_music_core::scanner::extra_tags::read_extra_tags(path)
         .expect("custom tags")
         .into_iter()
         .find(|(key, _)| key == COMPOSER_KEY)
@@ -111,7 +111,7 @@ fn a_flac_custom_comment_survives_the_edit() {
         ..Default::default()
     };
     write_tags_to_file(&path, &edit).expect("write");
-    let extra = waveflow_core::scanner::extra_tags::read_extra_tags(&path).unwrap();
+    let extra = keepraw_music_core::scanner::extra_tags::read_extra_tags(&path).unwrap();
     assert!(
         extra
             .iter()

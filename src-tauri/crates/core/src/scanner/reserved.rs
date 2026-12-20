@@ -1,4 +1,4 @@
-//! The directory WaveFlow keeps its own media in, inside a user's
+//! The directory Keepraw Music keeps its own media in, inside a user's
 //! library folder — and the one rule every walker has to know about it.
 //!
 //! Issue #695 asks for Canvas clips and animated covers to live next to
@@ -21,12 +21,12 @@
 
 use std::path::Path;
 
-/// The directory name WaveFlow reserves inside a library folder.
+/// The directory name Keepraw Music reserves inside a library folder.
 ///
 /// The leading dot hides it from file managers, which is courtesy; what
 /// actually keeps it out of the library is this constant being honoured
 /// by every walker.
-pub const RESERVED_DIR_NAME: &str = ".waveflow";
+pub const RESERVED_DIR_NAME: &str = ".keepraw";
 
 /// Whether a directory entry's own name is the reserved one.
 ///
@@ -42,7 +42,7 @@ pub fn is_reserved_dir_name(name: &std::ffi::OsStr) -> bool {
 /// **Relative to the root on purpose.** Testing every component of an
 /// absolute path would exclude a whole library that happens to sit under
 /// a directory of that name — someone whose music lives in
-/// `~/.waveflow/Music` would have an empty library and no way to tell
+/// `~/.keepraw/Music` would have an empty library and no way to tell
 /// why.
 ///
 /// A path that is not under `root` answers `false`: the caller then

@@ -1,21 +1,21 @@
-//! Handing playback over to WaveFlow from another player.
+//! Handing playback over to Keepraw Music from another player.
 //!
 //! QuickPlay plays a file the moment it is opened, without a library. When
-//! its user wants the rest of WaveFlow, it hands over what it is playing —
+//! its user wants the rest of Keepraw Music, it hands over what it is playing —
 //! the queue, the track, the position, whether it was playing — and stops:
-//! WaveFlow carries on from the same spot.
+//! Keepraw Music carries on from the same spot.
 //!
 //! The sender writes a [`Handoff`] to a file of its own ([`Handoff::write`])
-//! and starts `waveflow --handoff <file>` ([`Handoff::args`]). A file, not
+//! and starts `keepraw-music --handoff <file>` ([`Handoff::args`]). A file, not
 //! the JSON itself on the command line: Windows caps a command line at
 //! 32 767 characters, which a queue of a few hundred paths already
-//! exceeds. A WaveFlow already running receives the arguments through its
+//! exceeds. A Keepraw Music already running receives the arguments through its
 //! single-instance plugin, so either way it ends up reading the file
 //! ([`Handoff::read`]) and removing it ([`is_handoff_file`]).
 //!
 //! The format is versioned. A field added later is ignored by an older
-//! WaveFlow, so adding one keeps [`VERSION`]; a change an older WaveFlow
-//! would misread raises it, and that WaveFlow then refuses the handoff
+//! Keepraw Music, so adding one keeps [`VERSION`]; a change an older Keepraw Music
+//! would misread raises it, and that Keepraw Music then refuses the handoff
 //! rather than playing the wrong thing.
 
 use std::ffi::OsString;
@@ -32,7 +32,7 @@ pub const VERSION: u32 = 1;
 
 /// How a handoff file's name starts. With [`EXTENSION`] and the temporary
 /// directory, it is how the receiver knows a file is one it may remove.
-const FILE_PREFIX: &str = "waveflow-handoff-";
+const FILE_PREFIX: &str = "keepraw-music-handoff-";
 const EXTENSION: &str = "json";
 
 /// The largest handoff file read: a queue of [`MAX_PATHS`] long paths
@@ -66,7 +66,7 @@ pub enum HandoffError {
     TooLarge,
     #[error("the handoff file is not valid: {0}")]
     Invalid(#[from] serde_json::Error),
-    #[error("the handoff is format {0}, newer than this WaveFlow reads ({VERSION})")]
+    #[error("the handoff is format {0}, newer than this Keepraw Music reads ({VERSION})")]
     Newer(u32),
 }
 
@@ -123,7 +123,7 @@ impl Handoff {
         unreachable!("the loop returns on its last attempt")
     }
 
-    /// The arguments that hand `file` to WaveFlow, after the program's path.
+    /// The arguments that hand `file` to Keepraw Music, after the program's path.
     pub fn args(file: &Path) -> [OsString; 2] {
         [OsString::from(FLAG), file.as_os_str().to_owned()]
     }

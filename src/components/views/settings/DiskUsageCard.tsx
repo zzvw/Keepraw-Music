@@ -11,7 +11,7 @@ import {
 import { formatBytes } from "../../../lib/format";
 
 /**
- * Settings → Storage: what WaveFlow keeps on this computer, item by item.
+ * Settings → Storage: what Keepraw Music keeps on this computer, item by item.
  *
  * Split in two on purpose. What rebuilds itself can be emptied from here,
  * since nothing is lost; what does not is only shown, because each of

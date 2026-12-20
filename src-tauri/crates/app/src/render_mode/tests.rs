@@ -275,19 +275,19 @@ fn the_probe_recognises_a_running_launch() {
 #[test]
 fn executables_are_compared_by_name() {
     assert!(same_executable(
-        Path::new("/tmp/.mount_a/usr/bin/waveflow"),
-        Path::new("/tmp/.mount_b/usr/bin/waveflow"),
+        Path::new("/tmp/.mount_a/usr/bin/keepraw-music"),
+        Path::new("/tmp/.mount_b/usr/bin/keepraw-music"),
     ));
     assert!(same_executable(
-        Path::new("/usr/bin/waveflow (deleted)"),
-        Path::new("/usr/bin/waveflow"),
+        Path::new("/usr/bin/keepraw-music (deleted)"),
+        Path::new("/usr/bin/keepraw-music"),
     ));
     assert!(same_executable(
-        Path::new("C:/Program Files/WaveFlow/WaveFlow.exe"),
-        Path::new("C:/Program Files/WaveFlow/waveflow.exe"),
+        Path::new("C:/Program Files/Keepraw Music/Keepraw Music.exe"),
+        Path::new("C:/Program Files/Keepraw Music/keepraw-music.exe"),
     ));
     assert!(!same_executable(
         Path::new("/usr/bin/firefox"),
-        Path::new("/usr/bin/waveflow"),
+        Path::new("/usr/bin/keepraw-music"),
     ));
 }

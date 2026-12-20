@@ -9,7 +9,7 @@ fn a_folder_expands_to_its_audio_files_in_name_order() {
         std::fs::write(dir.path().join(name), b"x").unwrap();
     }
     std::fs::write(disc.join("c.flac"), b"x").unwrap();
-    let ours = dir.path().join(".waveflow");
+    let ours = dir.path().join(".keepraw");
     std::fs::create_dir(&ours).unwrap();
     std::fs::write(ours.join("clip.mp4"), b"x").unwrap();
 
@@ -100,7 +100,7 @@ fn a_wavpack_file_that_states_no_length_is_measured_by_the_decoder() {
     bytes[12..16].fill(0xFF);
     let path = dir.path().join("unstated.wv");
     std::fs::write(&path, bytes).unwrap();
-    let tagged = waveflow_core::scanner::extract::read_tagged_file(&path).unwrap();
+    let tagged = keepraw_music_core::scanner::extract::read_tagged_file(&path).unwrap();
     assert!(tagged.properties().duration().is_zero());
 
     let facts = read_facts(&path, dir.path());

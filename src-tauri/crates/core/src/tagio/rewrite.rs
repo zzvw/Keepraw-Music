@@ -83,7 +83,7 @@ where
     // routinely on a different one than `/tmp`.
     let mut name = std::ffi::OsString::from(".");
     name.push(stem);
-    // The pid separates two WaveFlow processes; the counter separates
+    // The pid separates two Keepraw Music processes; the counter separates
     // two calls inside one, which the lock above already serialises —
     // belt and braces for the case where two spellings of a path did not
     // canonicalise to the same lock key.

@@ -11,7 +11,7 @@ export default tseslint.config(
       "**/dist/**",
       "**/target/**",
       "src-tauri/**",
-      "waveflow-landing/**",
+      "keepraw-music-landing/**",
       "vscode-discord-rich-presence/**",
       "scripts/**",
       "secrets/**",

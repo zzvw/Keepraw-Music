@@ -1,7 +1,7 @@
-//! # waveflow-core
+//! # keepraw-music-core
 //!
-//! Business logic shared between the WaveFlow desktop app (`crates/app`,
-//! Tauri 2) and the future `waveflow-server` (axum, RFC-001 §6.2).
+//! Business logic shared between the Keepraw Music desktop app (`crates/app`,
+//! Tauri 2) and the future `keepraw-music-server` (axum, RFC-001 §6.2).
 //!
 //! See [`docs/architecture/crates.md`](../../../../docs/architecture/crates.md)
 //! for the split rules. In short: anything that could run inside an axum

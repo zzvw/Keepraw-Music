@@ -32,7 +32,7 @@ pub async fn get_cache_location(state: tauri::State<'_, AppState>) -> AppResult<
     // before the restart comes back to a session that fell back *and*
     // still carries the marker — [`cleanup_moved_caches`] deliberately
     // keeps it there, since the copy it names is the one being read.
-    // Reading the marker on its own would then leave "restart WaveFlow"
+    // Reading the marker on its own would then leave "restart Keepraw Music"
     // on the card for good, and hide the fallback that is the thing
     // actually happening. `cache_root_fallback` is set by
     // [`resolve_cache_root`] in exactly the case that overlaps, so it
@@ -200,7 +200,7 @@ pub async fn set_cache_location(
             if fell_back_to_here {
                 "a cache move is staged for a folder that is not available; choose the folder in use now to cancel it, then pick a new one"
             } else {
-                "a cache move is already staged; restart WaveFlow to finish it"
+                "a cache move is already staged; restart Keepraw Music to finish it"
             }
             .into(),
         ));
@@ -228,7 +228,7 @@ pub async fn set_cache_location(
     // ownership marker, and the marker is what makes a folder
     // deletable: leaving one behind in a directory whose move was
     // rejected would hand a later reset permission to wipe a folder
-    // WaveFlow never adopted. The check needs `is_usable` to have run
+    // Keepraw Music never adopted. The check needs `is_usable` to have run
     // first, since `canonicalize` cannot see through a junction or a
     // case difference on a directory that does not exist yet -- which
     // is exactly how a copy ends up running into its own source.
@@ -251,7 +251,7 @@ pub async fn set_cache_location(
     // outright, because adopting it would put a later reset in a
     // position to delete what is there.
     //
-    // Except the app-data root, which WaveFlow owns by construction and
+    // Except the app-data root, which Keepraw Music owns by construction and
     // where no marker is written — the same exception `owned_for_removal`
     // makes. Without it, "back to default" is *refused*: that root does
     // hold a `profiles/` directory, and it has no marker to explain
@@ -377,7 +377,7 @@ pub async fn set_cache_location(
     // A copy that stopped part-way has adopted a folder and filled some
     // of it, and nothing records either: the setting is written further
     // down and only on success, so without this the user is left with a
-    // half-copied artwork tree and a marker saying WaveFlow owns the
+    // half-copied artwork tree and a marker saying Keepraw Music owns the
     // folder -- which is the one file that lets a later reset delete it.
     // Rolled back to exactly what was there before, never further.
     if let Err(stopped) = copy.and_then(|inner| inner) {

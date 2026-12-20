@@ -7,7 +7,7 @@ use std::str::FromStr;
 /// neither. The listing joins the attached `app` database, so the
 /// fixture attaches one with the single table it reads.
 async fn pool() -> SqlitePool {
-    let options = waveflow_core::repository::sqlite::collation::register(
+    let options = keepraw_music_core::repository::sqlite::collation::register(
         SqliteConnectOptions::from_str(":memory:")
             .unwrap()
             .foreign_keys(true),
@@ -192,7 +192,7 @@ async fn merging_an_implicit_compilation_carries_its_pin() {
     sidebar_pin::pin(&pool, PinKind::Album, 11, 1)
         .await
         .unwrap();
-    waveflow_core::scanner::merge_implicit_compilations(&pool)
+    keepraw_music_core::scanner::merge_implicit_compilations(&pool)
         .await
         .unwrap();
     assert_eq!(

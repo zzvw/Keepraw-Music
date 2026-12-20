@@ -1,7 +1,7 @@
 //! Previous / play-pause / next under the main window's taskbar thumbnail
 //! (Windows, #583).
 //!
-//! Hovering WaveFlow's taskbar icon shows a preview of the window, and
+//! Hovering Keepraw Music's taskbar icon shows a preview of the window, and
 //! `ITaskbarList3` lets an app hang up to seven buttons under it. Three
 //! transport buttons there drive playback without bringing the window
 //! back — the tray menu's job, one hover closer.
@@ -131,7 +131,7 @@ pub fn init(app: &App) -> Option<TaskbarButtons> {
     let (taskbar_created_msg, refresh_msg) = unsafe {
         (
             RegisterWindowMessageW(w!("TaskbarButtonCreated")),
-            RegisterWindowMessageW(w!("WaveFlow.TaskbarButtons.Refresh")),
+            RegisterWindowMessageW(w!("Keepraw Music.TaskbarButtons.Refresh")),
         )
     };
     if taskbar_created_msg == 0 || refresh_msg == 0 {

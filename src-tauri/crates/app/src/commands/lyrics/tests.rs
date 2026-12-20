@@ -140,7 +140,7 @@ async fn set_destination(pool: &sqlx::SqlitePool, value: &str) {
 /// Lyrics fetched from a provider land next to the music when that is
 /// where the user said lyrics go (#695). Before this, the destination
 /// governed only what the user typed, so a library set to "sidecar
-/// file" still kept everything fetched inside WaveFlow's database.
+/// file" still kept everything fetched inside Keepraw Music's database.
 #[tokio::test]
 async fn fetched_lyrics_land_next_to_the_music() {
     let dir = tempfile::tempdir().unwrap();
@@ -1289,8 +1289,8 @@ fn sidecar_returns_none_for_empty_file() {
 // follows at the timing it was synced at, or a word-by-word sync would
 // come back as static text.
 
-fn editor_document(word_timed: bool) -> waveflow_core::lyrics::Document {
-    use waveflow_core::lyrics::{Document, Line, Translation, Word};
+fn editor_document(word_timed: bool) -> keepraw_music_core::lyrics::Document {
+    use keepraw_music_core::lyrics::{Document, Line, Translation, Word};
     let words = |a: u64, b: u64| {
         if word_timed {
             vec![Word::timed("one", a, None), Word::timed("two", b, None)]

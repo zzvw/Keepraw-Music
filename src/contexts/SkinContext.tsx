@@ -22,7 +22,7 @@ const PROFILE_SETTING_KEY = "appearance.skin.id";
 // First-paint cache. Source of truth lives in the active profile's
 // `profile_setting`; see [`ThemeContext`](./ThemeContext.tsx) for the
 // same hybrid storage rationale.
-const SKIN_CACHE_KEY = "waveflow.skin.id";
+const SKIN_CACHE_KEY = "keepraw.skin.id";
 const SAFE_MODE =
   typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).get("safe-mode") === "1";

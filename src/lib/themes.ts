@@ -1,6 +1,6 @@
 /**
  * Theme presets. Each theme remaps Tailwind's emerald palette (used
- * across WaveFlow as the accent color) to a different color family
+ * across Keepraw Music as the accent color) to a different color family
  * via CSS custom properties wired up in `app.css` through Tailwind v4's
  * `@theme inline` directive. Switching themes therefore re-skins every
  * existing `bg-emerald-*` / `text-emerald-*` / `border-emerald-*`

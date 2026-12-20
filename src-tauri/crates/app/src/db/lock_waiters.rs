@@ -207,7 +207,8 @@ pub async fn step_aside() {
 /// before any snapshot is taken (core's `write_lock::begin_write_on`).
 /// `profile_setting` is in every profile database.
 pub async fn begin_write(pool: &SqlitePool) -> sqlx::Result<Transaction<'static, Sqlite>> {
-    waveflow_core::repository::sqlite::write_lock::begin_write_on(pool, "profile_setting").await
+    keepraw_music_core::repository::sqlite::write_lock::begin_write_on(pool, "profile_setting")
+        .await
 }
 
 #[cfg(test)]

@@ -1,7 +1,7 @@
 //! A profile's picture: set from a file the user picked, or removed.
 //!
 //! The file is read here, bounded, and made into a square PNG by
-//! [`waveflow_core::artwork::avatar::normalize_avatar`], which treats it
+//! [`keepraw_music_core::artwork::avatar::normalize_avatar`], which treats it
 //! as hostile input. Only that PNG is kept, at
 //! [`AppPaths::profile_avatar`]; the original's path is not stored
 //! anywhere. `profile.avatar_hash` holds the BLAKE3 of the stored PNG,
@@ -11,9 +11,11 @@
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
+use keepraw_music_core::artwork::avatar::{
+    normalize_avatar, AvatarRefusal, MAX_AVATAR_SOURCE_BYTES,
+};
+use keepraw_music_core::repository::{profile::ProfileRepository, sqlite::SqliteProfileRepository};
 use sqlx::SqlitePool;
-use waveflow_core::artwork::avatar::{normalize_avatar, AvatarRefusal, MAX_AVATAR_SOURCE_BYTES};
-use waveflow_core::repository::{profile::ProfileRepository, sqlite::SqliteProfileRepository};
 
 use crate::{
     commands::profile::ProfileView,
@@ -63,7 +65,7 @@ fn picture_from_file(file_path: &Path) -> AppResult<Vec<u8>> {
 /// whose row is rolled back whole when anything after it fails. Blocking.
 pub(crate) fn store_picture(paths: &AppPaths, profile_id: i64, png: &[u8]) -> AppResult<String> {
     let target = paths.profile_avatar(profile_id);
-    waveflow_core::atomic_write::write_bytes(&target, png)?;
+    keepraw_music_core::atomic_write::write_bytes(&target, png)?;
     Ok(blake3::hash(png).to_hex().to_string())
 }
 

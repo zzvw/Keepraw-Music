@@ -372,7 +372,7 @@ pub fn artist_credit_with_ids<'a>(
 /// and terminate.
 ///
 /// Both character sets are covered, because the mapping is by codepoint
-/// — WaveFlow ships `zh-CN` and `zh-TW` and a traditional library has
+/// — Keepraw Music ships `zh-CN` and `zh-TW` and a traditional library has
 /// the same problem as a simplified one.
 ///
 /// Known and accepted: Japanese kanji romanise as if they were Chinese,

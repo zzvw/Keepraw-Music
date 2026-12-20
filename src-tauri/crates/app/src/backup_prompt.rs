@@ -33,7 +33,7 @@ const CANCEL: &str = "Cancel";
 /// When the question is asked, which decides what the third button does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Moment {
-    /// From the pre-flight: the third button quits WaveFlow.
+    /// From the pre-flight: the third button quits Keepraw Music.
     Launch,
     /// From a running app: the third button gives up this open.
     Running,
@@ -49,7 +49,7 @@ impl Moment {
 }
 
 fn title() -> &'static str {
-    "WaveFlow could not back up your library"
+    "Keepraw Music could not back up your library"
 }
 
 fn body(scope: DbScope, failure: &SnapshotFailure, moment: Moment) -> String {
@@ -58,8 +58,8 @@ fn body(scope: DbScope, failure: &SnapshotFailure, moment: Moment) -> String {
         Moment::Running => "cancel and leave it untouched",
     };
     format!(
-        "{} has to be updated before this version of WaveFlow can open it. \
-         WaveFlow copies it first, so there is something to go back to if the \
+        "{} has to be updated before this version of Keepraw Music can open it. \
+         Keepraw Music copies it first, so there is something to go back to if the \
          update goes wrong, and that copy could not be made:\n\n\
          {}\n\n\
          You can try again once there is more free space beside it, continue \
@@ -83,7 +83,7 @@ fn choice_for(label: Option<&str>) -> Choice {
 }
 
 /// The argument that makes the binary ask the launch question and exit:
-/// `waveflow --ask-pre-migration-backup <app|profile> <reason> <db path>`.
+/// `keepraw-music --ask-pre-migration-backup <app|profile> <reason> <db path>`.
 const ASK_FLAG: &str = "--ask-pre-migration-backup";
 
 /// Exit statuses of the asking child. Anything else (a crash, a dialog

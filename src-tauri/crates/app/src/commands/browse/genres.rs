@@ -157,8 +157,8 @@ pub async fn set_genre_artwork_from_file(
             )
             .with_param("max", max));
         }
-        let format =
-            waveflow_core::artwork::image_format::detect_image_format(&bytes).ok_or_else(|| {
+        let format = keepraw_music_core::artwork::image_format::detect_image_format(&bytes)
+            .ok_or_else(|| {
                 AppError::shown(
                     crate::error::ShownKind::UnsupportedImage,
                     "unsupported image format (expected jpg/png/webp)",
@@ -167,7 +167,7 @@ pub async fn set_genre_artwork_from_file(
 
         let hash = blake3::hash(&bytes).to_hex().to_string();
         let target = dir_for_blocking.join(format!("{hash}.{format}"));
-        waveflow_core::atomic_write::store_content_addressed(&target, &bytes)?;
+        keepraw_music_core::atomic_write::store_content_addressed(&target, &bytes)?;
         Ok::<_, AppError>((hash, format))
     })
     .await
@@ -177,11 +177,11 @@ pub async fn set_genre_artwork_from_file(
     crate::thumbnails::spawn_thumbnail_job(target, profile_artwork_dir.clone(), hash.clone());
 
     let mut tx = pool.begin().await?;
-    let artwork_id = waveflow_core::scanner::upsert_artwork(
+    let artwork_id = keepraw_music_core::scanner::upsert_artwork(
         &mut tx,
         &hash,
         format,
-        waveflow_core::scanner::ArtworkSource::Manual,
+        keepraw_music_core::scanner::ArtworkSource::Manual,
     )
     .await?;
     let res = sqlx::query("UPDATE genre SET artwork_id = ? WHERE id = ?")

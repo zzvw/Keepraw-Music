@@ -1,4 +1,4 @@
-//! Exporting a profile into a `.waveflow` archive.
+//! Exporting a profile into a `.keepraw` archive.
 
 use std::path::Path;
 
@@ -12,7 +12,7 @@ use crate::{
 use super::*;
 
 /// Export the active profile (or `profile_id` if provided) into a
-/// `.waveflow` archive at `target_path`. Overwrites if the file
+/// `.keepraw` archive at `target_path`. Overwrites if the file
 /// already exists.
 #[tauri::command]
 pub async fn export_profile(

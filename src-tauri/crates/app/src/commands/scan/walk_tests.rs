@@ -6,7 +6,7 @@ fn write(path: &Path) {
     std::fs::write(path, b"x").unwrap();
 }
 
-/// The whole point of the reserved directory: WaveFlow's own clips
+/// The whole point of the reserved directory: Keepraw Music's own clips
 /// live in the library folder without becoming tracks in it. `mp4` is
 /// an audio extension, and it is taken on sight, so nothing but this
 /// exclusion stands between a Canvas clip and the track list.
@@ -15,8 +15,8 @@ fn our_own_media_is_not_indexed_as_music() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     write(&root.join("Artist/Album/01.flac"));
-    write(&root.join(".waveflow/canvas/clip.mp4"));
-    write(&root.join("Artist/.waveflow/motion/cover.mp4"));
+    write(&root.join(".keepraw/canvas/clip.mp4"));
+    write(&root.join("Artist/.keepraw/motion/cover.mp4"));
     // A real album video the user put there themselves is still theirs.
     write(&root.join("Artist/Album/bonus.mp4"));
 
@@ -90,13 +90,13 @@ fn a_music_video_beside_its_song_is_not_a_second_track() {
     );
 }
 
-/// A library folder the user happens to have named `.waveflow` is
+/// A library folder the user happens to have named `.keepraw` is
 /// still their library. Pruning the root would leave them with an
 /// empty library and nothing on screen to explain it.
 #[test]
 fn a_library_named_like_ours_still_scans() {
     let dir = tempfile::tempdir().unwrap();
-    let root = dir.path().join(".waveflow");
+    let root = dir.path().join(".keepraw");
     write(&root.join("Artist/01.flac"));
 
     let found = collect_scannable_files(&root);

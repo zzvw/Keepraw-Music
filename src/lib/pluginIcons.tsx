@@ -30,7 +30,7 @@ import {
  * name. The host resolves ONLY from this allowlist — an unknown (or
  * null) name falls back to the generic Puzzle glyph, so a plugin can
  * never point the host at arbitrary icon data, only pick from a set
- * WaveFlow already bundles. Keys are lowercase; a plugin author writes
+ * Keepraw Music already bundles. Keys are lowercase; a plugin author writes
  * e.g. `sidebar_icon = "radar"` in its manifest.
  */
 const PLUGIN_ICONS: Record<string, LucideIcon> = {

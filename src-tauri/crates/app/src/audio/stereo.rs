@@ -60,7 +60,7 @@
 use std::f32::consts::FRAC_PI_2;
 use std::sync::atomic::{AtomicI16, Ordering};
 
-use waveflow_core::playback::channels::ChannelLayout;
+use keepraw_music_core::playback::channels::ChannelLayout;
 
 /// The balance end stop, in percent either side of the centre.
 /// Negative is left, positive is right.

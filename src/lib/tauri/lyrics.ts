@@ -43,7 +43,7 @@ export interface LyricsPayload {
   /**
    * Translations and pronunciations cached with these lyrics. Absent
    * or empty for every source that yields a single document, which is
-   * all of them except a `waveflow:metadata/v2` or `/v3` plugin.
+   * all of them except a `keepraw:metadata/v2` or `/v3` plugin.
    * `useTrackLyrics` lays them under the lines as `translation` and
    * `romanization` (`attachAssociatedLyrics`).
    *
@@ -141,7 +141,7 @@ export interface SaveLyricsPayload {
    * `tag` embeds in USLT/LYRICS/©lyr (current default, TTML silently
    * skipped on MP3 — see `tag_write_skipped`). `sidecar` writes a
    * sibling `.lrc` / `.txt` next to the audio file (issue #201).
-   * `db_only` updates the WaveFlow cache and leaves the filesystem
+   * `db_only` updates the Keepraw Music cache and leaves the filesystem
    * untouched.
    */
   destination: LyricsDestination;

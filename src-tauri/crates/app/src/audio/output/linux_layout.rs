@@ -18,7 +18,7 @@ use std::time::{Duration, Instant};
 use alsa::pcm::Chmap;
 use cpal::traits::DeviceTrait;
 use cpal::SupportedStreamConfig;
-use waveflow_core::playback::channels::{ChannelLayout, Speaker};
+use keepraw_music_core::playback::channels::{ChannelLayout, Speaker};
 
 /// How long `pactl` may take. It answers in milliseconds or the server is
 /// not there, and an output must not wait on it.

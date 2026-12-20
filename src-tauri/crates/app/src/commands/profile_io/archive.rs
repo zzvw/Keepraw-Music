@@ -33,7 +33,7 @@ pub(crate) fn write_archive(
     metadata_artwork_dir: Option<&Path>,
     manifest: &ArchiveManifest,
 ) -> AppResult<()> {
-    waveflow_core::atomic_write::write_with(target, |file| {
+    keepraw_music_core::atomic_write::write_with(target, |file| {
         write_archive_into(
             file,
             profile_dir,
@@ -343,7 +343,7 @@ fn write_archive_into(
 /// caller runs them through the same decoder as a file from the disk.
 pub(super) fn read_avatar_entry(
     source: &Path,
-) -> AppResult<Option<Result<Vec<u8>, waveflow_core::artwork::avatar::AvatarRefusal>>> {
+) -> AppResult<Option<Result<Vec<u8>, keepraw_music_core::artwork::avatar::AvatarRefusal>>> {
     let file = File::open(source)?;
     let mut archive =
         ZipArchive::new(file).map_err(|e| AppError::Other(format!("open archive: {e}")))?;

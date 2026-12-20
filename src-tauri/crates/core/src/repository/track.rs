@@ -57,7 +57,7 @@ pub struct TrackUpdate {
     /// HTTP deserialization boundary before the repository sees the
     /// patch. Matches the convention already established by
     /// [`TrackRepository::set_rating`]. `None` leaves the existing
-    /// value alone; the file-side tag write happens in `waveflow`
+    /// value alone; the file-side tag write happens in `keepraw-music`
     /// (desktop) and is not the server's concern.
     pub rating: Option<u8>,
 }

@@ -10,7 +10,7 @@
 //! Since GTK draws it, GTK's stylesheet decides how it looks. This module
 //! adds one, scoped to the main window by a class, that gives the frame a
 //! libadwaita header bar's measurements (46 px, round 24 px buttons, a
-//! bold title, 12 px corners, the soft shadow) in WaveFlow's own colours.
+//! bold title, 12 px corners, the soft shadow) in Keepraw Music's own colours.
 //! Everything else stays the toolkit's: the button order the desktop asks
 //! for (`gtk-decoration-layout`), the window menu on a right click, the
 //! double-click to maximise, the resize edges and the shadow region.
@@ -42,9 +42,9 @@ use crate::error::AppResult;
 /// Put on the main GTK window while the style is on. Every selector of
 /// [`stylesheet`] starts with it.
 #[cfg(target_os = "linux")]
-pub const WINDOW_CLASS: &str = "waveflow-adwaita";
+pub const WINDOW_CLASS: &str = "keepraw-music-adwaita";
 
-/// The colours the frame takes: the background of WaveFlow's own page,
+/// The colours the frame takes: the background of Keepraw Music's own page,
 /// so the bar reads as the top of the window rather than a strip above
 /// it, and which side of light and dark that background sits on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -368,7 +368,7 @@ mod gtk_side {
     }
 
     /// `gdk_wayland_display_prefers_ssd`, looked up at run time: it is
-    /// recent in GTK 3.24, and a plain link would stop WaveFlow from
+    /// recent in GTK 3.24, and a plain link would stop Keepraw Music from
     /// starting at all against an older one. A missing symbol is a no.
     pub(super) fn display_prefers_ssd() -> Result<bool, String> {
         use gtk::glib::translate::ToGlibPtr;

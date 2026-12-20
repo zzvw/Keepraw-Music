@@ -29,7 +29,7 @@ use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use waveflow_core::playback::stream::{ActiveStream, DecodeError, Reopened};
+use keepraw_music_core::playback::stream::{ActiveStream, DecodeError, Reopened};
 
 /// The waits before each try at opening the file again: three tries, over
 /// three and a half seconds.

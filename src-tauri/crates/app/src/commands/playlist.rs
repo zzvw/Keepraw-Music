@@ -11,7 +11,7 @@
 use chrono::Utc;
 use sqlx::FromRow;
 
-use waveflow_core::repository::{
+use keepraw_music_core::repository::{
     playlist::{PlaylistDraft, PlaylistRepository, PlaylistUpdate},
     sqlite::{
         playlist::{
@@ -27,10 +27,12 @@ use crate::{
     error::{AppError, AppResult},
     state::{AppState, Leased},
 };
-// `Playlist` + input DTOs moved to `waveflow_core::domain::playlist` in
+// `Playlist` + input DTOs moved to `keepraw_music_core::domain::playlist` in
 // the Phase 1.a refactor. Re-exported so existing call sites
 // (`crate::commands::playlist::Playlist`) keep resolving.
-pub use waveflow_core::domain::playlist::{CreatePlaylistInput, Playlist, UpdatePlaylistInput};
+pub use keepraw_music_core::domain::playlist::{
+    CreatePlaylistInput, Playlist, UpdatePlaylistInput,
+};
 
 fn now_millis() -> i64 {
     Utc::now().timestamp_millis()
@@ -162,7 +164,7 @@ pub async fn create_playlist(
     Ok(Playlist {
         id,
         // Desktop single-tenant — profile boundary is the database
-        // file itself. `0` is the sentinel waveflow-core's
+        // file itself. `0` is the sentinel keepraw-music-core's
         // `Playlist.profile_id` doc-comment defines for this side.
         profile_id: 0,
         name,
@@ -677,7 +679,7 @@ pub async fn add_source_to_playlist(
 
 // ── M3U / M3U8 export ───────────────────────────────────────────────
 //
-// Plain-text playlist exchange so users can move between WaveFlow and
+// Plain-text playlist exchange so users can move between Keepraw Music and
 // foobar2000 / VLC / Rekordbox / car stereos. Format:
 //
 //   #EXTM3U
@@ -734,7 +736,7 @@ pub async fn export_playlist_m3u(
          WHERE pt.playlist_id = ?
            -- A locator plays nowhere but here, so it has no place in a file
            -- another player will read.
-           AND t.file_path NOT LIKE 'wfnet://%'
+           AND t.file_path NOT LIKE 'keepraw-net://%'
          ORDER BY pt.position ASC
         "#,
     )
@@ -768,7 +770,7 @@ pub async fn export_playlist_m3u(
     {
         let dest = dest.clone();
         tokio::task::spawn_blocking(move || {
-            waveflow_core::atomic_write::write_bytes(&dest, out.as_bytes())
+            keepraw_music_core::atomic_write::write_bytes(&dest, out.as_bytes())
         })
         .await
         .map_err(|e| AppError::Other(format!("write m3u join: {e}")))?

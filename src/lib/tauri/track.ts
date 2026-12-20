@@ -111,7 +111,7 @@ export interface ListTracksResponse {
 
 /** Path separator used by `artwork_base`. Windows libraries ship `\`,
  *  POSIX libraries ship `/`. Detect from the base itself so we don't
- *  hard-code an OS assumption that breaks on imported `.waveflow`
+ *  hard-code an OS assumption that breaks on imported `.keepraw`
  *  archives crossing platforms. */
 function pathSep(base: string): string {
   return base.includes("\\") ? "\\" : "/";
@@ -273,7 +273,7 @@ export function toggleLikeTrack(trackId: number): Promise<boolean> {
 }
 
 /** A rating is in the library but could not reach the track's file. */
-export const RATING_NOT_IN_FILE_EVENT = "waveflow:rating-not-in-file";
+export const RATING_NOT_IN_FILE_EVENT = "keepraw:rating-not-in-file";
 
 /**
  * Set or clear a track rating. `rating` is the raw POPM byte 0-255, or null to clear.
@@ -409,7 +409,7 @@ export function updateTracksBatch(
 /**
  * Replace the embedded cover for a track. The image is written into
  * the audio file's tag AND copied into the per-profile artwork
- * cache. Cover is per-album in WaveFlow's data model so this also
+ * cache. Cover is per-album in Keepraw Music's data model so this also
  * repaints every sibling track sharing the same album.
  */
 export function updateTrackCover(

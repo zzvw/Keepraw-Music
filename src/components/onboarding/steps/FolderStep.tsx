@@ -8,7 +8,7 @@ import { StepHeading } from "./StepHeading";
 /**
  * The music folder. Picking one registers it and moves on: the scan runs
  * behind the rest of the journey. A drop on the window goes through the
- * layout's import (the files are copied into the folder WaveFlow keeps
+ * layout's import (the files are copied into the folder Keepraw Music keeps
  * under the user's music) and moves on the same way, as soon as it
  * starts.
  */

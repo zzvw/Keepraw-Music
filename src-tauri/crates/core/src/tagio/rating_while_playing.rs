@@ -4,7 +4,7 @@
 //! by hand, on Windows above all, before relying on it elsewhere:
 //!
 //! ```text
-//! cargo test --manifest-path src-tauri/Cargo.toml -p waveflow-core --features playback --lib tagio::rating_while_playing -- --ignored --nocapture
+//! cargo test --manifest-path src-tauri/Cargo.toml -p keepraw-music-core --features playback --lib tagio::rating_while_playing -- --ignored --nocapture
 //! ```
 //!
 //! The decoder is the real one, [`ActiveStream::open`], which opens a local

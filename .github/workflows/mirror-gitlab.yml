@@ -1,6 +1,6 @@
 name: Mirror to GitLab
 
-# Keeps the backup at gitlab.com/waveflow-groupe/WaveFlow current: every push
+# Keeps the backup at gitlab.com/keepraw-music-groupe/Keepraw Music current: every push
 # to `main` and every `v*` tag goes there as it lands here, so the day this
 # repository or its account stops answering, the code and its tags are already
 # on GitLab, where `.gitlab-ci.yml` can take over
@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      GITLAB_REPOSITORY: ${{ vars.GITLAB_REPOSITORY || 'git@gitlab.com:waveflow-groupe/WaveFlow.git' }}
+      GITLAB_REPOSITORY: ${{ vars.GITLAB_REPOSITORY }}
     steps:
       - id: key
         env:

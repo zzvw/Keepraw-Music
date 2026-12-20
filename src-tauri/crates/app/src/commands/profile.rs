@@ -3,7 +3,7 @@ use tauri::Emitter;
 
 use std::sync::Arc;
 
-use waveflow_core::repository::{
+use keepraw_music_core::repository::{
     profile::{ProfileDeleteOutcome, ProfileDraft, ProfileRepository},
     sqlite::SqliteProfileRepository,
 };
@@ -14,10 +14,10 @@ use crate::{
     paths::AppPaths,
     state::AppState,
 };
-// `Profile` + `CreateProfileInput` moved to `waveflow_core::domain::profile`
+// `Profile` + `CreateProfileInput` moved to `keepraw_music_core::domain::profile`
 // in the Phase 1.a refactor. Re-exported so existing call sites
 // (`crate::commands::profile::Profile`) keep resolving.
-pub use waveflow_core::domain::profile::{CreateProfileInput, Profile};
+pub use keepraw_music_core::domain::profile::{CreateProfileInput, Profile};
 
 /// A profile as the interface receives it: the row, plus where its
 /// picture is on disk when it has one.

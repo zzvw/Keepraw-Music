@@ -191,7 +191,7 @@ impl LastLoad {
     /// its clock restarted at `start_ms`.
     pub(crate) fn handed_off(
         intent: LoadIntent,
-        next: &waveflow_core::playback::stream::ActiveStream,
+        next: &keepraw_music_core::playback::stream::ActiveStream,
         start_ms: u64,
     ) -> Option<Self> {
         Some(Self {

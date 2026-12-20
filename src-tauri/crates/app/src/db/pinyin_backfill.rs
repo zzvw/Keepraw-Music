@@ -17,8 +17,8 @@
 //! `SQLITE_BUSY`**. Giving up is safe — the rows it did not reach are
 //! still `NULL`, and the next launch picks them up.
 
+use keepraw_music_core::scanner::pinyin_blob;
 use sqlx::SqlitePool;
-use waveflow_core::scanner::pinyin_blob;
 
 /// Rows per transaction. Small enough that the scanner never waits long
 /// behind one, large enough that a big library is not thousands of

@@ -52,10 +52,10 @@ pub(crate) fn with_dsf_tag<F>(
 where
     F: FnOnce(&mut id3::Tag, id3::Version) -> bool,
 {
-    waveflow_core::tagio::with_writable_file(
+    keepraw_music_core::tagio::with_writable_file(
         path,
         |handle| -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-            let layout = waveflow_core::tagio::read_dsf_layout(handle)?
+            let layout = keepraw_music_core::tagio::read_dsf_layout(handle)?
                 .ok_or("this DSF file's header does not describe itself")?;
             let existing = if layout.metadata_offset != 0 {
                 use std::io::{Seek, SeekFrom};
@@ -72,7 +72,7 @@ where
                 // leading to no tag at all describes a file with no
                 // metadata, not one whose metadata we failed to read.
                 // There is nothing there to lose, so it starts fresh.
-                match waveflow_core::tagio::chapter_nesting::read_id3_tag(&mut *handle) {
+                match keepraw_music_core::tagio::chapter_nesting::read_id3_tag(&mut *handle) {
                     Ok(tag) => Some(tag),
                     Err(err) if matches!(err.kind, id3::ErrorKind::NoTag) => None,
                     Err(err) => return Err(err.into()),
@@ -94,7 +94,7 @@ where
             }
             let mut bytes = Vec::new();
             tag.write_to(&mut bytes, version)?;
-            waveflow_core::tagio::write_dsf_id3v2(handle, &bytes)?;
+            keepraw_music_core::tagio::write_dsf_id3v2(handle, &bytes)?;
             Ok(())
         },
     )

@@ -22,7 +22,7 @@ use serde::Serialize;
 use sqlx::SqlitePool;
 use tauri::{AppHandle, Emitter};
 
-use waveflow_core::scanner::upsert_artist;
+use keepraw_music_core::scanner::upsert_artist;
 
 use crate::{
     error::{AppError, AppResult},
@@ -127,7 +127,7 @@ pub(crate) fn split_fragments(name: &str) -> Vec<String> {
 /// a file that reorders them says something else: it has changed its mind,
 /// and wins. A name listed twice is one credit, as a split makes it.
 pub(crate) fn is_split_of(stored: &[String], tagged: &[String]) -> bool {
-    use waveflow_core::scanner::canonical_name;
+    use keepraw_music_core::scanner::canonical_name;
     if stored.len() <= tagged.len() {
         return false;
     }

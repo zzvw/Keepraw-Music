@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
-use waveflow_core::{
+use keepraw_music_core::{
     domain::track::TrackRow,
     repository::{
         sqlite::{
@@ -16,10 +16,10 @@ use waveflow_core::{
 use crate::{error::AppResult, state::AppState};
 // The plain-data DTOs (`Track`, `TrackListItem`, `ListTracksResponse`)
 // + the joined `TrackRow` query target live in
-// `waveflow_core::domain::track` since step 5.d. Re-exported here so
+// `keepraw_music_core::domain::track` since step 5.d. Re-exported here so
 // existing call sites (`crate::commands::track::TrackRow`) keep
 // resolving.
-pub use waveflow_core::domain::track::{ListTracksResponse, Track, TrackListItem};
+pub use keepraw_music_core::domain::track::{ListTracksResponse, Track, TrackListItem};
 
 /// Build the slim row + check thumbnail existence in one pass. Shared
 /// between every bulk endpoint so the conversion stays in lockstep; the
@@ -292,7 +292,7 @@ pub async fn get_track_credits(
                 (SELECT value FROM track_tag WHERE track_id = ?1 AND key = ?2)",
     )
     .bind(track_id)
-    .bind(waveflow_core::scanner::extra_tags::COMPOSER_KEY)
+    .bind(keepraw_music_core::scanner::extra_tags::COMPOSER_KEY)
     .fetch_one(&*pool)
     .await?;
     Ok(TrackCredits {
@@ -304,7 +304,7 @@ pub async fn get_track_credits(
 /// Text search over title / album / artist, up to 50 tracks.
 ///
 /// The shape of the query — which route it takes, how each term is
-/// quoted or escaped — is decided by [`waveflow_core::search::plan_search`],
+/// quoted or escaped — is decided by [`keepraw_music_core::search::plan_search`],
 /// which is where the reasoning lives. Since #579 a term matches
 /// anywhere in a field rather than only at its start, which is what
 /// makes a Chinese title findable by its middle characters.
@@ -478,7 +478,7 @@ pub async fn search_tracks_advanced(
 
     if let Some(fmts) = filters.formats.as_ref().filter(|v| !v.is_empty()) {
         let (condition, values) =
-            waveflow_core::audio_format::format_filter::formats_condition(fmts);
+            keepraw_music_core::audio_format::format_filter::formats_condition(fmts);
         sql.push_str(&format!("  AND {condition}\n"));
         binds.extend(values.into_iter().map(Bind::Str));
     }
@@ -587,7 +587,7 @@ pub async fn set_track_rating(
                 // A share is only read: a rating set on one of its tracks
                 // stays in the database, like one a container has no room
                 // for.
-                .filter(|path| !waveflow_core::network_locator::is_locator(path))
+                .filter(|path| !keepraw_music_core::network_locator::is_locator(path))
                 .map(std::path::PathBuf::from);
 
             // 2. The file, then the row, the track playing or not.

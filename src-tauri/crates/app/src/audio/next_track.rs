@@ -206,7 +206,7 @@ static WAKING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::ne
 
 /// Read the head of the next track, `path`, on a thread of its own, so the
 /// disk it is on is awake when the decoder opens it
-/// ([`waveflow_core::playback::stream::wake`]).
+/// ([`keepraw_music_core::playback::stream::wake`]).
 ///
 /// One read at a time: a disk that does not answer holds its read as long
 /// as it does not, and the seeks that ask again meanwhile would otherwise
@@ -214,7 +214,7 @@ static WAKING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::ne
 /// disk that one is reading will be awake for it all the same, or the next
 /// track is opened as it always was.
 pub fn wake(path: String) {
-    if waveflow_core::network_locator::is_locator(&path) {
+    if keepraw_music_core::network_locator::is_locator(&path) {
         return;
     }
     if WAKING
@@ -235,7 +235,7 @@ pub fn wake(path: String) {
         .spawn(move || {
             let _done = Done;
             let started = std::time::Instant::now();
-            match waveflow_core::playback::stream::wake(std::path::Path::new(&path)) {
+            match keepraw_music_core::playback::stream::wake(std::path::Path::new(&path)) {
                 Ok(_) => {
                     let took = started.elapsed();
                     // A second or more is a disk that was asleep: worth a line.

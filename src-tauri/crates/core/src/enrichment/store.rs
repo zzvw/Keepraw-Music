@@ -13,7 +13,7 @@
 //! # Surviving the scanner
 //!
 //! The scanner rewrites a track's row, and empties and refills its
-//! genres, whenever the file changes — and a rating or a tag WaveFlow
+//! genres, whenever the file changes — and a rating or a tag Keepraw Music
 //! writes changes the file. A file without a genre tag therefore loses
 //! the engine's genre on the next scan. [`reapply_all`] fills the gaps
 //! again from what the decisions stored, with no network, and the app

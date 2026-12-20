@@ -44,7 +44,7 @@ interface TooltipProps {
  * Do not "improve" this into `invisible`. `visibility: hidden` still
  * generates and lays out the box, so it keeps every pixel of the
  * overflow; it looks like the more honest way to hide something and it
- * fixes nothing. Measured on the same page, in both engines WaveFlow
+ * fixes nothing. Measured on the same page, in both engines Keepraw Music
  * ships on — visible box 27px of overflow, `visibility: hidden` 27px,
  * `scale: 0` zero. (`display: none` also reaches zero, at the cost of
  * the fade, since a discrete property cannot be transitioned without

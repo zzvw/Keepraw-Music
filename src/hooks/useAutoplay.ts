@@ -5,7 +5,7 @@ const KEY = "playback.autoplay";
 
 /** Broadcast after a successful write so every mounted consumer
  *  re-reads in one go. */
-export const AUTOPLAY_EVENT = "waveflow:autoplay";
+export const AUTOPLAY_EVENT = "keepraw:autoplay";
 
 /** Default OFF: it adds tracks to the queue nobody picked. */
 const DEFAULT_ENABLED = SETTINGS[KEY].defaultValue;

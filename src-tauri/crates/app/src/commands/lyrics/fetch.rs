@@ -76,7 +76,7 @@ pub async fn import_lrc_file(
     let path = file_path.clone();
     // Decoded whatever its encoding, like a sidecar (#910).
     let content = tokio::task::spawn_blocking(move || {
-        std::fs::read(&path).map(|raw| waveflow_core::text_encoding::decode(&raw).into_owned())
+        std::fs::read(&path).map(|raw| keepraw_music_core::text_encoding::decode(&raw).into_owned())
     })
     .await
     .map_err(|e| AppError::Other(format!("lyrics file read panicked: {e}")))?

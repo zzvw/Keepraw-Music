@@ -11,7 +11,7 @@ const KEY = "ui.show_hi_res_badge";
  * go. Also re-fired by other callers (tests, future profile-switch
  * code) when the underlying setting changes outside this module.
  */
-export const HI_RES_BADGE_EVENT = "waveflow:hi-res-badge-visibility";
+export const HI_RES_BADGE_EVENT = "keepraw:hi-res-badge-visibility";
 
 const DEFAULT_VISIBLE = SETTINGS[KEY].defaultValue;
 
@@ -111,7 +111,7 @@ export interface HiResBadgeVisibility {
 /**
  * Hook returning the user's preference for the Hi-Res / DSD pill that
  * decorates track lists, album grids, and the player bar. Default
- * **on** because the badge is part of WaveFlow's audiophile identity;
+ * **on** because the badge is part of Keepraw Music's audiophile identity;
  * the toggle lets users who find it noisy turn it off in one click.
  *
  * Backed by `profile_setting['ui.show_hi_res_badge']` (per-profile so

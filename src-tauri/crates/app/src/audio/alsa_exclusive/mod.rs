@@ -47,9 +47,9 @@ use std::thread::JoinHandle;
 
 use alsa::pcm::{Format, Frames, State, IO, PCM};
 use crossbeam_channel::{bounded, Receiver, Sender};
+use keepraw_music_core::playback::channels::ChannelLayout;
 use rtrb::{Consumer, Producer, RingBuffer};
 use tauri::AppHandle;
-use waveflow_core::playback::channels::ChannelLayout;
 
 use super::output::{DopFormat, OutputHandle, RequestedFormat, RING_CAPACITY};
 use super::pcm_scale;
@@ -86,8 +86,8 @@ pub fn spawn_alsa_exclusive_output_thread(
     let thread_device = device_name.clone();
     let join: JoinHandle<()> = std::thread::Builder::new()
         .name(match requested {
-            Some(r) if r.dop => "waveflow-alsa-dop".into(),
-            _ => "waveflow-alsa-exclusive".to_string(),
+            Some(r) if r.dop => "keepraw-music-alsa-dop".into(),
+            _ => "keepraw-music-alsa-exclusive".to_string(),
         })
         .spawn(move || match requested.and_then(RequestedFormat::as_dop) {
             Some(dop) => output_thread_main(

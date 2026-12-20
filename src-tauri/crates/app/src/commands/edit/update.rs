@@ -144,7 +144,7 @@ pub(crate) fn validate_edit(edit: &TrackEdit) -> AppResult<()> {
     Ok(())
 }
 
-/// The file's stamp ([`waveflow_core::tagio::file_stamp`]) as the tag
+/// The file's stamp ([`keepraw_music_core::tagio::file_stamp`]) as the tag
 /// editor opens, for it to hand back with its save. `None` when the file
 /// cannot be reached, in which case the save is not checked against
 /// anything and fails on its own when it tries to write.
@@ -160,7 +160,7 @@ pub async fn get_track_file_stamp(
         .await?;
     let path = path.ok_or_else(|| AppError::Other(format!("track {track_id} not found")))?;
     tokio::task::spawn_blocking(move || {
-        waveflow_core::tagio::file_stamp(std::path::Path::new(&path)).ok()
+        keepraw_music_core::tagio::file_stamp(std::path::Path::new(&path)).ok()
     })
     .await
     .map_err(|e| AppError::Other(format!("file stamp join: {e}")))
@@ -173,7 +173,7 @@ pub async fn get_track_file_stamp(
 /// or not the user touched them — so if another tagger rewrote the file
 /// meanwhile, saving would undo that program's change without a word.
 fn ensure_unchanged(path: &std::path::Path, opened_at: &str) -> AppResult<()> {
-    if waveflow_core::tagio::file_stamp(path)? == opened_at {
+    if keepraw_music_core::tagio::file_stamp(path)? == opened_at {
         Ok(())
     } else {
         Err(AppError::FileChangedOnDisk)
@@ -334,9 +334,10 @@ pub async fn update_track_tags(
     // the same dialog has to match. Best-effort: the tags are written
     // and the database is in line, so failing the command here would
     // report a save that happened as one that did not.
-    let stamp = tokio::task::spawn_blocking(move || waveflow_core::tagio::file_stamp(&path).ok())
-        .await
-        .unwrap_or(None);
+    let stamp =
+        tokio::task::spawn_blocking(move || keepraw_music_core::tagio::file_stamp(&path).ok())
+            .await
+            .unwrap_or(None);
     Ok(stamp)
 }
 

@@ -5,7 +5,7 @@ use super::*;
 /// which DoP rates the device can negotiate in 32-bit. Read-only — it
 /// never takes hog mode. Ignored by default (needs macOS + a device);
 /// run with:
-///   cargo test -p waveflow coreaudio_dop_probe -- --ignored --nocapture
+///   cargo test -p keepraw-music coreaudio_dop_probe -- --ignored --nocapture
 #[test]
 #[ignore]
 fn coreaudio_dop_probe() {

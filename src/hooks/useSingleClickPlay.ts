@@ -3,7 +3,7 @@ import { useProfileBooleanSetting } from "./useProfileSetting";
 import { SETTINGS } from "../lib/settingsRegistry";
 
 /** Broadcast after the preference is written, so every list re-reads it. */
-export const SINGLE_CLICK_PLAY_EVENT = "waveflow:single-click-play-changed";
+export const SINGLE_CLICK_PLAY_EVENT = "keepraw:single-click-play-changed";
 
 /**
  * Settings → "Single-click play": one click on a track starts it, instead

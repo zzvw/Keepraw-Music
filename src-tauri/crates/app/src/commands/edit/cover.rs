@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use tauri::{AppHandle, Emitter};
 
-use waveflow_core::scanner::{upsert_artwork, ArtworkSource};
+use keepraw_music_core::scanner::{upsert_artwork, ArtworkSource};
 
 use crate::{
     audio::AudioEngine,
@@ -19,7 +19,7 @@ use super::*;
 /// front cover — a release that ships a booklet or a back cover keeps
 /// them) AND copied into the per-profile artwork cache, then the track's
 /// album.artwork_id is repointed at the new row. Cover is per-album
-/// in WaveFlow's data model, so editing one track repaints every
+/// in Keepraw Music's data model, so editing one track repaints every
 /// sibling on the same album — matching the behaviour every other
 /// music player ships.
 #[tauri::command]
@@ -88,7 +88,7 @@ pub async fn update_track_cover(
     // makes "same image, different file" deduplicate naturally.
     let hash = blake3::hash(&bytes).to_hex().to_string();
     let out_path = artwork_dir.join(format!("{hash}.{ext}"));
-    waveflow_core::atomic_write::store_content_addressed(&out_path, &bytes)
+    keepraw_music_core::atomic_write::store_content_addressed(&out_path, &bytes)
         .map_err(|e| AppError::Other(format!("artwork cache write failed: {e}")))?;
     crate::thumbnails::spawn_thumbnail_job(out_path.clone(), artwork_dir.clone(), hash.clone());
 

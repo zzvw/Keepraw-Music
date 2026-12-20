@@ -10,7 +10,7 @@ import { ProgressBar } from "./ProgressBar";
 
 /**
  * A music video enlarged (#1073): over the whole immersive view, theater
- * mode included, with WaveFlow's own progress and transport under it —
+ * mode included, with Keepraw Music's own progress and transport under it —
  * the same controls as the player bar, which are the clip's while it is
  * shown. Shrinking it goes back to the hero's frame when the view shows
  * the clip beside the track's lyrics (`onShrink`); otherwise it closes the

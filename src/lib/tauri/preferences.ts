@@ -89,12 +89,12 @@ export function setWindowFrameColors(background: string): Promise<void> {
 /** Broadcast after a successful write so the layout (which draws the bar)
  *  and the Settings card re-read together, the way the zoom pair below
  *  does. */
-export const WINDOW_CHROME_EVENT = "waveflow:window-chrome";
+export const WINDOW_CHROME_EVENT = "keepraw:window-chrome";
 
 /** Window-level event the keyboard shortcut handler dispatches every
  *  time it nudges the zoom, so the Settings card stays in sync
  *  without us having to plumb a context through. */
-export const UI_ZOOM_CHANGED_EVENT = "waveflow:ui-zoom-changed";
+export const UI_ZOOM_CHANGED_EVENT = "keepraw:ui-zoom-changed";
 
 /** Main window bounds in logical pixels. */
 export interface MainWindowBounds {

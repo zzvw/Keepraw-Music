@@ -72,7 +72,7 @@ export type DropImportProgress =
   | { phase: "finished"; summary: DropImportSummary }
   | { phase: "failed"; error: string };
 
-export const DROP_IMPORT_EVENT = "waveflow:drop-import";
+export const DROP_IMPORT_EVENT = "keepraw:drop-import";
 
 function announceDropImport(progress: DropImportProgress) {
   window.dispatchEvent(
@@ -85,7 +85,7 @@ function announceDropImport(progress: DropImportProgress) {
 /**
  * Wires Tauri's window-level drag-drop signal to its two targets: play the
  * files now without importing them, or add them to the library through
- * `import_dropped`, which copies them into the folder WaveFlow manages
+ * `import_dropped`, which copies them into the folder Keepraw Music manages
  * under the user's music and scans it. What it did is announced for the
  * import toast.
  *

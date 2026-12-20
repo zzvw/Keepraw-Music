@@ -167,7 +167,7 @@ async fn profile_archive(dir: &Path, archive_version: u32) -> (PathBuf, PathBuf)
              PRAGMA wal_checkpoint(TRUNCATE);",
     )
     .await;
-    let target = dir.join("weekend.waveflow");
+    let target = dir.join("weekend.keepraw");
     write_archive(
         &target,
         &profile,
@@ -207,7 +207,7 @@ async fn a_preview_says_what_an_archive_holds() {
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .filter(|n| {
-            n.starts_with("waveflow-preview-") && (n.ends_with("-wal") || n.ends_with("-shm"))
+            n.starts_with("keepraw-music-preview-") && (n.ends_with("-wal") || n.ends_with("-shm"))
         })
         .collect();
     assert!(leftovers.is_empty(), "{leftovers:?}");
@@ -227,7 +227,7 @@ async fn a_preview_flags_an_archive_from_a_newer_build() {
              VALUES (99991231235959, 'from the future', '2099-01-01', 1, x'00', 0);",
     )
     .await;
-    let archive = dir.path().join("future.waveflow");
+    let archive = dir.path().join("future.keepraw");
     write_archive(
         &archive,
         &profile,
@@ -258,7 +258,7 @@ async fn a_preview_flags_an_archive_from_a_different_build() {
     let migrator = sqlx::migrate!("../../migrations/profile");
     let changed = migrator.iter().nth(1).unwrap();
     forge(&db, changed.version, &sha384(b"other sql")).await;
-    let archive = dir.path().join("fork.waveflow");
+    let archive = dir.path().join("fork.keepraw");
     write_archive(
         &archive,
         &profile,
@@ -296,7 +296,7 @@ async fn a_preview_does_not_open_a_newer_archive_layout() {
 #[tokio::test]
 async fn a_newer_layout_without_a_database_is_still_newer() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("next.waveflow");
+    let path = dir.path().join("next.keepraw");
     let mut zip = ZipWriter::new(File::create(&path).unwrap());
     zip.start_file(MANIFEST_FILENAME, SimpleFileOptions::default())
         .unwrap();
@@ -329,7 +329,7 @@ fn assert_unreadable(result: AppResult<ArchivePreview>) {
 #[tokio::test]
 async fn a_file_that_is_not_an_archive_is_unreadable() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("photo.waveflow");
+    let path = dir.path().join("photo.keepraw");
     std::fs::write(&path, b"\xff\xd8\xff not a zip at all").unwrap();
     assert_unreadable(preview_archive(&path).await);
 }
@@ -358,7 +358,7 @@ async fn an_archive_whose_database_is_damaged_is_unreadable() {
 
     // Written by hand: an export now refuses such a database, see below, and
     // an archive like this comes from elsewhere, or from an older build.
-    let archive = dir.path().join("damaged.waveflow");
+    let archive = dir.path().join("damaged.keepraw");
     let mut zip = ZipWriter::new(File::create(&archive).unwrap());
     let options = SimpleFileOptions::default();
     zip.start_file(MANIFEST_FILENAME, options).unwrap();
@@ -373,7 +373,7 @@ async fn an_archive_whose_database_is_damaged_is_unreadable() {
     // so it does not go into an archive on the chance that it holds none. The
     // file is still there for whoever wants to rescue it, and a backup that
     // fails keeps the last good one.
-    let refused = dir.path().join("refused.waveflow");
+    let refused = dir.path().join("refused.keepraw");
     assert!(write_archive(
         &refused,
         &profile,
@@ -623,7 +623,7 @@ async fn an_export_leaves_a_shares_password_behind() {
         "the test only proves something if the bytes were there"
     );
 
-    let target = dir.path().join("weekend.waveflow");
+    let target = dir.path().join("weekend.keepraw");
     let db_for_export = db.clone();
     let profile_for_export = profile.clone();
     let target_for_export = target.clone();
@@ -775,7 +775,7 @@ async fn an_export_leaves_feed_addresses_behind() {
         "the test only proves something if the bytes were there"
     );
 
-    let target = dir.path().join("weekend.waveflow");
+    let target = dir.path().join("weekend.keepraw");
     let db_for_export = db.clone();
     let profile_for_export = profile.clone();
     let target_for_export = target.clone();
@@ -883,7 +883,7 @@ async fn profile_archive_with_setting(dir: &Path, extra: &'static str) -> (PathB
     )
     .await;
     exec(&db, extra).await;
-    let target = dir.join("handmade.waveflow");
+    let target = dir.join("handmade.keepraw");
     let mut zip = ZipWriter::new(File::create(&target).unwrap());
     let options = SimpleFileOptions::default();
     zip.start_file(MANIFEST_FILENAME, options).unwrap();
@@ -1135,7 +1135,7 @@ async fn a_profile_that_never_held_a_channel_is_archived_without_a_rebuild() {
     assert!(!has_ever_held_a_channel(&mut conn).await.unwrap());
     conn.close().await.unwrap();
 
-    let target = dir.path().join("plain.waveflow");
+    let target = dir.path().join("plain.keepraw");
     let (for_db, for_profile, for_target) = (db.clone(), profile.clone(), target.clone());
     tokio::task::spawn_blocking(move || {
         write_archive(
@@ -1246,7 +1246,7 @@ async fn an_export_after_unsubscribing_holds_no_trace_of_the_address() {
         "the test only proves something if the bytes were there"
     );
 
-    let target = dir.path().join("after.waveflow");
+    let target = dir.path().join("after.keepraw");
     let db_for_export = db.clone();
     let profile_for_export = profile.clone();
     let target_for_export = target.clone();
@@ -1281,7 +1281,7 @@ fn a_picture() -> Vec<u8> {
     let img = image::RgbaImage::from_pixel(40, 30, image::Rgba([200, 30, 90, 255]));
     let mut png = std::io::Cursor::new(Vec::new());
     img.write_to(&mut png, image::ImageFormat::Png).unwrap();
-    waveflow_core::artwork::avatar::normalize_avatar(png.get_ref()).unwrap()
+    keepraw_music_core::artwork::avatar::normalize_avatar(png.get_ref()).unwrap()
 }
 
 /// The picture travels: an export carries `avatar.png`, and the imported
@@ -1295,7 +1295,7 @@ async fn a_profile_picture_travels_with_the_archive() {
     let db = extracted(&profile).await;
     let picture = a_picture();
     std::fs::write(profile.join(crate::paths::PROFILE_AVATAR_FILE), &picture).unwrap();
-    let archive = dir.path().join("pictured.waveflow");
+    let archive = dir.path().join("pictured.keepraw");
     write_archive(
         &archive,
         &profile,
@@ -1328,7 +1328,10 @@ async fn a_profile_picture_travels_with_the_archive() {
 
     let stored = std::fs::read(paths.profile_avatar(imported.id)).unwrap();
     let image = image::load_from_memory(&stored).unwrap();
-    assert_eq!(image.width(), waveflow_core::artwork::avatar::AVATAR_SIZE);
+    assert_eq!(
+        image.width(),
+        keepraw_music_core::artwork::avatar::AVATAR_SIZE
+    );
     let hash: Option<String> = sqlx::query_scalar("SELECT avatar_hash FROM profile WHERE id = ?")
         .bind(imported.id)
         .fetch_one(&app_db)

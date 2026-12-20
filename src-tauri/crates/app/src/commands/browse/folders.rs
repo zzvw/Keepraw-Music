@@ -133,7 +133,7 @@ pub(crate) fn folder_prefix_range(dir: &str) -> (String, String) {
 /// What separates the segments of a stored path. A share's locator uses `/`
 /// on every platform, and a Windows library holds both kinds.
 pub(crate) fn separator_of(path: &str) -> char {
-    if waveflow_core::network_locator::is_locator(path) {
+    if keepraw_music_core::network_locator::is_locator(path) {
         '/'
     } else {
         std::path::MAIN_SEPARATOR

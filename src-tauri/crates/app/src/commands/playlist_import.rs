@@ -1,6 +1,6 @@
 //! Importing a playlist from a local M3U, CSV or JSON file.
 //!
-//! Every source reads into the same entries (`waveflow_core::playlist_import`)
+//! Every source reads into the same entries (`keepraw_music_core::playlist_import`)
 //! and goes through the same matcher; what the library holds lands in
 //! `playlist_track`, the rest stays as placeholders that a later scan fills
 //! in ([`fill_placeholders_after_scan`]). The playlist is created whole in
@@ -9,13 +9,13 @@
 use serde::Serialize;
 use tauri::Emitter;
 
-use waveflow_core::playlist_import::matching::{LibraryIndex, Wanted};
-use waveflow_core::playlist_import::{
+use keepraw_music_core::playlist_import::matching::{LibraryIndex, Wanted};
+use keepraw_music_core::playlist_import::{
     csv, json, m3u, ImportEntry, ImportSource, ParseError, ParsedPlaylist,
 };
-use waveflow_core::repository::playlist::PlaylistDraft;
-use waveflow_core::repository::sqlite::playlist::insert_custom_conn;
-use waveflow_core::repository::sqlite::playlist_placeholder::{
+use keepraw_music_core::repository::playlist::PlaylistDraft;
+use keepraw_music_core::repository::sqlite::playlist::insert_custom_conn;
+use keepraw_music_core::repository::sqlite::playlist_placeholder::{
     self as placeholders, ImportCounts, Placeholder, ResolvedEntry,
 };
 
@@ -82,8 +82,8 @@ fn m3u_entries(text: &str, folder: &std::path::Path) -> ParsedPlaylist {
             // Named after its file, split on either separator: an M3U
             // written on another system keeps that system's.
             let title = entry.title.unwrap_or_else(|| {
-                let name =
-                    waveflow_core::playlist_import::file_name(&entry.path).unwrap_or(&entry.path);
+                let name = keepraw_music_core::playlist_import::file_name(&entry.path)
+                    .unwrap_or(&entry.path);
                 name.rsplit_once('.')
                     .map_or(name, |(stem, _)| stem)
                     .to_string()
@@ -133,7 +133,7 @@ fn read_file(path: &std::path::Path) -> AppResult<(ImportSource, ParsedPlaylist)
     }
     // A `.m3u8` is UTF-8; a legacy `.m3u` — or a CSV out of a spreadsheet —
     // is in the code page of the machine that wrote it.
-    let text = waveflow_core::text_encoding::decode(&raw);
+    let text = keepraw_music_core::text_encoding::decode(&raw);
     let parsed = match source {
         ImportSource::M3u => {
             let folder = path.parent().unwrap_or_else(|| std::path::Path::new(""));

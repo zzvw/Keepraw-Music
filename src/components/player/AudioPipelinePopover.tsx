@@ -646,7 +646,7 @@ export function AudioPipelinePopover({
 
       {/* The verdict — the last thing read, so it has to be the one we
           can actually stand behind: bit-perfect when the stream owns
-          the device, "untouched by WaveFlow" when our pipeline is
+          the device, "untouched by Keepraw Music" when our pipeline is
           transparent but the system mixer still sits in the path. */}
       {isBitPerfect && (
         <div

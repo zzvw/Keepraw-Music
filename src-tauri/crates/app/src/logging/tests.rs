@@ -111,7 +111,7 @@ fn the_default_filter_drops_symphonias_per_file_lines_only() {
         );
         tracing::warn!(target: "symphonia_format_isomp4::atoms::ilst", "unsupported data type");
         tracing::warn!(target: "symphonia_core::codecs", "decode error");
-        tracing::info!(target: "waveflow::scan", "scan finished");
+        tracing::info!(target: "keepraw::scan", "scan finished");
         tracing::info!(target: "sqlx::query", "slow statement");
     });
 
@@ -122,7 +122,7 @@ fn the_default_filter_drops_symphonias_per_file_lines_only() {
             "symphonia_core::formats::probe",
             "symphonia_format_isomp4::atoms::ilst",
             "symphonia_core::codecs",
-            "waveflow::scan",
+            "keepraw::scan",
         ]
     );
 }

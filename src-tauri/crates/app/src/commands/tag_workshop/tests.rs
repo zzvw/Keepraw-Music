@@ -120,7 +120,7 @@ fn every_field_round_trips(name: &str) {
     // The engine's own reader finds the release the workshop wrote, so
     // its next pass needs no search.
     assert_eq!(
-        waveflow_core::enrichment::tags::release_mbid(&path).as_deref(),
+        keepraw_music_core::enrichment::tags::release_mbid(&path).as_deref(),
         Some(RELEASE),
         "{name}: the enrichment engine reads the release back"
     );

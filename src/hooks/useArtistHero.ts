@@ -5,7 +5,7 @@ const KEY = "ui.artist_hero";
 
 /** Broadcast after a successful write so every mounted consumer (the
  *  Settings card + the artist page) re-reads in one go. */
-export const ARTIST_HERO_EVENT = "waveflow:artist-hero";
+export const ARTIST_HERO_EVENT = "keepraw:artist-hero";
 
 /** Default ON — the hero is the baseline look of the artist page (a
  *  static backdrop, not extra motion), so it ships enabled and the

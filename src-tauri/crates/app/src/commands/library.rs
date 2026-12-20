@@ -1,7 +1,7 @@
 use chrono::Utc;
 use serde::Serialize;
 
-use waveflow_core::repository::{
+use keepraw_music_core::repository::{
     library::{LibraryDraft, LibraryRepository, LibraryUpdate},
     sqlite::{
         library::{delete_conn, insert_conn, update_conn},
@@ -15,10 +15,10 @@ use crate::{
     state::{AppState, Leased},
     watcher::{apply_toggle, WatcherManager},
 };
-// `Library` + input DTOs moved to `waveflow_core::domain::library` in the
+// `Library` + input DTOs moved to `keepraw_music_core::domain::library` in the
 // Phase 1.a refactor. Re-exported so existing call sites keep resolving.
 // `LibraryFolder` moved alongside them in step 5.b.
-pub use waveflow_core::domain::library::{
+pub use keepraw_music_core::domain::library::{
     CreateLibraryInput, Library, LibraryFolder, UpdateLibraryInput,
 };
 
@@ -493,7 +493,7 @@ pub async fn add_folder_to_library(
         return Err(AppError::Other("folder path cannot be empty".into()));
     }
     // A share comes in through `network_source_add`, which knows its source.
-    if waveflow_core::network_locator::is_locator(&path) {
+    if keepraw_music_core::network_locator::is_locator(&path) {
         return Err(AppError::Other("not a folder on this machine".into()));
     }
     let repo = library_repo(&state).await?;
@@ -519,7 +519,7 @@ pub(crate) async fn insert_checked_folder(
     path: &str,
 ) -> AppResult<i64> {
     let folders = all_folder_paths(pool).await?;
-    if let Some((relation, existing)) = waveflow_core::scanner::folders::overlap(
+    if let Some((relation, existing)) = keepraw_music_core::scanner::folders::overlap(
         std::path::Path::new(path),
         folders.iter().map(|(_, folder)| folder.as_path()),
     ) {
@@ -556,7 +556,7 @@ pub async fn list_library_folders(
 }
 
 /// Add files dropped on the window to a library: copy them into the folder
-/// WaveFlow manages under the user's music, then scan it
+/// Keepraw Music manages under the user's music, then scan it
 /// ([`crate::drop_import`] holds the rules). Never registers the folder
 /// they came from, which made dropping one file from `Music` add all of it.
 ///
@@ -594,12 +594,11 @@ pub async fn import_dropped(
     // one is an overlap the drop cannot resolve, and copying first would
     // leave files no folder indexes.
     let folders = all_folder_paths(&pool).await?;
-    let indexing = waveflow_core::scanner::folders::indexing_folder(&managed, &folders).map_err(
-        |(relation, existing)| AppError::FolderOverlap {
+    let indexing = keepraw_music_core::scanner::folders::indexing_folder(&managed, &folders)
+        .map_err(|(relation, existing)| AppError::FolderOverlap {
             relation,
             existing: existing.to_string_lossy().into_owned(),
-        },
-    )?;
+        })?;
 
     let dropped: Vec<std::path::PathBuf> = paths.into_iter().map(Into::into).collect();
     let library: Vec<std::path::PathBuf> = folders.into_iter().map(|(_, path)| path).collect();

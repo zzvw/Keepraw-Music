@@ -3,12 +3,12 @@
   COPR packages repackage the first two). It is Tauri's own template with two
   changes:
 
-  - `Exec` takes `%F`. Without a field code the file manager starts WaveFlow
-    with no file at all, so "Open with WaveFlow" opened an empty window.
+  - `Exec` takes `%F`. Without a field code the file manager starts Keepraw Music
+    with no file at all, so "Open with Keepraw Music" opened an empty window.
     `%F` hands over local paths, mounting a remote file through GIO first;
     `launch_args` reads them, and a second launch passes them on to the
     running window.
-  - `MimeType` lists the formats WaveFlow plays, with the legacy aliases
+  - `MimeType` lists the formats Keepraw Music plays, with the legacy aliases
     (`audio/x-flac`, ...) older shared-mime-info databases still report.
     It is written here rather than taken from `bundle.fileAssociations`:
     those are declared for macOS only (tauri.macos.conf.json), since in the

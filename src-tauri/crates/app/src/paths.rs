@@ -12,7 +12,7 @@ pub const PROFILE_AVATAR_FILE: &str = "avatar.png";
 /// Layout (on Windows example, equivalent on macOS/Linux via Tauri's data dir):
 ///
 /// ```text
-/// <app_data>/waveflow/                 <- `root`
+/// <app_data>/keepraw-music/                 <- `root`
 /// ├── app.db                    (global registry + app settings)
 /// ├── avatars/                  (created, never written: see `profile_avatar`)
 /// └── profiles/
@@ -35,7 +35,7 @@ pub const PROFILE_AVATAR_FILE: &str = "avatar.png";
 ///
 /// # Why two roots (issue #619)
 ///
-/// Artwork landed on the system drive whatever drive WaveFlow itself was
+/// Artwork landed on the system drive whatever drive Keepraw Music itself was
 /// installed on, and a `C:` that is critically low on space takes the
 /// whole machine down with it. So the growing, *rebuildable* part of the
 /// tree can be pointed somewhere else.
@@ -79,7 +79,7 @@ impl AppPaths {
             .app_data_dir()
             .map_err(|_| AppError::MissingAppDataDir)?;
 
-        Ok(Self::from_root(data_dir.join("waveflow")))
+        Ok(Self::from_root(data_dir.join("keepraw-music")))
     }
 
     /// Same layout, resolved from the app-data root alone.
@@ -126,14 +126,14 @@ impl AppPaths {
     ///
     /// Mirrors what Tauri's own resolver does — `app_data_dir()` is
     /// `dirs::data_dir()/<identifier>` (see `tauri::path::PathResolver`)
-    /// — plus the `waveflow/` subdirectory [`Self::from_handle`] appends.
+    /// — plus the `keepraw-music/` subdirectory [`Self::from_handle`] appends.
     /// The identifier is read from the generated context at the call
     /// site rather than hardcoded, so `tauri.conf.json` stays the single
     /// source of truth.
     pub fn root_for_identifier(identifier: &str) -> AppResult<PathBuf> {
         dirs::data_dir()
             .ok_or(AppError::MissingAppDataDir)
-            .map(|dir| dir.join(identifier).join("waveflow"))
+            .map(|dir| dir.join(identifier).join("keepraw-music"))
     }
 
     /// Create every directory that the application expects to exist.
@@ -159,7 +159,7 @@ impl AppPaths {
 
     /// The profile's picture (`<profile_dir>/avatar.png`), a square PNG
     /// made from the file the user picked
-    /// ([`waveflow_core::artwork::avatar`]). Under the profile's own
+    /// ([`keepraw_music_core::artwork::avatar`]). Under the profile's own
     /// directory rather than the shared `avatars/` one: it is deleted with
     /// the profile, travels in its archive, and the asset protocol already
     /// serves `profiles/**`. One name per profile, so `profile.avatar_hash`
@@ -202,7 +202,7 @@ impl AppPaths {
 }
 
 pub(crate) fn require_local_track(path: &str) -> crate::error::AppResult<()> {
-    if waveflow_core::network_locator::is_locator(path) {
+    if keepraw_music_core::network_locator::is_locator(path) {
         return Err(crate::error::AppError::Other(
             "This track belongs to a legacy network share, which is no longer supported.".into(),
         ));

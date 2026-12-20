@@ -469,7 +469,7 @@ export function ArtistDetailView({
                     })),
                     labels: {
                       eyebrow: t("artistDetail.badge"),
-                      footer: t("nowPlaying.share.footer", { app: "WaveFlow" }),
+                      footer: t("nowPlaying.share.footer", { app: "Keepraw Music" }),
                     },
                   })
                 }

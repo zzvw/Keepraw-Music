@@ -26,10 +26,10 @@ newest_of() {
     | { grep -o 'GLIBC_[0-9.]*' || true; } | sed 's/GLIBC_//' | sort -uV | tail -n 1
 }
 above() { [ "$(printf '%s\n%s\n' "$1" "$GLIBC_FLOOR" | sort -V | tail -n 1)" != "$GLIBC_FLOOR" ]; }
-binary=$(newest_of src-tauri/target/release/waveflow)
-echo "waveflow needs glibc $binary (floor $GLIBC_FLOOR)."
+binary=$(newest_of src-tauri/target/release/keepraw-music)
+echo "keepraw-music needs glibc $binary (floor $GLIBC_FLOOR)."
 if [ -z "$binary" ] || above "$binary"; then
-  echo "::error::waveflow needs glibc ${binary:-?}, newer than $GLIBC_FLOOR: it would not start on older distributions."
+  echo "::error::keepraw-music needs glibc ${binary:-?}, newer than $GLIBC_FLOOR: it would not start on older distributions."
   exit 1
 fi
 failed=0

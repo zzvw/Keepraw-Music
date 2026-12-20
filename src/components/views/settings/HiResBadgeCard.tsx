@@ -7,7 +7,7 @@ import { ToggleSwitch } from "../../common/ToggleSwitch";
  * Settings → Appearance row toggling the Hi-Res / DSD pill that
  * decorates track lists, album grids, and the compact label under
  * the artist name in the player bar. Default ON because the pill is
- * part of WaveFlow's audiophile identity; the toggle lets users who
+ * part of Keepraw Music's audiophile identity; the toggle lets users who
  * find it noisy turn it off without touching every list view.
  */
 export function HiResBadgeCard() {

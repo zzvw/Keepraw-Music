@@ -10,7 +10,7 @@ use lofty::file::TaggedFileExt;
 use lofty::prelude::{Accessor, AudioFile};
 use lofty::tag::ItemKey;
 
-use waveflow_core::scanner::{
+use keepraw_music_core::scanner::{
     extract_album_artist, extract_album_artist_mbid, extract_artist_credit,
     extract_compilation_flag, extract_cover, extract_folder_cover, extract_musical_key,
     extract_rating, extract_replay_gain, file_type_label, hash_file, split_genres, ExtractedCover,
@@ -40,8 +40,8 @@ fn extract_dsd_file(
     hash: String,
     ext: &str,
 ) -> Result<ExtractedFile, String> {
-    use waveflow_core::audio_format::dsd::metadata::read_metadata;
-    use waveflow_core::audio_format::dsd::parser::{parse_dff, parse_dsf, DsdContainer};
+    use keepraw_music_core::audio_format::dsd::metadata::read_metadata;
+    use keepraw_music_core::audio_format::dsd::parser::{parse_dff, parse_dsf, DsdContainer};
 
     let mut file = std::fs::File::open(path).map_err(|e| format!("dsd open: {e}"))?;
     let layout = match ext {
@@ -134,10 +134,10 @@ fn extract_dsd_file(
         extra_tags: Some(
             meta.composer
                 .as_deref()
-                .and_then(waveflow_core::scanner::extra_tags::stored_value)
+                .and_then(keepraw_music_core::scanner::extra_tags::stored_value)
                 .map(|composer| {
                     vec![(
-                        waveflow_core::scanner::extra_tags::COMPOSER_KEY.to_string(),
+                        keepraw_music_core::scanner::extra_tags::COMPOSER_KEY.to_string(),
                         composer.to_string(),
                     )]
                 })
@@ -260,7 +260,7 @@ fn untagged_file(
     size: i64,
     modified_ms: i64,
     hash: String,
-    stream: waveflow_core::scanner::extract::StreamInfo,
+    stream: keepraw_music_core::scanner::extract::StreamInfo,
 ) -> ExtractedFile {
     ExtractedFile {
         title_from_filename: true,
@@ -302,8 +302,8 @@ fn untagged_file(
 
 /// The rating the file at `path` holds, as a scan would read it.
 pub(crate) fn read_file_rating(path: &Path) -> Result<Option<u8>, String> {
-    use waveflow_core::audio_format::dsd::metadata::read_metadata;
-    use waveflow_core::audio_format::dsd::parser::DsdContainer;
+    use keepraw_music_core::audio_format::dsd::metadata::read_metadata;
+    use keepraw_music_core::audio_format::dsd::parser::DsdContainer;
 
     let ext = path
         .extension()
@@ -320,12 +320,12 @@ pub(crate) fn read_file_rating(path: &Path) -> Result<Option<u8>, String> {
         let meta = read_metadata(&mut file, container).map_err(|e| e.to_string())?;
         return Ok(meta.rating);
     }
-    let concrete = waveflow_core::scanner::extra_tags::read_concrete_tags(path)
+    let concrete = keepraw_music_core::scanner::extra_tags::read_concrete_tags(path)
         .ok_or_else(|| "the tags could not be read".to_string())?;
     if let Some(rating) = concrete.rating {
         return Ok(rating);
     }
-    let tagged = waveflow_core::scanner::extract::read_tagged_file(path)?;
+    let tagged = keepraw_music_core::scanner::extract::read_tagged_file(path)?;
     let tag = tagged.primary_tag().or_else(|| tagged.first_tag());
     Ok(tag.and_then(extract_rating))
 }
@@ -366,13 +366,14 @@ pub(super) fn extract_file(
     // kept when the player can play it: listed by its file name, with
     // what the decoder reports, rather than dropped from the library
     // over tags nobody can read (#873).
-    let tagged = match waveflow_core::scanner::extract::read_tagged_file(path) {
+    let tagged = match keepraw_music_core::scanner::extract::read_tagged_file(path) {
         Ok(tagged) => tagged,
         Err(err) => {
             // Not over a tag it refuses to parse: that file stays out of the library,
             // counted in the scan's errors, wherever its audio could still be played.
-            waveflow_core::tagio::chapter_nesting::check_file(path).map_err(|e| e.to_string())?;
-            let stream = waveflow_core::scanner::extract::probe_playable_stream(path)
+            keepraw_music_core::tagio::chapter_nesting::check_file(path)
+                .map_err(|e| e.to_string())?;
+            let stream = keepraw_music_core::scanner::extract::probe_playable_stream(path)
                 .ok_or_else(|| format!("lofty: {err}"))?;
             tracing::warn!(
                 path = %path.display(),
@@ -396,7 +397,7 @@ pub(super) fn extract_file(
     // open stays out of the library, counted in the scan's errors with this
     // reason in the log, instead of listing and then failing at play time.
     let decoder_channels =
-        waveflow_core::scanner::extract::decoder_channels(path, tagged.file_type())?;
+        keepraw_music_core::scanner::extract::decoder_channels(path, tagged.file_type())?;
     timings
         .tag_us
         .fetch_add(t_tag.elapsed().as_micros() as u64, Ordering::Relaxed);
@@ -412,7 +413,7 @@ pub(super) fn extract_file(
         // `Tag` drops everything it cannot map onto an `ItemKey`, and the
         // remainder it keeps for some formats is `pub(crate)`. Best-effort —
         // a file whose custom frames cannot be read is still a good track.
-        || waveflow_core::scanner::extra_tags::read_concrete_tags_already_checked(path),
+        || keepraw_music_core::scanner::extra_tags::read_concrete_tags_already_checked(path),
         // Folder cover fallback: scan the track's parent directory for a
         // sidecar cover.jpg / folder.png / front.webp / ... when the tag had
         // no embedded picture. Common for CD rips and lossless libraries
@@ -428,7 +429,7 @@ fn from_tagged(
     stamp: (i64, i64, String),
     tagged: lofty::file::TaggedFile,
     decoder_channels: Option<i64>,
-    read_concrete: impl FnOnce() -> Option<waveflow_core::scanner::extra_tags::ConcreteTags>,
+    read_concrete: impl FnOnce() -> Option<keepraw_music_core::scanner::extra_tags::ConcreteTags>,
     read_folder_cover: impl FnOnce() -> Option<ExtractedCover>,
 ) -> ExtractedFile {
     let (size, modified_ms, hash) = stamp;
@@ -440,12 +441,12 @@ fn from_tagged(
         tagged.file_type(),
         lofty::file::FileType::WavPack | lofty::file::FileType::Ape
     ) && (props.duration().is_zero() || props.channels() == Some(0)))
-    .then(|| waveflow_core::scanner::extract::probe_playable_stream(path))
+    .then(|| keepraw_music_core::scanner::extract::probe_playable_stream(path))
     .flatten();
     let duration_ms = match &stream {
         Some(stream) if props.duration().is_zero() => stream.duration_ms,
         // The header's length, unless the file was cut short of it.
-        _ => waveflow_core::audio_format::held_duration_ms(path)
+        _ => keepraw_music_core::audio_format::held_duration_ms(path)
             .unwrap_or(props.duration().as_millis() as i64),
     };
     let bitrate = props.audio_bitrate().map(|b| b as i64);

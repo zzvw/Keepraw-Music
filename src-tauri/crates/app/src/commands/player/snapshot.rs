@@ -119,7 +119,7 @@ pub async fn player_get_state(
     }
 
     // Hand that restored track to the OS media overlay (#609). Until now
-    // the overlay showed no WaveFlow session at all before something
+    // the overlay showed no Keepraw Music session at all before something
     // played, so its Play button — which starts the resume point since
     // this release — had nothing to appear on after a launch.
     //

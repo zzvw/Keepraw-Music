@@ -152,7 +152,7 @@ impl TsDemuxer {
 
     /// The program map: the audio stream to keep. The one already chosen
     /// while the map still lists it — a map is resent in every segment —
-    /// and otherwise the first one WaveFlow can decode: an encoder that
+    /// and otherwise the first one Keepraw Music can decode: an encoder that
     /// restarted, or a discontinuity, may renumber the streams, and holding
     /// on to a PID no packet carries any more would demux nothing, for good.
     /// A map naming no decodable audio leaves none chosen.

@@ -4,7 +4,7 @@ import i18n from "../i18n";
 import { playerPlayPaths } from "./tauri/player";
 
 /**
- * What the player decodes: `waveflow_core::scanner::extract::AUDIO_EXTENSIONS`.
+ * What the player decodes: `keepraw_music_core::scanner::extract::AUDIO_EXTENSIONS`.
  * The picker offers these; anything else in a folder is passed over by the
  * backend anyway.
  */

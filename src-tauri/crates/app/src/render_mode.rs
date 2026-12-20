@@ -33,7 +33,7 @@
 //! launch that never painted (#755). When the second is the one that
 //! stays, it started in software for nothing and, having painted there,
 //! remembered it. So the marker carries the process that armed it, and
-//! one armed by a WaveFlow launch that is still running is not evidence
+//! one armed by a Keepraw Music launch that is still running is not evidence
 //! of anything.
 //!
 //! ## Why the fallback sticks
@@ -87,7 +87,7 @@
 //!   `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`, which the runtime reads
 //!   when it creates its environment. Microsoft documents one
 //!   limitation worth knowing: **an elevated app ignores flags set this
-//!   way**, so a WaveFlow started as administrator cannot be rescued by
+//!   way**, so a Keepraw Music started as administrator cannot be rescued by
 //!   this path.
 //! - **macOS / WKWebView** — nothing equivalent exists, and inventing a
 //!   half-answer would be worse than the honest none.
@@ -108,7 +108,7 @@ use serde::{Deserialize, Serialize};
 ///
 /// The escape hatch: a user who has been told what to try can try it
 /// without editing a file or finding a setting.
-pub const OVERRIDE_VAR: &str = "WAVEFLOW_RENDERER";
+pub const OVERRIDE_VAR: &str = "KEEPRAW_RENDERER";
 
 /// How the interface is being drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -136,7 +136,7 @@ impl RenderMode {
 pub enum RenderReason {
     /// Nothing asked for anything else.
     Default,
-    /// `WAVEFLOW_RENDERER` named it.
+    /// `KEEPRAW_RENDERER` named it.
     Forced,
     /// The previous launch armed the marker on the GPU path and never
     /// painted. This is the fallback doing its job, and the one case
@@ -359,7 +359,7 @@ fn write_state_best_effort(path: &Path, state: &RenderState) {
     }
 }
 
-/// Read `WAVEFLOW_RENDERER`. Anything but the three words it accepts is
+/// Read `KEEPRAW_RENDERER`. Anything but the three words it accepts is
 /// reported and ignored — a typo should not silently mean something,
 /// and the person who made it is the one person guaranteed to be
 /// reading the log.
@@ -416,7 +416,7 @@ fn without_live_marker(
     }
 }
 
-/// Whether `pid` is a WaveFlow launch that is still running.
+/// Whether `pid` is a Keepraw Music launch that is still running.
 ///
 /// The executable is compared, not only the process's existence: a pid
 /// is handed out again once its process is gone, and the marker of a
@@ -735,7 +735,7 @@ pub fn mark_painted() {
 ///
 /// A mode the **environment** forced says nothing about what the app
 /// would have chosen, so it leaves what the file already knew alone.
-/// Deriving from the mode instead made `WAVEFLOW_RENDERER=software`
+/// Deriving from the mode instead made `KEEPRAW_RENDERER=software`
 /// permanent: one launch under it wrote the fallback into the state,
 /// and removing the variable changed nothing afterwards. The arming
 /// side of `decide` already refused to do that; this side did not.

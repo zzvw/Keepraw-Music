@@ -6,7 +6,7 @@ use std::io::{BufRead, BufReader};
 use crate::error::{AppError, AppResult};
 use crate::logging;
 
-/// Absolute path of the directory holding `waveflow.YYYY-MM-DD` logs.
+/// Absolute path of the directory holding `keepraw-music.YYYY-MM-DD` logs.
 /// The frontend may surface this for users to attach manually to a bug
 /// report; for "Reveal in Files" use [`open_log_folder`] instead.
 #[tauri::command]
@@ -39,12 +39,12 @@ pub fn read_recent_logs(max_lines: Option<usize>) -> AppResult<String> {
             e.file_type().map(|ft| ft.is_file()).unwrap_or(false)
                 && e.file_name()
                     .to_str()
-                    .is_some_and(|n| n.starts_with("waveflow"))
+                    .is_some_and(|n| n.starts_with("keepraw-music"))
         })
         .collect();
 
     // Lexicographic sort works because files are
-    // `waveflow.YYYY-MM-DD` — older sorts first.
+    // `keepraw-music.YYYY-MM-DD` — older sorts first.
     entries.sort_by_key(|e| e.file_name());
 
     // Walk newest-to-oldest, gathering the last `limit` lines into a

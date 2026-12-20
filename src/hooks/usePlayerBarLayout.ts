@@ -66,11 +66,11 @@ const DEFAULTS: PlayerBarLayout = {
 /**
  * Unified window event the Settings panel dispatches after any
  * write. Replaces the three feature-specific events used previously
- * (`waveflow:sleep-timer-visibility`, etc.) by re-fetching the full
+ * (`keepraw:sleep-timer-visibility`, etc.) by re-fetching the full
  * payload. The legacy events are still observed below so any other
  * code that dispatches them keeps triggering a refresh.
  */
-export const PLAYER_BAR_LAYOUT_EVENT = "waveflow:playerbar-layout-changed";
+export const PLAYER_BAR_LAYOUT_EVENT = "keepraw:playerbar-layout-changed";
 
 function parseBool(raw: string | null, fallback: boolean): boolean {
   if (raw == null) return fallback;
@@ -87,7 +87,7 @@ function parseCoverAction(raw: string | null): CoverAction {
 /**
  * React hook returning the resolved player-bar layout for the
  * active profile. Re-reads on the unified
- * `waveflow:playerbar-layout-changed` event and on the legacy
+ * `keepraw:playerbar-layout-changed` event and on the legacy
  * per-feature events so old Settings code that still dispatches
  * them isn't silently ignored.
  *
@@ -125,9 +125,9 @@ export function usePlayerBarLayout(): PlayerBarLayout {
     void refresh();
 
     const legacyEvents = [
-      "waveflow:sleep-timer-visibility",
-      "waveflow:ab-loop-visibility",
-      "waveflow:audio-quality-footer-visibility",
+      "keepraw:sleep-timer-visibility",
+      "keepraw:ab-loop-visibility",
+      "keepraw:audio-quality-footer-visibility",
     ];
     window.addEventListener(PLAYER_BAR_LAYOUT_EVENT, refresh);
     for (const evt of legacyEvents) {

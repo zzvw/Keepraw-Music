@@ -143,7 +143,7 @@ fn empty_and_oversized_keys_are_dropped() {
     assert!(out.is_empty());
 }
 
-/// The values WaveFlow already models must not come back as a
+/// The values Keepraw Music already models must not come back as a
 /// second, stale copy in a column of their own.
 #[test]
 fn keys_the_library_already_owns_are_skipped() {

@@ -25,12 +25,12 @@ pub async fn load_sort_ignore_articles(app_db: &SqlitePool) {
             None
         });
     let enabled = stored.map(|v| v == "true" || v == "1").unwrap_or(true);
-    waveflow_core::repository::sqlite::collation::set_ignore_articles(enabled);
+    keepraw_music_core::repository::sqlite::collation::set_ignore_articles(enabled);
 }
 
 #[tauri::command]
 pub async fn get_sort_ignore_articles() -> AppResult<bool> {
-    Ok(waveflow_core::repository::sqlite::collation::ignores_articles())
+    Ok(keepraw_music_core::repository::sqlite::collation::ignores_articles())
 }
 
 #[tauri::command]
@@ -51,7 +51,7 @@ pub async fn set_sort_ignore_articles(
     .await?;
     // After the write: a failed save must not leave the listings sorted
     // one way while the next launch sorts them the other.
-    waveflow_core::repository::sqlite::collation::set_ignore_articles(enabled);
+    keepraw_music_core::repository::sqlite::collation::set_ignore_articles(enabled);
     Ok(())
 }
 
@@ -279,7 +279,7 @@ pub async fn clear_main_window_bounds(state: tauri::State<'_, AppState>) -> AppR
 
 /// Who draws the frame around the window: the desktop (`system`, the
 /// default), the desktop in a current GNOME app's style (`adwaita`), or
-/// WaveFlow itself (`app`).
+/// Keepraw Music itself (`app`).
 ///
 /// Issue #696 asked for the appearance choice Chrome offers on Linux. That
 /// option does not translate one-to-one — Chrome paints its own chrome from
@@ -333,7 +333,7 @@ pub enum WindowChrome {
     System,
     /// The desktop's frame, styled as a libadwaita header bar.
     Adwaita,
-    /// WaveFlow draws it.
+    /// Keepraw Music draws it.
     App,
 }
 
@@ -537,7 +537,7 @@ pub fn apply_window_chrome(app: &tauri::AppHandle, chrome: WindowChrome) -> AppR
         let previous_title = window.title().ok();
         let title = match chrome {
             WindowChrome::App => "",
-            WindowChrome::System | WindowChrome::Adwaita => "WaveFlow",
+            WindowChrome::System | WindowChrome::Adwaita => "Keepraw Music",
         };
         window.set_title(title).map_err(|err| {
             crate::error::AppError::Other(format!("window chrome: set_title: {err}"))
@@ -689,7 +689,7 @@ pub async fn set_window_chrome(
     Ok(WindowChromeState::new(parsed.resolved(support), support))
 }
 
-/// The colour of the `adwaita` frame: the background WaveFlow's page is
+/// The colour of the `adwaita` frame: the background Keepraw Music's page is
 /// painted with, sent by the interface whenever the theme or the skin
 /// changes. A no-op off Linux, and harmless while another frame is in
 /// use -- the style picks it up when it is turned on.

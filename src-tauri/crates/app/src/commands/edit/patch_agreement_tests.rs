@@ -1,5 +1,5 @@
 use super::*;
-use waveflow_core::scanner::split_genres;
+use keepraw_music_core::scanner::split_genres;
 
 /// Every field the dialog can send, set to something distinctive.
 fn full_edit() -> TrackEdit {

@@ -2,7 +2,7 @@
 //! change would rewrite, write it as a journaled batch, undo a batch,
 //! and propose tags from a MusicBrainz release.
 //!
-//! The model, the diff and the journal are `waveflow_core::tag_workshop`;
+//! The model, the diff and the journal are `keepraw_music_core::tag_workshop`;
 //! the match is the enrichment engine's. What is here is the part that
 //! needs the app: the files, the audio engine, the task registry.
 //!
@@ -43,8 +43,8 @@ use serde::{Deserialize, Serialize};
 use sqlx::SqlitePool;
 use tauri::{AppHandle, Emitter};
 
-use waveflow_core::error::CoreError;
-use waveflow_core::tag_workshop::{
+use keepraw_music_core::error::CoreError;
+use keepraw_music_core::tag_workshop::{
     diff, journal, planned_write, with_implied_ids, Field, FieldDiff, Values,
 };
 
@@ -99,7 +99,7 @@ impl Drop for BusyGuard {
 }
 
 fn is_core_busy(err: &CoreError) -> bool {
-    matches!(err, CoreError::Database(e) if waveflow_core::smart_playlists::custom::is_busy(e))
+    matches!(err, CoreError::Database(e) if keepraw_music_core::smart_playlists::custom::is_busy(e))
 }
 
 /// Run `write` in a transaction, retried on a busy database; `write` is
@@ -172,7 +172,7 @@ fn now_ms() -> i64 {
 fn is_busy(err: &AppError) -> bool {
     match err {
         AppError::Database(e) | AppError::Core(CoreError::Database(e)) => {
-            waveflow_core::smart_playlists::custom::is_busy(e)
+            keepraw_music_core::smart_playlists::custom::is_busy(e)
         }
         _ => false,
     }
@@ -268,7 +268,7 @@ async fn spelling_blocking(path: PathBuf, values: Values) -> FileSpelling {
 }
 
 async fn full_hash(path: PathBuf) -> std::io::Result<String> {
-    tokio::task::spawn_blocking(move || waveflow_core::scanner::extract::hash_file_full(&path))
+    tokio::task::spawn_blocking(move || keepraw_music_core::scanner::extract::hash_file_full(&path))
         .await
         .map_err(std::io::Error::other)?
 }
@@ -370,8 +370,8 @@ pub async fn tag_workshop_open(
     let out = tokio::task::spawn_blocking(move || {
         rows.into_iter()
             .map(|(track_id, album_id, file_path, duration_ms)| {
-                let read = if waveflow_core::network_locator::is_locator(&file_path) {
-                    Err("on a network share, which WaveFlow only reads".to_string())
+                let read = if keepraw_music_core::network_locator::is_locator(&file_path) {
+                    Err("on a network share, which Keepraw Music only reads".to_string())
                 } else {
                     read_values(Path::new(&file_path))
                 };
@@ -440,7 +440,7 @@ pub struct FilePreview {
 async fn track_path(pool: &sqlx::SqlitePool, track_id: i64) -> AppResult<Option<String>> {
     Ok(sqlx::query_scalar(
         "SELECT file_path FROM track
-              WHERE id = ? AND is_available = 1 AND file_path NOT LIKE 'wfnet://%'",
+              WHERE id = ? AND is_available = 1 AND file_path NOT LIKE 'keepraw-net://%'",
     )
     .bind(track_id)
     .fetch_optional(pool)

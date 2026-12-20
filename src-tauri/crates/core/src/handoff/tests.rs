@@ -18,11 +18,14 @@ fn a_handoff_survives_the_trip_through_its_file() {
 #[test]
 fn the_file_is_found_after_the_flag_and_taken_from_the_working_directory() {
     let cwd = Path::new("/home/me");
-    let args = ["waveflow", "--minimized", FLAG, "h.json"];
+    let args = ["keepraw-music", "--minimized", FLAG, "h.json"];
     assert_eq!(file_from_args(args, Some(cwd)), Some(cwd.join("h.json")));
-    assert_eq!(file_from_args(["waveflow", "song.flac"], Some(cwd)), None);
+    assert_eq!(
+        file_from_args(["keepraw-music", "song.flac"], Some(cwd)),
+        None
+    );
     // The flag with nothing after it names no file.
-    assert_eq!(file_from_args(["waveflow", FLAG], Some(cwd)), None);
+    assert_eq!(file_from_args(["keepraw-music", FLAG], Some(cwd)), None);
 }
 
 #[test]
@@ -30,12 +33,12 @@ fn only_a_file_the_sender_wrote_may_be_removed() {
     let dir = tempfile::tempdir().unwrap();
     // The right name, in the wrong folder.
     assert!(!is_handoff_file(
-        &dir.path().join("waveflow-handoff-1.json")
+        &dir.path().join("keepraw-music-handoff-1.json")
     ));
     // The right folder, a file of someone else's.
     assert!(!is_handoff_file(&std::env::temp_dir().join("notes.json")));
     assert!(!is_handoff_file(
-        &std::env::temp_dir().join("waveflow-handoff-1.txt")
+        &std::env::temp_dir().join("keepraw-music-handoff-1.txt")
     ));
 }
 

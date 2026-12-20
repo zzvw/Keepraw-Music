@@ -1,4 +1,4 @@
-//! Tenant-scoped Postgres playlist repository for `waveflow-server`.
+//! Tenant-scoped Postgres playlist repository for `keepraw-music-server`.
 //!
 //! Same design as [`super::library::PostgresLibraryRepository`] — a
 //! playlist belongs directly to a profile (not to a library), so the
@@ -10,7 +10,7 @@
 //! playlists.
 //!
 //! Schema is the server's `playlist` migration (added in 1.b.5c on
-//! the waveflow-server side). Smart playlists (`is_smart = 1`,
+//! the keepraw-music-server side). Smart playlists (`is_smart = 1`,
 //! `smart_rules` JSON) aren't supported by this server-side repo
 //! yet — every `insert_for_profile` writes a custom playlist
 //! (`is_smart = 0`, `smart_rules = NULL`). The smart-playlist

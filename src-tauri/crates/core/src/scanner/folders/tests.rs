@@ -64,7 +64,7 @@ fn overlap_prefers_same_then_inside_then_contains() {
 
 #[test]
 fn the_managed_folder_is_indexed_by_its_row_or_the_folder_holding_it() {
-    let managed = p("/m/Music/WaveFlow");
+    let managed = p("/m/Music/Keepraw Music");
     let music = (1, p("/m/Music"));
     let deeper = (5, p("/m/Music/"));
     let own = (2, managed.clone());
@@ -102,17 +102,17 @@ fn windows_ignores_case_and_separator_style() {
 /// A share's folder goes through the same rule, and two shares never overlap.
 #[test]
 fn locators_compare_by_source_and_by_segment() {
-    let music = p("wfnet://aaaa/Music");
+    let music = p("keepraw-net://aaaa/Music");
     assert_eq!(relation(&music, &music), Some(FolderRelation::Same));
     assert_eq!(
-        relation(&p("wfnet://aaaa/Music/Rock"), &music),
+        relation(&p("keepraw-net://aaaa/Music/Rock"), &music),
         Some(FolderRelation::Inside)
     );
     assert_eq!(
-        relation(&p("wfnet://aaaa"), &music),
+        relation(&p("keepraw-net://aaaa"), &music),
         Some(FolderRelation::Contains)
     );
-    assert_eq!(relation(&p("wfnet://aaaa/Music2"), &music), None);
-    assert_eq!(relation(&p("wfnet://bbbb/Music"), &music), None);
+    assert_eq!(relation(&p("keepraw-net://aaaa/Music2"), &music), None);
+    assert_eq!(relation(&p("keepraw-net://bbbb/Music"), &music), None);
     assert_eq!(relation(&p("/home/u/Music"), &music), None);
 }

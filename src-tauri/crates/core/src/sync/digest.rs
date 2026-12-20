@@ -1,12 +1,12 @@
 //! Set-hash computation for the `GET /api/v1/sync/digest` endpoint
 //! (RFC-003 §4).
 //!
-//! Two replicas — the desktop and `waveflow-server` — must arrive at
+//! Two replicas — the desktop and `keepraw-music-server` — must arrive at
 //! the same `[u8; 32]` when they compute the digest over the same
 //! materialised set, so the BLAKE3 feed has to be bit-identical on
 //! both sides. The server already lives in
-//! `waveflow-server/src/db.rs::digest_read::compute_set_hash`; this
-//! module is the desktop's mirror, held in `waveflow-core` so a
+//! `keepraw-music-server/src/db.rs::digest_read::compute_set_hash`; this
+//! module is the desktop's mirror, held in `keepraw-music-core` so a
 //! future server-side cleanup can switch to importing it instead of
 //! keeping a parallel impl.
 //!
@@ -66,7 +66,7 @@ pub fn compute_set_hash(members: &[(&str, &[u8])]) -> [u8; 32] {
         // bytes), both several orders of magnitude below `u32::MAX`
         // (~4.3 GB). The `as u32` cast would silently truncate if
         // those invariants ever broke — and since the server uses
-        // the identical cast (`waveflow-server/src/db.rs::compute_set_hash`),
+        // the identical cast (`keepraw-music-server/src/db.rs::compute_set_hash`),
         // truncation on either side stays cross-replica-consistent
         // by accident rather than design. `debug_assert!` documents
         // the contract + traps the regression in tests/dev without

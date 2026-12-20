@@ -139,7 +139,7 @@ async fn a_copy_cut_short_is_redone_not_kept() {
         .unwrap()
         .set_modified(
             std::time::SystemTime::now()
-                - waveflow_core::atomic_write::STALE_PARTIAL_AGE
+                - keepraw_music_core::atomic_write::STALE_PARTIAL_AGE
                 - std::time::Duration::from_secs(60),
         )
         .unwrap();

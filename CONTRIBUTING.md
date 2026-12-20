@@ -1,6 +1,6 @@
-# Contributing to WaveFlow
+# Contributing to Keepraw Music
 
-Thanks for wanting to help. WaveFlow is a local music player built with **Tauri 2 + React 19 + TypeScript** on a **Rust** audio engine, using the **bun** toolchain. This file is the canonical contributing guide for the WaveFlow family — the satellite repos (the server, the mobile app and the tools around the player) link back here and add their own specifics on top.
+Thanks for wanting to help. Keepraw Music is a local music player built with **Tauri 2 + React 19 + TypeScript** on a **Rust** audio engine, using the **bun** toolchain. This file is the canonical contributing guide for the Keepraw Music family — the satellite repos (the server, the mobile app and the tools around the player) link back here and add their own specifics on top.
 
 By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -101,7 +101,7 @@ request template repeats them as a checklist.
 
 UI copy ships in **17 locales** (`src/i18n/locales/<code>.json`), with **`fr`**
 as the source of truth and every locale carrying every key. When you add a key,
-propagate it to all locales and leave brand tokens (`WaveFlow`, `Deezer`,
+propagate it to all locales and leave brand tokens (`Keepraw Music`, `Deezer`,
 `Last.fm`, `ReplayGain`, `BPM`…), the smart playlist names `Daily Mix` and
 `On Repeat`, and `{{placeholder}}` tokens untouched.
 
@@ -119,12 +119,12 @@ when you reword it, so a review is not silently undone.
 
 - Bugs and feature requests: use the [issue templates](.github/ISSUE_TEMPLATE/).
 - Accessibility barriers: use the
-  [accessibility form](https://github.com/InstaZDLL/WaveFlow/issues/new?template=accessibility.yml);
+  [accessibility form](https://github.com/zzvw/Keepraw-Music/issues/new?template=accessibility.yml);
   [ACCESSIBILITY.md](ACCESSIBILITY.md) says how they are handled.
 - Security vulnerabilities: **do not** open a public issue — follow
   [SECURITY.md](.github/SECURITY.md).
 
 ## License
 
-WaveFlow is **GPL-3.0-only**. By submitting a pull request you agree that your
+Keepraw Music is **GPL-3.0-only**. By submitting a pull request you agree that your
 contribution is licensed under those terms for inclusion in this repository.

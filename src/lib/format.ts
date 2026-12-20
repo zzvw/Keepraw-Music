@@ -10,13 +10,13 @@
  * those views.
  *
  * Units are the SI-style symbols rather than i18n keys: they are the
- * same in every locale WaveFlow ships, and a key per unit would be four
+ * same in every locale Keepraw Music ships, and a key per unit would be four
  * keys × 17 files that always hold the same value.
  */
 export function formatBytes(bytes: number, locale?: string): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
   // The number is formatted for the language the UI is in, not the one
-  // the browser reports: WaveFlow ships 17 locales and the user picks
+  // the browser reports: Keepraw Music ships 17 locales and the user picks
   // one, and half of them write "9,4 GB" rather than "9.4 GB".
   const format = (value: number, digits: number) =>
     new Intl.NumberFormat(locale, {

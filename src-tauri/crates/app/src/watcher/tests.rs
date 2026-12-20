@@ -14,7 +14,7 @@ fn our_own_writes_do_not_trigger_a_scan() {
     let root = PathBuf::from("/music");
     assert!(is_our_own_media(
         &root,
-        &event(&["/music/.waveflow/canvas/a.mp4"])
+        &event(&["/music/.keepraw/canvas/a.mp4"])
     ));
 }
 
@@ -25,7 +25,7 @@ fn an_event_that_also_touches_their_music_is_a_change() {
     let root = PathBuf::from("/music");
     assert!(!is_our_own_media(
         &root,
-        &event(&["/music/.waveflow/canvas/a.mp4", "/music/Artist/01.flac"])
+        &event(&["/music/.keepraw/canvas/a.mp4", "/music/Artist/01.flac"])
     ));
     assert!(!is_our_own_media(&root, &event(&["/music/Artist/01.flac"])));
 }

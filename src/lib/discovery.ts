@@ -37,7 +37,7 @@ export const DISCOVERY_HIDDEN_KEY = "discovery.hidden";
 export const DISCOVERY_SEEDED_KEY = "discovery.seeded";
 
 /** Broadcast after a flag is written, so the card re-reads. */
-export const DISCOVERY_CHANGED_EVENT = "waveflow:discovery-changed";
+export const DISCOVERY_CHANGED_EVENT = "keepraw:discovery-changed";
 
 export function discoveryKey(id: DiscoveryId): string {
   return `${DONE_PREFIX}${id}`;
@@ -104,7 +104,7 @@ export function markTipSeen(id: TipId, profileId: number): Promise<void> {
  * panel, a first-steps item, the onboarding's link to a setting. The
  * layout listens and pushes the entry, as it does for the tag workshop.
  */
-export const OPEN_VIEW_EVENT = "waveflow:open-view";
+export const OPEN_VIEW_EVENT = "keepraw:open-view";
 
 export interface OpenViewRequest {
   view: ViewId;
@@ -123,7 +123,7 @@ export function openView(request: OpenViewRequest): void {
 }
 
 /** Ask the layout to run the onboarding again (Settings → General). */
-export const REPLAY_ONBOARDING_EVENT = "waveflow:replay-onboarding";
+export const REPLAY_ONBOARDING_EVENT = "keepraw:replay-onboarding";
 
 export function replayOnboarding(): void {
   window.dispatchEvent(new CustomEvent(REPLAY_ONBOARDING_EVENT));
@@ -131,7 +131,7 @@ export function replayOnboarding(): void {
 
 /** Ask the sidebar to open the smart playlist editor, which it owns. */
 export const OPEN_SMART_PLAYLIST_EDITOR_EVENT =
-  "waveflow:open-smart-playlist-editor";
+  "keepraw:open-smart-playlist-editor";
 
 export function openSmartPlaylistEditor(): void {
   window.dispatchEvent(new CustomEvent(OPEN_SMART_PLAYLIST_EDITOR_EVENT));
@@ -155,21 +155,21 @@ export function markPlayerTourSeen(profileId: number): Promise<void> {
 }
 
 /** Ask the layout to start the player bar tour. */
-export const START_PLAYER_TOUR_EVENT = "waveflow:start-player-tour";
+export const START_PLAYER_TOUR_EVENT = "keepraw:start-player-tour";
 
 export function startPlayerTour(): void {
   window.dispatchEvent(new CustomEvent(START_PLAYER_TOUR_EVENT));
 }
 
 /** Ask the layout to open the "What's new" panel. */
-export const OPEN_WHATS_NEW_EVENT = "waveflow:open-whats-new";
+export const OPEN_WHATS_NEW_EVENT = "keepraw:open-whats-new";
 
 export function openWhatsNew(): void {
   window.dispatchEvent(new CustomEvent(OPEN_WHATS_NEW_EVENT));
 }
 
 /** Ask the sidebar to open the playlist import dialog, which it owns. */
-export const OPEN_PLAYLIST_IMPORT_EVENT = "waveflow:open-playlist-import";
+export const OPEN_PLAYLIST_IMPORT_EVENT = "keepraw:open-playlist-import";
 
 export function openPlaylistImport(): void {
   window.dispatchEvent(new CustomEvent(OPEN_PLAYLIST_IMPORT_EVENT));
@@ -181,7 +181,7 @@ export function openPlaylistImport(): void {
  * it to take: the event reaches a panel already there, its mount finds the
  * flag otherwise.
  */
-export const OPEN_LYRICS_EDITOR_EVENT = "waveflow:open-lyrics-editor";
+export const OPEN_LYRICS_EDITOR_EVENT = "keepraw:open-lyrics-editor";
 
 let lyricsEditorRequested = false;
 

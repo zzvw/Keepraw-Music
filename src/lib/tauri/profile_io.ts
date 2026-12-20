@@ -2,7 +2,7 @@ import { invoke } from "./invoke";
 
 /**
  * Bundle the active profile (or `profileId` when given) into a
- * `.waveflow` archive at `targetPath`. Throws on I/O failure.
+ * `.keepraw` archive at `targetPath`. Throws on I/O failure.
  */
 export function exportProfile(
   targetPath: string,
@@ -23,7 +23,7 @@ export interface ImportedProfile {
 }
 
 /**
- * Import a `.waveflow` archive as a brand-new profile. Returns the
+ * Import a `.keepraw` archive as a brand-new profile. Returns the
  * new profile's id and name. The new profile is **not** auto-activated
  * — the caller decides when to switch.
  */
@@ -81,7 +81,7 @@ export interface ArchivePreview {
 export const ARCHIVE_UNREADABLE = "archive: unreadable";
 
 /**
- * Read what a `.waveflow` archive holds without importing it. Read-only:
+ * Read what a `.keepraw` archive holds without importing it. Read-only:
  * nothing is created or changed. Throws `ARCHIVE_UNREADABLE…` for a file
  * that is not a readable archive.
  */

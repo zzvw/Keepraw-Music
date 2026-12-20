@@ -2,8 +2,8 @@ use std::io::{Error, ErrorKind};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
-use waveflow_core::playback::replay_gain::TrackGain;
-use waveflow_core::playback::stream::{ActiveStream, DecodeError};
+use keepraw_music_core::playback::replay_gain::TrackGain;
+use keepraw_music_core::playback::stream::{ActiveStream, DecodeError};
 
 use super::read_retry::{Declick, ReadRetry, RetryStep, REOPEN_DELAYS, TRY_DEADLINE};
 use crate::audio::state::SharedPlayback;

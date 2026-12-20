@@ -12,7 +12,7 @@ pub(super) fn exit_on_request() -> ! {
     std::process::exit(0);
 }
 
-/// Tell the user why WaveFlow is stopping, then stop.
+/// Tell the user why Keepraw Music is stopping, then stop.
 ///
 /// One startup failure has a remedy the user can act on: the database
 /// was written by a newer build. Everything else keeps propagating into
@@ -65,10 +65,10 @@ pub(super) fn report_fatal_and_exit(err: &AppError) -> ! {
                 None => format!("Database schema {version}."),
             };
             (
-                "WaveFlow can't open this library".to_string(),
+                "Keepraw Music can't open this library".to_string(),
                 format!(
-                    "{} was written by a newer version of WaveFlow.\n\n\
-                     Opening it with this older build could corrupt it, so WaveFlow \
+                    "{} was written by a newer version of Keepraw Music.\n\n\
+                     Opening it with this older build could corrupt it, so Keepraw Music \
                      stopped before touching anything.\n\n\
                      {}\n\n\
                      {stamp}",
@@ -78,12 +78,12 @@ pub(super) fn report_fatal_and_exit(err: &AppError) -> ! {
             )
         }
         AppError::SchemaWrittenElsewhere { scope, version } => (
-            "WaveFlow can't open this library".to_string(),
+            "Keepraw Music can't open this library".to_string(),
             format!(
-                "{} was set up by a different build of WaveFlow, and one of the \
+                "{} was set up by a different build of Keepraw Music, and one of the \
                  database updates it applied does not match the one this build \
                  ships.\n\n\
-                 Running it anyway could corrupt the library, so WaveFlow stopped \
+                 Running it anyway could corrupt the library, so Keepraw Music stopped \
                  before touching anything.\n\n\
                  {}\n\n\
                  Database update {version}.",
@@ -94,7 +94,7 @@ pub(super) fn report_fatal_and_exit(err: &AppError) -> ! {
         // Not reachable today — the caller filters — but a `match` that
         // can't fall over is one less way for a future variant to reach
         // the user as an empty dialog.
-        other => ("WaveFlow can't start".to_string(), other.to_string()),
+        other => ("Keepraw Music can't start".to_string(), other.to_string()),
     };
 
     show_native_error(title, body);

@@ -1,6 +1,6 @@
 //! Where the rebuildable caches live (issue #619).
 //!
-//! Reported by email: WaveFlow stores artwork on the system drive even
+//! Reported by email: Keepraw Music stores artwork on the system drive even
 //! when it is itself installed on another one, and a `C:` that is
 //! critically low on space takes the whole machine down with it.
 //!

@@ -17,17 +17,17 @@ use super::*;
 // ── preview ────────────────────────────────────────────────────────
 
 /// Prefix of the error a preview returns when the file is not a readable
-/// WaveFlow archive — not a zip, no manifest, no database, a database that
+/// Keepraw Music archive — not a zip, no manifest, no database, a database that
 /// fails its integrity check. Stable so the dialog can translate it instead
 /// of showing the technical message that follows.
 pub(crate) const ERR_UNREADABLE: &str = "archive: unreadable";
 
-/// What a `.waveflow` archive holds, read before anything is imported.
+/// What a `.keepraw` archive holds, read before anything is imported.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ArchivePreview {
     pub profile_name: String,
-    /// The WaveFlow version that wrote the archive.
+    /// The Keepraw Music version that wrote the archive.
     pub app_version: String,
     pub exported_at: String,
     pub archive_version: u32,
@@ -81,7 +81,7 @@ pub struct ArchiveContents {
     pub settings: i64,
 }
 
-/// Read a `.waveflow` archive without importing it: its manifest, the
+/// Read a `.keepraw` archive without importing it: its manifest, the
 /// number of things its database holds, and whether this build would
 /// import it.
 ///
@@ -160,7 +160,7 @@ pub(super) struct ScratchFile {
 
 impl ScratchFile {
     pub(super) fn new(extension: &str) -> Self {
-        let name = format!("waveflow-preview-{}.{extension}", uuid::Uuid::new_v4());
+        let name = format!("keepraw-music-preview-{}.{extension}", uuid::Uuid::new_v4());
         Self {
             path: std::env::temp_dir().join(name),
         }

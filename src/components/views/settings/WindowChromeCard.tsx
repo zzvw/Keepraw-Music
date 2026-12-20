@@ -9,7 +9,7 @@ import { WindowFramePreview } from "./settingsPreviews";
  * Settings → Appearance row picking who draws the window's frame
  * (issue #696): a card per choice the backend offers, each drawing the
  * window with the system's title bar above it, with that bar in the
- * GNOME style, or with WaveFlow up to the top edge.
+ * GNOME style, or with Keepraw Music up to the top edge.
  *
  * **Renders nothing where the choice is not offered.** Today that means
  * Windows, where a frame we drew ourselves would lose Snap Layouts and the

@@ -45,9 +45,9 @@ pub mod output;
 // every system.
 #[cfg(any(target_os = "windows", target_os = "linux", test))]
 pub mod pcm_scale;
-// Decoding, resampling and ReplayGain live in `waveflow_core::playback`;
+// Decoding, resampling and ReplayGain live in `keepraw_music_core::playback`;
 // `replay_gain` keeps its old path here for the many places that name it.
-pub use waveflow_core::playback::replay_gain;
+pub use keepraw_music_core::playback::replay_gain;
 // Linux-only: watches the sink our stream plays through, since a device
 // that goes away under PipeWire / PulseAudio moves the stream instead
 // of failing it (#1158).

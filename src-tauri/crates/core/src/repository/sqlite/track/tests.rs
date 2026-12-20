@@ -9,7 +9,7 @@ use std::str::FromStr;
 /// `migrations/profile/20260912210000_pinyin_search.sql` (which
 /// rebuilt it with a fourth column). The
 /// migrations live in the app crate, out of reach from
-/// `waveflow-core` (same constraint the scanner fixtures note), so
+/// `keepraw-music-core` (same constraint the scanner fixtures note), so
 /// this is a copy — if the tokenizer changes there, change it here.
 async fn fixture_pool() -> SqlitePool {
     let options = super::super::collation::register(

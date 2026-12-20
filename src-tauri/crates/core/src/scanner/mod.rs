@@ -1,6 +1,6 @@
 //! Pure-Rust scanner helpers shared between the desktop walker
 //! (`crates/app/src/commands/scan.rs`) and the future
-//! `waveflow-server` ingest job (RFC-001).
+//! `keepraw-music-server` ingest job (RFC-001).
 //!
 //! The actual file-walk + Tauri-event orchestration stays in
 //! `crates/app` for now — what lives here is everything that can run
@@ -21,7 +21,7 @@ pub mod reserved;
 // `upserts` runs raw SQLite statements against a
 // `&mut sqlx::SqliteConnection`. It's the only sqlite-specific surface
 // in the scanner; the extract helpers above are pure (lofty + image).
-// The future `waveflow-server` ingest job will provide a parallel
+// The future `keepraw-music-server` ingest job will provide a parallel
 // `upserts_pg` module behind `feature = "postgres"` once the schema
 // settles — for now the postgres build skips this entirely.
 #[cfg(feature = "sqlite")]

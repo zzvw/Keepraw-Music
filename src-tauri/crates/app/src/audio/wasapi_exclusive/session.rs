@@ -4,11 +4,11 @@
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+use keepraw_music_core::playback::channels::ChannelLayout;
 use wasapi::{
     AudioClient, AudioRenderClient, Device, DeviceEnumerator, Direction, Handle, StreamMode,
     WaveFormat,
 };
-use waveflow_core::playback::channels::ChannelLayout;
 
 use crate::audio::output::RequestedFormat;
 use crate::audio::state::SharedPlayback;

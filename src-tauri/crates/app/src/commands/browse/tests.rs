@@ -111,7 +111,7 @@ use std::str::FromStr;
 /// runs. The unified listings join the attached `app` database too, so the
 /// fixture attaches one and creates the single table they read.
 async fn pool() -> SqlitePool {
-    let options = waveflow_core::repository::sqlite::collation::register(
+    let options = keepraw_music_core::repository::sqlite::collation::register(
         SqliteConnectOptions::from_str(":memory:")
             .unwrap()
             .foreign_keys(true),
@@ -855,7 +855,7 @@ async fn an_accented_initial_sorts_with_its_letter() {
 /// unavailable one is out — on the real schema, foreign keys on.
 #[tokio::test]
 async fn an_artist_added_to_a_playlist_is_the_set_the_list_counts() {
-    use waveflow_core::repository::{
+    use keepraw_music_core::repository::{
         sqlite::SqliteTrackRepository,
         track::{TrackRepository, TrackSource},
     };

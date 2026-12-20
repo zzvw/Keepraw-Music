@@ -4,7 +4,7 @@
 //! registering where they lie made the folder they came from a library
 //! folder, and dropping one file from `Music` added the whole of `Music`,
 //! thousands of tracks the user never asked for. So the dropped files are
-//! **copied** into one folder WaveFlow manages, `WaveFlow` under the user's
+//! **copied** into one folder Keepraw Music manages, `Keepraw Music` under the user's
 //! music folder, and that folder is the library folder. The originals stay
 //! where they were.
 //!
@@ -31,14 +31,14 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+use keepraw_music_core::scanner::extract::FOLDER_COVER_EXTENSIONS;
+use keepraw_music_core::scanner::folders::{overlap, FolderRelation};
 use serde::Serialize;
-use waveflow_core::scanner::extract::FOLDER_COVER_EXTENSIONS;
-use waveflow_core::scanner::folders::{overlap, FolderRelation};
 
 use crate::commands::scan::ScanSummary;
 
 /// The managed folder's name under the user's music folder.
-pub const MANAGED_FOLDER_NAME: &str = "WaveFlow";
+pub const MANAGED_FOLDER_NAME: &str = "Keepraw Music";
 
 /// Lyrics sidecars, copied beside the audio file of the same name. Cover
 /// images go too, by the scanner's own list ([`FOLDER_COVER_EXTENSIONS`]),
@@ -78,7 +78,7 @@ pub struct DropImportSummary {
     pub scan: Option<ScanSummary>,
 }
 
-/// `WaveFlow` under the user's music folder (`~/Music` where the platform
+/// `Keepraw Music` under the user's music folder (`~/Music` where the platform
 /// names none).
 pub fn managed_folder() -> Option<PathBuf> {
     dirs::audio_dir()
@@ -180,7 +180,7 @@ fn plan_folder(
         .filter_entry(|entry| {
             entry.depth() == 0
                 || !entry.file_type().is_dir()
-                || !waveflow_core::scanner::is_reserved_dir_name(entry.file_name())
+                || !keepraw_music_core::scanner::is_reserved_dir_name(entry.file_name())
         });
     // Each audio file by its folder and lower-cased stem, so the lyrics
     // found after it in the walk can join it.
@@ -259,7 +259,7 @@ fn stem_key(path: &Path) -> Option<(PathBuf, String)> {
 }
 
 fn is_audio(path: &Path) -> bool {
-    waveflow_core::scanner::extract::is_scannable_audio(path)
+    keepraw_music_core::scanner::extract::is_scannable_audio(path)
 }
 
 fn has_extension(path: &Path, extensions: &[&str]) -> bool {
@@ -270,7 +270,7 @@ fn has_extension(path: &Path, extensions: &[&str]) -> bool {
 
 /// Held across one planned copy, from choosing its target name to the
 /// rename that completes it. Two drops running at once would otherwise both
-/// find a name free, write the same `.waveflow-part`, and the second rename
+/// find a name free, write the same `.keepraw-part`, and the second rename
 /// would replace the first file. Copies are one at a time within a drop
 /// anyway, so this only makes two drops take turns, file by file.
 static COPY_LOCK: Mutex<()> = Mutex::new(());
@@ -278,7 +278,7 @@ static COPY_LOCK: Mutex<()> = Mutex::new(());
 /// Make one planned copy, its lyrics after it, and count the outcome.
 pub fn apply(copy: &Copy, summary: &mut DropImportSummary) {
     // A copy that panicked holding the lock left nothing half-reserved: its
-    // target is either renamed in place or still a `.waveflow-part`. So the
+    // target is either renamed in place or still a `.keepraw-part`. So the
     // lock is taken back rather than the import abandoned.
     let _turn = COPY_LOCK
         .lock()
@@ -365,7 +365,7 @@ fn write_through_part(from: &Path, target: &Path) -> std::io::Result<()> {
         std::fs::create_dir_all(parent)?;
     }
     let mut part_name = target.file_name().unwrap_or_default().to_os_string();
-    part_name.push(".waveflow-part");
+    part_name.push(".keepraw-part");
     let part = target.with_file_name(part_name);
     if let Err(err) = std::fs::copy(from, &part).and_then(|_| std::fs::rename(&part, target)) {
         let _ = std::fs::remove_file(&part);

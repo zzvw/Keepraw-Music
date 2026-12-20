@@ -37,7 +37,7 @@ fn a_swap_can_be_undone() {
     undo(&swap, &old, &target, true).unwrap();
     assert_eq!(std::fs::read(&old).unwrap(), b"old bytes");
     assert!(!target.exists());
-    assert!(!dir.path().join(".waveflow").join("replaced").exists());
+    assert!(!dir.path().join(".keepraw").join("replaced").exists());
 }
 
 /// A file that appeared at the target after the check is not

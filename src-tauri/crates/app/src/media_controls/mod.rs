@@ -226,8 +226,8 @@ type BackendError = zbus::Error;
 impl Backend {
     fn start(hwnd: Option<*mut std::ffi::c_void>, app: AppHandle) -> Option<Self> {
         let config = souvlaki::PlatformConfig {
-            dbus_name: "waveflow",
-            display_name: "WaveFlow",
+            dbus_name: "keepraw-music",
+            display_name: "Keepraw Music",
             hwnd,
         };
         let mut controls = match souvlaki::MediaControls::new(config) {
@@ -364,7 +364,7 @@ impl Backend {
         let handler: mpris::Handler = Arc::new(move |request| {
             handle_event(from_mpris(request), app.clone());
         });
-        match mpris::Mpris::start("waveflow", "WaveFlow", handler) {
+        match mpris::Mpris::start("keepraw-music", "Keepraw Music", handler) {
             Ok(mpris) => Some(Self(mpris)),
             Err(err) => {
                 tracing::warn!(%err, "media_controls: init failed");
@@ -407,7 +407,7 @@ impl Backend {
     }
 }
 
-/// WaveFlow's repeat modes as MPRIS names them. One to one: the two
+/// Keepraw Music's repeat modes as MPRIS names them. One to one: the two
 /// vocabularies describe the same three behaviours.
 #[cfg(target_os = "linux")]
 fn loop_status(repeat: RepeatMode) -> mpris::LoopStatus {
@@ -508,7 +508,7 @@ pub fn init(app: AppHandle) -> Option<MediaControlsHandle> {
     let event_app_for_ticks = app.clone();
 
     let spawn = std::thread::Builder::new()
-        .name("waveflow-media-controls".into())
+        .name("keepraw-music-media-controls".into())
         .spawn(move || {
             // Consume the whole carrier (`self`-taking method) so the
             // closure captures it as a single Send unit instead of

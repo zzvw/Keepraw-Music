@@ -1,4 +1,4 @@
-//! Tenant-scoped Postgres library repository for `waveflow-server`.
+//! Tenant-scoped Postgres library repository for `keepraw-music-server`.
 //!
 //! Same design as [`super::profile::PostgresProfileRepository`]: this
 //! type does NOT implement the single-tenant
@@ -14,7 +14,7 @@
 //! aggregates once the track / album / playlist tables ship; the wire
 //! shape stays the same so the web client doesn't need to adapt.
 //!
-//! Schema lives in `waveflow-server/migrations/`:
+//! Schema lives in `keepraw-music-server/migrations/`:
 //! `library.profile_id BIGINT NOT NULL REFERENCES profile(id) ON DELETE CASCADE`.
 
 use sqlx::PgPool;

@@ -45,8 +45,8 @@ export const EFFECTS_SETTING_KEY = "appearance.effects";
 
 /** localStorage keys read by the bootstrap in `index.html`: the choice,
  *  and whether the last probe found a software rasteriser. */
-export const EFFECTS_CACHE_KEY = "waveflow.effects";
-export const EFFECTS_PROBE_CACHE_KEY = "waveflow.effects.software-gl";
+export const EFFECTS_CACHE_KEY = "keepraw.effects";
+export const EFFECTS_PROBE_CACHE_KEY = "keepraw.effects.software-gl";
 
 export function parseEffectsLevel(raw: string | null): EffectsLevel {
   return raw === "auto" || raw === "full" || raw === "reduced"

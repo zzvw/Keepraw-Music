@@ -1,18 +1,17 @@
 [package]
-name = "waveflow-core"
+name = "keepraw-music-core"
 version = "2.5.0"
-description = "Business logic shared between the WaveFlow desktop app and the future waveflow-server: scanning, metadata enrichment, DSD conversion, smart-playlist algorithms, repository traits."
-authors = ["InstaZDLL <github.105mh@8shield.net>"]
+description = "Keepraw Music library scanning, local metadata, audio decoding, and playlist logic."
+authors = ["Keepraw <49091395+keepraw@users.noreply.github.com>"]
 edition = "2021"
 license = "GPL-3.0-only"
-repository = "https://github.com/InstaZDLL/WaveFlow"
-homepage = "https://waveflow.app"
+repository = "https://github.com/zzvw/Keepraw-Music"
 
 [features]
 # `opus` is default so the desktop keeps its Opus decoder without
-# naming it. `waveflow-server` declares `default-features = false` and
+# naming it. `keepraw-music-server` declares `default-features = false` and
 # decodes through FFmpeg, so it no longer compiles libopus, nor needs
-# cmake to (waveflow-server#282).
+# cmake to (keepraw-music-server#282).
 default = ["opus"]
 # The libopus decoder behind `audio_format::opus::codecs()`. Without it
 # the same function answers the registry minus Opus.
@@ -22,7 +21,7 @@ opus = ["dep:opusic-sys"]
 # sqlx features so the `repository::sqlite` implementations compile.
 # The trait definitions in `repository::*` stay backend-agnostic; the
 # `postgres` feature below ships the parallel implementation for
-# `waveflow-server` (RFC-001 §6.5). The two features are mutually
+# `keepraw-music-server` (RFC-001 §6.5). The two features are mutually
 # compatible — Cargo's feature unification means a workspace that
 # happens to depend on both backends still gets a single build.
 # `dep:tokio` is for `spawn_blocking`: the sqlite-only scanner passes

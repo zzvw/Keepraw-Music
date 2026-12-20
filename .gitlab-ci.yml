@@ -49,7 +49,7 @@ stages:
 variables:
   # The bucket's public domain, as compiled into the app. A project variable
   # overrides it, as R2_PUBLIC_URL does on GitHub.
-  R2_PUBLIC_URL: https://download.waveflow.app
+  R2_PUBLIC_URL: https://github.com/zzvw/Keepraw-Music
   MACOS_RUNNER_TAG: saas-macos-medium-m1
   # Ubuntu 24.04's glibc. The Linux release builds in ubuntu:24.04 for the
   # same reason release.yml pins ubuntu-24.04: a binary needs at least the
@@ -193,11 +193,11 @@ rust-linux:
     - cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
     - cargo clippy --manifest-path src-tauri/Cargo.toml --workspace --all-targets -- -D warnings
     - cargo check --manifest-path src-tauri/Cargo.toml --workspace --all-targets
-    - cargo check --manifest-path src-tauri/Cargo.toml -p waveflow-core --no-default-features --features postgres
-    - cargo test --manifest-path src-tauri/Cargo.toml -p waveflow --features sync_v2 --all-targets
-    - cargo check --manifest-path src-tauri/Cargo.toml -p waveflow --no-default-features --all-targets
+    - cargo check --manifest-path src-tauri/Cargo.toml -p keepraw-music-core --no-default-features --features postgres
+    - cargo test --manifest-path src-tauri/Cargo.toml -p keepraw-music --features sync_v2 --all-targets
+    - cargo check --manifest-path src-tauri/Cargo.toml -p keepraw-music --no-default-features --all-targets
     - cargo test --manifest-path src-tauri/Cargo.toml --workspace
-    - cargo test --manifest-path src-tauri/Cargo.toml -p waveflow-core --features sqlite
+    - cargo test --manifest-path src-tauri/Cargo.toml -p keepraw-music-core --features sqlite
 
 # The app crate's test binary does not start on a headless Windows machine
 # (STATUS_ENTRYPOINT_NOT_FOUND, the WebView2 loader): it is checked here and
@@ -209,8 +209,8 @@ rust-windows:
   timeout: 2h
   script:
     - cargo check --manifest-path src-tauri/Cargo.toml --workspace --all-targets
-    - cargo test --manifest-path src-tauri/Cargo.toml --workspace --exclude waveflow
-    - cargo test --manifest-path src-tauri/Cargo.toml -p waveflow-core --features sqlite
+    - cargo test --manifest-path src-tauri/Cargo.toml --workspace --exclude keepraw-music
+    - cargo test --manifest-path src-tauri/Cargo.toml -p keepraw-music-core --features sqlite
 
 # ------------------------------------------------------- release (release.yml)
 
@@ -365,7 +365,7 @@ release-macos:
       APP=$(find src-tauri/target/universal-apple-darwin/release/bundle/macos -maxdepth 1 -name '*.app' | head -1)
       codesign --verify --strict --verbose=2 "$APP"
       details=$(codesign -dv "$APP" 2>&1); echo "$details"
-      case "$details" in *"Identifier=app.waveflow"*) ;; *) echo "identifier is not app.waveflow"; exit 1 ;; esac
+      case "$details" in *"Identifier=com.keepraw.music"*) ;; *) echo "identifier is not com.keepraw.music"; exit 1 ;; esac
       case "$details" in *"Sealed Resources"*) ;; *) echo "no sealed resources"; exit 1 ;; esac
       if [ "$MACOS_NOTARIZE" = true ]; then spctl --assess --type exec --verbose=4 "$APP"; fi
     # The DMG gets its own ticket, as in release.yml's "Notarize the macOS disk image".

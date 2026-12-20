@@ -1,5 +1,5 @@
 //! The one-off pass that repairs tags stored before the scanner read legacy
-//! code pages (`waveflow_core::scanner::legacy_text`).
+//! code pages (`keepraw_music_core::scanner::legacy_text`).
 //!
 //! A track scanned earlier holds its GBK title as `Ò¹Çú`, and the fast path
 //! never reopens a file whose mtime and size still match, so without this the
@@ -18,8 +18,8 @@
 
 use std::collections::HashMap;
 
+use keepraw_music_core::scanner::extract::ExtractedFile;
 use sqlx::SqlitePool;
-use waveflow_core::scanner::extract::ExtractedFile;
 
 /// `file_path` of each track of the folder whose text is a candidate, with
 /// those texts as stored. A track marked unavailable is one too: its file can
@@ -59,7 +59,7 @@ pub(super) async fn suspects(
     let mut suspects: HashMap<String, Vec<String>> = HashMap::new();
     for (path, text) in rows {
         // The empty text stands for a track listed by its file name.
-        if text.is_empty() || waveflow_core::scanner::legacy_text::is_candidate(&text) {
+        if text.is_empty() || keepraw_music_core::scanner::legacy_text::is_candidate(&text) {
             suspects.entry(path).or_default().push(text);
         }
     }

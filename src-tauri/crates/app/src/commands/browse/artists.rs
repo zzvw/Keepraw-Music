@@ -212,7 +212,7 @@ pub async fn search_artists(
     let artwork_dir = state.paths.profile_artwork_dir(profile_id);
     let metadata_dir = state.paths.metadata_artwork_dir.clone();
 
-    let canon = waveflow_core::scanner::canonical_name(query.trim());
+    let canon = keepraw_music_core::scanner::canonical_name(query.trim());
     if canon.is_empty() {
         return Ok(ListArtistsResponse {
             artwork_base: artwork_dir.to_string_lossy().into_owned(),

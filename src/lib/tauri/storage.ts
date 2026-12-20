@@ -46,7 +46,7 @@ export function restartForCacheMove(): Promise<void> {
   return invoke<void>("restart_for_cache_move");
 }
 
-/** One item of what WaveFlow keeps on disk. Mirrors the Rust
+/** One item of what Keepraw Music keeps on disk. Mirrors the Rust
  *  `UsageEntry`: per-profile items are the active profile's. */
 export interface DiskUsageEntry {
   id:
@@ -79,7 +79,7 @@ export function diskUsage(): Promise<DiskUsage> {
 
 /** Window event fired after a cache is emptied from Settings, so every
  *  card showing a size on the page measures again. */
-export const STORAGE_CHANGED_EVENT = "waveflow:storage-changed";
+export const STORAGE_CHANGED_EVENT = "keepraw:storage-changed";
 
 export function announceStorageChanged(): void {
   if (typeof window !== "undefined") {

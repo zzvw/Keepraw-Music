@@ -69,7 +69,7 @@ pub(super) async fn normalise_migration_checksums(db_path: &Path) -> AppResult<(
             conn.close().await?;
             return Err(AppError::Other(format!(
                 "archive contains migration {version} not present in this build — \
-                 export was produced by a newer WaveFlow version"
+                 export was produced by a newer Keepraw Music version"
             )));
         }
         MigrationVerdict::DifferentSql {
@@ -80,7 +80,7 @@ pub(super) async fn normalise_migration_checksums(db_path: &Path) -> AppResult<(
             return Err(AppError::Other(format!(
                 "archive was not imported: its migration {version} ({description}) was applied \
                  with different SQL than the one this build ships — export was produced by a \
-                 different WaveFlow build"
+                 different Keepraw Music build"
             )));
         }
     };
@@ -137,7 +137,7 @@ pub(super) fn judge_migrations(
 
 /// Force a full WAL checkpoint so the archive captures every committed
 /// page. `TRUNCATE` resets the WAL file to zero length on success,
-/// which also keeps `.waveflow` archives from carrying a stale
+/// which also keeps `.keepraw` archives from carrying a stale
 /// sidecar's worth of bytes.
 pub(crate) async fn checkpoint_wal(pool: &SqlitePool) -> AppResult<()> {
     let outcome = sqlx::query_as("PRAGMA wal_checkpoint(TRUNCATE)")

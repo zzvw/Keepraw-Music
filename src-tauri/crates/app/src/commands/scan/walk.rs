@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 
 use walkdir::WalkDir;
 
-use waveflow_core::scanner::folders::{relation, FolderRelation};
-use waveflow_core::scanner::is_scannable_audio;
+use keepraw_music_core::scanner::folders::{relation, FolderRelation};
+use keepraw_music_core::scanner::is_scannable_audio;
 
 /// What a walk of a library folder found.
 pub(super) struct FolderWalk {
@@ -60,13 +60,13 @@ pub(super) fn drive_is_away(root: &Path, was_mount: bool) -> bool {
 ///
 /// **The reserved directory is pruned as the walk meets it**, so the whole
 /// branch is skipped rather than each file in it being tested and refused
-/// -- and so WaveFlow's own media (issue #695) never reaches
+/// -- and so Keepraw Music's own media (issue #695) never reaches
 /// `is_scannable_audio`, which would accept a Canvas clip on sight: `mp4`
 /// is an audio extension here, legitimately, and only `ogg` / `oga` pay
 /// for a header read before the scanner believes the extension.
 ///
 /// The root is never pruned, whatever it is called: a library folder the
-/// user happens to have named `.waveflow` is still their library, and
+/// user happens to have named `.keepraw` is still their library, and
 /// scanning none of it would be a defect with no symptom to follow.
 #[cfg(test)]
 pub(super) fn collect_scannable_files(root: &Path) -> Vec<PathBuf> {
@@ -112,7 +112,7 @@ pub(super) fn collect_scannable_files_with(
         .filter_entry(|entry| {
             entry.depth() == 0
                 || !entry.file_type().is_dir()
-                || !waveflow_core::scanner::is_reserved_dir_name(entry.file_name())
+                || !keepraw_music_core::scanner::is_reserved_dir_name(entry.file_name())
         });
     let mut walk = FolderWalk {
         files: Vec::new(),
@@ -169,8 +169,8 @@ pub(super) fn collect_scannable_files_with(
     // Each candidate is a file opened, which a stop must not wait out; and a
     // stopped filter returns no list, since a half-filtered one would be
     // taken for the folder's contents like any other.
-    let clips = waveflow_core::scanner::clips::drop_clips(&mut walk.files, |path| {
-        !should_stop() && waveflow_core::scanner::clips::file_has_video_track(path)
+    let clips = keepraw_music_core::scanner::clips::drop_clips(&mut walk.files, |path| {
+        !should_stop() && keepraw_music_core::scanner::clips::file_has_video_track(path)
     });
     if should_stop() {
         return Ok(None);

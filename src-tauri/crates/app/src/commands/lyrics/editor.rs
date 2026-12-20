@@ -3,8 +3,8 @@
 //! goes through [`save_lyrics`] like any other edit, so the editor has
 //! no write path of its own.
 
+use keepraw_music_core::lyrics::{self, lrc, plain, ttml, Document, ExportError};
 use serde::{Deserialize, Serialize};
-use waveflow_core::lyrics::{self, lrc, plain, ttml, Document, ExportError};
 
 use crate::error::{AppError, AppResult};
 

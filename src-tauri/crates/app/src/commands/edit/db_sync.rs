@@ -3,8 +3,8 @@
 
 use sqlx::SqlitePool;
 
-use waveflow_core::scanner::extra_tags::{stored_value, COMPOSER_KEY};
-use waveflow_core::scanner::{
+use keepraw_music_core::scanner::extra_tags::{stored_value, COMPOSER_KEY};
+use keepraw_music_core::scanner::{
     album_artist_mbid, artist_credit_parts, artist_credits, artist_mbids, canonical_name,
     split_genres, upsert_album_with_artist_mbid, upsert_artist_with_mbid, upsert_genre,
 };
@@ -389,7 +389,7 @@ pub(crate) async fn sync_db_spelled(
         let mut q = sqlx::query(sqlx::AssertSqlSafe(sql));
         if let Some(t) = edit.title.as_ref() {
             q = q.bind(t.trim());
-            q = q.bind(waveflow_core::scanner::pinyin_blob(t.trim()).unwrap_or_default());
+            q = q.bind(keepraw_music_core::scanner::pinyin_blob(t.trim()).unwrap_or_default());
         }
         if let Some(y) = edit.year {
             q = q.bind(if y > 0 { Some(y) } else { None });
@@ -422,7 +422,7 @@ pub(crate) async fn sync_db_spelled(
     // title or Album Artist to be edited. An album with an Album Artist or
     // a compilation flag does not follow its tracks' leads.
     if new_album_id.is_none() && primary_artist_id.is_some() && primary_artist_id != old_primary {
-        waveflow_core::scanner::realign_album_by_identity(&mut tx, track_id, None, None, None)
+        keepraw_music_core::scanner::realign_album_by_identity(&mut tx, track_id, None, None, None)
             .await?;
     }
 
@@ -498,7 +498,7 @@ pub(crate) async fn sync_db_spelled(
 
     // What the user just wrote is theirs: the enrichment engine forgets
     // that it once filled these fields, so its undo cannot take them back.
-    waveflow_core::enrichment::store::release_track_fields(
+    keepraw_music_core::enrichment::store::release_track_fields(
         &mut tx,
         track_id,
         edit.genre.is_some(),
@@ -538,9 +538,11 @@ pub(crate) async fn sync_db_spelled(
         if let Some(Some(aid)) = new_album_id {
             albums.push(aid);
         }
-        waveflow_core::repository::sqlite::album::refresh_album_years(&mut tx, &albums).await?;
+        keepraw_music_core::repository::sqlite::album::refresh_album_years(&mut tx, &albums)
+            .await?;
         if let Some(year) = edit.year {
-            waveflow_core::enrichment::store::release_album_years(&mut tx, &albums, year).await?;
+            keepraw_music_core::enrichment::store::release_album_years(&mut tx, &albums, year)
+                .await?;
         }
     }
 
@@ -617,7 +619,7 @@ async fn respell(
     id: i64,
     spelled: &str,
 ) -> AppResult<()> {
-    let pinyin = waveflow_core::scanner::pinyin_blob(spelled).unwrap_or_default();
+    let pinyin = keepraw_music_core::scanner::pinyin_blob(spelled).unwrap_or_default();
     let query = match kind {
         Respell::Artist => {
             sqlx::query("UPDATE artist SET name = ?, pinyin = ? WHERE id = ? AND name IS NOT ?")

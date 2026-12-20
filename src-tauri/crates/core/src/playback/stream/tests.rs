@@ -1637,7 +1637,7 @@ fn what_a_reopen_cannot_mend_is_not_retried() {
     assert!(bytes.reopen().is_err());
     // A share read directly: its reader waits and retries on its own.
     let mut share = open_flaky(&path, 0, 0, ErrorKind::Other, 1_000);
-    share.source_path = Some(std::path::PathBuf::from("wfnet://nas/Music/a.wav"));
+    share.source_path = Some(std::path::PathBuf::from("keepraw-net://nas/Music/a.wav"));
     assert!(!share.can_resume_after(&late));
     assert!(share.reopen().is_err());
 }

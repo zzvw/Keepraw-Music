@@ -24,9 +24,9 @@ pub struct AlbumDetail {
     pub genres: Vec<String>,
     pub tracks: Vec<AlbumTrack>,
     /// The tracks and discs the album is missing, by
-    /// [`waveflow_core::album_completeness`]: empty when it is complete
+    /// [`keepraw_music_core::album_completeness`]: empty when it is complete
     /// or cannot be judged.
-    pub completeness: waveflow_core::album_completeness::AlbumCompleteness,
+    pub completeness: keepraw_music_core::album_completeness::AlbumCompleteness,
 }
 
 #[derive(FromRow)]

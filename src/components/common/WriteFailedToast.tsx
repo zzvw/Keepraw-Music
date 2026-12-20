@@ -24,7 +24,7 @@ interface Shown {
  * would take the click for one the app ignored, or count on a change that
  * never landed.
  *
- * Fed by `waveflow:write-failed`, which the like and playlist wrappers
+ * Fed by `keepraw:write-failed`, which the like and playlist wrappers
  * dispatch when their command rejects.
  */
 export function WriteFailedToast() {

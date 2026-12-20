@@ -1,5 +1,5 @@
-//! Sync protocol primitives shared between the WaveFlow desktop app
-//! and `waveflow-server` (RFC-003).
+//! Sync protocol primitives shared between the Keepraw Music desktop app
+//! and `keepraw-music-server` (RFC-003).
 //!
 //! Everything in this module is pure protocol — no Tauri runtime, no
 //! axum types, no database I/O. The server's `Hlc` (which today

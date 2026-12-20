@@ -2,7 +2,7 @@
 //! fade is mixed over.
 //!
 //! The track fading in is decoded by a second
-//! [`waveflow_core::playback::stream::ActiveStream`], opened to the same
+//! [`keepraw_music_core::playback::stream::ActiveStream`], opened to the same
 //! output rate and channel count as the primary, and the decoder mixes the
 //! two with these gains.
 

@@ -68,7 +68,7 @@ export function LyricsShareModal({
   );
   const labels = {
     eyebrow: t("lyrics.share.eyebrow"),
-    footer: t("nowPlaying.share.footer", { app: "WaveFlow" }),
+    footer: t("nowPlaying.share.footer", { app: "Keepraw Music" }),
   };
   const build = () =>
     renderLyricsCard({

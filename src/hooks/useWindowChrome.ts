@@ -34,7 +34,7 @@ const isChrome = (value: unknown): value is WindowChrome =>
  * few frames. With it, only the very first launch after the choice can
  * show that, and the round-trip corrects anything stale a moment later.
  */
-const CACHE_KEY = "waveflow.windowChrome";
+const CACHE_KEY = "keepraw-music.windowChrome";
 
 function readCached(): WindowChromeState {
   if (typeof window === "undefined") return FALLBACK;
@@ -120,7 +120,7 @@ export interface WindowChromePreference extends WindowChromeState {
 /**
  * Who draws the frame around the window (issue #696): the desktop, the
  * desktop in a current GNOME app's style (`adwaita`, Linux on Wayland), or
- * WaveFlow.
+ * Keepraw Music.
  *
  * **The backend owns both halves.** `set_window_chrome` persists the choice
  * and puts it on the window in the same call, so what is stored and what is

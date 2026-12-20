@@ -11,8 +11,8 @@ use futures::StreamExt;
 use sqlx::SqlitePool;
 use tauri::Emitter;
 
-use waveflow_core::repository::{album::AlbumRepository, sqlite::SqliteAlbumRepository};
-use waveflow_core::scanner::{
+use keepraw_music_core::repository::{album::AlbumRepository, sqlite::SqliteAlbumRepository};
+use keepraw_music_core::scanner::{
     artist_credit_names, link_va_artist_image, maybe_link_artist_images,
     merge_implicit_compilations, now_millis, realign_album_by_identity,
     reattach_orphaned_play_events, refresh_folder_covers, repoint_fallback_album_artist,
@@ -1302,7 +1302,7 @@ async fn scan_folder_run(
                         -- said nothing about it, and that goes for one
                         -- another tagger emptied too: the two cannot be told
                         -- apart. A file that does carry a rating wins.
-                        -- A rating set in WaveFlow on a share's track lives
+                        -- A rating set in Keepraw Music on a share's track lives
                         -- here alone, since the file cannot be written: the
                         -- file changing on the share must not take it away.
                         -- Nor a file that did not change at all, rewritten
@@ -1346,7 +1346,9 @@ async fn scan_folder_run(
                 .bind(extracted.replay_gain.track_peak)
                 .bind(extracted.replay_gain.album_gain_db)
                 .bind(extracted.replay_gain.album_peak)
-                .bind(waveflow_core::scanner::pinyin_blob(&extracted.title).unwrap_or_default())
+                .bind(
+                    keepraw_music_core::scanner::pinyin_blob(&extracted.title).unwrap_or_default(),
+                )
                 .bind(existing_track_id)
                 .execute(&mut *tx)
                 .await?;
@@ -1360,7 +1362,7 @@ async fn scan_folder_run(
                 // as `link_genres` does for genres, so an undo of the album
                 // cannot clear it. A file with none leaves it.
                 if let Some(year) = extracted.year {
-                    waveflow_core::enrichment::store::release_track_fields(
+                    keepraw_music_core::enrichment::store::release_track_fields(
                         &mut tx,
                         existing_track_id,
                         false,
@@ -1368,7 +1370,7 @@ async fn scan_folder_run(
                     )
                     .await?;
                     if let Some(aid) = album_id {
-                        waveflow_core::enrichment::store::release_album_years(
+                        keepraw_music_core::enrichment::store::release_album_years(
                             &mut tx,
                             &[aid],
                             year,
@@ -1387,7 +1389,7 @@ async fn scan_folder_run(
                     //
                     // Lifting the guard outright is not safe either. The tag
                     // editor stores a whole-file hash where the scanner keeps
-                    // a head-and-tail one, so every rating or tag WaveFlow
+                    // a head-and-tail one, so every rating or tag Keepraw Music
                     // writes sends that file down this branch on the next
                     // scan — and on an album whose tracks carry different
                     // pictures, rating track 7 would hand the album track 7's.
@@ -1564,7 +1566,7 @@ async fn scan_folder_run(
             // Written with the row, so a freshly scanned Chinese title is
             // searchable by pinyin without waiting for a backfill (#579).
             .bind(
-                waveflow_core::scanner::pinyin_blob(&extracted.title).unwrap_or_default(),
+                keepraw_music_core::scanner::pinyin_blob(&extracted.title).unwrap_or_default(),
             )
             .execute(&mut *tx)
             .await?;

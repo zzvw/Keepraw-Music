@@ -10,12 +10,12 @@
     <parameter name="version" required="true" />
   </parameters>
   <zip-file>
-    <pe-file path="waveflow.exe" product-name="WaveFlow" product-version="${version}">
+    <pe-file path="keepraw-music.exe" product-name="Keepraw Music" product-version="${version}">
       <authenticode-sign />
     </pe-file>
     <!-- Absent when the uninstaller could not be exported; the NSIS
-         installer metadata (product name WaveFlow) is set by the bundler. -->
-    <pe-file path="uninstaller.exe" min-matches="0" product-name="WaveFlow">
+         installer metadata (product name Keepraw Music) is set by the bundler. -->
+    <pe-file path="uninstaller.exe" min-matches="0" product-name="Keepraw Music">
       <authenticode-sign />
     </pe-file>
   </zip-file>

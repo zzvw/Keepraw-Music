@@ -86,8 +86,8 @@ pub fn spawn_coreaudio_exclusive_output_thread(
     let thread_device = device_name.clone();
     let join: JoinHandle<()> = std::thread::Builder::new()
         .name(match requested {
-            Some(r) if r.dop => "waveflow-coreaudio-dop".into(),
-            _ => "waveflow-coreaudio-exclusive".to_string(),
+            Some(r) if r.dop => "keepraw-music-coreaudio-dop".into(),
+            _ => "keepraw-music-coreaudio-exclusive".to_string(),
         })
         .spawn(move || {
             output_thread_main(

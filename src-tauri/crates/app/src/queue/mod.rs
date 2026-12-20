@@ -681,7 +681,7 @@ async fn first_playable(
         let Some(track) = track_at_position(pool, index).await? else {
             return Ok(None);
         };
-        if !waveflow_core::network_locator::is_locator(&track.file_path) {
+        if !keepraw_music_core::network_locator::is_locator(&track.file_path) {
             return Ok(Some((index, track)));
         }
         match stepped_index(length, index, direction, repeat) {

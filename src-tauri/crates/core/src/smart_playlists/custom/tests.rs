@@ -188,7 +188,7 @@ mod sql_tests {
     /// Enough of the profile schema for the rule queries to run.
     ///
     /// Hand-rolled rather than the real migrations, which live in
-    /// the app crate and are out of reach from `waveflow-core` —
+    /// the app crate and are out of reach from `keepraw-music-core` —
     /// the same constraint the scanner and repository fixtures
     /// note. Only the columns the predicates read are here; the
     /// collation on `track_tag.key` is NOT optional decoration, it

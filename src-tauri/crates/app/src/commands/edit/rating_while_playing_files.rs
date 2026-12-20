@@ -11,14 +11,14 @@
 //! What this answers is whether the decoder, holding the file open, survives
 //! either way of writing it, through the writer the command uses. Whether
 //! the platform lets each way of writing happen beside that open handle is
-//! `waveflow_core::tagio`'s `rating_while_playing` test, which passed on
+//! `keepraw_music_core::tagio`'s `rating_while_playing` test, which passed on
 //! Linux and on Windows (NTFS) and is kept to measure it again.
 
 use std::path::{Path, PathBuf};
 
-use waveflow_core::playback::channels::ChannelLayout;
-use waveflow_core::playback::replay_gain::TrackGain;
-use waveflow_core::playback::stream::ActiveStream;
+use keepraw_music_core::playback::channels::ChannelLayout;
+use keepraw_music_core::playback::replay_gain::TrackGain;
+use keepraw_music_core::playback::stream::ActiveStream;
 
 use super::{patch_file, TagPatch};
 
@@ -314,14 +314,14 @@ fn a_rating_written_while_the_track_plays_leaves_its_stream_whole() {
 }
 
 /// The same measure over long files of your own, outside the repository:
-/// `WAVEFLOW_RATING_MEASURE_DIR=/some/dir cargo test -p waveflow --lib
+/// `KEEPRAW_RATING_MEASURE_DIR=/some/dir cargo test -p keepraw-music --lib
 /// rating_while_playing -- --ignored --nocapture`. Every file in the folder
 /// is copied first, never written where it is.
 #[test]
-#[ignore = "reads a folder named by WAVEFLOW_RATING_MEASURE_DIR"]
+#[ignore = "reads a folder named by KEEPRAW_RATING_MEASURE_DIR"]
 fn rating_while_playing_over_a_folder_of_long_files() {
-    let Ok(folder) = std::env::var("WAVEFLOW_RATING_MEASURE_DIR") else {
-        panic!("set WAVEFLOW_RATING_MEASURE_DIR to a folder of audio files");
+    let Ok(folder) = std::env::var("KEEPRAW_RATING_MEASURE_DIR") else {
+        panic!("set KEEPRAW_RATING_MEASURE_DIR to a folder of audio files");
     };
     let dir = tempfile::tempdir().unwrap();
     let mut entries: Vec<_> = std::fs::read_dir(folder)

@@ -6,7 +6,7 @@ import { useProfileSetting } from "./useProfileSetting";
 const MAX_RECENT = 8;
 
 const KEY = "ui.recent_searches";
-const EVENT = "waveflow:recent-searches-changed";
+const EVENT = "keepraw:recent-searches-changed";
 const DEFAULT: string[] = [];
 
 function parse(raw: string | null): string[] {

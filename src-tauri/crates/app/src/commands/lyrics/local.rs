@@ -16,7 +16,7 @@ use super::*;
 /// `read_dir` scans).
 async fn read_sidecar_of(meta: &TrackMeta) -> Option<String> {
     // The first version of the network library reads no sidecar from a share.
-    if waveflow_core::network_locator::is_locator(&meta.file_path) {
+    if keepraw_music_core::network_locator::is_locator(&meta.file_path) {
         return None;
     }
     let path = meta.file_path.clone();
@@ -340,7 +340,7 @@ fn read_custom_lyrics_tag(
 /// sidecar, so a file the user placed deliberately always beats a
 /// field we are guessing about.
 pub(super) fn read_embedded_lyrics(path: &Path) -> Option<String> {
-    waveflow_core::tagio::chapter_nesting::check_file(path).ok()?;
+    keepraw_music_core::tagio::chapter_nesting::check_file(path).ok()?;
     let probe = Probe::open(path).ok()?.guess_file_type().ok()?;
     let file_type = probe.file_type();
     let tagged = probe.read().ok()?;
@@ -407,7 +407,7 @@ pub(super) fn read_local_lyrics_of(path: &Path) -> Option<(String, LyricsSource)
 /// it under the sidecar is what makes the guess safe — a `.lrc` the
 /// user put next to the track is a statement, not a guess.
 fn read_description_lyrics(path: &Path) -> Option<String> {
-    waveflow_core::tagio::chapter_nesting::check_file(path).ok()?;
+    keepraw_music_core::tagio::chapter_nesting::check_file(path).ok()?;
     let tagged = Probe::open(path).ok()?.read().ok()?;
     let text = tagged
         .primary_tag()
@@ -604,7 +604,7 @@ fn sidecar_richness(content: &str) -> Option<LyricsQuality> {
 /// a Windows code page are decoded too (#910).
 fn read_non_empty_file(path: &Path) -> Option<String> {
     let raw = std::fs::read(path).ok()?;
-    let text = waveflow_core::text_encoding::decode(&raw);
+    let text = keepraw_music_core::text_encoding::decode(&raw);
     let trimmed = text.trim();
     if trimmed.is_empty() {
         None

@@ -4,6 +4,10 @@
 //! migrated schema with foreign keys on, with real files.
 
 use super::scan_folder_inner;
+use keepraw_music_core::smart_playlists::custom::{
+    self, CustomRules, CustomSort, Predicate, RuleNode,
+};
+use keepraw_music_core::smart_playlists::SmartPlaylistRules;
 use lofty::config::WriteOptions;
 use lofty::ogg::tag::VorbisComments;
 use lofty::tag::TagExt;
@@ -11,8 +15,6 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use sqlx::SqlitePool;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
-use waveflow_core::smart_playlists::custom::{self, CustomRules, CustomSort, Predicate, RuleNode};
-use waveflow_core::smart_playlists::SmartPlaylistRules;
 
 struct Library {
     dir: tempfile::TempDir,

@@ -1,4 +1,4 @@
-//! What WaveFlow keeps on disk, item by item, for Settings → Storage.
+//! What Keepraw Music keeps on disk, item by item, for Settings → Storage.
 //!
 //! One figure for "the caches" (`storage::get_cache_location`) told the
 //! user how much, not what — and not which part could go. Here each item

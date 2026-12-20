@@ -15,7 +15,7 @@ set -u
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 SCRIPT="$HERE/../release/notarize-dmg.sh"
-ROOT=$(mktemp -d "${TMPDIR:-/tmp}/waveflow-notarize-test.XXXXXX")
+ROOT=$(mktemp -d "${TMPDIR:-/tmp}/keepraw-music-notarize-test.XXXXXX")
 trap 'rm -rf "$ROOT"' EXIT
 
 FAKEBIN="$ROOT/bin"
@@ -75,10 +75,10 @@ fake spctl <<'EOF'
 #!/usr/bin/env bash
 echo "spctl $*" >>"$FAKE_LOG"
 if [ "${FAKE_GATEKEEPER:-notarized}" = notarized ]; then
-  echo "WaveFlow.dmg: accepted" >&2
+  echo "Keepraw Music.dmg: accepted" >&2
   echo "source=Notarized Developer ID" >&2
 else
-  echo "WaveFlow.dmg: rejected" >&2
+  echo "Keepraw Music.dmg: rejected" >&2
   echo "source=Unnotarized Developer ID" >&2
   exit 3
 fi
@@ -97,7 +97,7 @@ new_case() {
   mkdir -p "$CASE/bundle/dmg"
   local i
   for ((i = 1; i <= ${2:-1}; i++)); do
-    touch "$CASE/bundle/dmg/WaveFlow_$i.dmg"
+    touch "$CASE/bundle/dmg/Keepraw.Music_$i.dmg"
   done
   : >"$CASE/log"
 }

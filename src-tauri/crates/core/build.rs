@@ -25,6 +25,6 @@ fn main() {
         if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
             build.define("_CRTIMP2_PURE", Some(""));
         }
-        build.compile("waveflow_stretch");
+        build.compile("keepraw-music_stretch");
     }
 }

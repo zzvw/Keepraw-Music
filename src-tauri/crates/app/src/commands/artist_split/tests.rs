@@ -1,7 +1,7 @@
 use super::*;
+use keepraw_music_core::scanner::canonical_name;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use std::str::FromStr;
-use waveflow_core::scanner::canonical_name;
 
 /// In-memory profile DB migrated with the real schema (FKs on) so the
 /// relink + cleanup guards are exercised against the same constraints

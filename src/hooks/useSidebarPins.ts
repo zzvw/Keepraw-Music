@@ -8,7 +8,7 @@ import {
 
 /** DOM event fired after a pin is added or removed (or a pinned album's
  *  cover changes), so the provider re-reads the list. */
-export const SIDEBAR_PINS_EVENT = "waveflow:sidebar-pins-changed";
+export const SIDEBAR_PINS_EVENT = "keepraw:sidebar-pins-changed";
 
 /** Pin or unpin, then tell the provider. */
 export async function toggleSidebarPin(

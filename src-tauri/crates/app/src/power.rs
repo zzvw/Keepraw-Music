@@ -73,7 +73,7 @@ fn send(msg: Msg) {
     let tx = WORKER.get_or_init(|| {
         let (tx, rx) = mpsc::channel();
         if let Err(err) = std::thread::Builder::new()
-            .name("waveflow-power".into())
+            .name("keepraw-music-power".into())
             .spawn(move || run(rx))
         {
             // The receiver is gone with the closure: every later send

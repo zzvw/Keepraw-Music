@@ -5,7 +5,7 @@ use std::str::FromStr;
 
 /// The real migrator, `foreign_keys` on.
 async fn pool() -> SqlitePool {
-    let options = waveflow_core::repository::sqlite::collation::register(
+    let options = keepraw_music_core::repository::sqlite::collation::register(
         SqliteConnectOptions::from_str(":memory:")
             .unwrap()
             .foreign_keys(true),
@@ -210,7 +210,7 @@ async fn a_placeholder_for_a_track_already_held_is_dropped() {
 
 #[tokio::test]
 async fn removing_and_moving_tracks_keeps_placeholders_beside_their_neighbours() {
-    use waveflow_core::repository::sqlite::playlist::{remove_track_conn, reorder_track_conn};
+    use keepraw_music_core::repository::sqlite::playlist::{remove_track_conn, reorder_track_conn};
     let pool = pool().await;
     for (id, title) in [(1, "A"), (2, "B"), (3, "C")] {
         add_track(&pool, id, title, 1, 100_000).await;
@@ -252,7 +252,7 @@ async fn removing_and_moving_tracks_keeps_placeholders_beside_their_neighbours()
 
 #[tokio::test]
 async fn gaps_that_meet_keep_each_one_s_order() {
-    use waveflow_core::repository::sqlite::playlist::{remove_track_conn, reorder_track_conn};
+    use keepraw_music_core::repository::sqlite::playlist::{remove_track_conn, reorder_track_conn};
     let pool = pool().await;
     for (id, title) in [(1, "A"), (2, "B"), (3, "C")] {
         add_track(&pool, id, title, 1, 100_000).await;
@@ -304,7 +304,7 @@ async fn gaps_that_meet_keep_each_one_s_order() {
 
 #[tokio::test]
 async fn an_appended_track_lands_after_the_tail_placeholders() {
-    use waveflow_core::repository::sqlite::playlist::append_track_conn;
+    use keepraw_music_core::repository::sqlite::playlist::append_track_conn;
     let pool = pool().await;
     add_track(&pool, 1, "A", 1, 100_000).await;
     add_track(&pool, 2, "New", 2, 100_000).await;

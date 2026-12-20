@@ -7,7 +7,7 @@
  *
  * ## Why this is a palette and not a fork
  *
- * The issue assumed colour already lived in WaveFlow's own theme
+ * The issue assumed colour already lived in Keepraw Music's own theme
  * tokens. It does not: only the *accent* is exposed as `--accent-*`
  * variables, while the greys are ~1 900 raw `text-zinc-*` /
  * `bg-zinc-*` Tailwind utilities spread across the components.
@@ -40,11 +40,11 @@ export const CONTRAST_SETTING_KEY = "appearance.contrast";
  * localStorage key read by the bootstrap script in `index.html`.
  *
  * The DB row is the source of truth; this is a first-paint cache, like
- * `waveflow.theme.id`. It matters more here than it does for the theme:
+ * `keepraw.theme.id`. It matters more here than it does for the theme:
  * a flash of low-contrast chrome is precisely the thing the person who
  * turned this on cannot read.
  */
-export const CONTRAST_CACHE_KEY = "waveflow.contrast";
+export const CONTRAST_CACHE_KEY = "keepraw.contrast";
 
 export function parseContrastMode(raw: string | null): ContrastMode {
   return raw === "high" || raw === "normal" || raw === "auto"

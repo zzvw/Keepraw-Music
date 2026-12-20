@@ -1,10 +1,10 @@
-# Maintainer: InstaZDLL <github.105mh@8shield.net>
-pkgname=waveflow-bin
+# Maintainer: Keepraw <49091395+keepraw@users.noreply.github.com>
+pkgname=keepraw-music-bin
 pkgver=0.1.0
 pkgrel=1
 pkgdesc='Local-first music player with Hi-Res audio, AutoMix, word-synced lyrics, smart playlists, themes and plugins. No account or subscription'
 arch=('x86_64')
-url='https://github.com/InstaZDLL/WaveFlow'
+url='https://github.com/zzvw/Keepraw-Music'
 license=('GPL-3.0-only')
 depends=(
   'webkit2gtk-4.1'
@@ -16,10 +16,10 @@ depends=(
   'librsvg'
   'alsa-lib'
 )
-provides=('waveflow')
-conflicts=('waveflow')
+provides=('keepraw-music')
+conflicts=('keepraw-music')
 options=('!strip' '!debug')
-source=("$pkgname-$pkgver.deb::https://github.com/InstaZDLL/WaveFlow/releases/download/v${pkgver}/WaveFlow_${pkgver}_linux-x86_64.deb")
+source=("$pkgname-$pkgver.deb::https://github.com/zzvw/Keepraw-Music/releases/download/v${pkgver}/Keepraw.Music_${pkgver}_linux-x86_64.deb")
 sha256sums=('SKIP') # CI replaces this via `updpkgsums` before pushing
 
 prepare() {

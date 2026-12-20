@@ -7,7 +7,7 @@
 //!   (`IFileOperation`).
 //! - **macOS** — `NSFileManager`'s `trashItemAtURL`. The crate's default
 //!   asks Finder through AppleScript, which makes macOS prompt the user
-//!   to let WaveFlow control Finder; the file manager call needs no
+//!   to let Keepraw Music control Finder; the file manager call needs no
 //!   permission.
 //! - **Linux** — the freedesktop trash through the crate, except inside
 //!   Flatpak: there the sandbox sees `~/Music` and not the user's trash,

@@ -3,7 +3,7 @@ import { SETTINGS } from "../lib/settingsRegistry";
 
 /** Broadcast after a write, so every mounted lyrics view re-reads. */
 export const LYRICS_EXPRESSIVE_MOTION_EVENT =
-  "waveflow:lyrics-expressive-motion-changed";
+  "keepraw:lyrics-expressive-motion-changed";
 
 /**
  * Whether the lyrics move expressively, per profile in

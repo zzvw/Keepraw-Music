@@ -141,10 +141,10 @@ fn an_mp4_with_no_song_beside_it_is_not_a_candidate() {
 fn share_locators_are_judged_the_same_way() {
     assert_eq!(
         candidates(&[
-            "wfnet://0b6a/Music/A/Song.flac",
-            "wfnet://0b6a/Music/A/Song.mp4",
+            "keepraw-net://0b6a/Music/A/Song.flac",
+            "keepraw-net://0b6a/Music/A/Song.mp4",
         ]),
-        ["wfnet://0b6a/Music/A/Song.mp4"]
+        ["keepraw-net://0b6a/Music/A/Song.mp4"]
     );
 }
 

@@ -1,4 +1,5 @@
 use super::*;
+use keepraw_music_core::scanner::extra_tags::{read_extra_tags, COMPOSER_KEY};
 use lofty::ape::{ApeFile, ApeItem, ApeTag};
 use lofty::config::{ParseOptions, WriteOptions};
 use lofty::file::{AudioFile, TaggedFileExt};
@@ -8,7 +9,6 @@ use lofty::tag::{ItemValue, Tag};
 use lofty::wavpack::WavPackFile;
 use std::io::{Seek, SeekFrom};
 use std::path::{Path, PathBuf};
-use waveflow_core::scanner::extra_tags::{read_extra_tags, COMPOSER_KEY};
 
 /// A file in each container that carries APEv2, with a tag on it as another
 /// tool would have left it: fields of ours, and one no reader here models.
@@ -61,7 +61,7 @@ fn save_tag(path: &Path, tag: ApeTag) {
 }
 
 fn read_tag(path: &Path) -> Tag {
-    waveflow_core::scanner::extract::read_tagged_file(path)
+    keepraw_music_core::scanner::extract::read_tagged_file(path)
         .expect("read back")
         .primary_tag()
         .expect("a tag")
@@ -102,7 +102,7 @@ fn an_edit_writes_the_fields_and_keeps_what_it_does_not_model() {
         assert_eq!(tag.title().as_deref(), Some("After"), "{name}");
         assert_eq!(tag.track(), Some(4), "{name}");
         assert_eq!(
-            waveflow_core::scanner::extract_album_artist(&tag).as_deref(),
+            keepraw_music_core::scanner::extract_album_artist(&tag).as_deref(),
             Some("The Album Artist"),
             "{name}"
         );
@@ -125,7 +125,7 @@ fn an_edit_writes_the_fields_and_keeps_what_it_does_not_model() {
             "{name}: a field no reader models must survive a save, got {extra:?}"
         );
         assert_eq!(
-            waveflow_core::scanner::replay_gain::extract_replay_gain(&tag).track_gain_db,
+            keepraw_music_core::scanner::replay_gain::extract_replay_gain(&tag).track_gain_db,
             Some(-6.5),
             "{name}: another tool's ReplayGain must survive a save"
         );
@@ -239,7 +239,7 @@ fn a_rating_a_cover_and_lyrics_reach_the_file_and_read_back() {
     each_container(|name, path, audio| {
         patch_file(path, &TagPatch::Rating(Some(204))).expect("rating");
         assert_eq!(
-            waveflow_core::scanner::extract_rating(&read_tag(path)),
+            keepraw_music_core::scanner::extract_rating(&read_tag(path)),
             Some(204),
             "{name}: rating"
         );
@@ -254,14 +254,14 @@ fn a_rating_a_cover_and_lyrics_reach_the_file_and_read_back() {
         for rating in [26u8, 51, 77, 102, 128, 153, 179, 230, 255] {
             patch_file(path, &TagPatch::Rating(Some(rating))).expect("rating");
             assert_eq!(
-                waveflow_core::scanner::extract_rating(&read_tag(path)),
+                keepraw_music_core::scanner::extract_rating(&read_tag(path)),
                 Some(rating),
                 "{name}: rating {rating}"
             );
         }
         patch_file(path, &TagPatch::Rating(None)).expect("clearing");
         assert_eq!(
-            waveflow_core::scanner::extract_rating(&read_tag(path)),
+            keepraw_music_core::scanner::extract_rating(&read_tag(path)),
             None
         );
 

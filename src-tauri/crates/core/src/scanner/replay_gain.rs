@@ -1,6 +1,6 @@
 //! ReplayGain values read off the file's own tags.
 //!
-//! Until now the only gain WaveFlow knew about was the one its own
+//! Until now the only gain Keepraw Music knew about was the one its own
 //! analysis pass computed, which meant a library tagged by rsgain,
 //! foobar2000, beets or MusicBrainz Picard arrived with all that work
 //! invisible and every track had to be re-analysed to get it back.

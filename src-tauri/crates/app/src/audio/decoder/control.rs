@@ -6,10 +6,10 @@ use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use crossbeam_channel::{Receiver, TryRecvError};
+use keepraw_music_core::playback::stream::ActiveStream;
+use keepraw_music_core::playback::stretch::TimeShift;
 use rtrb::Producer;
 use tauri::AppHandle;
-use waveflow_core::playback::stream::ActiveStream;
-use waveflow_core::playback::stretch::TimeShift;
 
 use super::super::engine::AudioCmd;
 use super::super::replay_gain::TrackGain;

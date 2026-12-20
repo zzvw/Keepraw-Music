@@ -39,7 +39,7 @@ fn bounds_on_screen(
 pub(crate) async fn restore_bounds_and_reveal(app: AppHandle) -> bool {
     let state = app.state::<AppState>();
     // Before the reveal, not after: the window is created hidden, so a
-    // user who asked WaveFlow to draw its own frame never sees the
+    // user who asked Keepraw Music to draw its own frame never sees the
     // desktop's appear and vanish (#696).
     if let Err(err) = commands::preferences::apply_window_chrome(
         &app,

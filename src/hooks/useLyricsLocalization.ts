@@ -9,7 +9,7 @@ const KEY = "lyrics.localization_mode";
  * render the same lines side by side when the immersive view is open
  * over the panel.
  */
-export const LYRICS_LOCALIZATION_EVENT = "waveflow:lyrics-localization";
+export const LYRICS_LOCALIZATION_EVENT = "keepraw:lyrics-localization";
 
 /**
  * Which extra reading of a line to show under it, when the document

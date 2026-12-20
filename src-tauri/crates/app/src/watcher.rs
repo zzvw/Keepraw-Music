@@ -379,7 +379,7 @@ impl ErrorThrottle {
     }
 }
 
-/// Whether every path this event names is media WaveFlow itself keeps in
+/// Whether every path this event names is media Keepraw Music itself keeps in
 /// the library folder (issue #695).
 ///
 /// Without this, caching one Canvas clip would spend a full folder rescan
@@ -395,7 +395,7 @@ fn is_our_own_media(root: &Path, event: &Event) -> bool {
         && event
             .paths
             .iter()
-            .all(|path| waveflow_core::scanner::is_in_reserved_dir(root, path))
+            .all(|path| keepraw_music_core::scanner::is_in_reserved_dir(root, path))
 }
 
 /// Per-folder debounce task. Coalesces bursts of events into a single
@@ -524,7 +524,7 @@ pub async fn apply_toggle(
         };
         // A share has no file system events to watch. Its listing is walked
         // again instead (`netlib`).
-        if waveflow_core::network_locator::is_locator(&path) {
+        if keepraw_music_core::network_locator::is_locator(&path) {
             return Err(AppError::Other("a network folder cannot be watched".into()));
         }
         // A folder that cannot be armed right now is logged and retried

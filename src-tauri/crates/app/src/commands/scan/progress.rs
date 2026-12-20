@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use serde::Serialize;
 use tauri::Emitter;
 
-use waveflow_core::scanner::now_millis;
+use keepraw_music_core::scanner::now_millis;
 
 /// Process-wide count of in-flight library scans. Bumped for the whole
 /// body of [`scan_folder_inner`] — which every scan entry point routes

@@ -154,7 +154,7 @@ export type ImportNotice =
   | { kind: "unreachable"; folders: string[] }
   | { kind: "dropped"; summary: DropImportSummary };
 
-export const IMPORT_NOTICE_EVENT = "waveflow:import-notice";
+export const IMPORT_NOTICE_EVENT = "keepraw:import-notice";
 
 /**
  * Library folders refused before the notice toast was listening: the scan at
@@ -257,7 +257,7 @@ export function countFolderPlayEvents(folderId: number): Promise<number> {
 
 /** What a drop added to the library: `import_dropped`'s summary. */
 export interface DropImportSummary {
-  /** The folder WaveFlow manages, where the files were copied. */
+  /** The folder Keepraw Music manages, where the files were copied. */
   folder: string;
   copied: number;
   /** Already in the managed folder from an earlier drop. */
@@ -275,7 +275,7 @@ export interface DropImportSummary {
 
 /**
  * Add dropped files and folders to a library by copying them into the
- * folder WaveFlow manages under the user's music (`Music/WaveFlow`), then
+ * folder Keepraw Music manages under the user's music (`Music/Keepraw Music`), then
  * scanning it. The folders they came from are never registered.
  */
 export function importDropped(

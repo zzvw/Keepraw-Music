@@ -9,7 +9,7 @@
  * so every place that likes a track or fills a playlist is covered without
  * each of them knowing.
  */
-export const WRITE_FAILED_EVENT = "waveflow:write-failed";
+export const WRITE_FAILED_EVENT = "keepraw:write-failed";
 
 /** What did not land, for the sentence the toast picks. */
 export type WriteFailedKind = "like" | "playlist";

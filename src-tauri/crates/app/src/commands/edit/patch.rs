@@ -1,7 +1,7 @@
 //! The tag patch and its application to a file: the generic lofty tag,
 //! the rating, and the in-place or rewritten write of `patch_file`.
 
-use waveflow_core::scanner::split_genres;
+use keepraw_music_core::scanner::split_genres;
 
 use super::*;
 
@@ -395,7 +395,7 @@ pub(super) fn apply_rating_vorbis(tag: &mut lofty::ogg::tag::VorbisComments, rat
 
 /// Take every rating out of the atoms, `rate` included.
 fn take_ratings_ilst(tag: &mut lofty::mp4::Ilst) -> Vec<lofty::mp4::Atom<'static>> {
-    use waveflow_core::scanner::extra_tags::is_ilst_rating;
+    use keepraw_music_core::scanner::extra_tags::is_ilst_rating;
     let taken: Vec<_> = (&*tag)
         .into_iter()
         .filter(|atom| is_ilst_rating(atom))
@@ -409,8 +409,8 @@ fn take_ratings_ilst(tag: &mut lofty::mp4::Ilst) -> Vec<lofty::mp4::Atom<'static
 /// Whatever rating atoms the file held go first, `rate` among them, so that
 /// a cleared rating does not come back from the one left behind.
 pub(super) fn apply_rating_ilst(tag: &mut lofty::mp4::Ilst, rating: Option<u8>) {
+    use keepraw_music_core::scanner::extra_tags::{ILST_RATING_MEAN, ILST_RATING_NAME};
     use lofty::mp4::{Atom, AtomData, AtomIdent};
-    use waveflow_core::scanner::extra_tags::{ILST_RATING_MEAN, ILST_RATING_NAME};
 
     take_ratings_ilst(tag);
     if let Some(rating) = rating {
@@ -471,7 +471,7 @@ pub(crate) fn patch_file(
     }
 
     // Every read below parses the tag, some of them inside the rewrite.
-    waveflow_core::tagio::chapter_nesting::check_file(path)?;
+    keepraw_music_core::tagio::chapter_nesting::check_file(path)?;
 
     let file_type = Probe::open(path)?
         .guess_file_type()?
@@ -633,11 +633,11 @@ pub(crate) fn patch_file(
             with_file!(saving_itself $ty, |$f, $h| {
                 $body
                 $f.save_to($h, WriteOptions::default())
-                    .map_err(|err| waveflow_core::tagio::with_causes(&err))?;
+                    .map_err(|err| keepraw_music_core::tagio::with_causes(&err))?;
             });
         }};
         (saving_itself $ty:ty, |$f:ident, $h:ident| $body:block) => {{
-            waveflow_core::tagio::rewrite_via_temp(
+            keepraw_music_core::tagio::rewrite_via_temp(
                 path,
                 |$h| -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
                     let mut $f = <$ty>::read_from($h, ParseOptions::new())?;
@@ -669,13 +669,13 @@ pub(crate) fn patch_file(
     // read-only is a single attribute we lift and put back.
     macro_rules! try_in_place_id3v2 {
         ($ty:ty) => {{
-            waveflow_core::tagio::with_writable_file(
+            keepraw_music_core::tagio::with_writable_file(
                 path,
                 |handle| -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
                     let mut f = <$ty>::read_from(handle, ParseOptions::new())?;
                     patch_id3v2_slot!(f);
                     match f.id3v2() {
-                        Some(tag) => waveflow_core::tagio::try_id3v2_in_place(handle, tag),
+                        Some(tag) => keepraw_music_core::tagio::try_id3v2_in_place(handle, tag),
                         None => Ok(false),
                     }
                 },
@@ -692,13 +692,15 @@ pub(crate) fn patch_file(
         // rating and a set of lyrics are comment values like any other
         // and take the same cheap route the fields do.
         FileType::Flac if !matches!(patch, TagPatch::Cover { .. }) => {
-            waveflow_core::tagio::with_writable_file(
+            keepraw_music_core::tagio::with_writable_file(
                 path,
                 |handle| -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
                     let mut f = lofty::flac::FlacFile::read_from(handle, ParseOptions::new())?;
                     patch_flac_slot!(f);
                     match f.vorbis_comments() {
-                        Some(comments) => waveflow_core::tagio::try_flac_in_place(handle, comments),
+                        Some(comments) => {
+                            keepraw_music_core::tagio::try_flac_in_place(handle, comments)
+                        }
                         None => Ok(false),
                     }
                 },
@@ -776,13 +778,13 @@ pub(crate) fn patch_file(
                     // the image itself.
                     let info = PictureInformation::from_picture(&picture).unwrap_or_default();
                     f.insert_picture(picture, Some(info))?;
-                    waveflow_core::tagio::save_flac_pictures(&mut f, handle)?;
+                    keepraw_music_core::tagio::save_flac_pictures(&mut f, handle)?;
                 }
                 // Fields, rating, lyrics: all of them are comment
                 // values, and the pictures stay where they are.
                 _ => {
                     patch_flac_slot!(f);
-                    waveflow_core::tagio::save_flac_comments(&mut f, handle)?;
+                    keepraw_music_core::tagio::save_flac_comments(&mut f, handle)?;
                 }
             }
         }),
@@ -815,9 +817,9 @@ pub(crate) fn patch_file(
 /// Write a rating into an APEv2 tag, as text on the 0-100 scale, under the key
 /// the scanner's `read_tagged_file` looks for.
 fn apply_rating_ape(tag: &mut lofty::ape::ApeTag, rating: Option<u8>) {
+    use keepraw_music_core::scanner::extract::APE_RATING_KEY;
     use lofty::ape::ApeItem;
     use lofty::tag::ItemValue;
-    use waveflow_core::scanner::extract::APE_RATING_KEY;
 
     tag.remove(APE_RATING_KEY);
     if let Some(rating) = rating {
@@ -847,7 +849,7 @@ pub(super) fn write_tags_to_file(
 ///
 /// An edit that rewrites the artist credit and names no artist ids first
 /// weighs the ids the file carries against the new names
-/// ([`reconcile_artist_mbids`](waveflow_core::scanner::reconcile_artist_mbids)):
+/// ([`reconcile_artist_mbids`](keepraw_music_core::scanner::reconcile_artist_mbids)):
 /// one left on a name it no longer belongs to would send the track back to
 /// that artist on its next scan (#1076). The Album Artist the same way: a
 /// new name that is another artist (not a spelling fix) removes the file's
@@ -866,7 +868,7 @@ pub(crate) fn write_edit(
     if rewrites_artist || rewrites_album_artist {
         if let Some(file) = file_credits(path) {
             if let (true, Some(credit)) = (rewrites_artist, edit.artist.as_deref()) {
-                if let Some(ids) = waveflow_core::scanner::reconcile_artist_mbids(
+                if let Some(ids) = keepraw_music_core::scanner::reconcile_artist_mbids(
                     &file.artist,
                     &file.artist_ids,
                     credit,
@@ -875,8 +877,8 @@ pub(crate) fn write_edit(
                 }
             }
             if let (true, Some(name)) = (rewrites_album_artist, edit.album_artist.as_deref()) {
-                let renamed = waveflow_core::scanner::canonical_name(name)
-                    != waveflow_core::scanner::canonical_name(&file.album_artist);
+                let renamed = keepraw_music_core::scanner::canonical_name(name)
+                    != keepraw_music_core::scanner::canonical_name(&file.album_artist);
                 if !file.album_artist_ids.is_empty() && renamed {
                     edit.musicbrainz.album_artist_id = Some(String::new());
                 }
@@ -915,11 +917,11 @@ pub(crate) fn file_credits(path: &std::path::Path) -> Option<FileCredits> {
     if is_dsf {
         return dsf_credits(path);
     }
-    let tagged = waveflow_core::scanner::extract::read_tagged_file(path).ok()?;
+    let tagged = keepraw_music_core::scanner::extract::read_tagged_file(path).ok()?;
     let Some(tag) = tagged.primary_tag().or_else(|| tagged.first_tag()) else {
         return Some(FileCredits::default());
     };
-    let (artist, artist_ids) = waveflow_core::scanner::extract_artist_credit(tag);
+    let (artist, artist_ids) = keepraw_music_core::scanner::extract_artist_credit(tag);
     let album_artist_list: Vec<String> = tag
         .get_strings(ItemKey::AlbumArtist)
         .map(str::to_owned)
@@ -929,7 +931,7 @@ pub(crate) fn file_credits(path: &std::path::Path) -> Option<FileCredits> {
         artist_ids,
         album_artist: album_artist_list.join("; "),
         album_artist_list,
-        album_artist_ids: waveflow_core::scanner::artist_mbids(
+        album_artist_ids: keepraw_music_core::scanner::artist_mbids(
             tag.get_strings(ItemKey::MusicBrainzReleaseArtistId),
         ),
     })
@@ -940,12 +942,12 @@ fn dsf_credits(path: &std::path::Path) -> Option<FileCredits> {
     use std::io::{Seek, SeekFrom};
 
     let mut file = std::fs::File::open(path).ok()?;
-    let layout = waveflow_core::tagio::read_dsf_layout(&mut file).ok()??;
+    let layout = keepraw_music_core::tagio::read_dsf_layout(&mut file).ok()??;
     if layout.metadata_offset == 0 {
         return Some(FileCredits::default());
     }
     file.seek(SeekFrom::Start(layout.metadata_offset)).ok()?;
-    let tag = match waveflow_core::tagio::chapter_nesting::read_id3_tag(&mut file) {
+    let tag = match keepraw_music_core::tagio::chapter_nesting::read_id3_tag(&mut file) {
         Ok(tag) => tag,
         Err(err) if matches!(err.kind, id3::ErrorKind::NoTag) => {
             return Some(FileCredits::default())
@@ -954,11 +956,12 @@ fn dsf_credits(path: &std::path::Path) -> Option<FileCredits> {
     };
     let ids = |slot| {
         read_musicbrainz_id3(&tag, slot)
-            .map(|v| waveflow_core::scanner::artist_mbids([v.as_str()]))
+            .map(|v| keepraw_music_core::scanner::artist_mbids([v.as_str()]))
             .unwrap_or_default()
     };
     Some(FileCredits {
-        artist: waveflow_core::audio_format::dsd::metadata::id3_artists(&tag).unwrap_or_default(),
+        artist: keepraw_music_core::audio_format::dsd::metadata::id3_artists(&tag)
+            .unwrap_or_default(),
         artist_ids: ids(ARTIST),
         album_artist: tag.album_artist().unwrap_or_default().to_owned(),
         album_artist_list: tag.album_artist().map(str::to_owned).into_iter().collect(),

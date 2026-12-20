@@ -126,7 +126,7 @@ export function TrackContextMenu({
     onClose();
   };
 
-  // A track on a share: there is no file here to show, and WaveFlow only
+  // A track on a share: there is no file here to show, and Keepraw Music only
   // reads it, so what would write to it is not offered.
   const onShare = isNetworkPath(track.file_path);
 

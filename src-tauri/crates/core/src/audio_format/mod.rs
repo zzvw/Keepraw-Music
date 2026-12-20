@@ -6,7 +6,7 @@
 //! natively (1-bit @ 2.8 / 5.6 / 11.2 / 22.5 MHz), so the scanner
 //! ingests DSF / DFF tracks via this module and playback
 //! (`playback::stream`) streams them through the same PCM converter.
-//! The future `waveflow-server` will reuse the same code path when
+//! The future `keepraw-music-server` will reuse the same code path when
 //! transcoding DSD uploads.
 
 pub mod aac;

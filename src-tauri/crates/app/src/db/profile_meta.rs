@@ -2,7 +2,7 @@
 //!
 //! Phase 1.g.3-desktop ships `profile.canonical_id` — the UUID v4
 //! that the drain task injects into every outbound `sync_op` so the
-//! server (Phase 1.g.0, waveflow-server PR #26) can route the op to a
+//! server (Phase 1.g.0, keepraw-music-server PR #26) can route the op to a
 //! materialised server profile. The migration only widens the schema;
 //! UUID generation for pre-existing rows happens here at startup so
 //! the entropy + version/variant bits come from Rust's `uuid` crate

@@ -43,7 +43,7 @@ export function ImmersiveShareButton({
       renderNowPlayingCard(track, {
         labels: {
           nowPlaying: t("nowPlaying.share.eyebrow"),
-          footer: t("nowPlaying.share.footer", { app: "WaveFlow" }),
+          footer: t("nowPlaying.share.footer", { app: "Keepraw Music" }),
         },
       }),
     track.title,

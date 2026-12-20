@@ -22,8 +22,8 @@ use base64::Engine;
 use std::io::Read;
 use std::path::PathBuf;
 
+use keepraw_music_core::artwork::image_format::detect_image_format;
 use sqlx::{FromRow, SqlitePool};
-use waveflow_core::artwork::image_format::detect_image_format;
 
 use crate::error::{AppError, AppResult};
 use crate::paths::AppPaths;

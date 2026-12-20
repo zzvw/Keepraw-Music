@@ -6,14 +6,14 @@ fn a_clip_under_the_reserved_directory_is_ours() {
     let root = PathBuf::from("/music");
     assert!(is_in_reserved_dir(
         &root,
-        Path::new("/music/.waveflow/canvas/a.mp4")
+        Path::new("/music/.keepraw/canvas/a.mp4")
     ));
     // Nested deeper, and directly at the root.
     assert!(is_in_reserved_dir(
         &root,
-        Path::new("/music/Artist/.waveflow/x.mp4")
+        Path::new("/music/Artist/.keepraw/x.mp4")
     ));
-    assert!(is_in_reserved_dir(&root, Path::new("/music/.waveflow")));
+    assert!(is_in_reserved_dir(&root, Path::new("/music/.keepraw")));
 }
 
 #[test]
@@ -26,7 +26,7 @@ fn ordinary_music_is_not() {
     // A name that merely starts the same way is a different directory.
     assert!(!is_in_reserved_dir(
         &root,
-        Path::new("/music/.waveflow-old/x.mp4")
+        Path::new("/music/.keepraw-old/x.mp4")
     ));
 }
 
@@ -36,14 +36,14 @@ fn ordinary_music_is_not() {
 /// explanation.
 #[test]
 fn a_library_that_sits_inside_such_a_directory_still_scans() {
-    let root = PathBuf::from("/home/u/.waveflow/Music");
+    let root = PathBuf::from("/home/u/.keepraw/Music");
     assert!(!is_in_reserved_dir(
         &root,
-        Path::new("/home/u/.waveflow/Music/Artist/01.flac")
+        Path::new("/home/u/.keepraw/Music/Artist/01.flac")
     ));
     assert!(is_in_reserved_dir(
         &root,
-        Path::new("/home/u/.waveflow/Music/.waveflow/canvas/a.mp4")
+        Path::new("/home/u/.keepraw/Music/.keepraw/canvas/a.mp4")
     ));
 }
 
@@ -53,6 +53,6 @@ fn a_library_that_sits_inside_such_a_directory_still_scans() {
 fn a_path_outside_the_root_is_not_claimed() {
     assert!(!is_in_reserved_dir(
         Path::new("/music"),
-        Path::new("/elsewhere/.waveflow/a.mp4")
+        Path::new("/elsewhere/.keepraw/a.mp4")
     ));
 }

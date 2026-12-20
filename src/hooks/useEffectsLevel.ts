@@ -19,7 +19,7 @@ import { rendererStatus } from "../lib/tauri/renderer";
 
 /** Broadcast after a successful write so the Settings card and the
  *  provider that paints the attribute re-read together. */
-export const EFFECTS_EVENT = "waveflow:effects";
+export const EFFECTS_EVENT = "keepraw:effects";
 
 export interface EffectsPreference {
   level: EffectsLevel;

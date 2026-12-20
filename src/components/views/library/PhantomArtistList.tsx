@@ -10,7 +10,7 @@ import { useProfile } from "../../../hooks/useProfile";
 import type { Translator } from "../../../lib/translator";
 
 const DISMISSED_KEY = "inventory.dismissed_phantoms";
-const DISMISSED_EVENT = "waveflow:inventory-dismissed-phantoms-changed";
+const DISMISSED_EVENT = "keepraw:inventory-dismissed-phantoms-changed";
 const NONE: string[] = [];
 
 function parseDismissed(raw: string | null): string[] {

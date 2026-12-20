@@ -133,7 +133,7 @@ impl ProfilePool {
     /// Split into the raw pool and its lease.
     ///
     /// For the handful of call sites that must hand an owned
-    /// `SqlitePool` to a type living in `waveflow-core` (which knows
+    /// `SqlitePool` to a type living in `keepraw-music-core` (which knows
     /// nothing about app-layer leases). Keep the returned lease alive
     /// alongside that value — [`Leased`] does exactly that.
     pub fn into_parts(self) -> (SqlitePool, ProfileLease) {

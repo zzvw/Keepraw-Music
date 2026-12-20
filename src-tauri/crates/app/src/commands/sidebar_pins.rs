@@ -1,15 +1,15 @@
 //! Albums, artists and playlists pinned to the sidebar.
 //!
 //! The rows and their writes live in
-//! [`waveflow_core::repository::sqlite::sidebar_pin`]; this module resolves
+//! [`keepraw_music_core::repository::sqlite::sidebar_pin`]; this module resolves
 //! a pin into what the sidebar draws — a name, a subtitle, a picture — and
 //! hides the album and artist pins whose tracks are all gone.
 
 use std::path::Path;
 
+use keepraw_music_core::repository::sqlite::sidebar_pin::{self, PinKind};
 use serde::Serialize;
 use sqlx::{FromRow, SqlitePool};
-use waveflow_core::repository::sqlite::sidebar_pin::{self, PinKind};
 
 use crate::error::AppResult;
 use crate::state::AppState;

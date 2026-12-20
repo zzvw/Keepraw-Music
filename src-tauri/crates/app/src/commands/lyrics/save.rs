@@ -41,7 +41,7 @@ pub enum LyricsDestination {
     /// Audio file tags are left untouched — issue #201 use case.
     Sidecar,
     /// DB cache only. The audio file is untouched and no sidecar is
-    /// emitted; lyrics live inside WaveFlow's per-profile DB only.
+    /// emitted; lyrics live inside Keepraw Music's per-profile DB only.
     /// Useful for privacy-conscious users and for one-shot tweaks.
     DbOnly,
 }
@@ -131,7 +131,7 @@ pub async fn save_lyrics(
     let mut tag_write_skipped = false;
     // A share is only read: its lyrics stay in the database, whatever the
     // destination preference says, and the save still succeeds.
-    let destination = if waveflow_core::network_locator::is_locator(&file_path) {
+    let destination = if keepraw_music_core::network_locator::is_locator(&file_path) {
         LyricsDestination::DbOnly
     } else {
         payload.destination
@@ -245,7 +245,7 @@ pub(super) fn write_lyrics_sidecar(
         .ok_or_else(|| AppError::Other("audio file has no stem or parent dir".to_string()))?;
     // Through a partial renamed into place: re-saving lyrics the user
     // already had must not leave a truncated `.lrc` if it fails halfway.
-    waveflow_core::atomic_write::write_bytes(&sidecar, content.as_bytes())
+    keepraw_music_core::atomic_write::write_bytes(&sidecar, content.as_bytes())
         .map_err(|e| AppError::Other(format!("write {}: {e}", sidecar.display())))?;
     Ok(())
 }
@@ -501,7 +501,7 @@ fn stamp_synced_lyrics(
         // `with_dsf_tag`, at the tag itself: the file check would also walk
         // its audio, as `patch_file` does not, and could fail this pass alone.
         LyricsContainer::Lofty(file_type) => {
-            waveflow_core::tagio::chapter_nesting::check_file(path)?;
+            keepraw_music_core::tagio::chapter_nesting::check_file(path)?;
             file_type
         }
     };
@@ -548,7 +548,7 @@ fn stamp_synced_lyrics(
         ($ty:ty, |$f:ident| $restamp:block) => {
             rewrite!($ty, |$f, handle| $restamp, {
                 $f.save_to(handle, WriteOptions::default())
-                    .map_err(|err| waveflow_core::tagio::with_causes(&err))?;
+                    .map_err(|err| keepraw_music_core::tagio::with_causes(&err))?;
             })
         };
         ($ty:ty, |$f:ident, $h:ident| $restamp:block, $save:block) => {{
@@ -559,7 +559,7 @@ fn stamp_synced_lyrics(
                 changed
             };
             if needed {
-                waveflow_core::tagio::rewrite_via_temp(
+                keepraw_music_core::tagio::rewrite_via_temp(
                     path,
                     |$h| -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
                         let mut $f = <$ty>::read_from($h, ParseOptions::new())?;
@@ -605,7 +605,7 @@ fn stamp_synced_lyrics(
                 }
             },
             {
-                waveflow_core::tagio::save_flac_comments(&mut flac, handle)?;
+                keepraw_music_core::tagio::save_flac_comments(&mut flac, handle)?;
             }
         ),
         FileType::Vorbis => rewrite!(lofty::ogg::VorbisFile, |vorbis| {
@@ -684,7 +684,7 @@ pub async fn export_lyrics_to_path(
     // Through a partial renamed into place, so an export over an
     // earlier file that fails halfway leaves that file whole.
     tokio::task::spawn_blocking(move || {
-        waveflow_core::atomic_write::write_bytes(&path, content.as_bytes())
+        keepraw_music_core::atomic_write::write_bytes(&path, content.as_bytes())
     })
     .await
     .map_err(|e| AppError::Other(format!("export_lyrics_to_path write panicked: {e}")))?

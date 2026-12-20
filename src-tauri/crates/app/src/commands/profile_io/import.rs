@@ -1,4 +1,4 @@
-//! Importing a `.waveflow` archive as a new profile, under a free name,
+//! Importing a `.keepraw` archive as a new profile, under a free name,
 //! and cleaning up after a failed import.
 
 use std::path::Path;
@@ -15,7 +15,7 @@ use crate::{
 
 use super::*;
 
-/// Import a `.waveflow` archive as a brand-new profile. The new
+/// Import a `.keepraw` archive as a brand-new profile. The new
 /// profile is **not** activated automatically — the caller can switch
 /// to it via `switch_profile` once the user picks it from the
 /// selector. Returns the new profile's id and name.
@@ -165,14 +165,15 @@ async fn import_avatar(
         let Some(read) = read_avatar_entry(Path::new(&source_path))? else {
             return Ok(None);
         };
-        let png =
-            match read.and_then(|bytes| waveflow_core::artwork::avatar::normalize_avatar(&bytes)) {
-                Ok(png) => png,
-                Err(refusal) => {
-                    tracing::warn!(%refusal, "imported profile: its picture was left out");
-                    return Ok(None);
-                }
-            };
+        let png = match read
+            .and_then(|bytes| keepraw_music_core::artwork::avatar::normalize_avatar(&bytes))
+        {
+            Ok(png) => png,
+            Err(refusal) => {
+                tracing::warn!(%refusal, "imported profile: its picture was left out");
+                return Ok(None);
+            }
+        };
         crate::commands::profile_avatar::store_picture(&paths_for_blocking, profile_id, &png)
             .map(Some)
     })
@@ -198,7 +199,7 @@ async fn clean_imported_database(pool: &SqlitePool) -> AppResult<()> {
 /// The triggers and views this build's migrations make, as `(type, name, sql)`, from
 /// a database made here and now by running them.
 async fn migrated_triggers_and_views() -> AppResult<Vec<(String, String, String)>> {
-    let options = waveflow_core::repository::sqlite::collation::register(
+    let options = keepraw_music_core::repository::sqlite::collation::register(
         sqlx::sqlite::SqliteConnectOptions::new().in_memory(true),
     );
     let reference = sqlx::sqlite::SqlitePoolOptions::new()

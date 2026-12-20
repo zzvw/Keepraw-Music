@@ -1,6 +1,6 @@
 //! Replace a file only once its new content is complete.
 //!
-//! For files WaveFlow writes whole — a profile archive, a playlist
+//! For files Keepraw Music writes whole — a profile archive, a playlist
 //! export — where the previous copy is worth more than a half-written
 //! new one. Writing straight to the destination truncates it first, so
 //! a full disk, a share that drops or a crash halfway leaves the user
@@ -49,7 +49,7 @@ pub const STALE_PARTIAL_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 ///
 /// The extension stays last before the suffix so a folder listing can
 /// still tell what the partial would have become: the backup retention
-/// knows `….waveflow.partial` as an unfinished archive. Beside the
+/// knows `….keepraw.partial` as an unfinished archive. Beside the
 /// destination, never in the system temp directory: `rename` is only
 /// atomic within a filesystem, and an export folder is routinely on a
 /// different one than `/tmp`.
@@ -90,7 +90,7 @@ fn sibling_path(target: &Path, token: &str, suffix: &str) -> PathBuf {
 /// Whether `name` is the file name of a partial of `target`, left by any
 /// process: [`partial_path`] with a `<pid>-<n>` token. The token is
 /// matched whole, so a partial of another destination whose name starts
-/// the same way (`Main.old.waveflow` beside `Main.waveflow`) is never
+/// the same way (`Main.old.keepraw` beside `Main.keepraw`) is never
 /// taken for one of this destination's. Names are compared as they are
 /// on disk, so a destination whose name is not valid UTF-8 still has its
 /// partials found; only the token has to be text.

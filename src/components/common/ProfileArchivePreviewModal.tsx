@@ -40,7 +40,7 @@ function refusalKey(compatibility: ArchiveCompatibility): string | null {
 
 /**
  * Shows what a profile archive holds before anything is imported: its
- * profile, the WaveFlow version and database version that wrote it, and
+ * profile, the Keepraw Music version and database version that wrote it, and
  * what its database counts. Import is offered only when the backend says
  * the import would take the archive; an archive from a newer build or a
  * damaged file says so instead.

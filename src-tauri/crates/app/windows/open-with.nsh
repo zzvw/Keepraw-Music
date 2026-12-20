@@ -1,17 +1,17 @@
-; "Open with WaveFlow" for the audio formats WaveFlow plays, without taking
+; "Open with Keepraw Music" for the audio formats Keepraw Music plays, without taking
 ; any of them over.
 ;
 ; Tauri's own file associations (`bundle.fileAssociations`) write each
 ; extension's default class, which makes the installer the default player
 ; for every format it lists. They are declared for macOS only
 ; (`tauri.macos.conf.json`), and Windows gets these hooks instead, which only
-; offer WaveFlow:
+; offer Keepraw Music:
 ;
-; - the `WaveFlow.Audio` ProgID, with its icon and its open command;
+; - the `KeeprawMusic.Audio` ProgID, with its icon and its open command;
 ; - `.ext\OpenWithProgids`, which lists it under "Open with" for each format;
-; - `Applications\<exe>\SupportedTypes`, which keeps WaveFlow out of the
+; - `Applications\<exe>\SupportedTypes`, which keeps Keepraw Music out of the
 ;   "Open with" list of every other type;
-; - `Capabilities` + `RegisteredApplications`, which list WaveFlow in
+; - `Capabilities` + `RegisteredApplications`, which list Keepraw Music in
 ;   Settings > Default apps, where the user can make it the default for a
 ;   format if they want to.
 ;
@@ -25,9 +25,9 @@
 ; paths built from them live in the macro bodies, which expand where they
 ; are inserted, once both exist.
 
-!define WAVEFLOW_PROGID "WaveFlow.Audio"
+!define KEEPRAW_PROGID "KeeprawMusic.Audio"
 
-!macro WAVEFLOW_FOR_EACH_FORMAT MACRO
+!macro KEEPRAW_FOR_EACH_FORMAT MACRO
   !insertmacro ${MACRO} "mp3"
   !insertmacro ${MACRO} "flac"
   !insertmacro ${MACRO} "wav"
@@ -44,23 +44,23 @@
   !insertmacro ${MACRO} "dff"
 !macroend
 
-!macro WAVEFLOW_OFFER_FORMAT EXT
-  WriteRegStr SHCTX "Software\Classes\.${EXT}\OpenWithProgids" "${WAVEFLOW_PROGID}" ""
+!macro KEEPRAW_OFFER_FORMAT EXT
+  WriteRegStr SHCTX "Software\Classes\.${EXT}\OpenWithProgids" "${KEEPRAW_PROGID}" ""
   WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\SupportedTypes" ".${EXT}" ""
-  WriteRegStr SHCTX "${MANUPRODUCTKEY}\Capabilities\FileAssociations" ".${EXT}" "${WAVEFLOW_PROGID}"
+  WriteRegStr SHCTX "${MANUPRODUCTKEY}\Capabilities\FileAssociations" ".${EXT}" "${KEEPRAW_PROGID}"
 !macroend
 
 ; Only our own value. The extension key, its `OpenWithProgids` and the
 ; default they may name belong to the other players too, and `/ifempty`
 ; would not protect them: it looks at subkeys, not at values.
-!macro WAVEFLOW_WITHDRAW_FORMAT EXT
-  DeleteRegValue SHCTX "Software\Classes\.${EXT}\OpenWithProgids" "${WAVEFLOW_PROGID}"
+!macro KEEPRAW_WITHDRAW_FORMAT EXT
+  DeleteRegValue SHCTX "Software\Classes\.${EXT}\OpenWithProgids" "${KEEPRAW_PROGID}"
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
-  WriteRegStr SHCTX "Software\Classes\${WAVEFLOW_PROGID}" "" "${PRODUCTNAME} audio file"
-  WriteRegStr SHCTX "Software\Classes\${WAVEFLOW_PROGID}\DefaultIcon" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0"
-  WriteRegStr SHCTX "Software\Classes\${WAVEFLOW_PROGID}\shell\open\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
+  WriteRegStr SHCTX "Software\Classes\${KEEPRAW_PROGID}" "" "${PRODUCTNAME} audio file"
+  WriteRegStr SHCTX "Software\Classes\${KEEPRAW_PROGID}\DefaultIcon" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0"
+  WriteRegStr SHCTX "Software\Classes\${KEEPRAW_PROGID}\shell\open\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
 
   WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe" "FriendlyAppName" "${PRODUCTNAME}"
   WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\DefaultIcon" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0"
@@ -70,7 +70,7 @@
   WriteRegStr SHCTX "${MANUPRODUCTKEY}\Capabilities" "ApplicationDescription" "Local-first music player"
   WriteRegStr SHCTX "Software\RegisteredApplications" "${PRODUCTNAME}" "${MANUPRODUCTKEY}\Capabilities"
 
-  !insertmacro WAVEFLOW_FOR_EACH_FORMAT WAVEFLOW_OFFER_FORMAT
+  !insertmacro KEEPRAW_FOR_EACH_FORMAT KEEPRAW_OFFER_FORMAT
 
   ; SHCNE_ASSOCCHANGED: Explorer rereads the associations now rather than
   ; at its next restart.
@@ -82,12 +82,12 @@
   ; new version, whose post-install writes all of this again: leave it be,
   ; as the template leaves the shortcuts.
   ${If} $UpdateMode <> 1
-    !insertmacro WAVEFLOW_FOR_EACH_FORMAT WAVEFLOW_WITHDRAW_FORMAT
+    !insertmacro KEEPRAW_FOR_EACH_FORMAT KEEPRAW_WITHDRAW_FORMAT
 
     DeleteRegValue SHCTX "Software\RegisteredApplications" "${PRODUCTNAME}"
     DeleteRegKey SHCTX "${MANUPRODUCTKEY}\Capabilities"
     DeleteRegKey SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe"
-    DeleteRegKey SHCTX "Software\Classes\${WAVEFLOW_PROGID}"
+    DeleteRegKey SHCTX "Software\Classes\${KEEPRAW_PROGID}"
 
     System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   ${EndIf}

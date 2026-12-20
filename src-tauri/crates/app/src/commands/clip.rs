@@ -1,7 +1,7 @@
 //! A track's music video (discussion #1073): the video file named like the
 //! track, beside it or in a `Clips` folder beside it, or the track's own
 //! file when it is a video. Found on the disk at each asking, by
-//! [`waveflow_core::scanner::clips::find_clip`]; nothing is stored.
+//! [`keepraw_music_core::scanner::clips::find_clip`]; nothing is stored.
 //!
 //! The clip plays in the webview with its own sound and its own length.
 //! It is not the album version, so nothing ties it to the track's
@@ -15,9 +15,9 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use keepraw_music_core::scanner::clips::{self, ClipOrigin};
 use serde::Serialize;
 use tauri::{AppHandle, State};
-use waveflow_core::scanner::clips::{self, ClipOrigin};
 
 use crate::audio::AudioEngine;
 use crate::error::AppResult;
@@ -64,7 +64,7 @@ pub async fn get_track_clip(
 
 /// The clip beside the local file `file_path`, made readable by the webview.
 async fn local_clip(app: &AppHandle, file_path: String) -> Option<TrackClip> {
-    if waveflow_core::network_locator::is_locator(&file_path) {
+    if keepraw_music_core::network_locator::is_locator(&file_path) {
         return None;
     }
     // A directory listing or two and a few header reads: off the runtime,

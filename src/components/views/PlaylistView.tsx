@@ -78,7 +78,7 @@ function keptMixTrackIds(tracks: PlaylistTrack[]): number[] {
 
 /** Cross-platform basename — handles both Windows (`\`) and POSIX
  *  (`/`) separators since profiles can ship libraries scanned on
- *  either OS, and an imported `.waveflow` archive may cross
+ *  either OS, and an imported `.keepraw` archive may cross
  *  platforms. */
 function basename(path: string): string {
   const slash = path.lastIndexOf("/");
@@ -949,7 +949,7 @@ export function PlaylistView({
                         labels: {
                           eyebrow: t("playlistView.badge"),
                           footer: t("nowPlaying.share.footer", {
-                            app: "WaveFlow",
+                            app: "Keepraw Music",
                           }),
                         },
                       })

@@ -121,7 +121,7 @@ export function SmartPlaylistEditorModal({
       .catch(() => {});
     // The tag keys only move when a scan has run, so they are read once
     // per opening rather than per edit. An empty list is not an error:
-    // it is a library whose files carry no tag WaveFlow does not
+    // it is a library whose files carry no tag Keepraw Music does not
     // already model, and the two tag predicates then have nothing to
     // offer — which the picker says by having no options.
     listTrackTagKeys()

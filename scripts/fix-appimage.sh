@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Drop libraries that must come from the host from a freshly built AppImage:
 # `libwayland-client.so.0`, and `libva` (see below); and drop Tauri's
-# `asset://` GStreamer plugin, which WaveFlow does not want at all.
+# `asset://` GStreamer plugin, which Keepraw Music does not want at all.
 #
 # Why this exists
 # ---------------
@@ -42,7 +42,7 @@
 # bundler copies it into `usr/lib/gstreamer-1.0` whenever
 # `bundleMediaFramework` is on, with no switch to leave it out. It hands
 # GStreamer any file an `asset://` media URL names, past the asset
-# protocol's scope, and WaveFlow plays nothing over `asset://` on Linux
+# protocol's scope, and Keepraw Music plays nothing over `asset://` on Linux
 # (local clips go through the loopback server). Inside the AppImage the
 # launcher points `GST_PLUGIN_PATH_1_0` at that directory, so the app's
 # own guard (`preflight_gstreamer_asset_plugin`, which covers deb and

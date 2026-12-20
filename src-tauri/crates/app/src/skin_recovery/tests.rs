@@ -61,7 +61,7 @@ fn duplicate_manual_launch_does_not_reset_active_skin() {
 #[test]
 fn updated_binary_still_counts_as_running() {
     assert!(same_executable_name(
-        Path::new("/tmp/app/waveflow (deleted)"),
-        Path::new("/usr/bin/waveflow")
+        Path::new("/tmp/app/keepraw-music (deleted)"),
+        Path::new("/usr/bin/keepraw-music")
     ));
 }

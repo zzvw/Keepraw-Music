@@ -1,7 +1,7 @@
 import { invoke } from "./invoke";
 
 /** Where a track's music video was found. Mirrors
- *  `waveflow_core::scanner::clips::ClipOrigin`. */
+ *  `keepraw_music_core::scanner::clips::ClipOrigin`. */
 export type ClipOrigin = "sibling" | "clips_dir" | "itself";
 
 /** A track's music video (#1073), resolved to a local absolute path.

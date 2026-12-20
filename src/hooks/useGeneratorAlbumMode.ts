@@ -5,7 +5,7 @@ const KEY = "playback.generator_album_mode";
 
 /** Broadcast after a successful write so every mounted consumer
  *  re-reads in one go. */
-export const GENERATOR_ALBUM_MODE_EVENT = "waveflow:generator-album-mode";
+export const GENERATOR_ALBUM_MODE_EVENT = "keepraw:generator-album-mode";
 
 /** Default OFF. It changes what Mood Radio and the Daily Mix produce,
  *  so it should only ever happen because somebody asked for it. */
@@ -27,7 +27,7 @@ export interface GeneratorAlbumMode {
  * One setting for both, because it is one preference — someone who
  * listens to albums wants albums from anything that builds them a
  * session. The backend reads the same key in
- * `waveflow_core::album_playback::album_mode_enabled`.
+ * `keepraw_music_core::album_playback::album_mode_enabled`.
  *
  * Concurrency, profile isolation and rollback all live in
  * [`useProfileSetting`](./useProfileSetting.ts).

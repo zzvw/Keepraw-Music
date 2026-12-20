@@ -101,7 +101,7 @@ export function AppTitleBar({ uiZoom }: { uiZoom: number }) {
         }
         className="flex flex-1 items-center px-3 text-xs font-medium tracking-wide"
       >
-        <span className="pointer-events-none">WaveFlow</span>
+        <span className="pointer-events-none">Keepraw Music</span>
       </div>
       <div className="flex items-stretch">
         <TitleBarButton onClick={run("minimize")} label={t("window.minimize")}>

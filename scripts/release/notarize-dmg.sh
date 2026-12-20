@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Notarize the macOS disk image and staple its ticket.
 #
-# `tauri build` notarizes and staples WaveFlow.app, then builds the DMG from
+# `tauri build` notarizes and staples Keepraw Music.app, then builds the DMG from
 # that app and signs the DMG with the Developer ID, but never submits the DMG
 # itself. The app inside passes Gatekeeper on its own ticket; the image a
 # browser downloads carries none, and Gatekeeper's assessment of it fails.

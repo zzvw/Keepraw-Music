@@ -1,6 +1,6 @@
 //! Writing to an audio file, surviving what usually goes wrong (#598).
 //!
-//! Tag writing is the one place WaveFlow modifies a file the user owns
+//! Tag writing is the one place Keepraw Music modifies a file the user owns
 //! and did not ask us to touch beyond a field or two. Every failure mode
 //! here reads to them as data loss, so each is handled explicitly rather
 //! than left to the default behaviour of `File::open`.

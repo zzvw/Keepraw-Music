@@ -191,7 +191,7 @@ async fn pick(pool: &SqlitePool, seed: i64, n: usize, now: i64) -> AppResult<Vec
         out.extend(own);
         if out.len() < n {
             let related: Vec<_> =
-                waveflow_core::similar::co_listened_artists(pool, artist, RELATED_ARTIST_CAP)
+                keepraw_music_core::similar::co_listened_artists(pool, artist, RELATED_ARTIST_CAP)
                     .await
                     .unwrap_or_else(|err| {
                         tracing::debug!(%err, "autoplay: local listening history unreadable");

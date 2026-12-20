@@ -248,13 +248,13 @@ export function AppLayout() {
   // so the initial render matches the persisted choice without a flash.
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(() => {
     try {
-      const mode = localStorage.getItem("waveflow.sidebar.mode");
+      const mode = localStorage.getItem("keepraw.sidebar.mode");
       if (mode === "full" || mode === "icons" || mode === "hidden") {
         return mode;
       }
       // Before the icons-only width, the button only hid the sidebar,
       // under this key: someone who hid it finds it hidden still.
-      return localStorage.getItem("waveflow.sidebar.hidden") === "1"
+      return localStorage.getItem("keepraw.sidebar.hidden") === "1"
         ? "hidden"
         : "full";
     } catch {
@@ -270,14 +270,14 @@ export function AppLayout() {
   // and which has to stay pure.
   useEffect(() => {
     try {
-      localStorage.setItem("waveflow.sidebar.mode", sidebarMode);
+      localStorage.setItem("keepraw.sidebar.mode", sidebarMode);
     } catch {
       // Private mode / quota — UI still works for this session.
     }
   }, [sidebarMode]);
   const isSidebarHidden = sidebarMode === "hidden";
 
-  // First-run onboarding: prompt the user to point WaveFlow at a
+  // First-run onboarding: prompt the user to point Keepraw Music at a
   // music folder when no library has been populated yet.
   //
   // The decision is **latched once per profile** at the end of the

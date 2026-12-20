@@ -3,7 +3,7 @@
  * articles when sorting" on: "The Beatles" under B, "L'Impératrice" under I.
  *
  * Mirrors `strip_article` in the backend's `NAME` collation
- * (`waveflow_core::repository::sqlite::collation`), which sorts the
+ * (`keepraw_music_core::repository::sqlite::collation`), which sorts the
  * listings; this copy only files a name under the same letter of the A–Z
  * rail. Keep the two lists in step.
  *

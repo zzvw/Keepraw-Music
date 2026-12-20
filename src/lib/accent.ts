@@ -216,7 +216,7 @@ export function scaleFromCover(rgb: {
  * and any theme other than Émeraude — paints right on the first frame
  * instead of flashing the stylesheet's green.
  */
-export const ACCENT_CACHE_KEY = "waveflow.accent.scale";
+export const ACCENT_CACHE_KEY = "keepraw.accent.scale";
 
 const CACHED_STOP = /^oklch\([0-9. ]+\)$/;
 

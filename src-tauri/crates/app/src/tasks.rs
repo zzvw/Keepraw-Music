@@ -68,7 +68,7 @@ const PROGRESS_THROTTLE: Duration = Duration::from_millis(250);
 pub enum TaskKind {
     LibraryScan,
     Thumbnails,
-    /// Files dropped on the window, copied into the folder WaveFlow
+    /// Files dropped on the window, copied into the folder Keepraw Music
     /// manages under the user's music ([`crate::drop_import`]).
     DropImport,
     /// The caches copied to the folder picked in Settings → Storage

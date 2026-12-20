@@ -1,12 +1,12 @@
 name: COPR
 
 # Runs after the Release workflow has published artefacts to GitHub.
-# Bumps packaging/copr/waveflow.spec to the new version in-place
+# Bumps packaging/copr/keepraw-music.spec to the new version in-place
 # (the committed spec stays at the last released version), builds an
 # SRPM, and submits it to Fedora's COPR build system. COPR mocks it
-# against every chroot configured in the instazdll/waveflow project
+# against every chroot configured in the zzvw/Keepraw-Music project
 # (Fedora 39+, EPEL 9, etc.) and serves the resulting RPMs through
-# https://copr.fedorainfracloud.org/coprs/instazdll/waveflow/.
+# https://copr.fedorainfracloud.org/coprs/zzvw/Keepraw-Music/.
 #
 # Required repository secrets:
 #   COPR_LOGIN  — `login` field from ~/.config/copr (per-user, expires)
@@ -65,7 +65,7 @@ jobs:
         # Intentionally checks out the default branch (main), not the
         # tag. The spec file we need is independent of the source
         # tree at the tag — Source0 already encodes %{version}, so
-        # the latest main copy of waveflow.spec works for any past
+        # the latest main copy of keepraw-music.spec works for any past
         # or future release tag. (Checking out the tag would break
         # when the spec was added in a commit posterior to the tag,
         # e.g. v1.0.0 was tagged before packaging/copr/ existed.)
@@ -73,17 +73,17 @@ jobs:
 
       - name: Bump spec version (in-place, not committed back)
         run: |
-          sed -i "s/^Version:.*/Version:        ${VERSION}/" packaging/copr/waveflow.spec
-          head -10 packaging/copr/waveflow.spec
+          sed -i "s/^Version:.*/Version:        ${VERSION}/" packaging/copr/keepraw-music.spec
+          head -10 packaging/copr/keepraw-music.spec
 
       - name: Build SRPM
         run: |
           rpmdev-setuptree
-          cp packaging/copr/waveflow.spec ~/rpmbuild/SPECS/
+          cp packaging/copr/keepraw-music.spec ~/rpmbuild/SPECS/
           # spectool downloads Source0 — points at the freshly-released
           # GitHub asset, so the SRPM carries the right binary blob.
-          spectool -gR ~/rpmbuild/SPECS/waveflow.spec
-          rpmbuild -bs ~/rpmbuild/SPECS/waveflow.spec
+          spectool -gR ~/rpmbuild/SPECS/keepraw-music.spec
+          rpmbuild -bs ~/rpmbuild/SPECS/keepraw-music.spec
           ls ~/rpmbuild/SRPMS/
 
       - name: Configure copr-cli auth
@@ -98,7 +98,7 @@ jobs:
           mkdir -p ~/.config
           cat > ~/.config/copr <<EOF
           [copr-cli]
-          username = instazdll
+          username = keepraw
           login = $COPR_LOGIN
           token = $COPR_TOKEN
           copr_url = https://copr.fedorainfracloud.org
@@ -108,5 +108,5 @@ jobs:
       - name: Submit to COPR
         run: |
           SRPM=$(ls ~/rpmbuild/SRPMS/*.src.rpm | head -1)
-          echo "Submitting $SRPM to instazdll/waveflow"
-          copr-cli build instazdll/waveflow "$SRPM"
+          echo "Submitting $SRPM to zzvw/Keepraw-Music"
+          copr-cli build zzvw/Keepraw-Music "$SRPM"

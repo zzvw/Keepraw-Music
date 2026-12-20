@@ -131,14 +131,14 @@ runs:
       run: |
         $ErrorActionPreference = 'Stop'
         New-Item -ItemType Directory -Force signing/app | Out-Null
-        Copy-Item src-tauri/target/release/waveflow.exe signing/app/waveflow.exe
+        Copy-Item src-tauri/target/release/keepraw-music.exe signing/app/keepraw-music.exe
         if (Test-Path signing/uninstaller/uninstaller.exe) {
           Copy-Item signing/uninstaller/uninstaller.exe signing/app/uninstaller.exe
         }
         # SignPath refuses a file whose product name or version differs from
         # the configuration, so the version it is told is the one the file
         # carries; the build must still agree with the tag on the numeric part.
-        $pv = (Get-Item signing/app/waveflow.exe).VersionInfo.ProductVersion
+        $pv = (Get-Item signing/app/keepraw-music.exe).VersionInfo.ProductVersion
         # Numeric segments compared one by one, so 1.9.80 is not 1.9.8; a
         # pre-release or build suffix on either side is ignored, and a
         # fourth segment is fine when it is zero (2.0.1 is 2.0.1.0).
@@ -150,7 +150,7 @@ runs:
           if ($have[$i] -ne $expected) { $same = $false }
         }
         if (-not $same) {
-          throw "waveflow.exe carries product version '$pv', expected $env:RELEASE_VERSION"
+          throw "keepraw-music.exe carries product version '$pv', expected $env:RELEASE_VERSION"
         }
         "version=$pv" >> $env:GITHUB_OUTPUT
         Get-ChildItem signing/app | Format-Table Name, Length
@@ -205,8 +205,8 @@ runs:
           }
           Write-Host "[sign] $([IO.Path]::GetFileName($path)): $($sig.Status), $($sig.SignerCertificate.Subject)"
         }
-        Assert-Signed signing/app-signed/waveflow.exe
-        Copy-Item -Force signing/app-signed/waveflow.exe src-tauri/target/release/waveflow.exe
+        Assert-Signed signing/app-signed/keepraw-music.exe
+        Copy-Item -Force signing/app-signed/keepraw-music.exe src-tauri/target/release/keepraw-music.exe
 
         $work = ((Join-Path $env:GITHUB_WORKSPACE 'signing/uninstaller') -replace '\\', '/')
         $exported = Test-Path "$work/uninstaller.exe"
@@ -324,7 +324,7 @@ runs:
         # Signed or not signed, loudly. With the test policy the chain is not
         # trusted, so a signature is all that can be asked; the release policy
         # must produce one Windows accepts.
-        $files = @($setup.FullName, (Resolve-Path src-tauri/target/release/waveflow.exe).Path)
+        $files = @($setup.FullName, (Resolve-Path src-tauri/target/release/keepraw-music.exe).Path)
         $msi = Get-ChildItem "$bundle/msi/*.msi" -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($msi) { $files += $msi.FullName }
         $bad = @()

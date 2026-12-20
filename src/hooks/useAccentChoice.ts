@@ -9,7 +9,7 @@ import {
 
 /** Broadcast after a successful write, so the Settings card and every
  *  window's `AccentSync` re-read together. */
-export const ACCENT_EVENT = "waveflow:accent";
+export const ACCENT_EVENT = "keepraw:accent";
 
 /**
  * Per-profile accent choice: the theme's own, a picked colour, or the

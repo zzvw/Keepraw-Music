@@ -85,6 +85,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           locks_dir="$RUNNER_TEMP/locks"
@@ -108,48 +109,22 @@ jobs:
             echo "- \`$own\`: **not audited**, its lockfile could not be read" >> "$GITHUB_STEP_SUMMARY"
           fi
           if [ "$EVENT" != "pull_request" ]; then
-            # The builds people are offered are the ones the updater's four
-            # manifests name (commands/updater.rs): each channel on GitHub
-            # and on the R2 mirror. Those are read, not inferred from the
-            # list of releases: GitHub's latest release, a maintenance
-            # patch, a rerun of an old tag or a mirror left behind can each
-            # make a channel serve something other than the highest version.
-            # The same version on several channels is audited once. A
-            # manifest that cannot be read is a channel left unaudited.
-            manifests=(
-              "GitHub stable|https://github.com/$GH_REPO/releases/latest/download/latest.json"
-              "GitHub beta|https://github.com/$GH_REPO/releases/download/beta-channel/latest-beta.json"
-              "R2 stable|https://download.waveflow.app/stable/latest.json"
-              "R2 beta|https://download.waveflow.app/beta/latest.json"
-            )
-            for entry in "${manifests[@]}"; do
-              channel=${entry%%|*}
-              url=${entry#*|}
-              # The whole read must succeed: jq can print a version and then
-              # fail on the rest of a truncated body, and it reads several
-              # documents in a row, so the body is slurped and must be one
-              # object. The version must name an existing tag exactly, never
-              # something git would resolve.
-              if ! version=$(curl -fsSL --retry 3 --max-time 30 "$url" |
-                  jq -ers 'select(length == 1 and (.[0] | type) == "object") | .[0].version | strings') \
-                || ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] \
-                || ! git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
-                unaudited+=("$channel")
-                echo "::error::$channel: the updater manifest could not be read, or names no release tag"
-                echo "- $channel: **not audited**, its updater manifest could not be read or names no release tag" >> "$GITHUB_STEP_SUMMARY"
-                continue
-              fi
-              tag="v$version"
-              echo "$channel serves $tag"
-              case " ${targets[*]} ${unaudited[*]} " in *" $tag "*) continue ;; esac
-              if git show "$tag:src-tauri/Cargo.lock" > "$locks_dir/$tag.lock" 2>/dev/null; then
+            if ! release_tags=$(gh release list --repo "$GH_REPO" --exclude-drafts --limit 10 --json tagName --jq '.[].tagName'); then
+              unaudited+=("GitHub Releases")
+              echo "::error::Published release tags could not be read"
+              release_tags=""
+            fi
+            while IFS= read -r tag; do
+              [ -n "$tag" ] || continue
+              if [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] &&
+                git show "refs/tags/$tag:src-tauri/Cargo.lock" > "$locks_dir/$tag.lock" 2>/dev/null; then
                 targets+=("$tag")
               else
                 unaudited+=("$tag")
-                echo "::error::$tag ($channel): src-tauri/Cargo.lock could not be read"
-                echo "- \`$tag\` ($channel): **not audited**, its lockfile could not be read" >> "$GITHUB_STEP_SUMMARY"
+                echo "::error::$tag: src-tauri/Cargo.lock could not be read"
+                echo "- $tag: **not audited**, its lockfile could not be read" >> "$GITHUB_STEP_SUMMARY"
               fi
-            done
+            done <<< "$release_tags"
           fi
 
           for target in "${targets[@]}"; do

@@ -13,9 +13,9 @@
 //!
 //! The directory layout matches Tauri's PathResolver convention:
 //!
-//! - Linux:   `~/.local/share/app.waveflow/logs/`
-//! - macOS:   `~/Library/Logs/app.waveflow/`
-//! - Windows: `%LOCALAPPDATA%\app.waveflow\logs\`
+//! - Linux:   `~/.local/share/com.keepraw.music/logs/`
+//! - macOS:   `~/Library/Logs/com.keepraw.music/`
+//! - Windows: `%LOCALAPPDATA%\com.keepraw.music\logs\`
 //!
 //! We compute the directory directly via `dirs` rather than asking
 //! Tauri's PathResolver because the subscriber must be installed before
@@ -31,8 +31,8 @@ use tracing_subscriber::{
     EnvFilter, Layer,
 };
 
-const APP_IDENTIFIER: &str = "app.waveflow";
-const LOG_FILE_PREFIX: &str = "waveflow";
+const APP_IDENTIFIER: &str = "com.keepraw.music";
+const LOG_FILE_PREFIX: &str = "keepraw-music";
 
 /// Daily files kept on disk; older ones are deleted as a new day starts.
 /// A week covers the bug reports that arrive a few days late.

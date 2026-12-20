@@ -38,24 +38,24 @@ pub(super) const KEY_CACHE_PENDING: &str = "storage.cache_root_pending_cleanup";
 /// the user already had there. The directory being probed is one they
 /// just picked in a file dialog; writing into it is a liberty, and
 /// destroying a file in it is not one to take on a name collision.
-const PROBE_PREFIX: &str = ".waveflow-write-probe";
+const PROBE_PREFIX: &str = ".keepraw-write-probe";
 
-/// File written at the root of a cache location WaveFlow manages.
+/// File written at the root of a cache location Keepraw Music manages.
 ///
 /// The guard on every recursive delete in this module, and the reason
 /// it exists: the cache layout is a set of ordinary directory names —
 /// `metadata_artwork`, `profiles` — derived from a root
 /// the user picked in a file dialog. Pick a folder that already has a
 /// `profiles/` directory in it and, without this marker, a reset would
-/// remove it. The marker says "WaveFlow made this tree"; nothing
+/// remove it. The marker says "Keepraw Music made this tree"; nothing
 /// without it is ever deleted, and a root that already holds one of our
 /// names but no marker is refused rather than adopted.
-pub(super) const OWNER_MARKER: &str = ".waveflow-cache";
+pub(super) const OWNER_MARKER: &str = ".keepraw-cache";
 
 /// Directory names the cache layout occupies directly under its root.
 pub(super) const OWNED_NAMES: &[&str] = &["metadata_artwork", "profiles"];
 
-/// Is this a cache root WaveFlow created?
+/// Is this a cache root Keepraw Music created?
 pub(super) fn is_owned(root: &Path) -> bool {
     root.join(OWNER_MARKER).is_file()
 }
@@ -83,14 +83,14 @@ pub(super) fn claim(root: &Path) -> Result<(), String> {
         let name = name.to_string_lossy();
         if OWNED_NAMES.iter().any(|owned| name.as_ref() == *owned) {
             return Err(format!(
-                "{} already contains a \"{name}\" folder that WaveFlow did not create",
+                "{} already contains a \"{name}\" folder that Keepraw Music did not create",
                 root.display()
             ));
         }
     }
     std::fs::write(
         root.join(OWNER_MARKER),
-        b"WaveFlow cache directory. Removing this file makes WaveFlow \
+        b"Keepraw Music cache directory. Removing this file makes Keepraw Music \
 refuse to manage or clean this folder.\n",
     )
     .map_err(|e| format!("cannot mark {} as a cache folder: {e}", root.display()))
@@ -204,7 +204,7 @@ pub(super) fn is_usable(root: &Path) -> Result<(), String> {
         .open(&probe)
         .map_err(|e| format!("cannot write to {}: {e}", root.display()))?;
     let written = file
-        .write_all(b"waveflow")
+        .write_all(b"keepraw-music")
         .map_err(|e| format!("cannot write to {}: {e}", root.display()));
     drop(file);
     // Removed whatever the write did, since this call is what created

@@ -14,13 +14,13 @@
   },
   "skinRecovery": {
     "title": "Studio restored",
-    "message": "WaveFlow started in safe mode after a possible skin problem. Studio is active so you can use the app again.",
+    "message": "Keepraw Music started in safe mode after a possible skin problem. Studio is active so you can use the app again.",
     "saveFailed": "Could not save it. Try again."
   },
   "rendering": {
     "banner": {
       "title": "Software rendering is on",
-      "message": "The interface did not appear during the previous startup. WaveFlow disabled hardware acceleration to start again; rendering may be slower.",
+      "message": "The interface did not appear during the previous startup. Keepraw Music disabled hardware acceleration to start again; rendering may be slower.",
       "action": "See the details"
     },
     "card": {
@@ -35,7 +35,7 @@
     },
     "reason": {
       "default": "default setting",
-      "forced": "set by WAVEFLOW_RENDERER",
+      "forced": "set by KEEPRAW_RENDERER",
       "previous-launch-never-painted": "the interface did not appear during the previous startup",
       "remembered": "kept from the last successful start",
       "software-did-not-help": "software rendering changed nothing, back to the default",
@@ -46,7 +46,7 @@
     "defaultLibraryName": "Music",
     "phase": {
       "setup": "Getting started · {{current}}/{{total}}",
-      "compose": "Make WaveFlow yours · {{current}}/{{total}}"
+      "compose": "Make Keepraw Music yours · {{current}}/{{total}}"
     },
     "actions": {
       "close": "Close the tour",
@@ -59,8 +59,8 @@
       "back": "Back"
     },
     "welcome": {
-      "title": "Welcome to WaveFlow",
-      "lede": "Your music, on your machine. WaveFlow plays the files you already own: no subscription, and nothing leaves your computer without your say.",
+      "title": "Welcome to Keepraw Music",
+      "lede": "Your music, on your machine. Keepraw Music plays the files you already own: no subscription, and nothing leaves your computer without your say.",
       "language": "Language",
       "languageFallback": "Your system language isn't available yet: pick the one that suits you.",
       "name": "Your first name or nickname",
@@ -74,10 +74,10 @@
     },
     "folder": {
       "title": "Where's your music?",
-      "lede": "Choose the folder that holds your albums. WaveFlow starts reading it right away, in the background, while you carry on with the tour.",
+      "lede": "Choose the folder that holds your albums. Keepraw Music starts reading it right away, in the background, while you carry on with the tour.",
       "pick": "Choose a folder",
       "drop": "or drop a folder or files onto the window",
-      "hint": "Dropped files are copied into the WaveFlow folder inside your Music folder. You can add more folders later."
+      "hint": "Dropped files are copied into the Keepraw Music folder inside your Music folder. You can add more folders later."
     },
     "scan": {
       "preparing": "Preparing your library…",
@@ -107,16 +107,16 @@
     },
     "lyrics": {
       "title": "Your lyrics",
-      "lede": "WaveFlow finds synced lyrics online and lets you write your own. Choose where they're kept.",
+      "lede": "Keepraw Music finds synced lyrics online and lets you write your own. Choose where they're kept.",
       "destination": "Where to save them"
     },
     "done": {
-      "title": "Your WaveFlow is ready",
+      "title": "Your Keepraw Music is ready",
       "lede": "Your library is in place. Enjoy the music!",
       "ledeEmpty": "Add your music whenever you like: from Home, the library, or by dropping a folder onto the window.",
       "ledeFailed": "The scan stopped. Start it again from the library: your settings are saved.",
       "ledeScanning": "The scan carries on in the background: you can already play what it has found.",
-      "firstSteps": "On Home, \"First steps\" shows you what else WaveFlow can do.",
+      "firstSteps": "On Home, \"First steps\" shows you what else Keepraw Music can do.",
       "nothingYet": "No tracks yet: the scan hasn't found any so far.",
       "library": "Go to the library",
       "play": "Start playing",
@@ -709,7 +709,7 @@
   "feedback": {
     "title": "Feedback",
     "hero": {
-      "title": "Help us improve WaveFlow",
+      "title": "Help us improve Keepraw Music",
       "description": "Spotted a bug, have an idea for improvement, or want to share your thoughts? We read every message and take your suggestions into account."
     },
     "contact": {
@@ -1260,7 +1260,7 @@
       "stage": {
         "none": {
           "title": "No processing",
-          "body": "WaveFlow sends the sound exactly as it comes out of the file."
+          "body": "Keepraw Music sends the sound exactly as it comes out of the file."
         },
         "dop": {
           "title": "Native DSD",
@@ -1268,15 +1268,15 @@
         },
         "dsdToPcm": {
           "title": "DSD converted",
-          "body": "Your output can't take DSD as it is: WaveFlow converts it to a format the output reads, with no audible loss."
+          "body": "Your output can't take DSD as it is: Keepraw Music converts it to a format the output reads, with no audible loss."
         },
         "resample": {
           "title": "Rate adapted",
-          "body": "Your file is at {{source}}, your output runs at {{output}}: WaveFlow converts from one to the other, with no audible loss."
+          "body": "Your file is at {{source}}, your output runs at {{output}}: Keepraw Music converts from one to the other, with no audible loss."
         },
         "downmix": {
           "title": "Channels combined",
-          "body": "Your file is in {{source}}, your output in {{output}}: WaveFlow mixes the channels together so nothing is missing."
+          "body": "Your file is in {{source}}, your output in {{output}}: Keepraw Music mixes the channels together so nothing is missing."
         },
         "eq": {
           "title": "Equaliser",
@@ -1306,7 +1306,7 @@
         },
         "volume": {
           "title": "Volume",
-          "body": "WaveFlow turns the sound down to {{value}} % before sending it."
+          "body": "Keepraw Music turns the sound down to {{value}} % before sending it."
         },
         "speed": {
           "title": "Speed",
@@ -1327,14 +1327,14 @@
       },
       "verdict": {
         "bitPerfect": "The sound reaches your output exactly as it is in the file.",
-        "shared": "WaveFlow changes nothing; your system still mixes the sound with other apps'."
+        "shared": "Keepraw Music changes nothing; your system still mixes the sound with other apps'."
       },
       "output": {
         "title": "Output",
-        "shared": "Shared mode: your system mixes WaveFlow with the computer's other sounds. Ideal for everyday use.",
-        "exclusive": "Exclusive mode: WaveFlow has the output to itself, and no other sound is mixed in.",
-        "dop": "Exclusive mode: WaveFlow has the output to itself and sends it the DSD as it is.",
-        "exclusiveRefused": "The output refused exclusive mode: WaveFlow plays in shared mode."
+        "shared": "Shared mode: your system mixes Keepraw Music with the computer's other sounds. Ideal for everyday use.",
+        "exclusive": "Exclusive mode: Keepraw Music has the output to itself, and no other sound is mixed in.",
+        "dop": "Exclusive mode: Keepraw Music has the output to itself and sends it the DSD as it is.",
+        "exclusiveRefused": "The output refused exclusive mode: Keepraw Music plays in shared mode."
       }
     },
     "outputMode": {
@@ -1455,7 +1455,7 @@
     },
     "import": {
       "title": "Add to the library",
-      "hint": "Copied into the WaveFlow folder inside your Music folder"
+      "hint": "Copied into the Keepraw Music folder inside your Music folder"
     }
   },
   "abLoop": {
@@ -1596,8 +1596,8 @@
         "hint": "Writes a .lrc / .txt / .ttml next to the audio file. Audio file tags untouched."
       },
       "db_only": {
-        "label": "WaveFlow database only",
-        "hint": "Stays in WaveFlow's database. No files or tags are touched."
+        "label": "Keepraw Music database only",
+        "hint": "Stays in Keepraw Music's database. No files or tags are touched."
       }
     },
     "stepsLabel": "Editor steps",
@@ -1856,7 +1856,7 @@
     },
     "autoStart": {
       "title": "Launch at startup",
-      "subtitle": "Automatically launch WaveFlow when the system starts up"
+      "subtitle": "Automatically launch Keepraw Music when the system starts up"
     },
     "minimizeToTray": {
       "title": "Minimise to the system tray",
@@ -1910,17 +1910,17 @@
     },
     "profileIo": {
       "title": "Profile backup",
-      "subtitle": "Export or import a full profile (playlists, likes, stats, EQ, shortcuts) as a single .waveflow file.",
+      "subtitle": "Export or import a full profile (playlists, likes, stats, EQ, shortcuts) as a single .keepraw file.",
       "export": {
         "action": "Export",
-        "dialogTitle": "Export WaveFlow profile",
+        "dialogTitle": "Export Keepraw Music profile",
         "done": "Profile exported successfully.",
         "busy": "Exporting… A large library can take a few minutes.",
         "failed": "Export failed. See the logs for details."
       },
       "import": {
         "action": "Import",
-        "dialogTitle": "Import WaveFlow profile",
+        "dialogTitle": "Import Keepraw Music profile",
         "done": "Profile imported as “{{name}}”. Switch to it from the profile selector.",
         "busy": "Importing… A large library can take a few minutes.",
         "failed": "Import failed. The file may be corrupt or incompatible."
@@ -1928,12 +1928,12 @@
       "preview": {
         "title": "Import “{{name}}”?",
         "titleUnknown": "Import a profile",
-        "origin": "Exported on {{date}} with WaveFlow {{version}}.",
+        "origin": "Exported on {{date}} with Keepraw Music {{version}}.",
         "loading": "Reading the archive…",
-        "unreadable": "This file can't be read: it's damaged or isn't a WaveFlow profile archive.",
+        "unreadable": "This file can't be read: it's damaged or isn't a Keepraw Music profile archive.",
         "failed": "The archive couldn't be read. See the logs for details.",
-        "newer": "This archive comes from a newer version of WaveFlow. Update WaveFlow to import it.",
-        "differentBuild": "This archive comes from another version of WaveFlow whose database differs from this one: it can't be imported.",
+        "newer": "This archive comes from a newer version of Keepraw Music. Update Keepraw Music to import it.",
+        "differentBuild": "This archive comes from another version of Keepraw Music whose database differs from this one: it can't be imported.",
         "unsupported": "This archive's format is no longer supported.",
         "schema": "Database version: {{archive}} (this app: {{local}}).",
         "schemaUnknown": "Database version unknown (this app: {{local}}).",
@@ -1979,7 +1979,7 @@
         "title": "Reset the entire app?",
         "warning": "This deletes every profile, library, playlist, rating, listening history and cached cover. The app will restart into a clean onboarding. This cannot be undone.",
         "typeToConfirm": "Type RESET to confirm",
-        "error": "Failed to reset. Close any external program holding a WaveFlow file (an open music player, file explorer in the data folder) and try again.",
+        "error": "Failed to reset. Close any external program holding a Keepraw Music file (an open music player, file explorer in the data folder) and try again.",
         "cancel": "Cancel",
         "confirmButton": "Reset and restart"
       }
@@ -2194,11 +2194,11 @@
       "subtitle": "Show the “Hi-Res 24-bit”, “DSD128” or “Lossless” (CD quality) pill next to qualifying tracks and under the artist name in the player bar. On by default."
     },
     "serverAccount": {
-      "title": "WaveFlow server account",
-      "subtitle": "Link this profile to your waveflow-server instance to enable multi-device sync and browser playback.",
+      "title": "Keepraw Music server account",
+      "subtitle": "Link this profile to your keepraw-music-server instance to enable multi-device sync and browser playback.",
       "signedIn": "Signed in",
       "urlLabel": "Server URL",
-      "urlPlaceholder": "https://api.waveflow.app",
+      "urlPlaceholder": "https://github.com/zzvw/Keepraw-Music",
       "urlSave": "Save",
       "tokenLabel": "JWT token",
       "tokenHint": "Sign in to the server in your browser, copy the JWT Better Auth issues, then paste it here.",
@@ -2206,10 +2206,10 @@
       "tokenSave": "Save",
       "openLogin": "Open login",
       "signOut": "Sign out",
-      "webUrlLabel": "WaveFlow Web URL",
-      "webUrlPlaceholder": "https://waveflow.app",
+      "webUrlLabel": "Keepraw Music Web URL",
+      "webUrlPlaceholder": "https://github.com/zzvw/Keepraw-Music",
       "signInWithBrowser": "Sign in with browser",
-      "signInWithBrowserHint": "Opens WaveFlow Web in your browser; you sign in there, and the app captures the JWT automatically via a local handshake.",
+      "signInWithBrowserHint": "Opens Keepraw Music Web in your browser; you sign in there, and the app captures the JWT automatically via a local handshake.",
       "loginInProgress": "Waiting for the browser…",
       "modeLabel": "Sync mode",
       "modes": {
@@ -2257,7 +2257,7 @@
     },
     "lyricsDestination": {
       "title": "Saved-lyrics destination",
-      "subtitle": "Where lyrics land on disk — the ones you write and the ones WaveFlow fetches. You can still choose differently for each edit, from the editor's footer."
+      "subtitle": "Where lyrics land on disk — the ones you write and the ones Keepraw Music fetches. You can still choose differently for each edit, from the editor's footer."
     },
     "dsdPrecision": {
       "title": "DSD precision",
@@ -2311,7 +2311,7 @@
     },
     "windowChrome": {
       "title": "Window frame",
-      "subtitle": "Choose who draws the bar at the top of the window: your desktop or WaveFlow.",
+      "subtitle": "Choose who draws the bar at the top of the window: your desktop or Keepraw Music.",
       "options": {
         "system": {
           "label": "System",
@@ -2319,14 +2319,14 @@
         },
         "adwaita": {
           "label": "GNOME",
-          "hint": "Your desktop's frame, styled like current GNOME apps and in WaveFlow's colours."
+          "hint": "Your desktop's frame, styled like current GNOME apps and in Keepraw Music's colours."
         },
         "app": {
-          "label": "WaveFlow",
-          "hint": "WaveFlow draws it, and the window buttons sit in its own bar."
+          "label": "Keepraw Music",
+          "hint": "Keepraw Music draws it, and the window buttons sit in its own bar."
         }
       },
-      "needsXwayland": "On this Wayland session the compositor always draws the window's frame, so WaveFlow cannot replace it with its own bar. Turn on XWayland to get this choice."
+      "needsXwayland": "On this Wayland session the compositor always draws the window's frame, so Keepraw Music cannot replace it with its own bar. Turn on XWayland to get this choice."
     },
     "dsdDop": {
       "title": "Native DSD (DoP)",
@@ -2471,7 +2471,7 @@
       "groupHints": {
         "profile": "How it shows up in the app",
         "language": "Applies right away, no restart",
-        "startup": "What happens when WaveFlow opens and closes",
+        "startup": "What happens when Keepraw Music opens and closes",
         "listening": "How tracks start and what plays next",
         "skin": "The layout and material of the interface",
         "theme": "Interface colours and the accent",
@@ -2494,15 +2494,15 @@
         "biographies": "Where artist texts come from",
         "connectivity": "Cut off all internet access",
         "services": "Last.fm, ListenBrainz and Discord",
-        "remote": "Your WaveFlow server and its library",
+        "remote": "Your Keepraw Music server and its library",
         "network": "DLNA and MPD on your local network",
         "keyboard": "Shortcuts for everyday actions",
         "backups": "Export, import and back up your profiles",
-        "storage": "Where WaveFlow keeps its data and caches",
+        "storage": "Where Keepraw Music keeps its data and caches",
         "cleanup": "Cached thumbnails and covers",
         "diagnostics": "Logs and rendering",
         "reset": "Start over with a fresh app",
-        "diskUsage": "What WaveFlow keeps on this computer",
+        "diskUsage": "What Keepraw Music keeps on this computer",
         "globalShortcuts": "From any application",
         "understanding": "The words of sound, in a few sentences"
       }
@@ -2563,8 +2563,8 @@
     "xwayland": {
       "title": "Run through XWayland",
       "subtitle": "On Wayland, the compositor ignores \"always on top\" and decides alone where windows go. Through XWayland, the mini-player and the desktop lyrics stay on top and where you put them; text can be slightly less crisp with fractional scaling.",
-      "nextStart": "Takes effect the next time WaveFlow starts.",
-      "active": "On: WaveFlow is running through XWayland.",
+      "nextStart": "Takes effect the next time Keepraw Music starts.",
+      "active": "On: Keepraw Music is running through XWayland.",
       "setByUser": "Set by the GDK_BACKEND variable in your environment."
     },
     "modified": {
@@ -2606,14 +2606,14 @@
     },
     "outputMode": {
       "title": "Output mode",
-      "subtitle": "Share the device with the system, or keep it for WaveFlow.",
+      "subtitle": "Share the device with the system, or keep it for Keepraw Music.",
       "shared": {
         "label": "Shared output",
         "hint": "Sound goes through the system mixer, alongside other apps. Best for everyday listening."
       }
     },
     "diskUsage": {
-      "total": "WaveFlow uses {{size}} on this computer.",
+      "total": "Keepraw Music uses {{size}} on this computer.",
       "measuring": "Measuring…",
       "refresh": "Measure again",
       "failed": "Disk space could not be measured.",
@@ -2664,7 +2664,7 @@
       "incomplete": "A folder could not be read whole: the real size is larger."
     },
     "globalShortcuts": {
-      "subtitle": "Control playback from any application, even while WaveFlow is in the background. None is active until you set one.",
+      "subtitle": "Control playback from any application, even while Keepraw Music is in the background. None is active until you set one.",
       "captureHelp": "Combine Ctrl, Alt or the Windows / Cmd key with a key, or use F13 to F24 on their own. If nothing happens when you press a combination, another application already holds it.",
       "clearAll": "Clear all",
       "backend": {
@@ -2712,7 +2712,7 @@
     },
     "networkLibrary": {
       "title": "Network shares (WebDAV, SMB)",
-      "subtitle": "Read a share directly, without the system mounting it. WaveFlow only reads: files there are never changed.",
+      "subtitle": "Read a share directly, without the system mounting it. Keepraw Music only reads: files there are never changed.",
       "add": "Add a share",
       "addConfirm": "Add and scan",
       "cancel": "Cancel",
@@ -2732,7 +2732,7 @@
       "folder": "Folder on the share (optional)",
       "username": "User name",
       "password": "Password",
-      "passwordNotice": "The password is kept in clear in the profile's database, like WaveFlow's other credentials, and never goes into a profile export or a backup. A read-only account is the better choice.",
+      "passwordNotice": "The password is kept in clear in the profile's database, like Keepraw Music's other credentials, and never goes into a profile export or a backup. A read-only account is the better choice.",
       "plainHttpWarning": "I accept sending this password and my music unencrypted: with http://, anyone on this network can read them.",
       "plainHttpBadge": "Unencrypted connection (http://)",
       "passwordMissing": "The password has to be entered again: it does not travel with an imported profile or a restored backup.",
@@ -2748,8 +2748,8 @@
       "failure": {
         "offline": "Offline mode is on.",
         "unreachable": "No answer at this address.",
-        "handshake": "This server closed the connection during the handshake. WaveFlow speaks SMB 2 and newer: a server limited to SMB 1 does exactly this.",
-        "tls": "This server's certificate is refused. WaveFlow always checks certificates: it takes a valid one, or http:// on a network you trust.",
+        "handshake": "This server closed the connection during the handshake. Keepraw Music speaks SMB 2 and newer: a server limited to SMB 1 does exactly this.",
+        "tls": "This server's certificate is refused. Keepraw Music always checks certificates: it takes a valid one, or http:// on a network you trust.",
         "auth": "User name or password refused.",
         "session-refused": "This server refused the session without judging the password. This account may not be allowed in, or the server requires encryption this connection cannot use.",
         "not-found": "This share or folder does not exist.",
@@ -2779,18 +2779,18 @@
       },
       "resampling": {
         "term": "Resampling",
-        "body": "When your output doesn't run at the file's rate, WaveFlow converts one to the other. Done well, it's inaudible."
+        "body": "When your output doesn't run at the file's rate, Keepraw Music converts one to the other. Done well, it's inaudible."
       },
       "replayGain": {
         "term": "ReplayGain",
-        "body": "A measure of each track's loudness, read from the file or worked out by WaveFlow. When it's on, you no longer have to adjust the volume from one track to the next, and nothing else about the sound changes."
+        "body": "A measure of each track's loudness, read from the file or worked out by Keepraw Music. When it's on, you no longer have to adjust the volume from one track to the next, and nothing else about the sound changes."
       },
       "exclusive": {
         "term": "Exclusive mode",
-        "body": "Usually, your system mixes the sounds of every app. In exclusive mode, WaveFlow reserves the output: the system no longer touches the sound, but other apps can't be heard on it."
+        "body": "Usually, your system mixes the sounds of every app. In exclusive mode, Keepraw Music reserves the output: the system no longer touches the sound, but other apps can't be heard on it."
       },
-      "stripShown": "The quality strip under the player applies these words to the current track: hover over it to see what WaveFlow does with it.",
-      "stripHidden": "The quality strip applies these words to the current track. Show it under the player, then hover over it to see what WaveFlow does with it.",
+      "stripShown": "The quality strip under the player applies these words to the current track: hover over it to see what Keepraw Music does with it.",
+      "stripHidden": "The quality strip applies these words to the current track. Show it under the player, then hover over it to see what Keepraw Music does with it.",
       "showStrip": "Show the quality strip"
     },
     "similar": {
@@ -2898,7 +2898,7 @@
     "added_other": "{{count}} tracks added to the queue"
   },
   "ratingNotice": {
-    "notInFile": "Rating saved in WaveFlow only: it could not be written to the file."
+    "notInFile": "Rating saved in Keepraw Music only: it could not be written to the file."
   },
   "writeFailed": {
     "like": "Liked tracks not updated. Try again in a moment.",
@@ -2989,7 +2989,7 @@
       "duplicates_other": "{{count}} repeats skipped"
     },
     "errors": {
-      "unsupported": "This file is not a playlist WaveFlow can read (M3U, CSV or JSON).",
+      "unsupported": "This file is not a playlist Keepraw Music can read (M3U, CSV or JSON).",
       "unreadable": "The file could not be read.",
       "noTitleColumn": "The CSV has no title column. Its first line must name the columns, with at least a title.",
       "empty": "The playlist has no entries."
@@ -3143,7 +3143,7 @@
   },
   "firstSteps": {
     "kicker": "First steps",
-    "title": "What WaveFlow can do",
+    "title": "What Keepraw Music can do",
     "progress": "Discovered: {{done}} / {{total}}",
     "hide": "Hide first steps",
     "done": "(done)",
@@ -3306,7 +3306,7 @@
     "unsupported_video": "This video is not an MP4 file.",
     "file_too_large": "This file is too large (maximum {{max}}).",
     "network_track_not_cached": "This track is on a network share and is not cached on this computer yet.",
-    "generated_playlist_cover": "This playlist is generated by WaveFlow and keeps its own cover.",
+    "generated_playlist_cover": "This playlist is generated by Keepraw Music and keeps its own cover.",
     "reconciliation_bulk_running": "A copy across the links is already running.",
     "reconciliation_profile_changed": "Another profile became active: nothing was copied.",
     "reconciliation_binding_changed": "Another server account signed in: the copy stopped, and what was already copied stays.",

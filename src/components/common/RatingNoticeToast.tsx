@@ -14,7 +14,7 @@ const AUTO_HIDE_MS = 6_000;
  * program holds. The stars look the same either way, so without a word the
  * user would count on them travelling with the file.
  *
- * Fed by `waveflow:rating-not-in-file`, which `setTrackRating` dispatches,
+ * Fed by `keepraw:rating-not-in-file`, which `setTrackRating` dispatches,
  * so every place that rates a track is covered without each of them knowing.
  */
 export function RatingNoticeToast() {

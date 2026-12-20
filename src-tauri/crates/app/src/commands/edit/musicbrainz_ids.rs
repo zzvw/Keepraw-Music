@@ -15,7 +15,7 @@
 //!
 //! "Track Id" naming the recording is the tagger's historical choice and
 //! every reader follows it. The release identifier is the one the
-//! enrichment engine reads back (`waveflow_core::enrichment::tags`).
+//! enrichment engine reads back (`keepraw_music_core::enrichment::tags`).
 
 use lofty::tag::ItemKey;
 

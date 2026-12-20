@@ -14,7 +14,7 @@
 //! The module is intentionally storage-agnostic. The server binds
 //! `[u8; 32]` straight into `BYTEA`; the desktop will bind into
 //! `BLOB`; both round-trip the same canonical bytes for any logical
-//! state. Phase A.4.1 lifts this out of `waveflow-server` into core
+//! state. Phase A.4.1 lifts this out of `keepraw-music-server` into core
 //! so the desktop emit path in A.4.2 can compute matching hashes
 //! before the server bumps its pin in A.4.3.
 //!

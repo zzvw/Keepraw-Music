@@ -71,7 +71,7 @@ const STORED_DEFAULTS: StoredPrefs = {
 
 /** Window event the Settings card dispatches after a write so every
  *  mounted consumer re-reads in one go. */
-export const IMMERSIVE_PREFS_EVENT = "waveflow:immersive-prefs-changed";
+export const IMMERSIVE_PREFS_EVENT = "keepraw:immersive-prefs-changed";
 
 function parseBool(raw: string | null, fallback: boolean): boolean {
   if (raw == null) return fallback;
@@ -80,7 +80,7 @@ function parseBool(raw: string | null, fallback: boolean): boolean {
 
 /**
  * React hook returning the resolved immersive prefs for the active
- * profile. Re-reads on `waveflow:immersive-prefs-changed` AND when the
+ * profile. Re-reads on `keepraw:immersive-prefs-changed` AND when the
  * active profile changes (the prefs are per-profile, so a switch must
  * re-read against the new pool). A monotonic sequence token drops any
  * out-of-order async read so a slow earlier fetch can't clobber a newer

@@ -1,4 +1,4 @@
-# Clippy configuration for WaveFlow
+# Clippy configuration for Keepraw Music
 # Applied when running: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets
 #
 # This file only controls numeric thresholds and feature-detection hints.

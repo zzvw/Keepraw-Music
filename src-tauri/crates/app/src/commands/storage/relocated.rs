@@ -111,7 +111,7 @@ pub async fn wipe_targets_outside_root(state: &AppState) -> Vec<RelocatedCache> 
         }
         // The same guard the deferred cleanup uses. A reset is the most
         // destructive path in the app, and the cache root is a folder
-        // the user picked — if WaveFlow did not create the tree, it does
+        // the user picked — if Keepraw Music did not create the tree, it does
         // not get to remove it.
         if !owned_for_removal(&root, &state.paths) {
             continue;
@@ -144,10 +144,10 @@ pub async fn wipe_targets_outside_root(state: &AppState) -> Vec<RelocatedCache> 
                 // erased everything.
                 //
                 // The names are known without the database.
-                // `OWNED_NAMES` is the top level WaveFlow creates under
+                // `OWNED_NAMES` is the top level Keepraw Music creates under
                 // a cache root, `claim` refuses a root where any of
                 // them already existed, and the marker checked above
-                // says WaveFlow made this tree -- so removing them by
+                // says Keepraw Music made this tree -- so removing them by
                 // name is no broader a claim than the enumeration would
                 // have made. Only per-profile *names* are lost, and
                 // `profiles/` contains all of them.

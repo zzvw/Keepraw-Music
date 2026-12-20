@@ -336,7 +336,7 @@ impl Connection {
         let reply = connection.request::<protocol::AuthReply>(Command::Auth(auth))?;
         connection.version = protocol::MAX_VERSION.min(reply.version);
         let mut props = protocol::Props::new();
-        props.set(Prop::ApplicationName, c"WaveFlow");
+        props.set(Prop::ApplicationName, c"Keepraw Music");
         connection.request::<protocol::SetClientNameReply>(Command::SetClientName(props))?;
         Ok(connection)
     }
@@ -536,7 +536,7 @@ mod tests {
     fn the_socket_is_looked_for_where_libpulse_looks() {
         let all = [
             ("PULSE_SERVER", "unix:/srv/pulse.sock"),
-            ("PULSE_RUNTIME_PATH", "/tmp/waveflow-pulse"),
+            ("PULSE_RUNTIME_PATH", "/tmp/keepraw-music-pulse"),
             ("XDG_RUNTIME_DIR", "/run/user/1000"),
         ];
         let everywhere = |_: &Path| true;
@@ -547,7 +547,7 @@ mod tests {
         // The runtime path is the `pulse` directory itself.
         assert_eq!(
             socket_path(env(&all[1..]), everywhere),
-            Some(PathBuf::from("/tmp/waveflow-pulse/native"))
+            Some(PathBuf::from("/tmp/keepraw-music-pulse/native"))
         );
         // Without an explicit server, a missing candidate hands over to
         // the next one.

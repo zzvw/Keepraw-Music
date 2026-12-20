@@ -12,8 +12,8 @@ use std::path::{Path, PathBuf};
 
 use sqlx::SqlitePool;
 
-use waveflow_core::network_locator::is_locator;
-use waveflow_core::scanner::{hash_file, hash_file_full};
+use keepraw_music_core::network_locator::is_locator;
+use keepraw_music_core::scanner::{hash_file, hash_file_full};
 
 use super::walk::drive_is_away;
 use crate::error::{AppError, AppResult};

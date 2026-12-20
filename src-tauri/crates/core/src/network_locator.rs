@@ -1,6 +1,6 @@
 //! The `file_path` of a track that lives on a WebDAV or SMB share.
 //!
-//! `wfnet://<source uuid>/<path on the share>`, with the path as the server
+//! `keepraw-net://<source uuid>/<path on the share>`, with the path as the server
 //! names it and **not percent-encoded**: `file_stem`, the folder tree and
 //! every display of the path stay readable, and only the WebDAV client
 //! encodes, one segment at a time, when it builds a request.
@@ -17,7 +17,7 @@
 use std::path::Path;
 
 /// What every locator starts with.
-pub const PREFIX: &str = "wfnet://";
+pub const PREFIX: &str = "keepraw-net://";
 
 /// Extensions a share never offers, among the scanner's audio extensions:
 /// the DSD pipeline opens a `File`, and these files run to gigabytes. WavPack
@@ -112,7 +112,7 @@ mod tests {
     #[test]
     fn a_locator_round_trips_with_the_characters_a_url_would_eat() {
         let locator = build("abc", "Rock/AC#DC ? 100%.flac").unwrap();
-        assert_eq!(locator, "wfnet://abc/Rock/AC#DC ? 100%.flac");
+        assert_eq!(locator, "keepraw-net://abc/Rock/AC#DC ? 100%.flac");
         let parsed = parse(&locator).unwrap();
         assert_eq!(parsed.source, "abc");
         assert_eq!(parsed.path, "Rock/AC#DC ? 100%.flac");
@@ -131,10 +131,10 @@ mod tests {
 
     #[test]
     fn the_root_of_a_share_has_a_locator_of_its_own() {
-        assert_eq!(build("abc", "").as_deref(), Some("wfnet://abc"));
-        let parsed = parse("wfnet://abc").unwrap();
+        assert_eq!(build("abc", "").as_deref(), Some("keepraw-net://abc"));
+        let parsed = parse("keepraw-net://abc").unwrap();
         assert_eq!(parsed.path, "");
-        assert_eq!(file_name("wfnet://abc"), None);
+        assert_eq!(file_name("keepraw-net://abc"), None);
     }
 
     #[test]
@@ -143,19 +143,19 @@ mod tests {
             "/music/a.flac",
             r"C:\music\a.flac",
             r"\\nas\music\a.flac",
-            "wfnet:/a",
+            "keepraw-net:/a",
         ] {
             assert!(!is_locator(path), "{path}");
             assert_eq!(parse(path), None, "{path}");
         }
-        assert_eq!(parse("wfnet://"), None);
+        assert_eq!(parse("keepraw-net://"), None);
     }
 
     #[test]
     fn a_source_is_an_identifier_and_nothing_else() {
         for source in [r"..\..\x", "..", "C:", "a.b", "a b", "é"] {
             assert_eq!(build(source, "a.flac"), None, "{source}");
-            let locator = format!("wfnet://{source}/a.flac");
+            let locator = format!("keepraw-net://{source}/a.flac");
             assert_eq!(parse(&locator), None, "{source}");
         }
         assert!(build("11111111-aaaa", "a.flac").is_some());
@@ -164,11 +164,11 @@ mod tests {
     #[test]
     fn a_stored_locator_that_climbs_out_of_the_share_does_not_parse() {
         for locator in [
-            "wfnet://abc/../secret.flac",
-            "wfnet://abc/Music/../../secret.flac",
-            "wfnet://abc/Music/./a.flac",
-            r"wfnet://abc/Music\..\a.flac",
-            "wfnet://abc//a.flac",
+            "keepraw-net://abc/../secret.flac",
+            "keepraw-net://abc/Music/../../secret.flac",
+            "keepraw-net://abc/Music/./a.flac",
+            r"keepraw-net://abc/Music\..\a.flac",
+            "keepraw-net://abc//a.flac",
         ] {
             assert_eq!(parse(locator), None, "{locator}");
         }
@@ -176,7 +176,7 @@ mod tests {
 
     #[test]
     fn a_locator_survives_a_path_buffer() {
-        let locator = "wfnet://abc/Rock/AC#DC.flac";
+        let locator = "keepraw-net://abc/Rock/AC#DC.flac";
         let path = std::path::PathBuf::from(locator);
         assert!(is_locator_path(&path));
         assert_eq!(path.to_str(), Some(locator));

@@ -47,7 +47,7 @@ export type Predicate =
   | { kind: "disc_number_is"; value: number }
   | { kind: "path_contains"; value: string }
   // `key` is a tag name out of `listTrackTagKeys` (#588) — a field the
-  // user's own tagger writes, which WaveFlow does not model.
+  // user's own tagger writes, which Keepraw Music does not model.
   | { kind: "tag_present"; key: string }
   | { kind: "tag_contains"; key: string; value: string };
 

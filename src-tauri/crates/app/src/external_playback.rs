@@ -21,8 +21,8 @@ use std::future::Future;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use keepraw_music_core::playback::replay_gain::TrackGain;
 use tauri::{AppHandle, Manager};
-use waveflow_core::playback::replay_gain::TrackGain;
 
 use crate::audio::engine::{LoadIntent, Turns};
 use crate::audio::{AudioCmd, AudioEngine};
@@ -49,7 +49,7 @@ const MAX_FILES: usize = 5_000;
 const MAX_VISITED: usize = 200_000;
 
 /// The audio files `paths` name, in order: a file as it is, a folder as the
-/// audio files under it, sorted by name, its `.waveflow` branch skipped as
+/// audio files under it, sorted by name, its `.keepraw` branch skipped as
 /// the scanner skips it. Anything else is passed over. Blocking.
 pub fn expand(paths: &[PathBuf]) -> Vec<PathBuf> {
     let mut files = Vec::new();
@@ -65,7 +65,7 @@ pub fn expand(paths: &[PathBuf]) -> Vec<PathBuf> {
                 .filter_entry(|entry| {
                     entry.depth() == 0
                         || !entry.file_type().is_dir()
-                        || !waveflow_core::scanner::is_reserved_dir_name(entry.file_name())
+                        || !keepraw_music_core::scanner::is_reserved_dir_name(entry.file_name())
                 });
             for entry in walk.flatten() {
                 visited += 1;
@@ -76,14 +76,15 @@ pub fn expand(paths: &[PathBuf]) -> Vec<PathBuf> {
                 // is not followed, which keeps the walk out of loops.
                 let is_file = entry.file_type().is_file()
                     || (entry.path_is_symlink() && entry.path().is_file());
-                if is_file && waveflow_core::scanner::extract::is_scannable_audio(entry.path()) {
+                if is_file && keepraw_music_core::scanner::extract::is_scannable_audio(entry.path())
+                {
                     files.push(entry.into_path());
                     if files.len() >= MAX_FILES {
                         break;
                     }
                 }
             }
-        } else if path.is_file() && waveflow_core::scanner::extract::is_scannable_audio(path) {
+        } else if path.is_file() && keepraw_music_core::scanner::extract::is_scannable_audio(path) {
             files.push(path.clone());
         }
     }
@@ -106,7 +107,7 @@ struct FileFacts {
 /// database. The title falls back to the file's name, so a file with no
 /// tags still reads as something. Blocking.
 fn read_facts(path: &Path, artwork_dir: &Path) -> FileFacts {
-    use waveflow_core::scanner::extract;
+    use keepraw_music_core::scanner::extract;
 
     let name = path
         .file_stem()
@@ -129,12 +130,12 @@ fn read_facts(path: &Path, artwork_dir: &Path) -> FileFacts {
         .and_then(|s| s.to_str())
         .map(str::to_ascii_lowercase);
     if let Some(container) = match extension.as_deref() {
-        Some("dsf") => Some(waveflow_core::audio_format::dsd::parser::DsdContainer::Dsf),
-        Some("dff") => Some(waveflow_core::audio_format::dsd::parser::DsdContainer::Dff),
+        Some("dsf") => Some(keepraw_music_core::audio_format::dsd::parser::DsdContainer::Dsf),
+        Some("dff") => Some(keepraw_music_core::audio_format::dsd::parser::DsdContainer::Dff),
         _ => None,
     } {
         if let Ok(mut file) = std::fs::File::open(path) {
-            use waveflow_core::audio_format::dsd::{metadata, parser};
+            use keepraw_music_core::audio_format::dsd::{metadata, parser};
             let layout = match container {
                 parser::DsdContainer::Dsf => parser::parse_dsf(&mut file),
                 parser::DsdContainer::Dff => parser::parse_dff(&mut file),
@@ -157,7 +158,7 @@ fn read_facts(path: &Path, artwork_dir: &Path) -> FileFacts {
         Ok(tagged) => {
             use lofty::file::TaggedFileExt;
             use lofty::prelude::{Accessor, AudioFile};
-            facts.duration_ms = waveflow_core::audio_format::held_duration_ms(path)
+            facts.duration_ms = keepraw_music_core::audio_format::held_duration_ms(path)
                 .map(|ms| ms as u64)
                 .unwrap_or(tagged.properties().duration().as_millis() as u64);
             // lofty answers 0 for a WavPack file that does not state its length,
@@ -177,9 +178,9 @@ fn read_facts(path: &Path, artwork_dir: &Path) -> FileFacts {
                 if let Some(title) = tag.title().filter(|t| !t.trim().is_empty()) {
                     facts.title = title.into_owned();
                 }
-                facts.artist = waveflow_core::scanner::extract_artists(tag);
+                facts.artist = keepraw_music_core::scanner::extract_artists(tag);
                 facts.cover = extract::extract_cover(tag, artwork_dir).map(cover_path);
-                let gain = waveflow_core::scanner::replay_gain::extract_replay_gain(tag);
+                let gain = keepraw_music_core::scanner::replay_gain::extract_replay_gain(tag);
                 facts.replay_gain = TrackGain {
                     gain_db: gain.track_gain_db,
                     peak: gain.track_peak,
@@ -284,7 +285,7 @@ fn handed_over_queue(paths: &[PathBuf], index: usize) -> Option<(Vec<PathBuf>, u
     let mut kept = Vec::with_capacity(paths.len());
     let mut start = None;
     for (i, path) in paths.iter().enumerate() {
-        if !(path.is_file() && waveflow_core::scanner::extract::is_scannable_audio(path)) {
+        if !(path.is_file() && keepraw_music_core::scanner::extract::is_scannable_audio(path)) {
             continue;
         }
         if i >= index && start.is_none() {
@@ -296,14 +297,14 @@ fn handed_over_queue(paths: &[PathBuf], index: usize) -> Option<(Vec<PathBuf>, u
     Some((kept, start.unwrap_or(last)))
 }
 
-/// Carry on what another player handed over ([`waveflow_core::handoff`]):
+/// Carry on what another player handed over ([`keepraw_music_core::handoff`]):
 /// its queue, from the track it was on, at the same position, playing or
 /// paused as it was. As with [`play_paths`], library tracks play as such
 /// when every file is one. The position holds only when the track it
 /// belongs to is still there.
 pub async fn take_over(
     app: &AppHandle,
-    handoff: waveflow_core::handoff::Handoff,
+    handoff: keepraw_music_core::handoff::Handoff,
     intent: LoadIntent,
 ) -> AppResult<()> {
     let playing = handoff.playing;

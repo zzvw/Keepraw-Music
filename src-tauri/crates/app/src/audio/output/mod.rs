@@ -26,10 +26,10 @@ use std::thread::JoinHandle;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{SampleFormat, Stream, StreamConfig};
 use crossbeam_channel::{bounded, Receiver, Sender};
+#[cfg(target_os = "linux")]
+use keepraw_music_core::playback::channels::ChannelLayout;
 use rtrb::{Consumer, Producer, RingBuffer};
 use tauri::AppHandle;
-#[cfg(target_os = "linux")]
-use waveflow_core::playback::channels::ChannelLayout;
 
 use crate::error::{AppError, AppResult};
 
@@ -189,7 +189,7 @@ impl RequestedFormat {
 /// `exclusive=false`, always cpal.
 ///
 /// The fallback is silent at the caller level — the warning is logged
-/// so the user can see in `waveflow.log` why exclusive didn't engage.
+/// so the user can see in `keepraw-music.log` why exclusive didn't engage.
 pub fn spawn_output_with_mode(
     shared: Arc<SharedPlayback>,
     app: AppHandle,
@@ -470,7 +470,7 @@ impl OutputHandle {
 /// `Producer<f32>` (hand it to the decoder) and an [`OutputHandle`] the
 /// engine keeps around for teardown.
 ///
-/// The thread is named `waveflow-audio-output` so it's easy to spot in
+/// The thread is named `keepraw-music-audio-output` so it's easy to spot in
 /// profilers / `perf top`. Any error during Stream construction is
 /// surfaced via an init-result channel before this function returns, so
 /// the caller learns synchronously whether playback is usable.
@@ -491,7 +491,7 @@ pub fn spawn_output_thread(
     let thread_app = app.clone();
     let thread_device = device_name.clone();
     let join = std::thread::Builder::new()
-        .name("waveflow-audio-output".into())
+        .name("keepraw-music-audio-output".into())
         .spawn(move || {
             output_thread_main(
                 thread_shared,

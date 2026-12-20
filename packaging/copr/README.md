@@ -1,12 +1,12 @@
 # COPR distribution
 
-WaveFlow is published to [Fedora COPR](https://copr.fedorainfracloud.org/)
-as **`instazdll/waveflow`** so Fedora / RHEL / CentOS Stream / Rocky /
+Keepraw Music is published to [Fedora COPR](https://copr.fedorainfracloud.org/)
+as **`zzvw/Keepraw-Music`** so Fedora / RHEL / CentOS Stream / Rocky /
 Alma users can install / upgrade through their native `dnf`:
 
 ```bash
-sudo dnf copr enable instazdll/waveflow
-sudo dnf install waveflow
+sudo dnf copr enable zzvw/Keepraw-Music
+sudo dnf install keepraw-music
 ```
 
 Updates land automatically alongside every other system update once
@@ -16,23 +16,23 @@ the COPR repo is enabled.
 
 Same tag-driven flow as the AUR + winget pipelines. After
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml)
-has uploaded the `WaveFlow_<v>_linux-x86_64.rpm` to GitHub Releases,
+has uploaded the `Keepraw.Music_<v>_linux-x86_64.rpm` to GitHub Releases,
 the final `updater-manifest` job dispatches
 [`.github/workflows/copr.yml`](../../.github/workflows/copr.yml),
 which:
 
 1. spins up a Fedora 44 container,
-2. bumps `Version:` in [`waveflow.spec`](./waveflow.spec) to the new
+2. bumps `Version:` in [`keepraw-music.spec`](./keepraw-music.spec) to the new
    tag (in-place — the committed spec stays at the last shipped
    version),
 3. runs `spectool -gR` to download the freshly-released
-   `WaveFlow_<v>_linux-x86_64.rpm` into the SRPM,
+   `Keepraw.Music_<v>_linux-x86_64.rpm` into the SRPM,
 4. wraps it as a source RPM with `rpmbuild -bs`,
-5. uploads the SRPM to COPR via `copr-cli build instazdll/waveflow ...`.
+5. uploads the SRPM to COPR via `copr-cli build zzvw/Keepraw-Music ...`.
 
 COPR mocks the SRPM in every chroot configured on the project (Fedora
 39+, EPEL 9, etc.) and serves the resulting binary RPM under
-`https://download.copr.fedorainfracloud.org/results/instazdll/waveflow/`.
+`https://download.copr.fedorainfracloud.org/results/zzvw/Keepraw-Music/`.
 
 ## How the spec works (binary repackaging)
 
@@ -68,7 +68,7 @@ Free, no Fedora install needed: <https://accounts.fedoraproject.org/>.
 ### 2. Create the COPR project
 
 1. Visit <https://copr.fedorainfracloud.org/coprs/add/>
-2. Project name: `waveflow`
+2. Project name: `keepraw-music`
 3. Description: paste the `%description` block from the spec
 4. Build chroots: at minimum
    - `fedora-rawhide-x86_64`
@@ -102,9 +102,9 @@ Free, no Fedora install needed: <https://accounts.fedoraproject.org/>.
 ```bash
 # From any Fedora box, with the same ~/.config/copr file as the workflow
 # generates from the secrets:
-gh release download v1.0.0 -p "WaveFlow_*linux-x86_64.rpm" -D /tmp
-fedpkg --release f44 srpm packaging/copr/waveflow.spec
-copr-cli build instazdll/waveflow /tmp/waveflow-1.0.0-1*.src.rpm
+gh release download v1.0.0 -p "Keepraw.Music_*linux-x86_64.rpm" -D /tmp
+fedpkg --release f44 srpm packaging/copr/keepraw-music.spec
+copr-cli build zzvw/Keepraw-Music /tmp/keepraw-music-1.0.0-1*.src.rpm
 ```
 
 After the first manual build, every subsequent release will go

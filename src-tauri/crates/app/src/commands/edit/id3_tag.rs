@@ -1,7 +1,7 @@
 //! The patch applied to a concrete ID3v2 tag, and what the legacy ID3
 //! versions need on top of it.
 
-use waveflow_core::scanner::split_genres;
+use keepraw_music_core::scanner::split_genres;
 
 use super::*;
 
@@ -112,8 +112,9 @@ pub(super) fn apply_patch_id3(tag: &mut id3::Tag, patch: &TagPatch<'_>) {
         let stale: Vec<String> = tag
             .extended_texts()
             .filter(|text| {
-                text.description
-                    .eq_ignore_ascii_case(waveflow_core::audio_format::dsd::metadata::ARTISTS_TXXX)
+                text.description.eq_ignore_ascii_case(
+                    keepraw_music_core::audio_format::dsd::metadata::ARTISTS_TXXX,
+                )
             })
             .map(|text| text.description.clone())
             .collect();

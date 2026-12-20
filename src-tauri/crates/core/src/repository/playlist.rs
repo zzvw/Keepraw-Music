@@ -4,7 +4,7 @@
 //! moves rows around; rule evaluation lives in the smart-playlist
 //! engine at [`crate::smart_playlists`] (path:
 //! `src-tauri/crates/core/src/smart_playlists`), which consumes a
-//! `PathsContext` to stay portable on the future `waveflow-server`.
+//! `PathsContext` to stay portable on the future `keepraw-music-server`.
 
 use async_trait::async_trait;
 

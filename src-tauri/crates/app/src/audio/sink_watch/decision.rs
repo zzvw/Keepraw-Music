@@ -190,10 +190,10 @@ fn port_state(ports: &[(String, PortState)], name: &str) -> Option<PortState> {
 
 /// Follows our streams from one snapshot to the next.
 ///
-/// Keyed on the stream's index, not on "our stream": an output WaveFlow
+/// Keyed on the stream's index, not on "our stream": an output Keepraw Music
 /// rebuilds — a device picked in the app, the exclusive toggle, a
 /// recovery — closes the stream and opens another under a new index. The
-/// new one starts with no history, so a change the user made in WaveFlow
+/// new one starts with no history, so a change the user made in Keepraw Music
 /// is never judged as a move.
 #[derive(Debug, Default)]
 pub struct Tracker {
@@ -597,7 +597,7 @@ mod tests {
         assert_eq!(tracker.observe(&after, now()), Some(Loss::SinkGone));
     }
 
-    /// An output picked in WaveFlow closes our stream and opens another
+    /// An output picked in Keepraw Music closes our stream and opens another
     /// under a new index, on another sink: no history, no verdict — even
     /// when the old sink then disappears.
     #[test]

@@ -9,7 +9,7 @@ use std::str::FromStr;
 /// schema the app never has -- which is how `album.album_artist_id`
 /// survived being written down at all: the column does not exist.
 async fn pool() -> SqlitePool {
-    let options = waveflow_core::repository::sqlite::collation::register(
+    let options = keepraw_music_core::repository::sqlite::collation::register(
         SqliteConnectOptions::from_str(":memory:")
             .unwrap()
             .foreign_keys(true),
@@ -187,7 +187,7 @@ async fn missing_ends_are_found_by_the_numbers_and_the_totals() {
 
 /// The SQL half of the probable-duplicate rule: what lands in a
 /// bucket together. The chaining itself is tested in
-/// `waveflow_core::inventory`; what is tested here is that two
+/// `keepraw_music_core::inventory`; what is tested here is that two
 /// recordings reach the same bucket at all.
 async fn seed_duplicates(pool: &SqlitePool) {
     for statement in [

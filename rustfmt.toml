@@ -1,4 +1,4 @@
-# rustfmt configuration for WaveFlow
+# rustfmt configuration for Keepraw Music
 # Applied to all Rust files under src-tauri/src/ via directory traversal.
 # Run with: cargo fmt --manifest-path src-tauri/Cargo.toml
 

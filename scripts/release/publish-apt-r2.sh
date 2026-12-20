@@ -5,14 +5,14 @@
 #
 # <prefix> is the folder in the bucket the repository is served from
 # (apt, or apt-test for a rehearsal), reached as
-# https://download.waveflow.app/<prefix>/. Nothing outside that prefix is
+# https://github.com/zzvw/Keepraw-Music<prefix>/. Nothing outside that prefix is
 # ever written or deleted.
 #
 # Order matters for a client that fetches while we write: an index never
 # names a file that is not there yet, and the signed entry point goes last.
 #
 #   1. pool/                         immutable: a version's bytes never change
-#   2. waveflow.gpg / waveflow.asc
+#   2. keepraw-music.gpg / keepraw-music.asc
 #   3. Packages, Packages.gz
 #   4. Release, Release.gpg
 #   5. InRelease                     the file apt reads first
@@ -64,8 +64,8 @@ short="public, max-age=60"
 for f in "$tree"/pool/*/*/*/*.deb; do
   one "${f#"$tree"/}" application/vnd.debian.binary-package "$immutable"
 done
-one waveflow.gpg application/octet-stream "$short"
-one waveflow.asc text/plain "$short"
+one keepraw-music.gpg application/octet-stream "$short"
+one keepraw-music.asc text/plain "$short"
 one dists/stable/main/binary-amd64/Packages text/plain "$short"
 one dists/stable/main/binary-amd64/Packages.gz application/gzip "$short"
 one dists/stable/Release text/plain "$short"

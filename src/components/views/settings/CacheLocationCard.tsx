@@ -14,7 +14,7 @@ import { formatBytes } from "../../../lib/format";
  * Settings → Data row choosing where artwork and the other rebuildable
  * caches are stored (issue #619).
  *
- * Reported by email: WaveFlow put artwork on the system drive whichever
+ * Reported by email: Keepraw Music put artwork on the system drive whichever
  * drive it was installed on, and a `C:` that is critically low on space
  * takes the machine down with it.
  *

@@ -35,9 +35,9 @@ const PORTAL_PATH: &str = "/org/freedesktop/portal/desktop";
 const INTERFACE: &str = "org.freedesktop.portal.GlobalShortcuts";
 
 /// The id a host install registers under: the desktop file the deb, rpm
-/// and AUR packages install (`WaveFlow.desktop`), through which the
+/// and AUR packages install (`Keepraw Music.desktop`), through which the
 /// desktop names and shows the app in its dialog.
-const HOST_APP_ID: &str = "WaveFlow";
+const HOST_APP_ID: &str = "Keepraw Music";
 
 /// How long the desktop's dialog may stay open. Settings shows the
 /// shortcut as dismissed after that, rather than waiting forever.
@@ -157,7 +157,7 @@ pub async fn available() -> bool {
 fn token() -> String {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     format!(
-        "waveflow_{}_{}",
+        "keepraw-music_{}_{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     )

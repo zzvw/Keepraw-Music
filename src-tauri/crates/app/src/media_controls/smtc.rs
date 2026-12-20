@@ -2,7 +2,7 @@
 //!
 //! souvlaki drives the session's buttons, timeline and metadata but never
 //! touches `ShuffleEnabled` or `AutoRepeatMode`, so the media flyout and
-//! the quick settings player showed neither for WaveFlow. Unlike MPRIS,
+//! the quick settings player showed neither for Keepraw Music. Unlike MPRIS,
 //! nothing has to be replaced to add them: `GetForWindow` hands back the
 //! window's one session object — measured, a second call on the same
 //! window returns the very `IUnknown` souvlaki holds, and a value set
@@ -101,7 +101,7 @@ impl Drop for Options {
     }
 }
 
-/// WaveFlow's repeat modes as SMTC names them: one to one, as for MPRIS.
+/// Keepraw Music's repeat modes as SMTC names them: one to one, as for MPRIS.
 fn auto_repeat_mode(repeat: RepeatMode) -> MediaPlaybackAutoRepeatMode {
     match repeat {
         RepeatMode::Off => MediaPlaybackAutoRepeatMode::None,

@@ -19,8 +19,8 @@ fn a_folder_keeps_its_tree_and_lyrics_join_their_audio() {
     touch(&album.join("01.LRC"), b"d");
     touch(&album.join("booklet.lrc"), b"g");
     touch(&album.join("notes.pdf"), b"e");
-    touch(&album.join(".waveflow").join("clip.mp4"), b"f");
-    let managed = dir.path().join("Music").join("WaveFlow");
+    touch(&album.join(".keepraw").join("clip.mp4"), b"f");
+    let managed = dir.path().join("Music").join("Keepraw Music");
 
     let plan = plan(std::slice::from_ref(&album), &managed, &[], &never);
     let base = managed.join("Album");
@@ -51,7 +51,7 @@ fn a_file_goes_to_the_root_with_its_lyrics() {
     touch(&song, b"a");
     touch(&song.with_extension("lrc"), b"b");
     touch(&dir.path().join("Downloads").join("other.mp3"), b"c");
-    let managed = dir.path().join("Music").join("WaveFlow");
+    let managed = dir.path().join("Music").join("Keepraw Music");
 
     let plan = plan(std::slice::from_ref(&song), &managed, &[], &never);
     assert_eq!(
@@ -71,7 +71,7 @@ fn library_items_are_passed_over_and_folders_holding_one_refused() {
     let library = music.join("Albums");
     touch(&library.join("Album").join("01.flac"), b"a");
     touch(&music.join("Loose").join("02.flac"), b"b");
-    let managed = music.join("WaveFlow");
+    let managed = music.join("Keepraw Music");
 
     // The library's own album, the music folder that holds both the
     // library folder and the managed one, and a file already copied.
@@ -92,7 +92,7 @@ fn a_stop_ends_the_plan() {
     let dir = tempfile::tempdir().unwrap();
     let song = dir.path().join("song.mp3");
     touch(&song, b"a");
-    let plan = plan(&[song], &dir.path().join("WaveFlow"), &[], &|| true);
+    let plan = plan(&[song], &dir.path().join("Keepraw Music"), &[], &|| true);
     assert!(plan.stopped);
     assert!(plan.copies.is_empty());
 }
@@ -122,7 +122,7 @@ fn a_copy_is_not_repeated_and_a_different_file_gets_a_number() {
     let leftovers: Vec<_> = std::fs::read_dir(dir.path().join("out"))
         .unwrap()
         .flatten()
-        .filter(|e| e.file_name().to_string_lossy().ends_with(".waveflow-part"))
+        .filter(|e| e.file_name().to_string_lossy().ends_with(".keepraw-part"))
         .collect();
     assert!(leftovers.is_empty());
 }
@@ -130,7 +130,7 @@ fn a_copy_is_not_repeated_and_a_different_file_gets_a_number() {
 #[test]
 fn lyrics_take_the_name_their_numbered_audio_got() {
     let dir = tempfile::tempdir().unwrap();
-    let managed = dir.path().join("WaveFlow");
+    let managed = dir.path().join("Keepraw Music");
     // Another song.mp3 already in the managed folder, with its lyrics.
     touch(&managed.join("song.mp3"), b"other");
     touch(&managed.join("song.lrc"), b"other lyrics");

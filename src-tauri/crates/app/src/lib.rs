@@ -1,4 +1,4 @@
-//! WaveFlow Tauri backend entry point.
+//! Keepraw Music Tauri backend entry point.
 //!
 //! Sets up tracing, resolves filesystem paths, opens the global `app.db`
 //! (running any pending migrations) and exposes the initial set of Tauri

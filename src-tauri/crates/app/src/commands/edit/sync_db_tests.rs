@@ -1,13 +1,13 @@
 use super::*;
+use keepraw_music_core::scanner::upsert_album;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use sqlx::SqlitePool;
 use std::str::FromStr;
-use waveflow_core::scanner::upsert_album;
 
 /// The real migrator, `foreign_keys` on: what `sync_db` writes must
 /// hold against the schema the app actually has.
 async fn pool() -> SqlitePool {
-    let options = waveflow_core::repository::sqlite::collation::register(
+    let options = keepraw_music_core::repository::sqlite::collation::register(
         SqliteConnectOptions::from_str(":memory:")
             .unwrap()
             .foreign_keys(true),

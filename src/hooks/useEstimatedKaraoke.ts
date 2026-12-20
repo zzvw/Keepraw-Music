@@ -2,7 +2,7 @@ import { useProfileBooleanSetting } from "./useProfileSetting";
 import { SETTINGS } from "../lib/settingsRegistry";
 
 /** Broadcast after a write, so every mounted lyrics view re-reads. */
-export const ESTIMATED_KARAOKE_EVENT = "waveflow:lyrics-estimate-words-changed";
+export const ESTIMATED_KARAOKE_EVENT = "keepraw:lyrics-estimate-words-changed";
 
 /**
  * Whether line-synced lyrics get an estimated word-by-word highlight

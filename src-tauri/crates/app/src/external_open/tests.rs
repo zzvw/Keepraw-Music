@@ -36,7 +36,7 @@ fn a_variable_that_only_points_into_the_image_is_removed() {
 fn a_path_the_app_aimed_at_the_image_through_a_link_is_removed() {
     // The link lives in the cache directory, so nothing in the value
     // names the mount: only knowing the app set it gives it away.
-    let link = "/home/nayeon/.cache/app.waveflow/gstreamer-plugins";
+    let link = "/home/nayeon/.cache/com.keepraw.music/gstreamer-plugins";
     assert_eq!(host_value(link, APPDIR, true), None);
     assert_eq!(host_value(link, APPDIR, false).as_deref(), Some(link));
 }

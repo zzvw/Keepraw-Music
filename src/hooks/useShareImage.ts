@@ -47,7 +47,7 @@ export function useShareImage(
     try {
       setState("saving");
       const target = await pickSaveFile(
-        `${sanitizeFilename(fileStem)} - WaveFlow.png`,
+        `${sanitizeFilename(fileStem)} - Keepraw Music.png`,
         ["png"],
       );
       if (!target) {
@@ -97,6 +97,6 @@ function sanitizeFilename(s: string): string {
       .replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")
       .replace(/\s+/g, " ")
       .trim()
-      .slice(0, 80) || "WaveFlow"
+      .slice(0, 80) || "Keepraw Music"
   );
 }

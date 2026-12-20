@@ -1,8 +1,8 @@
-//! The MPRIS object WaveFlow publishes on Linux, over zbus.
+//! The MPRIS object Keepraw Music publishes on Linux, over zbus.
 //!
 //! souvlaki's Linux backends publish neither `Shuffle` nor `LoopStatus`,
 //! so a desktop's media widget (KDE's, GNOME's extensions, `playerctl`)
-//! greyed out both buttons for WaveFlow. Neither can be added from the
+//! greyed out both buttons for Keepraw Music. Neither can be added from the
 //! outside: the properties have to live on the same object, under the
 //! same bus name, as the rest of `org.mpris.MediaPlayer2.Player`. So on
 //! Linux the whole object is ours, and souvlaki stays the backend for
@@ -320,7 +320,9 @@ impl Player {
     fn open_uri(&self, _uri: String) -> fdo::Result<()> {
         // `SupportedUriSchemes` is empty: there is nothing a client may
         // ask us to open.
-        Err(fdo::Error::NotSupported("WaveFlow opens no URI".into()))
+        Err(fdo::Error::NotSupported(
+            "Keepraw Music opens no URI".into(),
+        ))
     }
 
     #[zbus(property)]
@@ -484,7 +486,7 @@ mod tests {
                 .server(zbus::Guid::generate())
                 .unwrap()
                 .p2p();
-            Mpris::serve(builder, "WaveFlow", handler).unwrap()
+            Mpris::serve(builder, "Keepraw Music", handler).unwrap()
         });
         #[allow(deprecated)]
         let client = Builder::unix_stream(client_end).p2p().build().unwrap();
@@ -498,7 +500,7 @@ mod tests {
 
     fn player(client: &Connection) -> Proxy<'static> {
         zbus::blocking::proxy::Builder::new(client)
-            .destination("org.mpris.MediaPlayer2.waveflow")
+            .destination("org.mpris.MediaPlayer2.keepraw")
             .unwrap()
             .path(OBJECT_PATH)
             .unwrap()
@@ -513,7 +515,7 @@ mod tests {
     /// properties of each.
     fn changes(client: &Connection) -> Receiver<HashMap<String, OwnedValue>> {
         let properties = PropertiesProxy::builder(client)
-            .destination("org.mpris.MediaPlayer2.waveflow")
+            .destination("org.mpris.MediaPlayer2.keepraw")
             .unwrap()
             .path(OBJECT_PATH)
             .unwrap()

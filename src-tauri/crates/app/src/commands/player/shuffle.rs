@@ -109,9 +109,9 @@ pub(super) async fn queue_is_album_ordered(
         return false;
     };
     matches!(
-        serde_json::from_str::<waveflow_core::smart_playlists::SmartPlaylistRules>(&rules),
+        serde_json::from_str::<keepraw_music_core::smart_playlists::SmartPlaylistRules>(&rules),
         Ok(
-            waveflow_core::smart_playlists::SmartPlaylistRules::DailyMix {
+            keepraw_music_core::smart_playlists::SmartPlaylistRules::DailyMix {
                 album_mode: true,
                 ..
             }

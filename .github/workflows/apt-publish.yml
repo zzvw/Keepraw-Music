@@ -2,17 +2,17 @@ name: APT repository (R2)
 
 # Rebuilds the whole APT repository from the .deb of the three newest
 # stable releases and serves it from the R2 bucket behind
-# download.waveflow.app, signed with the project's own GPG key.
+# download.keepraw.app, signed with the project's own GPG key.
 # Stateless: nothing is read back from the bucket, so a run is also the
 # repair for a broken one.
 #
 # Debian / Ubuntu users add it with:
 #
 #   sudo install -d -m 0755 /etc/apt/keyrings
-#   sudo curl -fsSL https://download.waveflow.app/apt/waveflow.gpg \
-#     -o /etc/apt/keyrings/waveflow.gpg
-#   echo "deb [signed-by=/etc/apt/keyrings/waveflow.gpg] https://download.waveflow.app/apt stable main" \
-#     | sudo tee /etc/apt/sources.list.d/waveflow.list
+#   sudo curl -fsSL "$R2_PUBLIC_URL/apt/keepraw-music.gpg" \
+#     -o /etc/apt/keyrings/keepraw-music.gpg
+#   echo "deb [signed-by=/etc/apt/keyrings/keepraw-music.gpg] $R2_PUBLIC_URL/apt stable main" \
+#     | sudo tee /etc/apt/sources.list.d/keepraw-music.list
 #   sudo apt update && sudo apt install wave-flow
 #
 # Layout, key and rotation: docs/RELEASING.md#apt-repository.
@@ -26,8 +26,6 @@ name: APT repository (R2)
 # `apt-test` for a rehearsal that touches nothing users read.
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag_name:
@@ -51,10 +49,10 @@ concurrency:
 
 env:
   # The domain compiled into the app and served by the bucket.
-  R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL || 'https://download.waveflow.app' }}
+  R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
   # Full fingerprint of the signing key. A key replaced by mistake must
   # fail the job, not publish under another identity.
-  APT_GPG_EXPECTED_FPR: 4B92C10AD8200F3370BBAB2ED00B159309D12EA1
+  APT_GPG_EXPECTED_FPR: ${{ vars.APT_GPG_EXPECTED_FPR }}
   # How many stable releases the repository keeps.
   KEEP_RELEASES: 3
 
@@ -62,7 +60,7 @@ jobs:
   publish:
     name: Build and publish
     # Stable releases only: betas stay on the in-app channel.
-    if: ${{ github.event_name != 'release' || !github.event.release.prerelease }}
+    if: ${{ vars.R2_PUBLIC_URL != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -165,8 +163,8 @@ jobs:
             # A failed listing or download (5xx, rate limit) stops the job
             # rather than quietly dropping that version from the pool.
             assets=$(gh release view "$t" --json assets --jq '.assets[].name')
-            if grep -Eq '^WaveFlow_.*_linux-x86_64\.deb$' <<<"$assets"; then
-              gh release download "$t" --pattern "WaveFlow_*_linux-x86_64.deb" --dir debs
+            if grep -Eq '^Keepraw.Music_.*_linux-x86_64\.deb$' <<<"$assets"; then
+              gh release download "$t" --pattern "Keepraw.Music_*_linux-x86_64.deb" --dir debs
               kept=$((kept + 1))
             elif [ "$t" = "$TAG_NAME" ]; then
               echo "::error::$t has no .deb"
@@ -249,9 +247,9 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates curl
           install -d -m 0755 /etc/apt/keyrings
-          curl -fsSL "$R2_PUBLIC_URL/$PREFIX/waveflow.gpg" -o /etc/apt/keyrings/waveflow.gpg
-          echo "deb [signed-by=/etc/apt/keyrings/waveflow.gpg] $R2_PUBLIC_URL/$PREFIX stable main" \
-            > /etc/apt/sources.list.d/waveflow.list
+          curl -fsSL "$R2_PUBLIC_URL/$PREFIX/keepraw-music.gpg" -o /etc/apt/keyrings/keepraw-music.gpg
+          echo "deb [signed-by=/etc/apt/keyrings/keepraw-music.gpg] $R2_PUBLIC_URL/$PREFIX stable main" \
+            > /etc/apt/sources.list.d/keepraw-music.list
           # No-Cache: the edge may still hold the index of a previous run.
           apt-get -o Acquire::http::No-Cache=true update
           apt-get install -y wave-flow

@@ -33,7 +33,7 @@ import { toggleSidebarPin, useSidebarPins } from "../../hooks/useSidebarPins";
 import { loadBindings, type ShortcutBindings } from "../../lib/shortcuts";
 import type { ViewId, LibraryTab } from "../../types";
 import { NavItem } from "../common/NavItem";
-import { WaveFlowLogo } from "../common/WaveFlowLogo";
+import { KeeprawLogo } from "../common/KeeprawLogo";
 import { CreatePlaylistModal } from "../common/CreatePlaylistModal";
 import { ImportPlaylistModal } from "../common/ImportPlaylistModal";
 import { SmartPlaylistEditorModal } from "../common/SmartPlaylistEditorModal";
@@ -309,11 +309,11 @@ export function Sidebar({
             collapsed ? "justify-center" : "space-x-2"
           }`}
         >
-          <WaveFlowLogo className="w-7 h-7 shrink-0 text-emerald-500 dark:text-emerald-400" />
+          <KeeprawLogo className="w-7 h-7 shrink-0 text-emerald-500 dark:text-emerald-400" />
           <span
             className={`text-zinc-800 dark:text-white ${collapsed ? "sr-only" : ""}`}
           >
-            WaveFlow
+            Keepraw Music
           </span>
         </div>
 

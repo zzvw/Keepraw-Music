@@ -80,8 +80,8 @@ pub async fn cleanup_moved_caches(active: &AppPaths, app_db: &SqlitePool) {
             return;
         }
         // The tree is gone, so the claim on it goes too. Left behind,
-        // `.waveflow-cache` keeps saying "WaveFlow owns this folder"
-        // about a folder WaveFlow no longer uses -- which is the one
+        // `.keepraw-cache` keeps saying "Keepraw Music owns this folder"
+        // about a folder Keepraw Music no longer uses -- which is the one
         // file that makes a recursive delete permissible here, sitting
         // in a directory the user picked and may well put something
         // else in. Never written at the app-data root, so never removed
@@ -105,8 +105,8 @@ pub async fn cleanup_moved_caches(active: &AppPaths, app_db: &SqlitePool) {
 
 /// May a recursive delete run under this root?
 ///
-/// Only when WaveFlow created the tree — or when the root *is* the
-/// app-data root, which WaveFlow owns by construction and where no
+/// Only when Keepraw Music created the tree — or when the root *is* the
+/// app-data root, which Keepraw Music owns by construction and where no
 /// marker is written. Every other answer is no, and the caller skips
 /// the removal rather than taking a chance with a folder it did not
 /// make.
@@ -119,7 +119,7 @@ pub(super) fn owned_for_removal(root: &Path, paths: &AppPaths) -> bool {
     }
     tracing::warn!(
         path = %root.display(),
-        "refusing to remove cache directories under a folder WaveFlow did not create",
+        "refusing to remove cache directories under a folder Keepraw Music did not create",
     );
     false
 }
@@ -144,7 +144,7 @@ pub fn grant_asset_scope(handle: &AppHandle, paths: &AppPaths) {
     // well be `D:\` or their home directory — granting the webview
     // recursive read access to all of it would hand every page in the
     // app a way to read the user's documents. Each of these is a
-    // directory WaveFlow created and owns.
+    // directory Keepraw Music created and owns.
     let scope = handle.asset_protocol_scope();
     let profiles = paths.cache_root.join("profiles");
     let mut grants: Vec<&Path> = paths

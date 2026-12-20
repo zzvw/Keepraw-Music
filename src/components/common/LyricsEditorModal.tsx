@@ -98,7 +98,7 @@ type Unsynced = Extract<LyricsDocumentWrite, { kind: "unsynced" }>;
  *
  * The song plays through the app's own player (its seek, its speed), so
  * the stamps are taken against the position the engine reports. The
- * document is the backend's lyrics model (`waveflow_core::lyrics`): it is
+ * document is the backend's lyrics model (`keepraw_music_core::lyrics`): it is
  * read from the stored lyrics on open and written back in the format
  * picked here, then saved through `save_lyrics` like any edit.
  */

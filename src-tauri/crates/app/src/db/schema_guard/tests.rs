@@ -332,7 +332,7 @@ async fn preflight_creates_nothing_on_a_fresh_install() {
     // `app.db` turns "no install yet" into "install with an empty
     // database", and the first-run path never runs again.
     let tmp = tempfile::tempdir().unwrap();
-    let root = tmp.path().join("waveflow");
+    let root = tmp.path().join("keepraw-music");
     let paths = AppPaths::from_root(root.clone());
 
     assert!(preflight(&paths, &never_asked).await.is_none());
@@ -345,7 +345,7 @@ async fn preflight_creates_nothing_on_a_fresh_install() {
 #[tokio::test]
 async fn preflight_accepts_a_tree_this_build_wrote() {
     let tmp = tempfile::tempdir().unwrap();
-    let paths = seed_tree(&tmp.path().join("waveflow"), &[1]).await;
+    let paths = seed_tree(&tmp.path().join("keepraw-music"), &[1]).await;
 
     assert!(
         preflight(&paths, &never_asked).await.is_none(),
@@ -356,7 +356,7 @@ async fn preflight_accepts_a_tree_this_build_wrote() {
 #[tokio::test]
 async fn preflight_names_a_future_app_db() {
     let tmp = tempfile::tempdir().unwrap();
-    let paths = seed_tree(&tmp.path().join("waveflow"), &[1]).await;
+    let paths = seed_tree(&tmp.path().join("keepraw-music"), &[1]).await;
     poison(&paths.app_db, 29990101000000).await;
 
     match preflight(&paths, &never_asked).await {
@@ -371,7 +371,7 @@ async fn preflight_names_a_future_app_db() {
 #[tokio::test]
 async fn preflight_names_a_future_profile_db() {
     let tmp = tempfile::tempdir().unwrap();
-    let paths = seed_tree(&tmp.path().join("waveflow"), &[1]).await;
+    let paths = seed_tree(&tmp.path().join("keepraw-music"), &[1]).await;
     poison(&paths.profile_db(1), 29990101000000).await;
 
     match preflight(&paths, &never_asked).await {
@@ -390,7 +390,7 @@ async fn preflight_vets_the_profile_startup_will_actually_open() {
     // database it never touches — and the symmetric case has to
     // still fire, or the lookup is just decoration.
     let tmp = tempfile::tempdir().unwrap();
-    let paths = seed_tree(&tmp.path().join("waveflow"), &[1, 2]).await;
+    let paths = seed_tree(&tmp.path().join("keepraw-music"), &[1, 2]).await;
     pin_last_profile(&paths, 2).await;
     poison(&paths.profile_db(1), 29990101000000).await;
 
@@ -415,7 +415,7 @@ async fn preflight_defers_when_it_cannot_read_the_database() {
     // a lock we lost the race for): startup proceeds and the real
     // guard gets the last word.
     let tmp = tempfile::tempdir().unwrap();
-    let root = tmp.path().join("waveflow");
+    let root = tmp.path().join("keepraw-music");
     let paths = AppPaths::from_root(root);
     paths.ensure_dirs().unwrap();
     std::fs::write(&paths.app_db, b"not a database").unwrap();
@@ -453,7 +453,7 @@ async fn profile_one_behind(paths: &AppPaths) -> PathBuf {
 #[tokio::test]
 async fn preflight_copies_the_profile_it_is_about_to_migrate() {
     let tmp = tempfile::tempdir().unwrap();
-    let paths = seed_tree(&tmp.path().join("waveflow"), &[1]).await;
+    let paths = seed_tree(&tmp.path().join("keepraw-music"), &[1]).await;
     let copy = profile_one_behind(&paths).await;
 
     assert!(preflight(&paths, &never_asked).await.is_none());
@@ -463,7 +463,7 @@ async fn preflight_copies_the_profile_it_is_about_to_migrate() {
 #[tokio::test]
 async fn preflight_reports_a_copy_the_user_would_not_go_without() {
     let tmp = tempfile::tempdir().unwrap();
-    let paths = seed_tree(&tmp.path().join("waveflow"), &[1]).await;
+    let paths = seed_tree(&tmp.path().join("keepraw-music"), &[1]).await;
     let copy = profile_one_behind(&paths).await;
     // Something in the way of the copy, as a full disk would be.
     std::fs::create_dir(&copy).unwrap();
@@ -484,7 +484,7 @@ async fn preflight_reports_a_copy_the_user_would_not_go_without() {
 #[tokio::test]
 async fn continuing_at_preflight_carries_to_the_open_that_follows() {
     let tmp = tempfile::tempdir().unwrap();
-    let paths = seed_tree(&tmp.path().join("waveflow"), &[1]).await;
+    let paths = seed_tree(&tmp.path().join("keepraw-music"), &[1]).await;
     let copy = profile_one_behind(&paths).await;
     std::fs::create_dir(&copy).unwrap();
 

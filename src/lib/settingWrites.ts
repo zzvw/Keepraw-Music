@@ -10,7 +10,7 @@
  * from their default would not hear about them. Each of their wrappers
  * goes through {@link announceSettingWrite} instead.
  */
-export const SETTING_WRITTEN_EVENT = "waveflow:setting-written";
+export const SETTING_WRITTEN_EVENT = "keepraw:setting-written";
 
 /** Resolve `write`, then announce it. A failed write announces nothing:
  *  the value it would have changed is still the one already counted. */

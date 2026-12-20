@@ -13,19 +13,19 @@
 <plist version="1.0">
 <dict>
 	<key>NSDownloadsFolderUsageDescription</key>
-	<string>WaveFlow needs access to read the music files in your Downloads folder.</string>
+	<string>Keepraw Music needs access to read the music files in your Downloads folder.</string>
 
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>WaveFlow needs access to read the music files on your Desktop.</string>
+	<string>Keepraw Music needs access to read the music files on your Desktop.</string>
 
 	<key>NSDocumentsFolderUsageDescription</key>
-	<string>WaveFlow needs access to read the music files in your Documents folder.</string>
+	<string>Keepraw Music needs access to read the music files in your Documents folder.</string>
 
 	<key>NSRemovableVolumesUsageDescription</key>
-	<string>WaveFlow needs access to read music from external drives and USB volumes.</string>
+	<string>Keepraw Music needs access to read music from external drives and USB volumes.</string>
 
 	<key>NSNetworkVolumesUsageDescription</key>
-	<string>WaveFlow needs access to read music from network shares and NAS volumes.</string>
+	<string>Keepraw Music needs access to read music from network shares and NAS volumes.</string>
 
 </dict>
 </plist>

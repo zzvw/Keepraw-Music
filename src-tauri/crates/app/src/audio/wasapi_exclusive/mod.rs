@@ -34,10 +34,10 @@ use std::sync::Arc;
 use std::thread::JoinHandle;
 
 use crossbeam_channel::{bounded, Receiver, Sender};
+use keepraw_music_core::playback::channels::ChannelLayout;
 use rtrb::{Consumer, Producer, RingBuffer};
 use tauri::AppHandle;
 use wasapi::{AudioClient, AudioRenderClient, Handle, SampleType, WaveFormat};
-use waveflow_core::playback::channels::ChannelLayout;
 
 use super::output::{OutputHandle, RequestedFormat, RING_CAPACITY};
 use super::state::SharedPlayback;
@@ -107,7 +107,7 @@ pub fn spawn_exclusive_output_thread(
     let thread_app = app.clone();
     let thread_device = device_name.clone();
     let join: JoinHandle<()> = std::thread::Builder::new()
-        .name("waveflow-wasapi-exclusive".into())
+        .name("keepraw-music-wasapi-exclusive".into())
         .spawn(move || {
             output_thread_main(
                 thread_shared,

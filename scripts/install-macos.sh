@@ -1,24 +1,24 @@
 #!/bin/bash
-# Install or update WaveFlow on macOS in one command:
+# Install or update Keepraw Music on macOS in one command:
 #
-#   curl -fsSL https://waveflow.app/install.sh | bash
-#   curl -fsSL https://waveflow.app/install.sh | bash -s -- --beta
+#   curl -fsSL https://raw.githubusercontent.com/zzvw/Keepraw-Music/main/scripts/install-macos.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/zzvw/Keepraw-Music/main/scripts/install-macos.sh | bash -s -- --beta
 #
 # Why this exists: until 2.5.0 the macOS bundle was signed ad hoc, not with
 # a Developer ID, and it was not notarized (docs/RELEASING.md, "macOS
 # signing and the TCC prompt"). A copy downloaded by a browser carries the
 # com.apple.quarantine flag, and Gatekeeper refuses to open a quarantined
 # app it cannot match to a notarized developer. This script downloads the
-# release itself, checks what it can, installs WaveFlow.app and, for such a
-# version, clears that flag on WaveFlow.app alone. It changes no system
+# release itself, checks what it can, installs Keepraw Music.app and, for such a
+# version, clears that flag on Keepraw Music.app alone. It changes no system
 # setting: Gatekeeper stays on for every other app. Since 2.5.0 the release
 # is signed with a Developer ID and notarized by Apple: the script checks
 # that with Gatekeeper's own assessment, leaves the flag alone, and is only
 # a convenience.
 #
-# What it installs: WaveFlow_<version>_macos-universal.app.tar.gz from the
+# What it installs: Keepraw.Music_<version>_macos-universal.app.tar.gz from the
 # GitHub release, the payload the in-app updater installs, rather than the
-# DMG. Both wrap the same signed WaveFlow.app, but the archive needs no disk
+# DMG. Both wrap the same signed Keepraw Music.app, but the archive needs no disk
 # image to mount (hdiutil attach can fail, prompt, or stay mounted when a
 # script stops halfway) and GitHub publishes a SHA-256 digest for it.
 #
@@ -27,10 +27,10 @@
 #     asset was uploaded (read from the GitHub API; when the API does not
 #     answer, for instance past its hourly limit for anonymous calls, the
 #     check is skipped with a warning and the ones below still run);
-#   - that the archive reads, and holds WaveFlow.app and nothing else;
-#   - that the bundle is app.waveflow at the requested version, and that
+#   - that the archive reads, and holds Keepraw Music.app and nothing else;
+#   - that the bundle is com.keepraw.music at the requested version, and that
 #     this Mac meets the bundle's own LSMinimumSystemVersion;
-#   - codesign --verify --strict, with sealed resources and the app.waveflow
+#   - codesign --verify --strict, with sealed resources and the com.keepraw.music
 #     identifier: every file of the bundle matches the signature sealed into
 #     it, so a damaged download is refused.
 #   - for a version not signed ad hoc, spctl --assess: Gatekeeper names its
@@ -47,9 +47,9 @@
 
 set -euo pipefail
 
-REPO="InstaZDLL/WaveFlow"
-BUNDLE_ID="app.waveflow"
-APP_NAME="WaveFlow.app"
+REPO="zzvw/Keepraw-Music"
+BUNDLE_ID="com.keepraw.music"
+APP_NAME="Keepraw Music.app"
 # tauri.conf.json sets no bundle.macOS.minimumSystemVersion, so the bundler
 # writes its default, 10.13, into LSMinimumSystemVersion (the x86_64 slice
 # is built for 10.13 as well; the arm64 slice for 11.0, which every Apple
@@ -58,7 +58,7 @@ APP_NAME="WaveFlow.app"
 # a release that raises it is refused without this line being edited.
 MIN_MACOS="10.13"
 # /Applications, overridable for the test bench (scripts/tests/) only.
-SYSTEM_APPS="${WAVEFLOW_SYSTEM_APPLICATIONS:-/Applications}"
+SYSTEM_APPS="${KEEPRAW_SYSTEM_APPLICATIONS:-/Applications}"
 
 say() { printf '%s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
@@ -69,10 +69,10 @@ die() {
 
 usage() {
   cat <<'EOF'
-Install or update WaveFlow on macOS.
+Install or update Keepraw Music on macOS.
 
-  curl -fsSL https://waveflow.app/install.sh | bash
-  curl -fsSL https://waveflow.app/install.sh | bash -s -- [options]
+  curl -fsSL https://raw.githubusercontent.com/zzvw/Keepraw-Music/main/scripts/install-macos.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/zzvw/Keepraw-Music/main/scripts/install-macos.sh | bash -s -- [options]
 
 Options:
   --beta             Install the newest build of the beta channel (the
@@ -83,23 +83,23 @@ Options:
                      example 2.0.0-beta.1).
   --user             Install into ~/Applications instead of /Applications.
   --dir PATH         Install into PATH, an existing folder, instead.
-  --force            Quit WaveFlow if the copy being replaced is running,
+  --force            Quit Keepraw Music if the copy being replaced is running,
                      instead of stopping.
   --no-unquarantine  Leave the quarantine flag alone. If macOS then blocks
-                     WaveFlow, open it once with right-click > Open (macOS
+                     Keepraw Music, open it once with right-click > Open (macOS
                      14 and earlier) or with System Settings > Privacy &
                      Security > Open Anyway (macOS 15 and later).
-  --no-launch        Do not open WaveFlow once it is installed.
-  --uninstall        Remove WaveFlow.app from /Applications and
+  --no-launch        Do not open Keepraw Music once it is installed.
+  --uninstall        Remove Keepraw Music.app from /Applications and
                      ~/Applications (or from the --user or --dir folder
                      alone). Your libraries, playlists and settings are
                      kept; the script prints where they are.
   -h, --help         Show this help.
 
-Since 2.5.0, WaveFlow is signed with a Developer ID and notarized by Apple,
+Since 2.5.0, Keepraw Music is signed with a Developer ID and notarized by Apple,
 and the installer leaves the quarantine flag alone. An older version is
 not notarized: for one, the installer removes the quarantine flag from
-WaveFlow.app only, so macOS lets it open; it changes no system setting. sudo is asked for only to write into /Applications when your
+Keepraw Music.app only, so macOS lets it open; it changes no system setting. sudo is asked for only to write into /Applications when your
 account cannot, never for the whole script.
 EOF
 }
@@ -184,7 +184,7 @@ published_digest() {
     }'
 }
 
-# is_running [DIR]: true while WaveFlow runs from DIR/WaveFlow.app, or from
+# is_running [DIR]: true while Keepraw Music runs from DIR/Keepraw Music.app, or from
 # any copy without DIR. The executable path is compared as a plain string
 # (DIR comes from pwd -P, the form the process list shows), never as a
 # pattern, so a folder name with regex characters in it cannot misfire.
@@ -200,14 +200,14 @@ is_running() {
     END { exit found ? 0 : 1 }'
 }
 
-# quit_running DIR: ask WaveFlow to quit the way the Dock does, so it saves
+# quit_running DIR: ask Keepraw Music to quit the way the Dock does, so it saves
 # its state, and wait for the copy in DIR to be gone. Never kills it.
 quit_running() {
   local waited=0
-  say "Quitting WaveFlow..."
+  say "Quitting Keepraw Music..."
   osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
   while is_running "$1"; do
-    [ "$waited" -ge 20 ] && die "WaveFlow did not quit. Close it, then run the installer again."
+    [ "$waited" -ge 20 ] && die "Keepraw Music did not quit. Close it, then run the installer again."
     sleep 1
     waited=$((waited + 1))
   done
@@ -229,13 +229,13 @@ check_platform() {
   [ "$(uname -s)" = Darwin ] ||
     die "This installer is for macOS. For Windows and Linux, see https://github.com/$REPO#install"
   os=$(sw_vers -productVersion) || die "Could not read the macOS version."
-  version_ge "$os" "$MIN_MACOS" || die "WaveFlow needs macOS $MIN_MACOS or later; this Mac runs $os."
+  version_ge "$os" "$MIN_MACOS" || die "Keepraw Music needs macOS $MIN_MACOS or later; this Mac runs $os."
   [ "$(id -u)" != 0 ] ||
     die "Run the installer as yourself, not with sudo: it asks for sudo only for the copy, when needed."
   printf '%s\n' "$os"
 }
 
-# uninstall DIR...: remove WaveFlow.app from each folder that has one.
+# uninstall DIR...: remove Keepraw Music.app from each folder that has one.
 uninstall() {
   local dir removed=0
   for dir in "$@"; do
@@ -243,7 +243,7 @@ uninstall() {
     dir=$(cd "$dir" && pwd -P)
     if is_running "$dir"; then
       [ "$FORCE" = 1 ] ||
-        die "WaveFlow is running from $dir. Quit it and run the uninstaller again, or pass --force."
+        die "Keepraw Music is running from $dir. Quit it and run the uninstaller again, or pass --force."
       quit_running "$dir"
     fi
     NEED_SUDO=0
@@ -253,7 +253,7 @@ uninstall() {
     say "Removed $dir/$APP_NAME."
     removed=1
   done
-  [ "$removed" = 1 ] || say "WaveFlow.app was not found in $*."
+  [ "$removed" = 1 ] || say "Keepraw Music.app was not found in $*."
   cat <<EOF
 Your libraries, playlists and settings were kept. To remove them as well,
 delete these folders:
@@ -335,7 +335,7 @@ main() {
 
   # Refuse before downloading anything rather than after.
   if is_running "$dest" && [ "$FORCE" != 1 ]; then
-    die "WaveFlow is running. Quit it and run the installer again, or pass --force to quit it."
+    die "Keepraw Music is running. Quit it and run the installer again, or pass --force to quit it."
   fi
 
   if [ -z "$version" ]; then
@@ -343,17 +343,17 @@ main() {
   fi
 
   # Everything downloaded or unpacked lives here and goes, whatever happens.
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/waveflow-install.XXXXXX") || die "Could not create a temporary folder."
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/keepraw-music-install.XXXXXX") || die "Could not create a temporary folder."
   trap 'rm -rf "$WORK"' EXIT
   trap 'exit 130' INT TERM
 
   local asset url archive
-  asset="WaveFlow_${version}_macos-universal.app.tar.gz"
+  asset="Keepraw.Music_${version}_macos-universal.app.tar.gz"
   url="https://github.com/$REPO/releases/download/v$version/$asset"
   archive="$WORK/$asset"
 
-  say "Downloading WaveFlow $version..."
-  download "$archive" "$url" || die "Could not download WaveFlow $version for macOS ($url)."
+  say "Downloading Keepraw Music $version..."
+  download "$archive" "$url" || die "Could not download Keepraw Music $version for macOS ($url)."
 
   local expected actual
   expected=$(published_digest "$version" "$asset") || true
@@ -366,19 +366,19 @@ main() {
     warn "Could not read the checksum GitHub published (the API did not answer); relying on the signature check."
   fi
 
-  # The archive must hold WaveFlow.app and nothing beside it. Each test
+  # The archive must hold Keepraw Music.app and nothing beside it. Each test
   # collects grep's whole output rather than asking grep -q, which stops
   # reading early: under pipefail the writer's SIGPIPE would then turn a
   # match into a failure, and a refusal into a pass.
   local listing outside
   listing=$(tar -tzf "$archive") || die "The download is not a readable archive. Nothing was installed."
-  outside=$(printf '%s\n' "$listing" | grep -Ev '^WaveFlow\.app(/|$)' || true)
+  outside=$(printf '%s\n' "$listing" | grep -Ev '^Keepraw Music\.app(/|$)' || true)
   outside=$outside$(printf '%s\n' "$listing" | grep -E '(^|/)\.\.(/|$)' || true)
   [ -z "$outside" ] || die "The archive holds files outside $APP_NAME. Nothing was installed."
   # Only plain files and folders: the release archive holds nothing else.
   # A hard link would let tar open an existing file elsewhere and write
   # the archive's bytes into it, out of reach of the name test above; a
-  # symbolic link or a device has no business in WaveFlow.app either.
+  # symbolic link or a device has no business in Keepraw Music.app either.
   local kinds
   kinds=$(tar -tvzf "$archive") || die "The download is not a readable archive. Nothing was installed."
   kinds=$(printf '%s\n' "$kinds" | cut -c1 | grep -v '^[-d]$' || true)
@@ -391,19 +391,19 @@ main() {
   local plist="$app/Contents/Info" found_id found_version needs
   found_id=$(defaults read "$plist" CFBundleIdentifier 2>/dev/null) || true
   found_version=$(defaults read "$plist" CFBundleShortVersionString 2>/dev/null) || true
-  [ "$found_id" = "$BUNDLE_ID" ] || die "The archive is not WaveFlow ($found_id). Nothing was installed."
+  [ "$found_id" = "$BUNDLE_ID" ] || die "The archive is not Keepraw Music ($found_id). Nothing was installed."
   [ "$found_version" = "$version" ] ||
     die "The archive holds version $found_version, not $version. Nothing was installed."
   needs=$(defaults read "$plist" LSMinimumSystemVersion 2>/dev/null) || true
   if [ -n "$needs" ] && ! version_ge "$os" "$needs"; then
-    die "WaveFlow $version needs macOS $needs or later; this Mac runs $os."
+    die "Keepraw Music $version needs macOS $needs or later; this Mac runs $os."
   fi
 
   # The same three facts release.yml asserts before publishing: the seal
-  # holds, it names app.waveflow, and it covers the bundle's resources (a
+  # holds, it names com.keepraw.music, and it covers the bundle's resources (a
   # linker-only signature covers the executable alone). Whole lines are
   # compared: such a signature prints "Sealed Resources=none", and
-  # "Identifier=app.waveflow.x" is another app. grep without -q reads all
+  # "Identifier=com.keepraw.music.x" is another app. grep without -q reads all
   # of its input, so pipefail cannot see a SIGPIPE from printf.
   codesign --verify --strict "$app" >/dev/null 2>&1 ||
     die "$APP_NAME fails its code signature check: the download is damaged. Nothing was installed."
@@ -432,11 +432,11 @@ main() {
   if [ "$notarized" = 1 ]; then
     say "Notarized by Apple: the quarantine flag is left alone."
   elif [ "$unquarantine" = 1 ]; then
-    say "WaveFlow $version is not notarized by Apple, so macOS would refuse to open a quarantined copy."
-    say "Removing the quarantine flag from WaveFlow.app only; no system setting is changed."
+    say "Keepraw Music $version is not notarized by Apple, so macOS would refuse to open a quarantined copy."
+    say "Removing the quarantine flag from Keepraw Music.app only; no system setting is changed."
     xattr -dr com.apple.quarantine "$app" 2>/dev/null || true
     if xattr -p com.apple.quarantine "$app" >/dev/null 2>&1; then
-      warn "The quarantine flag could not be removed; macOS may ask before opening WaveFlow."
+      warn "The quarantine flag could not be removed; macOS may ask before opening Keepraw Music."
     fi
   else
     say "Leaving the quarantine flag alone (--no-unquarantine)."
@@ -463,8 +463,8 @@ main() {
   fi
 
   # Copy beside the old app, swap, then drop the old one: a failure at any
-  # step leaves a whole WaveFlow.app in place, old or new.
-  local staging="$dest/.WaveFlow.app.installing" previous="$dest/.WaveFlow.app.previous"
+  # step leaves a whole Keepraw Music.app in place, old or new.
+  local staging="$dest/.Keepraw Music.app.installing" previous="$dest/.Keepraw Music.app.previous"
   as_owner rm -rf "$staging" "$previous" || die "Could not clear an earlier attempt in $dest."
   as_owner ditto "$app" "$staging" || die "Could not copy $APP_NAME into $dest."
   if [ "$NEED_SUDO" = 1 ]; then
@@ -482,11 +482,11 @@ main() {
   as_owner rm -rf "$previous" || warn "Could not remove the previous copy at $previous."
 
   if [ "$installed" = "$version" ]; then
-    say "WaveFlow $version was reinstalled in $dest."
+    say "Keepraw Music $version was reinstalled in $dest."
   elif [ -n "$installed" ]; then
-    say "WaveFlow $installed was replaced by $version in $dest."
+    say "Keepraw Music $installed was replaced by $version in $dest."
   else
-    say "WaveFlow $version is installed in $dest."
+    say "Keepraw Music $version is installed in $dest."
   fi
   if [ -z "$dir" ] && [ "$user" = 1 ] && [ -d "$SYSTEM_APPS/$APP_NAME" ]; then
     warn "Another copy is still in $SYSTEM_APPS; macOS may open that one instead."
@@ -495,12 +495,12 @@ main() {
   fi
 
   if [ "$launch" = 1 ]; then
-    # macOS brings a running WaveFlow forward rather than start a second
+    # macOS brings a running Keepraw Music forward rather than start a second
     # one, so opening the new copy then would show the old one.
     if is_running; then
-      say "WaveFlow is already running from another copy; open the new one from $dest once it is closed."
+      say "Keepraw Music is already running from another copy; open the new one from $dest once it is closed."
     else
-      open "$target" || warn "Could not open WaveFlow; find it in $dest."
+      open "$target" || warn "Could not open Keepraw Music; find it in $dest."
     fi
   fi
 }

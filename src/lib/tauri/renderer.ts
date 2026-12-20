@@ -7,7 +7,7 @@ export type RenderMode = "gpu" | "software";
 export type RenderReason =
   /** Nothing asked for anything else. */
   | "default"
-  /** `WAVEFLOW_RENDERER` named it. */
+  /** `KEEPRAW_RENDERER` named it. */
   | "forced"
   /** The previous launch never reported a paint, so this one fell back. */
   | "previous-launch-never-painted"

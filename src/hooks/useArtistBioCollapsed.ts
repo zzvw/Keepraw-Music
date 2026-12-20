@@ -8,7 +8,7 @@ const KEY = "artist.bio_collapsed";
  * artist page re-reads the same profile_setting at once (the preference
  * is global, not per-artist, so navigating between artists keeps it).
  */
-export const ARTIST_BIO_COLLAPSED_EVENT = "waveflow:artist-bio-collapsed";
+export const ARTIST_BIO_COLLAPSED_EVENT = "keepraw:artist-bio-collapsed";
 
 const DEFAULT_COLLAPSED = false;
 

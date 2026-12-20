@@ -46,7 +46,7 @@ export interface LyricsCardOptions {
   labels: {
     /** "Lyrics" — above the excerpt. */
     eyebrow: string;
-    /** The whole footer line, app name included ("on WaveFlow"). */
+    /** The whole footer line, app name included ("on Keepraw Music"). */
     footer: string;
   };
 }

@@ -12,7 +12,7 @@ const NO_ADWAITA: ChromeSupport = ChromeSupport {
     app_needs_xwayland: false,
 };
 /// KWin on Wayland: the compositor draws the frame and keeps it, so
-/// WaveFlow's own bar would be a second one (#1089).
+/// Keepraw Music's own bar would be a second one (#1089).
 const COMPOSITOR_FRAME: ChromeSupport = ChromeSupport {
     app: false,
     adwaita: false,
@@ -59,7 +59,7 @@ fn an_applied_chrome_is_reported_as_stored_where_offered() {
         );
     }
     // A row written on a Wayland session, read under X11: the
-    // desktop's frame, not the frame WaveFlow draws.
+    // desktop's frame, not the frame Keepraw Music draws.
     assert_eq!(
         effective_chrome(WindowChrome::Adwaita, false, NO_ADWAITA),
         WindowChrome::System

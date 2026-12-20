@@ -14,7 +14,7 @@ const KEY = "ui.track_columns";
 /** Broadcast after a successful write so every mounted track list
  *  re-reads together — the library, the folder browser and the
  *  inventory all render the same table. */
-export const TRACK_COLUMNS_EVENT = "waveflow:track-columns";
+export const TRACK_COLUMNS_EVENT = "keepraw:track-columns";
 
 const parse = (raw: string | null): ColumnLayout => {
   if (!raw) return DEFAULT_LAYOUT;

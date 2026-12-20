@@ -188,7 +188,7 @@ async fn expand_album_rows(
 }
 
 /// Search albums by name for the global top-bar search. Matches the
-/// query's [`canonical_name`](waveflow_core::scanner::canonical_name)
+/// query's [`canonical_name`](keepraw_music_core::scanner::canonical_name)
 /// form as a substring of `album.canonical_title` (case / accent
 /// insensitive via the canonical column, no FTS — `track_fts` is
 /// track-scoped). Prefix matches rank first. Returns the same slim
@@ -204,7 +204,7 @@ pub async fn search_albums(
     let (pool, profile_id) = state.require_profile_snapshot().await?;
     let artwork_dir = state.paths.profile_artwork_dir(profile_id);
 
-    let canon = waveflow_core::scanner::canonical_name(query.trim());
+    let canon = keepraw_music_core::scanner::canonical_name(query.trim());
     if canon.is_empty() {
         return Ok(ListAlbumsResponse {
             artwork_base: artwork_dir.to_string_lossy().into_owned(),

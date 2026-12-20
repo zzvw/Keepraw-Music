@@ -11,7 +11,7 @@
     <parameter name="version" required="true" />
   </parameters>
   <zip-file>
-    <pe-file path="*-setup.exe" product-name="WaveFlow" product-version="${version}">
+    <pe-file path="*-setup.exe" product-name="Keepraw Music" product-version="${version}">
       <authenticode-sign />
     </pe-file>
     <msi-file path="*.msi" min-matches="0">

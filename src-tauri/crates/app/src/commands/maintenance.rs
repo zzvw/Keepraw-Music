@@ -384,7 +384,7 @@ pub async fn reset_app(
                     }
                 }
                 // The folder is the user's own, and after a reset
-                // WaveFlow has nothing left in it: leaving the marker
+                // Keepraw Music has nothing left in it: leaving the marker
                 // behind leaves a file that grants permission to delete
                 // inside a directory the app no longer manages. Kept
                 // when a directory survived, exactly as the deferred
@@ -435,11 +435,11 @@ pub async fn reset_app(
     app.restart();
 }
 
-/// Write a complete `.waveflow` archive of every profile to a location
+/// Write a complete `.keepraw` archive of every profile to a location
 /// that survives the `reset_app` wipe. The configured backup folder
 /// defaults to `<data-root>/backups`, which lives *inside* the directory
 /// the reset removes — so it can never be the safety target. We use the
-/// OS documents dir (`<documents>/WaveFlow Backups`, falling back to the
+/// OS documents dir (`<documents>/Keepraw Music Backups`, falling back to the
 /// home dir) instead: outside the wiped root and easy for the user to
 /// find afterwards.
 ///
@@ -450,7 +450,7 @@ pub async fn reset_app(
 async fn safety_backup_all_profiles(state: &AppState) -> Option<PathBuf> {
     let target_dir = dirs::document_dir()
         .or_else(dirs::home_dir)
-        .map(|base| base.join("WaveFlow Backups"))?;
+        .map(|base| base.join("Keepraw Music Backups"))?;
     if let Err(err) = std::fs::create_dir_all(&target_dir) {
         tracing::warn!(
             ?err,
@@ -489,7 +489,7 @@ async fn safety_backup_all_profiles(state: &AppState) -> Option<PathBuf> {
         let metadata_artwork_dir = state.paths.metadata_artwork_dir.clone();
 
         let final_target = target_dir.join(format!(
-            "pre-reset-{}-{profile_id}-{stamp}.waveflow",
+            "pre-reset-{}-{profile_id}-{stamp}.keepraw",
             sanitize_filename(&profile_name)
         ));
         let snapshot_db = final_target.with_extension("dbtmp");
@@ -672,7 +672,7 @@ fn regen_in_dir(dir: &Path, stop: Option<&AtomicBool>, on_done: &dyn Fn()) -> Ap
         // A cache write still in progress, or one a crash cut short.
         if path
             .to_string_lossy()
-            .ends_with(waveflow_core::atomic_write::PARTIAL_SUFFIX)
+            .ends_with(keepraw_music_core::atomic_write::PARTIAL_SUFFIX)
         {
             continue;
         }

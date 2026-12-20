@@ -4,12 +4,12 @@
 #   build-apt-repo.sh <debs-dir> <out-dir>
 #
 # <debs-dir> holds the Tauri bundles as the releases name them
-# (WaveFlow_<version>_linux-x86_64.deb). <out-dir> receives the tree
+# (Keepraw.Music_<version>_linux-x86_64.deb). <out-dir> receives the tree
 # below, ready to be served as-is from any static host (the R2 bucket
 # today; a plain web server or an S3-compatible bucket later):
 #
-#   waveflow.gpg                               public key, binary (signed-by=)
-#   waveflow.asc                               the same key, armored
+#   keepraw-music.gpg                               public key, binary (signed-by=)
+#   keepraw-music.asc                               the same key, armored
 #   dists/stable/Release | Release.gpg | InRelease
 #   dists/stable/main/binary-amd64/Packages | Packages.gz
 #   pool/main/w/wave-flow/wave-flow_<version>_amd64.deb
@@ -46,7 +46,7 @@ mkdir -p "$pool" "$bin"
 
 shopt -s nullglob
 count=0
-for f in "$debs"/WaveFlow_*_linux-x86_64.deb; do
+for f in "$debs"/Keepraw.Music_*_linux-x86_64.deb; do
   name="$(dpkg-deb -f "$f" Package)"
   version="$(dpkg-deb -f "$f" Version)"
   farch="$(dpkg-deb -f "$f" Architecture)"
@@ -82,13 +82,13 @@ fi
 (
   cd "$dist"
   apt-ftparchive \
-    -o "APT::FTPArchive::Release::Origin=WaveFlow" \
-    -o "APT::FTPArchive::Release::Label=WaveFlow" \
+    -o "APT::FTPArchive::Release::Origin=Keepraw Music" \
+    -o "APT::FTPArchive::Release::Label=Keepraw Music" \
     -o "APT::FTPArchive::Release::Suite=$suite" \
     -o "APT::FTPArchive::Release::Codename=$suite" \
     -o "APT::FTPArchive::Release::Architectures=$arch" \
     -o "APT::FTPArchive::Release::Components=$component" \
-    -o "APT::FTPArchive::Release::Description=WaveFlow APT repository" \
+    -o "APT::FTPArchive::Release::Description=Keepraw Music APT repository" \
     release . >"$out/Release.tmp"
 )
 # Written outside the suite folder so the generator cannot hash it.
@@ -98,8 +98,8 @@ grep -q '^Date:' "$dist/Release" ||
   sed -i "1i Date: $(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S UTC')" "$dist/Release"
 
 # Public key, in both forms.
-gpg --batch --export "$fpr" >"$out/waveflow.gpg"
-gpg --batch --armor --export "$fpr" >"$out/waveflow.asc"
+gpg --batch --export "$fpr" >"$out/keepraw-music.gpg"
+gpg --batch --armor --export "$fpr" >"$out/keepraw-music.asc"
 
 # Expiry of the key, as the clients will read it from the published file
 # and as the runner imported it (primary key and subkeys alike). An
@@ -126,7 +126,7 @@ check_expiry() {
     fi
   done < <(grep -E '^(pub|sec|sub|ssb):' "$@" || true)
 }
-check_expiry "published key" <(gpg --batch --with-colons --show-keys "$out/waveflow.gpg")
+check_expiry "published key" <(gpg --batch --with-colons --show-keys "$out/keepraw-music.gpg")
 check_expiry "imported key" <(gpg --batch --with-colons --list-secret-keys "$fpr")
 
 sign=(gpg --batch --yes --pinentry-mode loopback --passphrase-file "$pass_file" --local-user "$fpr")
@@ -136,7 +136,7 @@ sign=(gpg --batch --yes --pinentry-mode loopback --passphrase-file "$pass_file" 
 # What a client does: verify both signatures against the exported key.
 verify="$(mktemp -d)"
 trap 'rm -rf "$verify"' EXIT
-gpg --batch --no-default-keyring --keyring "$verify/k.gpg" --import "$out/waveflow.gpg" 2>/dev/null
+gpg --batch --no-default-keyring --keyring "$verify/k.gpg" --import "$out/keepraw-music.gpg" 2>/dev/null
 gpgv --keyring "$verify/k.gpg" "$dist/Release.gpg" "$dist/Release"
 gpgv --keyring "$verify/k.gpg" "$dist/InRelease"
 echo "Built $out (signed by $fpr)"

@@ -35,7 +35,7 @@ export interface CollectionCardOptions {
   labels: {
     /** "Playlist", "Artist" — above the name. */
     eyebrow: string;
-    /** The whole footer line, app name included ("on WaveFlow"). */
+    /** The whole footer line, app name included ("on Keepraw Music"). */
     footer: string;
   };
 }

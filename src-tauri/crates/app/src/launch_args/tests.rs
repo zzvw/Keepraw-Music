@@ -6,7 +6,7 @@ fn the_program_and_its_options_are_not_files() {
     let song = dir.path().join("song.flac");
     std::fs::write(&song, b"x").unwrap();
     let args = [
-        OsString::from("waveflow"),
+        OsString::from("keepraw-music"),
         OsString::from("--minimized"),
         song.clone().into_os_string(),
     ];
@@ -17,7 +17,7 @@ fn the_program_and_its_options_are_not_files() {
 fn a_relative_path_is_taken_from_the_working_directory() {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join("song.flac"), b"x").unwrap();
-    let args = ["waveflow", "song.flac"];
+    let args = ["keepraw-music", "song.flac"];
     assert_eq!(
         paths_from_args(args, Some(dir.path())),
         [dir.path().join("song.flac")]
@@ -32,7 +32,7 @@ fn dots_in_a_path_are_resolved_by_name() {
     std::fs::write(music.join("song.flac"), b"x").unwrap();
     let elsewhere = dir.path().join("elsewhere");
     std::fs::create_dir(&elsewhere).unwrap();
-    let args = ["waveflow", "../Music/./song.flac"];
+    let args = ["keepraw-music", "../Music/./song.flac"];
     assert_eq!(
         paths_from_args(args, Some(&elsewhere)),
         [music.join("song.flac")]
@@ -55,7 +55,7 @@ fn one_launch_keeps_its_order_and_several_play_in_path_order() {
     let a = PathBuf::from("/m/Album/01 First.flac");
     let b = PathBuf::from("/m/Album/02 second.flac");
     let c = PathBuf::from("/m/Album/03 Third.flac");
-    // `waveflow 03 01`: the order it was given.
+    // `keepraw-music 03 01`: the order it was given.
     assert_eq!(
         play_order(vec![c.clone(), a.clone()], 1),
         [c.clone(), a.clone()]
@@ -75,7 +75,7 @@ fn only_local_files_are_taken_from_opened_urls() {
     let urls = [
         url::Url::from_file_path(&song).unwrap(),
         url::Url::from_file_path(dir.path().join("gone.flac")).unwrap(),
-        url::Url::parse("https://waveflow.app/").unwrap(),
+        url::Url::parse("https://github.com/zzvw/Keepraw-Music").unwrap(),
     ];
     assert_eq!(paths_from_urls(&urls), [song]);
 }
@@ -87,6 +87,6 @@ fn a_file_uri_is_a_path_and_a_missing_file_is_dropped() {
     std::fs::write(&song, b"x").unwrap();
     let uri = url::Url::from_file_path(&song).unwrap().to_string();
     let gone = dir.path().join("gone.flac").display().to_string();
-    let args = vec!["waveflow".to_string(), uri, gone];
+    let args = vec!["keepraw-music".to_string(), uri, gone];
     assert_eq!(paths_from_args(args, None), [song]);
 }

@@ -1,16 +1,16 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=WaveFlow
+Name=Keepraw Music
 GenericName=Music Player
 GenericName[fr]=Lecteur de musique
 Comment=Local-first music player with Hi-Res audio and word-synced lyrics
 Comment[fr]=Lecteur de musique local, audio haute résolution et paroles synchronisées mot à mot
-Exec=waveflow %U
-Icon=app.waveflow.WaveFlow
+Exec=keepraw-music %F
+Icon=com.keepraw.music
 Terminal=false
 StartupNotify=true
-StartupWMClass=waveflow
+StartupWMClass=keepraw-music
 Categories=AudioVideo;Audio;Player;Music;
 Keywords=music;player;audio;local;offline;library;flac;dsd;hi-res;bit-perfect;gapless;crossfade;lyrics;playlist;musicbrainz;dlna;scrobble;
 Keywords[fr]=musique;lecteur;audio;local;hors ligne;bibliothèque;flac;dsd;hi-res;bit-perfect;gapless;fondu;paroles;playlist;musicbrainz;dlna;scrobble;

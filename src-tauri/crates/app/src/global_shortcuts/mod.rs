@@ -96,7 +96,7 @@ impl GlobalAction {
         Self::ALL.into_iter().find(|a| a.id() == id)
     }
 
-    /// What the desktop's own shortcut settings list under WaveFlow on a
+    /// What the desktop's own shortcut settings list under Keepraw Music on a
     /// Wayland session. English: the portal binds at launch, before the
     /// interface has a language.
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
@@ -608,7 +608,7 @@ impl GlobalShortcuts {
     }
 
     /// Set every native registration aside while Settings records a
-    /// combination, so pressing one WaveFlow already holds reaches the
+    /// combination, so pressing one Keepraw Music already holds reaches the
     /// page instead of running its action. `false` puts them back.
     /// Nothing to do through the portal: those keys belong to the desktop.
     pub async fn suspend(&self, app: &AppHandle, suspended: bool) -> Snapshot {

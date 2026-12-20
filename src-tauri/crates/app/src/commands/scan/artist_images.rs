@@ -4,7 +4,7 @@ use std::path::Path;
 
 use serde::Serialize;
 
-use waveflow_core::scanner::{
+use keepraw_music_core::scanner::{
     extract_artist_image, link_local_artist_image, link_va_artist_image, VARIOUS_ARTISTS_LABEL,
 };
 

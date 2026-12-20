@@ -29,7 +29,7 @@
 //!
 //! Whatever is left after lofty has taken everything it can model. That
 //! is the honest definition: it is exactly the set of values no other
-//! part of WaveFlow can already show, which is what makes a column for
+//! part of Keepraw Music can already show, which is what makes a column for
 //! one of them worth having.
 
 use std::path::Path;
@@ -48,7 +48,7 @@ use lofty::tag::SplitTag;
 const MAX_KEY: usize = 64;
 const MAX_VALUE: usize = 512;
 
-/// `ItemKey`s WaveFlow already stores in `track`, `album` or `artist`.
+/// `ItemKey`s Keepraw Music already stores in `track`, `album` or `artist`.
 ///
 /// These have their own columns and their own UI, so a `tag:` column
 /// for one of them would be a second, stale copy of something the
@@ -85,7 +85,7 @@ fn is_modelled(key: lofty::tag::ItemKey) -> bool {
     )
 }
 
-/// Keys we never store, because WaveFlow already owns the value and a
+/// Keys we never store, because Keepraw Music already owns the value and a
 /// column for it would show a stale copy of something the library
 /// models properly.
 ///
@@ -266,7 +266,7 @@ fn read_inner<R: std::io::Read + std::io::Seek>(probe: Probe<R>) -> Option<Concr
             // taggers that write custom fields there do exist. Read
             // second, so a key present in both keeps the ID3v2 value —
             // `keep` lets the first writer win, and ID3v2 is what every
-            // other reader in WaveFlow looks at.
+            // other reader in Keepraw Music looks at.
             ape_into(file.ape(), &mut out);
         }
         FileType::Aac => {
@@ -415,13 +415,13 @@ fn ilst_rating(tag: Option<&lofty::mp4::Ilst>) -> Option<Option<u8>> {
     }))
 }
 
-/// The half of a split that lofty *could* map, minus what WaveFlow
+/// The half of a split that lofty *could* map, minus what Keepraw Music
 /// already stores.
 ///
 /// Composer, Comment, Publisher, ISRC, Lyricist, Conductor, Mood,
 /// Barcode, CatalogNumber — all of these have an `ItemKey`, so none of
 /// them lands in the remainder, and none of them has a column of its
-/// own in WaveFlow. They are exactly the fields somebody organises a
+/// own in Keepraw Music. They are exactly the fields somebody organises a
 /// library around, which is what this feature is for.
 ///
 /// Named through `map_key(TagType::VorbisComments)` so the same field
@@ -448,7 +448,7 @@ fn id3v2_into(tag: Option<&lofty::id3::v2::Id3v2Tag>, out: &mut Vec<(String, Str
     let Some(tag) = tag else { return };
     // Both halves of the split: the remainder holds what lofty could
     // not map at all, the generic half holds what it mapped onto a key
-    // WaveFlow has no column for.
+    // Keepraw Music has no column for.
     let (remainder, generic) = tag.clone().split_tag();
     generic_into(&generic, out);
     // `SplitTagRemainder` derefs to the concrete tag, which is what

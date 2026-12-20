@@ -1,5 +1,5 @@
-%global upstream_url https://github.com/InstaZDLL/WaveFlow
-%global asset_url    %{upstream_url}/releases/download/v%{version}/WaveFlow_%{version}_linux-x86_64.rpm
+%global upstream_url https://github.com/zzvw/Keepraw-Music
+%global asset_url    %{upstream_url}/releases/download/v%{version}/Keepraw.Music_%{version}_linux-x86_64.rpm
 
 # The upstream Tauri binary is already stripped, so there is no
 # debug info for Fedora's automatic `find-debuginfo` step to extract.
@@ -7,13 +7,13 @@
 # bunch of warnings) — it has nothing to operate on.
 %global debug_package %{nil}
 
-Name:           waveflow
+Name:           keepraw-music
 Version:        1.0.0
 Release:        1%{?dist}
 Summary:        Local-first music player with Hi-Res audio and word-synced lyrics
 
 License:        GPL-3.0-only
-URL:            https://waveflow.app
+URL:            https://github.com/zzvw/Keepraw-Music
 
 ExclusiveArch:  x86_64
 
@@ -32,7 +32,7 @@ Requires:       librsvg2
 Requires:       alsa-lib
 
 %description
-WaveFlow is a local-first music player for Windows, macOS and Linux. It
+Keepraw Music is a local-first music player for Windows, macOS and Linux. It
 scans your music folders, organizes everything by album, artist and
 genre, and plays it through its own real-time audio engine. No account,
 no subscription, no streaming service: your music stays on your machine.
@@ -46,7 +46,7 @@ library, MusicBrainz fills its gaps, and a tag workshop edits it with an
 undo.
 
 Six skins and fourteen themes, podcasts, WebDAV and SMB shares, Last.fm
-and ListenBrainz scrobbling, DLNA and MPD servers, your own WaveFlow
+and ListenBrainz scrobbling, DLNA and MPD servers, your own Keepraw Music
 Server, and sandboxed plugins for more lyrics sources, animated covers
 and web radio.
 
@@ -68,19 +68,19 @@ rpm2cpio %{SOURCE0} | cpio -idmv
 # Tauri-bundler emits a mixed-case layout: the binary and icon
 # basenames are lowercase, but the .desktop file keeps the
 # upstream productName casing.
-%{_bindir}/waveflow
-%{_datadir}/applications/WaveFlow.desktop
-%{_datadir}/icons/hicolor/*/apps/waveflow.png
-# Bundled plugins layout — `/usr/lib/WaveFlow/plugins/<name>/`
+%{_bindir}/keepraw-music
+%{_datadir}/applications/Keepraw Music.desktop
+%{_datadir}/icons/hicolor/*/apps/keepraw-music.png
+# Bundled plugins layout — `/usr/lib/Keepraw Music/plugins/<name>/`
 # carries each plugin's manifest.toml + plugin.wasm, planted by
 # tauri-bundler from `src-tauri/resources/plugins/<name>/` during the .rpm
 # build. Listing the whole tree as a single entry keeps the spec
 # stable as more plugins are bundled in future releases without
 # touching this file — anything that lands under that prefix
 # gets owned by the package automatically.
-%{_prefix}/lib/WaveFlow
+%{_prefix}/lib/Keepraw Music
 
 %changelog
-* Wed May 13 2026 InstaZDLL <github.105mh@8shield.net> - 1.0.0-1
+* Wed May 13 2026 Keepraw <49091395+keepraw@users.noreply.github.com> - 1.0.0-1
 - Initial COPR release. Repackages the upstream .rpm from GitHub
   Releases with Fedora-native Requires.

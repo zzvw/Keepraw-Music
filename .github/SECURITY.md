@@ -5,7 +5,7 @@ disclosure.
 
 ## Supported Versions
 
-WaveFlow does not have long-term version support yet. Security fixes land on
+Keepraw Music does not have long-term version support yet. Security fixes land on
 `main` and ship in the next release of each update channel; an installation is
 expected to follow its channel's updates.
 
@@ -51,9 +51,9 @@ Your report should include:
 
 ## Current Scope
 
-The most sensitive WaveFlow surfaces are:
+The most sensitive Keepraw Music surfaces are:
 
-- access to local files and audio library folders, and what WaveFlow writes
+- access to local files and audio library folders, and what Keepraw Music writes
   there (tags, lyrics, covers);
 - parsing of untrusted files: audio containers and their tags (ID3v2 chapters
   included), artwork, lyrics (LRC, TTML, VTT, SRT), M3U/M3U8, CSV and JSON
@@ -64,14 +64,14 @@ The most sensitive WaveFlow surfaces are:
 - Tauri commands exposed to the frontend, and the webview's Content Security
   Policy;
 - local SQLite databases, profiles, backups and profile export archives;
-- the optional LAN servers (DLNA MediaServer, MPD) and the WaveFlow server
+- the optional LAN servers (DLNA MediaServer, MPD) and the Keepraw Music server
   connection (sync, streaming, uploads);
 - online integrations: Deezer, Last.fm, ListenBrainz, MusicBrainz and the Cover
   Art Archive, TheAudioDB, LRCLIB and other lyrics providers, Discord Rich
   Presence, web radio;
 - Last.fm and ListenBrainz tokens, and the scrobbling queue;
 - the signed update mechanism, read from GitHub and from its mirror on
-  `download.waveflow.app`.
+  `download.keepraw.app`.
 
 ## Out of Scope
 
@@ -87,5 +87,5 @@ vulnerabilities:
 
 ## Rewards
 
-WaveFlow does not offer a monetary bug bounty. Researchers who report a valid
+Keepraw Music does not offer a monetary bug bounty. Researchers who report a valid
 vulnerability may be credited in the fix release notes if they want attribution.

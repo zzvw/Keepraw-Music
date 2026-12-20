@@ -1,7 +1,7 @@
 //! Shared DoP (DSD over PCM) byte packing, #495.
 //!
 //! The DoP *words* — 24-bit values carrying an 8-bit marker plus two DSD
-//! bytes — are produced by the decoder ([`waveflow_core::audio_format::dsd::dop::DsdToDop`])
+//! bytes — are produced by the decoder ([`keepraw_music_core::audio_format::dsd::dop::DsdToDop`])
 //! and carried through the SPSC ring as `f32` bit patterns (a pure byte
 //! pipe: `from_bits` on the way in, `to_bits` here, no arithmetic in
 //! between). Every exclusive output backend — WASAPI (Windows), ALSA

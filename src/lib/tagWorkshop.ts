@@ -7,7 +7,7 @@ import { noteDiscovery } from "./discovery";
  * callback through each of them: the layout listens for this event and
  * pushes the view with its source.
  */
-export const OPEN_TAG_WORKSHOP_EVENT = "waveflow:open-tag-workshop";
+export const OPEN_TAG_WORKSHOP_EVENT = "keepraw:open-tag-workshop";
 
 export interface TagWorkshopRequest {
   source: WorkshopSource;

@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use alsa::pcm::{Access, Format, HwParams, PCM};
 use alsa::{Direction, ValueOr};
-use waveflow_core::playback::channels::ChannelLayout;
+use keepraw_music_core::playback::channels::ChannelLayout;
 
 use crate::error::{AppError, AppResult};
 

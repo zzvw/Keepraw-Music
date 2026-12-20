@@ -54,7 +54,7 @@ export function ResetAppModal({ isOpen, onClose }: ResetAppModalProps) {
           ? err.message
           : t(
               "settings.reset.confirm.error",
-              "Failed to reset. Close any external program holding a WaveFlow file (an open music player, file explorer in the data folder) and try again.",
+              "Failed to reset. Close any external program holding a Keepraw Music file (an open music player, file explorer in the data folder) and try again.",
             ),
       );
       setSubmitting(false);

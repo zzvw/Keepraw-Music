@@ -14,7 +14,7 @@
 //! a shared module, divergence is easy: one side adds a field, the
 //! other forgets, and every digest comparison silently disagrees on
 //! the affected row until a manual re-sync. Putting these helpers in
-//! `waveflow-core` makes the desktop emit, the desktop digest, and
+//! `keepraw-music-core` makes the desktop emit, the desktop digest, and
 //! the server apply share a single source of truth.
 //!
 //! Each helper inserts a key-value pair into the caller's map; the

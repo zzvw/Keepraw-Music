@@ -290,7 +290,7 @@ export function playerNext(): Promise<void> {
 
 /** Window event both queueing wrappers dispatch once the backend accepted
  *  the tracks; `QueueToast` turns it into a confirmation. */
-export const QUEUE_ADDED_EVENT = "waveflow:queue-added";
+export const QUEUE_ADDED_EVENT = "keepraw:queue-added";
 
 export interface QueueAddedDetail {
   /** `next` after the current track, `end` at the end of the queue. */
@@ -751,7 +751,7 @@ export function playerGetPitchSemitones(): Promise<number> {
  * the engine, which applies a command when its thread next looks. The detail is
  * the setting's key.
  */
-export const PITCH_RESET_EVENT = "waveflow:pitch-reset";
+export const PITCH_RESET_EVENT = "keepraw:pitch-reset";
 
 // ── Output device picker ───────────────────────────────────────────
 

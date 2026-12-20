@@ -1,4 +1,4 @@
-//! Tenant-scoped Postgres track repository for `waveflow-server`.
+//! Tenant-scoped Postgres track repository for `keepraw-music-server`.
 //!
 //! Same design as [`super::library::PostgresLibraryRepository`], one
 //! level deeper: every method takes a `library_id`, a `profile_id`
@@ -10,7 +10,7 @@
 //! backend would let user A read user B's tracks.
 //!
 //! Schema is the server's `track` migration (added in 1.b.5b on the
-//! waveflow-server side): a thin row carrying the columns that
+//! keepraw-music-server side): a thin row carrying the columns that
 //! actually exist on disk for every file. The album / artist /
 //! artwork joins from the desktop's `TrackRow` projection still
 //! materialise in the response shape — most are projected as `NULL`

@@ -47,10 +47,10 @@ fn find_queued(entries: &[ExternalEntry], path: &str) -> Option<PathBuf> {
 /// blocking, hence the blocking pool.
 async fn local_file_payload(path: Option<PathBuf>, track_id: i64) -> Option<LyricsPayload> {
     let path = path?;
-    // A share read directly holds `wfnet://` locators, never a file
+    // A share read directly holds `keepraw-net://` locators, never a file
     // opened from the system; refused all the same rather than handed to
     // lofty as a path.
-    if waveflow_core::network_locator::is_locator_path(&path) {
+    if keepraw_music_core::network_locator::is_locator_path(&path) {
         return None;
     }
     let (content, source) = tokio::task::spawn_blocking(move || read_local_lyrics_of(&path))

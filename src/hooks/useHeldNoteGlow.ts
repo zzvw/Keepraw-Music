@@ -2,7 +2,7 @@ import { useProfileBooleanSetting } from "./useProfileSetting";
 import { SETTINGS } from "../lib/settingsRegistry";
 
 /** Broadcast after a write, so every mounted lyrics view re-reads. */
-export const HELD_NOTE_GLOW_EVENT = "waveflow:lyrics-held-notes-changed";
+export const HELD_NOTE_GLOW_EVENT = "keepraw:lyrics-held-notes-changed";
 
 /**
  * Whether a held note ripples through its letters in the immersive

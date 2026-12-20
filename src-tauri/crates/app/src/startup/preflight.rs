@@ -31,7 +31,7 @@ pub(crate) fn preflight_render_mode(identifier: &str) {
             // Logging is not up yet, so this goes to stderr — the only
             // place there is. It is also the one case where nothing was
             // recorded at all, so silence would leave no trace anywhere.
-            eprintln!("waveflow: no app-data dir ({err}); the renderer fallback is inactive");
+            eprintln!("keepraw: no app-data dir ({err}); the renderer fallback is inactive");
         }
     }
 }
@@ -74,7 +74,7 @@ pub(crate) fn preflight_file_dialogs() {
 /// that directory in `GST_PLUGIN_PATH` for WebKit's web process (`tauri
 /// dev` lists its download of the plugin there too, before the app even
 /// starts). The plugin opens whatever file an `asset://` media URL names,
-/// by itself, without the asset protocol's scope. WaveFlow plays no media
+/// by itself, without the asset protocol's scope. Keepraw Music plays no media
 /// over the asset protocol on Linux, and the bundler has no switch to leave the plugin
 /// out, so the app keeps GStreamer from ever finding it.
 ///
@@ -170,7 +170,7 @@ pub(crate) fn preflight_appimage_gstreamer(identifier: &str) {
     if let Err(err) = link_appimage_gstreamer_plugins(&dir) {
         // Logging is not up yet. Without the link, video still plays; the
         // first one of each launch is just slow to start.
-        eprintln!("waveflow: no stable gstreamer plugin path ({err})");
+        eprintln!("keepraw: no stable gstreamer plugin path ({err})");
     }
 }
 

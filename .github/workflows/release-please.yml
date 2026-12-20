@@ -19,7 +19,7 @@ name: Release Please
 # 401 "Bad credentials" on its GitHub API calls. The CLI uses the
 # same `GITHUB_TOKEN` cleanly. Behaviour is identical from the
 # caller's perspective: same release PR branch
-# (`release-please--branches--main--components--waveflow`), same
+# (`release-please--branches--main--components--keepraw-music`), same
 # `github-actions[bot]` author, so the lockfile-build companion
 # workflow keeps gating correctly on `startsWith(head_ref,
 # 'release-please--')`.**

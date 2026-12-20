@@ -96,7 +96,7 @@ export function comboIsFieldSafe(combo: string): boolean {
 }
 
 /** Window event the top bar listens to for `focusSearch`. */
-export const FOCUS_SEARCH_EVENT = "waveflow:focus-search";
+export const FOCUS_SEARCH_EVENT = "keepraw:focus-search";
 
 /**
  * Combo string format: optional `Ctrl+` / `Shift+` / `Alt+` modifiers
@@ -125,7 +125,7 @@ export const DEFAULT_BINDINGS: Record<ShortcutAction, string> = {
 };
 
 const SETTING_KEY = "ui.shortcuts";
-export const SHORTCUTS_CHANGED_EVENT = "waveflow:shortcuts-changed";
+export const SHORTCUTS_CHANGED_EVENT = "keepraw:shortcuts-changed";
 
 export type ShortcutBindings = Record<ShortcutAction, string>;
 

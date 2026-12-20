@@ -147,10 +147,10 @@ fn verify_groups_full_content(candidates: Vec<DuplicateTrack>) -> Vec<DuplicateG
     for track in candidates {
         // A copy on a share cannot be verified without reading all of it, and
         // this is the list of what may be sent to the trash.
-        if waveflow_core::network_locator::is_locator(&track.file_path) {
+        if keepraw_music_core::network_locator::is_locator(&track.file_path) {
             continue;
         }
-        match waveflow_core::scanner::hash_file_full(std::path::Path::new(&track.file_path)) {
+        match keepraw_music_core::scanner::hash_file_full(std::path::Path::new(&track.file_path)) {
             Ok(full) => by_full.entry(full).or_default().push(track),
             Err(err) => tracing::warn!(
                 path = %track.file_path,
@@ -361,7 +361,7 @@ async fn lookup_track(pool: &sqlx::SqlitePool, id: i64) -> AppResult<Option<(i64
 
 /// The checks that must hold at the moment a copy moves, not when the
 /// user clicked: seconds or minutes can pass in between, and the move
-/// is the only step that cannot be taken back from inside WaveFlow.
+/// is the only step that cannot be taken back from inside Keepraw Music.
 ///
 /// - It is not the track playing now.
 /// - The copy kept for it is still there and still byte-identical, and
@@ -397,10 +397,10 @@ fn trash_one(
     if same_file::is_same_file(path, keep).unwrap_or(false) {
         return Err(TrashRefusal::KeptCopyGone);
     }
-    let Ok(kept) = waveflow_core::scanner::hash_file_full(Path::new(keep)) else {
+    let Ok(kept) = keepraw_music_core::scanner::hash_file_full(Path::new(keep)) else {
         return Err(TrashRefusal::KeptCopyGone);
     };
-    match waveflow_core::scanner::hash_file_full(path) {
+    match keepraw_music_core::scanner::hash_file_full(path) {
         Ok(hash) if hash == kept => {}
         Ok(_) => return Err(TrashRefusal::KeptCopyGone),
         Err(e) => return Err(TrashRefusal::Failed(e.to_string())),

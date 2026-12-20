@@ -23,7 +23,7 @@ import {
  *      corners and a generous drop-shadow.
  *   3. Title (big bold) + artist (lighter) + album (small dim) stacked
  *      below the cover.
- *   4. WaveFlow brand strip + "Now Playing" eyebrow at the bottom.
+ *   4. Keepraw Music brand strip + "Now Playing" eyebrow at the bottom.
  *
  * The cover image is read **before** rendering so we can extract its
  * dominant colour and use it for the bottom-of-card accent strip —
@@ -33,9 +33,9 @@ import {
 export interface NowPlayingCardOptions {
   labels: {
     nowPlaying: string;
-    /** The whole footer line, app name included ("on WaveFlow",
-     *  "WaveFlow에서"): languages that put the particle after the name
-     *  cannot be served by a prefix glued to a fixed "WaveFlow". */
+    /** The whole footer line, app name included ("on Keepraw Music",
+     *  "Keepraw Music에서"): languages that put the particle after the name
+     *  cannot be served by a prefix glued to a fixed "Keepraw Music". */
     footer: string;
   };
 }

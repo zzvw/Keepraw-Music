@@ -17,7 +17,7 @@ interface SoftwareRenderingBannerProps {
  * nothing said why. So the launch that recovers explains itself once.
  *
  * **Only the fallback, never a choice.** A mode the user forced through
- * `WAVEFLOW_RENDERER` is not news to them, and a launch already
+ * `KEEPRAW_RENDERER` is not news to them, and a launch already
  * remembering a working software mode has said this before — that one
  * lives in Settings, where it can be read when wanted rather than
  * announced again on every start.

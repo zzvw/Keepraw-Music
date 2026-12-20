@@ -15,7 +15,7 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
  * This is not one setting — it is every preference those windows read. The
  * cover slideshow is simply the one a tester noticed.
  */
-export const PROFILE_SETTING_CHANGED = "waveflow:profile-setting-changed";
+export const PROFILE_SETTING_CHANGED = "keepraw:profile-setting-changed";
 
 interface ProfileSettingChanged {
   key: string;

@@ -9,7 +9,7 @@ import { useSkin } from "../../hooks/useSkin";
  * its own `transition` prop picks these up automatically.
  *
  * The motion shape we propagate:
- * - `type: "spring"` — the WaveFlow baseline. Skin chooses
+ * - `type: "spring"` — the Keepraw Music baseline. Skin chooses
  *   the stiffness + damping so Studio feels snappy, Lounge
  *   glides, Pulse springs.
  * - `duration` field carried alongside for non-spring

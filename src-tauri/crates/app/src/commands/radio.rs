@@ -72,9 +72,12 @@ pub async fn start_radio(
     //    None without a seed artist, which leaves the pool to step 4b.
     let mut artist_ids: Vec<i64> = Vec::new();
     if let Some(seed_artist_id) = seed_artist_id {
-        let neighbours =
-            waveflow_core::similar::co_listened_artists(&pool, seed_artist_id, SIMILAR_ARTIST_CAP)
-                .await?;
+        let neighbours = keepraw_music_core::similar::co_listened_artists(
+            &pool,
+            seed_artist_id,
+            SIMILAR_ARTIST_CAP,
+        )
+        .await?;
         artist_ids.push(seed_artist_id);
         artist_ids.extend(neighbours.into_iter().map(|(id, _)| id));
     }

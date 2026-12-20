@@ -13,8 +13,8 @@
 //! arithmetic on frame numbers, and the decoder thread owns the loop that
 //! pushes the result.
 
+use keepraw_music_core::playback::channels::{ChannelLayout, Speaker};
 use serde::Serialize;
-use waveflow_core::playback::channels::{ChannelLayout, Speaker};
 
 /// Pitch of the beep. 1 kHz is the reference tone of audio test gear,
 /// and sits where the ear is sensitive without being piercing.

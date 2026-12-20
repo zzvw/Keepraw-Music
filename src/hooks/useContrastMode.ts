@@ -11,7 +11,7 @@ import {
 
 /** Broadcast after a successful write so the Settings card and the
  *  provider that paints the attribute re-read together. */
-export const CONTRAST_EVENT = "waveflow:contrast";
+export const CONTRAST_EVENT = "keepraw:contrast";
 
 export interface ContrastPreference {
   mode: ContrastMode;

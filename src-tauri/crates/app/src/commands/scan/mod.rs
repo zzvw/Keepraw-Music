@@ -1,8 +1,8 @@
 // Re-export `canonical_name` so existing call sites
 // (`crate::commands::scan::canonical_name` in `commands/radio.rs` and
 // `commands/similar.rs`) keep resolving after the helper moved to
-// `waveflow_core::scanner` in step 6.d.
-pub use waveflow_core::scanner::canonical_name;
+// `keepraw_music_core::scanner` in step 6.d.
+pub use keepraw_music_core::scanner::canonical_name;
 
 mod artist_images;
 mod extract;

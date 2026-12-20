@@ -28,7 +28,7 @@ const AUTO_BOOTSTRAP_PROFILE_NAME = "Default";
 
 /** Getting started: about a minute, then the scan runs on its own. */
 const SETUP_STEPS = ["welcome", "photo", "folder"] as const;
-/** "Make WaveFlow yours", one theme a screen, while the library fills. */
+/** "Make Keepraw Music yours", one theme a screen, while the library fills. */
 const COMPOSE_STEPS = [
   "look",
   "listening",
@@ -55,7 +55,7 @@ interface OnboardingModalProps {
  *    profile is named here too), an optional picture for the profile,
  *    then the music folder. Picking it, or
  *    dropping one on the window, starts the scan at once.
- * 2. **Make WaveFlow yours** — while the scan runs in the background,
+ * 2. **Make Keepraw Music yours** — while the scan runs in the background,
  *    one screen per theme (look, listening, lyrics,
  *    connections) of cards switched on in a click. Every screen can be
  *    skipped, and "Skip all" goes to the end.

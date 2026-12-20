@@ -16,8 +16,8 @@ use std::sync::atomic::{
 };
 use std::sync::Mutex;
 
-use waveflow_core::playback::channels::ChannelLayout;
-use waveflow_core::playback::stretch::TimeShift;
+use keepraw_music_core::playback::channels::ChannelLayout;
+use keepraw_music_core::playback::stretch::TimeShift;
 
 use super::engine::{AudioCmd, LastLoad};
 
@@ -790,7 +790,7 @@ impl SharedPlayback {
     /// from a path — but the fallback is chosen for if it ever does.
     pub fn record_handed_off_load(
         &self,
-        next: &waveflow_core::playback::stream::ActiveStream,
+        next: &keepraw_music_core::playback::stream::ActiveStream,
         start_ms: u64,
     ) {
         if let Ok(mut guard) = self.last_load.lock() {

@@ -60,7 +60,7 @@ def linux(version: str, base_url: str, dist_release: pathlib.Path, dist_manifest
     if not appimages:
         fail("No .AppImage produced under bundle/appimage/")
     appimage = appimages[0]
-    renamed = f"WaveFlow_{version}_linux-x86_64.AppImage"
+    renamed = f"Keepraw.Music_{version}_linux-x86_64.AppImage"
     shutil.copy2(appimage, dist_release / renamed)
 
     # Tauri 2 signs the AppImage directly — no .tar.gz wrapper.
@@ -102,7 +102,7 @@ def linux(version: str, base_url: str, dist_release: pathlib.Path, dist_manifest
                 print(f"No .rpm for pre-release {version} (rpm rejects '-' in a version).")
                 continue
             fail(f"No {pattern} produced under bundle/{folder}/")
-        installers[suffix] = f"WaveFlow_{version}_linux-x86_64.{suffix}"
+        installers[suffix] = f"Keepraw.Music_{version}_linux-x86_64.{suffix}"
         shutil.copy2(matches[0], dist_release / installers[suffix])
 
     signature = sig_path_for_manifest.read_text(encoding="utf-8").strip()
@@ -141,7 +141,7 @@ def windows(version: str, base_url: str, dist_release: pathlib.Path, dist_manife
     if not installers:
         fail("No NSIS *-setup.exe produced")
     installer = installers[0]
-    renamed = f"WaveFlow_{version}_windows-x86_64-setup.exe"
+    renamed = f"Keepraw.Music_{version}_windows-x86_64-setup.exe"
     shutil.copy2(installer, dist_release / renamed)
 
     updater_sig = installer.with_suffix(installer.suffix + ".sig")
@@ -157,7 +157,7 @@ def windows(version: str, base_url: str, dist_release: pathlib.Path, dist_manife
     msi_files = sorted(msi_dir.glob("*.msi")) if msi_dir.exists() else []
     msi_renamed = None
     if msi_files:
-        msi_renamed = f"WaveFlow_{version}_windows-x86_64.msi"
+        msi_renamed = f"Keepraw.Music_{version}_windows-x86_64.msi"
         shutil.copy2(msi_files[0], dist_release / msi_renamed)
     elif is_prerelease:
         print("No MSI on the beta channel (NSIS-only Windows build) — skipping.")
@@ -199,7 +199,7 @@ def macos(version: str, base_url: str, dist_release: pathlib.Path, dist_manifest
     if not dmgs:
         fail("No .dmg produced under bundle/dmg/")
     dmg = dmgs[0]
-    renamed_dmg = f"WaveFlow_{version}_macos-universal.dmg"
+    renamed_dmg = f"Keepraw.Music_{version}_macos-universal.dmg"
     shutil.copy2(dmg, dist_release / renamed_dmg)
 
     # The .app.tar.gz + .sig is what the updater consumes.
@@ -210,7 +210,7 @@ def macos(version: str, base_url: str, dist_release: pathlib.Path, dist_manifest
     sigs = sorted(macos_dir.glob("*.app.tar.gz.sig"))
     if not payloads or not sigs:
         fail("Missing updater payload/signature for macOS")
-    payload_renamed = f"WaveFlow_{version}_macos-universal.app.tar.gz"
+    payload_renamed = f"Keepraw.Music_{version}_macos-universal.app.tar.gz"
     sig_renamed = f"{payload_renamed}.sig"
     shutil.copy2(payloads[0], dist_release / payload_renamed)
     shutil.copy2(sigs[0], dist_release / sig_renamed)

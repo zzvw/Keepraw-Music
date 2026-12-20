@@ -32,7 +32,7 @@
 #                                          S3 endpoint https://<id>.r2.cloudflarestorage.com
 #   R2_BUCKET                              the bucket's name
 #   R2_PUBLIC_URL     the bucket's public domain, as compiled into the
-#                     app (default https://download.waveflow.app)
+#                     app (default https://github.com/zzvw/Keepraw-Music)
 #   TAG_NAME, IS_PRERELEASE                as the release workflows set
 #   R2_DRY_RUN=1      touch no network: print the uploads, write the
 #                     manifest to R2_DRY_RUN_OUT (default r2-latest.json)
@@ -75,7 +75,7 @@ case "$state" in
     ;;
 esac
 
-public="${R2_PUBLIC_URL:-https://download.waveflow.app}"
+public="${R2_PUBLIC_URL:-https://github.com/zzvw/Keepraw-Music}"
 public="${public%/}"
 prefix="releases/$TAG_NAME"
 if [ "$IS_PRERELEASE" = "true" ]; then channel=beta; else channel=stable; fi

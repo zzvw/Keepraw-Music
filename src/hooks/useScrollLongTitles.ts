@@ -5,7 +5,7 @@ const KEY = "ui.scroll_long_titles";
 
 /** Broadcast after a successful write so every mounted consumer (the
  *  Settings card + each `MarqueeText`) re-reads in one go. */
-export const SCROLL_LONG_TITLES_EVENT = "waveflow:scroll-long-titles";
+export const SCROLL_LONG_TITLES_EVENT = "keepraw:scroll-long-titles";
 
 const DEFAULT_ENABLED = SETTINGS[KEY].defaultValue;
 
