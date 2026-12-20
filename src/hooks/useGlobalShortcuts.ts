@@ -72,6 +72,15 @@ export function useGlobalShortcuts() {
       if (event.defaultPrevented) return;
 
       const target = event.target as HTMLElement | null;
+      if (
+        combo === "Space" &&
+        (target?.isContentEditable ||
+          target?.closest(
+            "button, input, textarea, select, [role='button'], [role='checkbox'], [role='switch'], [role='radio'], [role='combobox'], [role='textbox'], [role='slider']",
+          ))
+      ) {
+        return;
+      }
       const firesInFields =
         SHORTCUTS_ALLOWED_IN_FIELDS.has(action) && comboIsFieldSafe(combo);
       if (target && !firesInFields) {

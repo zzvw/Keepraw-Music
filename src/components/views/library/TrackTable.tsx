@@ -204,15 +204,9 @@ export function TrackTable({
   // the same sizes.
   const leadingRem = view === "list" ? [3, 2.75] : [3];
   const trailingRem = [2, 5.5];
-  const leadingTracks = leadingRem.map((n) => `${n}rem`);
-  const trailingTracks = trailingRem.map((n) => `${n}rem`);
 
-  // Fit the columns to the room the table has (#669). The frame's parent
-  // is measured, not the frame, because the frame's own `min-width` below
-  // is derived from the columns this picks. Everything under here reads
-  // `layout` — the fitted one — while the column picker and the saved
-  // widths keep the full layout, so a column hidden for lack of room
-  // returns unchanged when the right panel closes or the window grows.
+  // The fitted layout leaves saved widths and column order intact when
+  // the window or side panel changes the room available to the table.
   const frameRef = useRef<HTMLDivElement>(null);
   const [availableWidth, setAvailableWidth] = useState<number | null>(null);
   useLayoutEffect(() => {
@@ -224,43 +218,45 @@ export function TrackTable({
     ro.observe(container);
     return () => ro.disconnect();
   }, []);
-  const layout = useMemo(() => {
-    if (availableWidth === null) return savedLayout;
+  const { layout, narrow } = useMemo(() => {
+    if (availableWidth === null) return { layout: savedLayout, narrow: false };
     const rem =
       parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const chromeRem = [...leadingRem, ...trailingRem].reduce(
       (a, b) => a + b,
       0,
     );
-    return fitLayoutToWidth(
+    const fixedWidth = (chromeRem + /* px-5 */ 2.5) * rem + /* border */ 2;
+    const fixedTracks = leadingRem.length + trailingRem.length;
+    const layout = fitLayoutToWidth(
       savedLayout,
       availableWidth,
-      (chromeRem + /* px-5 */ 2.5) * rem + /* border */ 2,
-      leadingRem.length + trailingRem.length,
+      fixedWidth,
+      fixedTracks,
       /* gap-4 */ rem,
     );
+    return {
+      layout,
+      narrow:
+        fixedWidth + fixedTracks * rem + trackMinWidthFor("title", layout) >
+        availableWidth,
+    };
     // `view` decides the rem arrays, which are rebuilt every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [availableWidth, savedLayout, view]);
 
   const gridCols = [
-    ...leadingTracks,
-    ...layout.order.map((id) => trackSizeFor(id, layout)),
-    ...trailingTracks,
+    ...(narrow
+      ? view === "list"
+        ? ["2rem", "1.75rem"]
+        : ["2rem"]
+      : leadingRem.map((n) => `${n}rem`)),
+    ...layout.order.map((id) =>
+      narrow && id === "title" ? "minmax(0, 1fr)" : trackSizeFor(id, layout),
+    ),
+    ...(narrow ? ["1.5rem", "1.75rem"] : trailingRem.map((n) => `${n}rem`)),
   ].join(" ");
-  // The grid's own floor: every track at its minimum, the `gap-4`
-  // between them, the row's `px-5` and the frame's 1px border. Put on the
-  // frame, it makes a column list wider than the view (a narrow window,
-  // the right panel open) widen the whole table and scroll the page
-  // sideways. Without it the grid spilled out of the frame, and the
-  // background, border and header stopped halfway along the rows.
-  const trackCount =
-    leadingTracks.length + layout.order.length + trailingTracks.length;
-  const tableMinWidth = `calc(${[
-    ...leadingTracks,
-    ...layout.order.map((id) => `${trackMinWidthFor(id, layout)}px`),
-    ...trailingTracks,
-  ].join(" + ")} + ${trackCount - 1}rem + 2.5rem + 2px)`;
+  const gridSpacing = narrow ? "gap-2 px-2" : "gap-4 px-5";
 
   // Formatters for the text a column shows, and for measuring it.
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -343,7 +339,6 @@ export function TrackTable({
       ref={frameRef}
       data-track-table
       className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-800/40"
-      style={{ minWidth: tableMinWidth }}
     >
       {/* Sticky, not fixed. `overflow-hidden` had to go with it: it
           clips a sticky descendant against its own rounded corners, and
@@ -351,6 +346,8 @@ export function TrackTable({
       <TrackTableHeader
         layout={layout}
         gridCols={gridCols}
+        gridSpacing={gridSpacing}
+        narrow={narrow}
         sort={sort}
         onSort={onSort}
         onPreview={onPreviewColumn}
@@ -439,7 +436,7 @@ export function TrackTable({
               }}
               data-track-row
               data-track-last={index === tracks.length - 1 ? "" : undefined}
-              className={`group grid gap-4 px-5 items-center select-none transition-colors cursor-pointer border-b border-zinc-100 dark:border-zinc-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 ${
+              className={`group grid ${gridSpacing} items-center select-none transition-colors cursor-pointer border-b border-zinc-100 dark:border-zinc-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 ${
                 isRowSelected
                   ? "bg-blue-500/15 ring-1 ring-inset ring-blue-500/40 dark:bg-blue-500/20"
                   : isCurrent
@@ -472,16 +469,16 @@ export function TrackTable({
                 )}
               </span>
               {view === "list" && (
-                  <Artwork
-                    path={track.artwork_path}
-                    path1x={track.artwork_path_1x}
-                    path2x={track.artwork_path_2x}
-                    size="1x"
-                    className="w-10 h-10"
-                    iconSize={18}
-                    alt={track.album_title ?? track.title}
-                    rounded="md"
-                  />
+                <Artwork
+                  path={track.artwork_path}
+                  path1x={track.artwork_path_1x}
+                  path2x={track.artwork_path_2x}
+                  size="1x"
+                  className={narrow ? "size-7" : "size-10"}
+                  iconSize={18}
+                  alt={track.album_title ?? track.title}
+                  rounded="md"
+                />
               )}
               {/* One cell per chosen column, in the chosen order
                   (#588). The five that used to be hard-coded here keep
@@ -510,12 +507,14 @@ export function TrackTable({
                       }`}
                     >
                       <span className="truncate">{track.title}</span>
-                      <HiResBadge
-                        bitDepth={track.bit_depth}
-                        sampleRate={track.sample_rate}
-                        codec={track.codec}
-                        variant="inline"
-                      />
+                      {!narrow && (
+                        <HiResBadge
+                          bitDepth={track.bit_depth}
+                          sampleRate={track.sample_rate}
+                          codec={track.codec}
+                          variant="inline"
+                        />
+                      )}
                     </span>
                   );
                 }
@@ -538,7 +537,9 @@ export function TrackTable({
                     <AlbumLink
                       key={id}
                       title={track.album_title}
-                      albumId={track.album_id == null ? null : Number(track.album_id)}
+                      albumId={
+                        track.album_id == null ? null : Number(track.album_id)
+                      }
                       onNavigate={onNavigateToAlbum}
 
                       fallback={unknown}

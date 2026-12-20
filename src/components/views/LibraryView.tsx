@@ -554,10 +554,7 @@ export function LibraryView({
     else if (restored) setTracks([]);
     setLoading((p) => ({ ...p, tracks: cached === undefined }));
     const ticket = startLibraryListFetch("tracks");
-    listLibraryTracks(
-      null,
-      tracksSort.sort,
-    )
+    listLibraryTracks(null, tracksSort.sort)
       .then((list) => {
         writeLibraryList("tracks", listScope, params, list, ticket);
         if (!cancelled) setTracks(list);
@@ -572,14 +569,7 @@ export function LibraryView({
     return () => {
       cancelled = true;
     };
-  }, [
-    listScope,
-    tracksSort.isLoaded,
-    tracksSort.sort,
-
-
-    editRefetch,
-  ]);
+  }, [listScope, tracksSort.isLoaded, tracksSort.sort, editRefetch]);
 
   useEffect(() => {
     // Both preferences gate the fetch: loading with either default and again
@@ -601,13 +591,10 @@ export function LibraryView({
     else if (restored) setAlbums([]);
     setLoading((p) => ({ ...p, albums: cached === undefined }));
     const ticket = startLibraryListFetch("albums");
-    listLibraryAlbums(
-      null,
-      {
-        orderBy: albumsSort.sort.orderBy,
-        direction: albumsSort.sort.direction,
-      },
-    )
+    listLibraryAlbums(null, {
+      orderBy: albumsSort.sort.orderBy,
+      direction: albumsSort.sort.direction,
+    })
       .then((list) => {
         writeLibraryList("albums", listScope, params, list, ticket);
         if (!cancelled) setAlbums(list);
@@ -626,7 +613,6 @@ export function LibraryView({
     listScope,
     albumsSort.isLoaded,
     albumsSort.sort,
-
 
     coverReloadKey,
     editRefetch,
@@ -648,10 +634,7 @@ export function LibraryView({
     else if (restored) setArtists([]);
     setLoading((p) => ({ ...p, artists: cached === undefined }));
     const ticket = startLibraryListFetch("artists");
-    listLibraryArtists(
-      null,
-      artistsSort.sort,
-    )
+    listLibraryArtists(null, artistsSort.sort)
       .then((list) => {
         writeLibraryList("artists", listScope, params, list, ticket);
         if (!cancelled) setArtists(list);
@@ -670,7 +653,6 @@ export function LibraryView({
     listScope,
     artistsSort.isLoaded,
     artistsSort.sort,
-
 
     editRefetch,
     artistRefetch,
@@ -1180,11 +1162,14 @@ export function LibraryView({
   );
 
   return (
-    <div className="space-y-6 animate-fade-in pb-12">
+    <div className="min-w-0 space-y-6 animate-fade-in pb-12">
       {/* Header */}
-      <div data-page-hero className="flex items-start justify-between">
-        <div className="flex items-center space-x-5">
-          <div className="w-20 h-20 rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 flex items-center justify-center shadow-sm">
+      <div
+        data-page-hero
+        className="flex flex-wrap items-start justify-between gap-3"
+      >
+        <div className="flex min-w-0 items-center gap-5">
+          <div className="w-20 h-20 shrink-0 rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 flex items-center justify-center shadow-sm">
             <Music2 size={40} />
           </div>
           <div>
@@ -1198,7 +1183,7 @@ export function LibraryView({
           </div>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleImport}
@@ -1262,8 +1247,8 @@ export function LibraryView({
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800">
-        <div className="flex space-x-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="flex min-w-0 flex-wrap gap-x-6 [&>button]:whitespace-nowrap">
           {tabConfig.map((tab) => (
             <Tab
               key={tab.id}
@@ -1280,7 +1265,7 @@ export function LibraryView({
         <div
           role="group"
           aria-label={t("library.viewToggle.label")}
-          className="flex items-center space-x-1 mb-2"
+          className="ms-auto flex items-center space-x-1 mb-2"
         >
           <button
             type="button"
@@ -1598,17 +1583,17 @@ export function LibraryView({
           description={t(`library.empty.${activeTab}.description`)}
           className="py-20"
         >
-            <div className="mt-8 flex items-center flex-wrap justify-center gap-4">
-              <button
-                type="button"
-                onClick={handleImport}
-                disabled={isImporting}
-                className="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl text-sm font-semibold flex items-center space-x-2 transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                <Folder size={18} />
-                <span>{t("library.actions.importFolder")}</span>
-              </button>
-            </div>
+          <div className="mt-8 flex items-center flex-wrap justify-center gap-4">
+            <button
+              type="button"
+              onClick={handleImport}
+              disabled={isImporting}
+              className="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl text-sm font-semibold flex items-center space-x-2 transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <Folder size={18} />
+              <span>{t("library.actions.importFolder")}</span>
+            </button>
+          </div>
         </EmptyState>
       )}
 

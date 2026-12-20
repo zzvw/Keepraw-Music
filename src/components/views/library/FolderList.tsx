@@ -12,9 +12,7 @@ import {
   RefreshCcw,
   Trash2,
 } from "lucide-react";
-import {
-  isNetworkPath,
-} from "../../../lib/networkTracks";
+import { isNetworkPath } from "../../../lib/networkTracks";
 import { Tooltip } from "../../common/Tooltip";
 import { AddToPlaylistPopover } from "./AddToPlaylistPopover";
 
@@ -130,7 +128,7 @@ export function FolderList({
   };
   return (
     <div
-      className={`grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-4 ${
+      className={`grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4 ${
         isLoading ? "opacity-50" : ""
       }`}
     >

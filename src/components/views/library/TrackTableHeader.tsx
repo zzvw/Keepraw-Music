@@ -21,6 +21,8 @@ export interface TrackSort {
 }
 
 interface TrackTableHeaderProps {
+  gridSpacing: string;
+  narrow: boolean;
   layout: ColumnLayout;
   gridCols: string;
   sort: TrackSort | null;
@@ -70,6 +72,8 @@ interface TrackTableHeaderProps {
 export function TrackTableHeader({
   layout,
   gridCols,
+  gridSpacing,
+  narrow,
   sort,
   onSort,
   onPreview,
@@ -232,7 +236,7 @@ export function TrackTableHeader({
     // `aria-hidden`. It rides in the button's accessible name instead.
     <div
       data-track-head
-      className="sticky -top-8 z-20 grid gap-4 px-5 py-3 text-[10px] font-bold tracking-widest text-zinc-400 uppercase border-b border-zinc-100 dark:border-zinc-800 bg-white dark:bg-surface-dark"
+      className={`sticky -top-8 z-20 grid ${gridSpacing} py-3 text-[10px] font-bold tracking-widest text-zinc-400 uppercase border-b border-zinc-100 dark:border-zinc-800 bg-white dark:bg-surface-dark`}
       style={{ gridTemplateColumns: gridCols }}
     >
       {/* Index, and the artwork thumbnail when the list view shows one.
@@ -308,35 +312,37 @@ export function TrackTableHeader({
               </span>
             )}
 
-            <div
-              role="separator"
-              aria-orientation="vertical"
-              aria-label={t("library.columns.resize", { column: label })}
-              tabIndex={0}
-              aria-valuenow={width}
-              aria-valuemin={spec.minWidth}
-              aria-valuemax={MAX_COLUMN_WIDTH}
-              onKeyDown={(event) => onKeyDown(event, id, width)}
-              onPointerDown={(event) => onPointerDown(event, id, width)}
-              onPointerMove={onPointerMove}
-              onPointerUp={endDrag}
-              onPointerCancel={endDrag}
-              // Capture can be lost without either of the two above:
-              // the browser takes it back for a system gesture, or the
-              // handle re-renders under the pointer. `drag.current`
-              // would survive, and the next pointermove -- with no
-              // pointerdown before it -- would resize from a start
-              // position taken minutes ago. `endDrag` returns early
-              // when there is no drag, so the ordinary release path
-              // reaching this second is a no-op.
-              onLostPointerCapture={endDrag}
-              onDoubleClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                onFit(id);
-              }}
-              className="absolute -end-2 top-0 bottom-0 w-3 cursor-col-resize touch-none focus:outline-none focus-visible:after:bg-emerald-500 after:content-[''] after:absolute after:inset-y-1 after:left-1/2 after:w-px after:bg-transparent hover:after:bg-emerald-500"
-            />
+            {!narrow && (
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label={t("library.columns.resize", { column: label })}
+                tabIndex={0}
+                aria-valuenow={width}
+                aria-valuemin={spec.minWidth}
+                aria-valuemax={MAX_COLUMN_WIDTH}
+                onKeyDown={(event) => onKeyDown(event, id, width)}
+                onPointerDown={(event) => onPointerDown(event, id, width)}
+                onPointerMove={onPointerMove}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+                // Capture can be lost without either of the two above:
+                // the browser takes it back for a system gesture, or the
+                // handle re-renders under the pointer. `drag.current`
+                // would survive, and the next pointermove -- with no
+                // pointerdown before it -- would resize from a start
+                // position taken minutes ago. `endDrag` returns early
+                // when there is no drag, so the ordinary release path
+                // reaching this second is a no-op.
+                onLostPointerCapture={endDrag}
+                onDoubleClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onFit(id);
+                }}
+                className="absolute -end-2 top-0 bottom-0 w-3 cursor-col-resize touch-none focus:outline-none focus-visible:after:bg-emerald-500 after:content-[''] after:absolute after:inset-y-1 after:left-1/2 after:w-px after:bg-transparent hover:after:bg-emerald-500"
+              />
+            )}
           </div>
         );
       })}
