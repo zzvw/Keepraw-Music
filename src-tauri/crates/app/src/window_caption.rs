@@ -2,7 +2,7 @@ use std::cell::Cell;
 use std::mem::size_of;
 
 use tauri::{Emitter, WebviewWindow};
-use windows::core::BOOL;
+use windows::core::{w, BOOL};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::ScreenToClient;
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
@@ -11,13 +11,13 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumChildWindows, GetClientRect, GetCursorPos, GetSystemMenu, GetWindowLongPtrW,
-    GetWindowThreadProcessId, IsZoomed, PostMessageW, TrackPopupMenu, GWL_STYLE, HTBOTTOM,
-    HTBOTTOMLEFT, HTBOTTOMRIGHT, HTCAPTION, HTCLIENT, HTLEFT, HTMAXBUTTON, HTRIGHT, HTTOP,
-    HTTOPLEFT, HTTOPRIGHT, HTTRANSPARENT, SC_MAXIMIZE, SC_MOVE, SC_RESTORE, TPM_NONOTIFY,
-    TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_CANCELMODE, WM_CAPTURECHANGED, WM_CONTEXTMENU, WM_LBUTTONUP,
-    WM_MOUSEMOVE, WM_NCDESTROY, WM_NCHITTEST, WM_NCLBUTTONDOWN, WM_NCMOUSELEAVE, WM_NCMOUSEMOVE,
-    WM_NCRBUTTONDOWN, WM_NCRBUTTONUP, WM_SYSCOMMAND, WS_THICKFRAME,
+    EnumChildWindows, GetClassNameW, GetClientRect, GetCursorPos, GetSystemMenu, GetWindowLongPtrW,
+    GetWindowThreadProcessId, IsZoomed, PostMessageW, SendMessageW, TrackPopupMenu, GWL_STYLE,
+    HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT, HTCAPTION, HTCLIENT, HTLEFT, HTMAXBUTTON, HTRIGHT,
+    HTTOP, HTTOPLEFT, HTTOPRIGHT, HTTRANSPARENT, SC_MAXIMIZE, SC_MOVE, SC_RESTORE, SC_SIZE,
+    TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_CANCELMODE, WM_CAPTURECHANGED, WM_CONTEXTMENU,
+    WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCDESTROY, WM_NCHITTEST, WM_NCLBUTTONDOWN, WM_NCMOUSELEAVE,
+    WM_NCMOUSEMOVE, WM_NCRBUTTONDOWN, WM_NCRBUTTONUP, WM_SYSCOMMAND, WS_THICKFRAME,
 };
 
 use crate::error::{AppError, AppResult};
@@ -87,7 +87,15 @@ unsafe fn attach_children(hwnd: HWND) {
         let parent = HWND(parent.0 as _);
         unsafe {
             if GetWindowThreadProcessId(child, None) == GetWindowThreadProcessId(parent, None) {
-                let _ = SetWindowSubclass(child, Some(child_proc), SUBCLASS_ID, parent.0 as usize);
+                let mut class = [0; 64];
+                let length = GetClassNameW(child, &mut class) as usize;
+                let proc: windows::Win32::UI::Shell::SUBCLASSPROC =
+                    if &class[..length] == w!("TAURI_DRAG_RESIZE_BORDERS").as_wide() {
+                        Some(resize_proxy_proc)
+                    } else {
+                        Some(child_proc)
+                    };
+                let _ = SetWindowSubclass(child, proc, SUBCLASS_ID, parent.0 as usize);
             }
         }
         BOOL(1)
@@ -186,14 +194,37 @@ unsafe extern "system" fn child_proc(
 }
 
 unsafe fn super_hit(hwnd: HWND, position: LPARAM) -> u32 {
+    unsafe { SendMessageW(hwnd, WM_NCHITTEST, Some(WPARAM(0)), Some(position)).0 as u32 }
+}
+
+unsafe extern "system" fn resize_proxy_proc(
+    hwnd: HWND,
+    msg: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+    _id: usize,
+    data: usize,
+) -> LRESULT {
     unsafe {
-        windows::Win32::UI::WindowsAndMessaging::SendMessageW(
-            hwnd,
-            WM_NCHITTEST,
-            Some(WPARAM(0)),
-            Some(position),
-        )
-        .0 as u32
+        let parent = HWND(data as _);
+        match msg {
+            WM_NCHITTEST => {
+                let edge = super_hit(parent, lparam);
+                return LRESULT(if (HTLEFT..=HTBOTTOMRIGHT).contains(&edge) {
+                    edge as isize
+                } else {
+                    HTTRANSPARENT as isize
+                });
+            }
+            WM_NCLBUTTONDOWN => {
+                return SendMessageW(parent, msg, Some(wparam), Some(lparam));
+            }
+            WM_NCDESTROY => {
+                let _ = RemoveWindowSubclass(hwnd, Some(resize_proxy_proc), SUBCLASS_ID);
+            }
+            _ => {}
+        }
+        DefSubclassProc(hwnd, msg, wparam, lparam)
     }
 }
 
@@ -276,9 +307,13 @@ unsafe extern "system" fn parent_proc(
         let window = &*(data as *const WebviewWindow);
         match msg {
             WM_NCHITTEST => {
+                let region = hit(hwnd, lparam);
+                if (HTLEFT..=HTBOTTOMRIGHT).contains(&region) {
+                    return LRESULT(region as isize);
+                }
                 let native = DefSubclassProc(hwnd, msg, wparam, lparam);
                 if native.0 == HTCLIENT as isize {
-                    return LRESULT(hit(hwnd, lparam) as isize);
+                    return LRESULT(region as isize);
                 }
                 return native;
             }
@@ -295,6 +330,14 @@ unsafe extern "system" fn parent_proc(
                 update_button(window, hovered, caption.pressed);
             }
             WM_NCMOUSELEAVE => update_button(window, false, caption.pressed),
+            WM_NCLBUTTONDOWN if (HTLEFT as usize..=HTBOTTOMRIGHT as usize).contains(&wparam.0) => {
+                return DefSubclassProc(
+                    hwnd,
+                    WM_SYSCOMMAND,
+                    WPARAM(SC_SIZE as usize | (wparam.0 - HTLEFT as usize + 1)),
+                    lparam,
+                );
+            }
             WM_NCLBUTTONDOWN if wparam.0 == HTCAPTION as usize => {
                 return DefSubclassProc(
                     hwnd,
