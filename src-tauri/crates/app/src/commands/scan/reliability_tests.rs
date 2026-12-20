@@ -75,7 +75,12 @@ impl Library {
 
     /// Under the folder's root, its parent directories made.
     fn path(&self, relative: &str) -> PathBuf {
-        let path = self.root().join(relative);
+        let path = Path::new(relative)
+            .components()
+            .fold(self.root(), |mut path, component| {
+                path.push(component);
+                path
+            });
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         path
     }
