@@ -12,14 +12,13 @@ import {
 } from "lucide-react";
 import { usePlayer } from "../../hooks/usePlayer";
 import { detachedQueueOf } from "../../lib/playerSources";
-import { toggleClip, useClipState } from "../../lib/clipPlayer";
 
 export function PlaybackControls() {
   const { t } = useTranslation();
   const {
-    isPlaying: trackPlaying,
+    isPlaying,
     playbackState,
-    togglePlayback: toggleTrack,
+    togglePlayback,
     isShuffled,
     shuffleMode,
     cycleShuffleMode,
@@ -30,15 +29,7 @@ export function PlaybackControls() {
     currentTrack,
   } = usePlayer();
 
-  // While a music video is shown (#1073), Play and Pause are the clip's;
-  // the queue's Previous and Next still move the queue, and the clip gives
-  // way to the track they start.
-  const clip = useClipState();
-  const video = clip.clip !== null && !clip.failed;
-  const isPlaying = video ? !clip.paused : trackPlaying;
-  const togglePlayback = video ? toggleClip : toggleTrack;
-
-  const isLoading = !video && playbackState === "loading";
+  const isLoading = playbackState === "loading";
   const disableTransport = !currentTrack && playbackState === "idle";
   const isRemote = detachedQueueOf(currentTrack) !== null;
   // State labels, like the repeat control next to it — with three
@@ -100,8 +91,7 @@ export function PlaybackControls() {
       <button
         type="button"
         onClick={() => togglePlayback()}
-        // A clip opened from a menu with nothing playing still has a Play.
-        disabled={!video && disableTransport}
+        disabled={disableTransport}
         aria-label={
           isPlaying ? t("player.controls.pause") : t("player.controls.play")
         }

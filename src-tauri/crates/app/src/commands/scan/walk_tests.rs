@@ -6,19 +6,19 @@ fn write(path: &Path) {
     std::fs::write(path, b"x").unwrap();
 }
 
-/// The whole point of the reserved directory: Keepraw Music's own clips
-/// live in the library folder without becoming tracks in it. `mp4` is
-/// an audio extension, and it is taken on sight, so nothing but this
-/// exclusion stands between a Canvas clip and the track list.
+/// App-managed files under the reserved directory are not library tracks.
 #[test]
 fn our_own_media_is_not_indexed_as_music() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     write(&root.join("Artist/Album/01.flac"));
-    write(&root.join(".keepraw/canvas/clip.mp4"));
-    write(&root.join("Artist/.keepraw/motion/cover.mp4"));
-    // A real album video the user put there themselves is still theirs.
-    write(&root.join("Artist/Album/bonus.mp4"));
+    write(&root.join(".keepraw/artwork/extra.flac"));
+    write(&root.join("Artist/.keepraw/artwork/cover.flac"));
+    std::fs::write(
+        root.join("Artist/Album/bonus.m4a"),
+        include_bytes!("../../../tests/fixtures/tags/silence.m4a"),
+    )
+    .unwrap();
 
     let found = collect_scannable_files(root);
     let names: Vec<String> = found
@@ -27,38 +27,32 @@ fn our_own_media_is_not_indexed_as_music() {
         .collect();
 
     assert!(names.contains(&"01.flac".to_string()), "{names:?}");
-    assert!(names.contains(&"bonus.mp4".to_string()), "{names:?}");
-    assert!(!names.contains(&"clip.mp4".to_string()), "{names:?}");
-    assert!(!names.contains(&"cover.mp4".to_string()), "{names:?}");
+    assert!(names.contains(&"bonus.m4a".to_string()), "{names:?}");
+    assert!(!names.contains(&"extra.flac".to_string()), "{names:?}");
+    assert!(!names.contains(&"cover.flac".to_string()), "{names:?}");
 }
 
-/// An ISO-BMFF file with one track of `handler` / `codec`, enough for
-/// `has_video_track` to judge.
-fn mp4_with(handler: &[u8; 4], codec: &[u8; 4]) -> Vec<u8> {
+fn mp4_with(handlers: &[&[u8; 4]]) -> Vec<u8> {
     fn boxed(kind: &[u8; 4], body: &[u8]) -> Vec<u8> {
         let mut out = ((body.len() + 8) as u32).to_be_bytes().to_vec();
         out.extend_from_slice(kind);
         out.extend_from_slice(body);
         out
     }
-    let mut hdlr = vec![0u8; 8];
-    hdlr.extend_from_slice(handler);
-    hdlr.extend_from_slice(&[0u8; 12]);
-    let mut stsd = vec![0, 0, 0, 0, 0, 0, 0, 1];
-    stsd.extend(boxed(codec, &[0u8; 16]));
-    let minf = boxed(b"minf", &boxed(b"stbl", &boxed(b"stsd", &stsd)));
-    let mut mdia = boxed(b"hdlr", &hdlr);
-    mdia.extend(minf);
-    let moov = boxed(b"moov", &boxed(b"trak", &boxed(b"mdia", &mdia)));
+    let mut tracks = Vec::new();
+    for handler in handlers {
+        let mut hdlr = vec![0u8; 8];
+        hdlr.extend_from_slice(*handler);
+        hdlr.extend_from_slice(&[0u8; 12]);
+        tracks.extend(boxed(b"trak", &boxed(b"mdia", &boxed(b"hdlr", &hdlr))));
+    }
     let mut out = boxed(b"ftyp", b"isom\0\0\0\0");
-    out.extend(moov);
+    out.extend(boxed(b"moov", &tracks));
     out
 }
 
-/// #1073: a music video beside its song is the song's clip and leaves the
-/// walk; an audio `.mp4` of the same name, and a video with no song, stay.
 #[test]
-fn a_music_video_beside_its_song_is_not_a_second_track() {
+fn only_audio_in_mp4_containers_is_indexed() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     let put = |name: &str, bytes: &[u8]| {
@@ -67,11 +61,16 @@ fn a_music_video_beside_its_song_is_not_a_second_track() {
         std::fs::write(path, bytes).unwrap();
     };
     put("A/Song.flac", b"x");
-    put("A/Song.mp4", &mp4_with(b"vide", b"avc1"));
-    put("A/Clips/Song.mp4", &mp4_with(b"vide", b"avc1"));
+    put("A/Song.mp4", &mp4_with(&[b"vide"]));
+    put("A/Clips/Song.mp4", &mp4_with(&[b"vide"]));
     put("B/Track.flac", b"x");
-    put("B/Track.mp4", &mp4_with(b"soun", b"mp4a"));
-    put("C/Lone.mp4", &mp4_with(b"vide", b"avc1"));
+    put("B/Track.mp4", &mp4_with(&[b"soun"]));
+    put("C/Lone.mp4", &mp4_with(&[b"vide"]));
+    put("C/Mislabeled.m4a", &mp4_with(&[b"vide"]));
+    put("C/Audio.m4a", &mp4_with(&[b"soun"]));
+    put("C/Mixed.mp4", &mp4_with(&[b"soun", b"vide"]));
+    put("C/Broken.mp4", b"broken");
+    put("C/Lone.webm", b"video");
 
     let found = collect_scannable_files(root);
     let mut names: Vec<String> = found
@@ -86,7 +85,7 @@ fn a_music_video_beside_its_song_is_not_a_second_track() {
     names.sort();
     assert_eq!(
         names,
-        ["A/Song.flac", "B/Track.flac", "B/Track.mp4", "C/Lone.mp4"]
+        ["A/Song.flac", "B/Track.flac", "B/Track.mp4", "C/Audio.m4a"]
     );
 }
 

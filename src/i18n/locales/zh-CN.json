@@ -1007,7 +1007,6 @@
     "emptyDescription": "此专辑已不在当前的个人资料中。",
     "emptyTracksTitle": "没有曲目",
     "emptyTracksDescription": "该专辑中没有可用的曲目。",
-    "setMotionCover": "动态封面",
     "fetchTags": "获取标签",
     "missingTracks": "缺少的曲目：{{list}}",
     "missingDiscTracks": "碟片 {{disc}} — 缺少的曲目：{{list}}",
@@ -2279,7 +2278,7 @@
     },
     "cacheLocation": {
       "title": "缓存位置",
-      "subtitle": "封面、动态封面和 Canvas 短片。这些都可以重新获取，移动不会丢失任何内容。数据库和你手动选择的文件仍留在原处。",
+      "subtitle": "缓存的封面。这些都可以重新获取，移动不会丢失任何内容。数据库和你手动选择的文件仍留在原处。",
       "pickTitle": "选择缓存文件夹",
       "choose": "移动…",
       "reset": "恢复默认",
@@ -3116,27 +3115,11 @@
       }
     }
   },
-  "clip": {
-    "play": "播放 MV",
-    "label": "{{title}} 的 MV",
-    "unplayableTitle": "此 MV 无法在此播放",
-    "unplayableBody": "此系统的视频播放器不支持该视频的格式。曲目仍暂停在原位置。",
-    "exclusiveNoSound": "独占输出模式下 MV 没有声音：关闭独占输出即可听到。",
-    "switchToVideo": "切换到视频",
-    "switchToAudio": "切换到音频",
-    "expand": "放大视频",
-    "shrink": "缩小视频",
-    "goneTitle": "此音乐视频已不在服务器上",
-    "goneBody": "服务器已找不到此视频：自上次扫描以来它已被删除或移动。曲目保持暂停在当前位置。",
-    "unreachableTitle": "服务器没有响应",
-    "unreachableBody": "无法向服务器请求此音乐视频。请在服务器可访问后重试；曲目保持暂停在当前位置。"
-  },
   "errors": {
     "offline_server_sign_in": "离线模式已开启，请关闭后再登录服务器。",
     "offline_server": "离线模式已开启，请关闭后再连接服务器。",
     "unsupported_image": "此图片不是 JPEG、PNG 或 WebP 格式。",
     "image_file_empty": "此图片文件为空。",
-    "unsupported_video": "此视频不是 MP4 格式。",
     "file_too_large": "文件过大（最大 {{max}}）。",
     "network_track_not_cached": "此曲目位于网络共享上，尚未缓存到这台电脑。",
     "generated_playlist_cover": "此播放列表由 Keepraw Music 生成，使用其自带的封面。",

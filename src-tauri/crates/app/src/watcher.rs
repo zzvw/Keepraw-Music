@@ -382,10 +382,6 @@ impl ErrorThrottle {
 /// Whether every path this event names is media Keepraw Music itself keeps in
 /// the library folder (issue #695).
 ///
-/// Without this, caching one Canvas clip would spend a full folder rescan
-/// answering our own write -- and a prefetch across an album would do it
-/// once per clip.
-///
 /// **Every path, not any**: an event that touches one of our files and one
 /// of the user's is a library change, and the user's half is the half that
 /// matters. An event that names no path at all cannot be judged, so it is

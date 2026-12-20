@@ -5,12 +5,12 @@
 //! is measured apart and says whether it rebuilds itself:
 //!
 //! - **rebuildable** — a cache filled from somewhere else, emptied without
-//!   losing anything: the animated-cover and Canvas caches (legacy downloads) and, for a server account, its cover thumbnails and the
-//!   streams kept from playing (the server still has them). Settings
+//!   losing anything: server cover thumbnails and streams kept from
+//!   playing (the server still has them). Settings
 //!   offers to empty these, through the command each already had;
 //! - **kept** — what the user would have to redo: the library's own
 //!   covers (the database points at them), downloaded artist pictures,
-//!   the clips and covers set by hand, the offline copies asked of a
+//!   the covers set by hand, the offline copies asked of a
 //!   server, the podcast episodes downloaded, the databases and pre-upgrade
 //!   snapshots and logs. Shown, with no button: the place to
 //!   act on each is its own card, where the consequence is explained.

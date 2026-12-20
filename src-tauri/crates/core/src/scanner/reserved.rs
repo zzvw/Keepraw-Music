@@ -1,24 +1,6 @@
 //! The directory Keepraw Music keeps its own media in, inside a user's
 //! library folder — and the one rule every walker has to know about it.
 //!
-//! Issue #695 asks for Canvas clips and animated covers to live next to
-//! the music rather than in the app's data folder, so they travel with
-//! the files and survive a reinstall. The obstacle is not where to write
-//! them; it is that **the scanner would index them as songs**:
-//!
-//! - `mp4` is in [`AUDIO_EXTENSIONS`](super::extract::AUDIO_EXTENSIONS),
-//!   legitimately — an `.mp4` usually holds AAC;
-//! - [`is_scannable_audio`](super::extract::is_scannable_audio) accepts it
-//!   without opening the file (only `ogg` / `oga` pay for a header read),
-//!   so a clip with no audio stream at all passes on sight;
-//! - and the walk had no directory filter whatsoever, so a leading dot
-//!   would have bought nothing: that is a display convention, not
-//!   something a file walker obeys.
-//!
-//! Hence one reserved name, checked in one place, by everything that
-//! walks a library: the scanner's walk and the filesystem watcher, which
-//! must not turn our own writes into a rescan.
-
 use std::path::Path;
 
 /// The directory name Keepraw Music reserves inside a library folder.

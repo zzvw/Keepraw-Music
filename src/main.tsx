@@ -9,16 +9,10 @@ import "./lib/inputModality";
 import "./lib/nativeContextMenu";
 import { i18nReady } from "./i18n";
 import { markBundleReady, markI18nReady } from "./lib/startupTiming";
-import { playerSetClipOpen } from "./lib/tauri/clip";
 
 // First statement that runs once the entry module is executing: the
 // document and every static import above are in (#626).
 markBundleReady();
-
-// A reload closes any previously active music video.
-void playerSetClipOpen(false).catch((err) =>
-  console.error("[main] reset clip flag failed", err),
-);
 
 // ReadySignal allows the native side to reveal the main window after commit.
 i18nReady

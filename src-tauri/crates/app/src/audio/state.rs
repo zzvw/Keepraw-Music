@@ -1046,9 +1046,7 @@ impl SharedPlayback {
 
     /// The ReplayGain scalar the decoder multiplies a stream by, for the
     /// stream's measured `gain` and its `source_type` (the listening
-    /// context [`Self::listening_to`] reads). The one formula: the decoder
-    /// applies it per buffer, and a music video takes it for its own
-    /// element ([`Self::clip_gain`]).
+    /// context [`Self::listening_to`] reads).
     ///
     /// An episode is never gained: it carries no measured gain, and the
     /// empty one every other stream would pass means the fallback and the
@@ -1064,47 +1062,6 @@ impl SharedPlayback {
             self.replay_gain_settings(),
             self.listening_to(source_type),
         )
-    }
-
-    /// What the engine puts on a track's samples besides the volume
-    /// slider, as one linear factor: its ReplayGain times the output's
-    /// normalization. A music video plays in the webview, outside the
-    /// engine, and multiplies its own volume by this so that switching
-    /// from the track to its clip keeps the level.
-    ///
-    /// `track_id` is the clip's track. When it is the load the engine is
-    /// on, the gain is that load's, exactly as its stream is gained — a
-    /// server track or a file opened without importing it included.
-    /// Otherwise `library_gain` is what is known about it (`None` for a
-    /// server row, which the engine plays with no measured gain), taken
-    /// as one track on its own rather than as part of a record.
-    ///
-    /// The load counts only while the decoder is on that track
-    /// (`current_track_id`): a track id belongs to one profile's database,
-    /// and the load on record outlives a profile switch, which sets
-    /// `current_track_id` back to 0. A clip of the new profile's track
-    /// with the same id would otherwise take the old track's gain.
-    pub fn clip_gain(
-        &self,
-        track_id: i64,
-        library_gain: Option<super::replay_gain::TrackGain>,
-    ) -> f32 {
-        let on_it = self.current_track_id.load(Ordering::Acquire) == track_id;
-        let replay_gain = match self
-            .last_load()
-            .filter(|load| on_it && load.track_id == track_id)
-        {
-            Some(load) => {
-                let (gain, source_type) = load.stream_gain();
-                self.replay_gain_linear(gain, source_type)
-            }
-            None => super::replay_gain::effective_linear(
-                library_gain.unwrap_or_default(),
-                self.replay_gain_settings(),
-                super::replay_gain::Listening::ToATrack,
-            ),
-        };
-        replay_gain * self.normalize_gain()
     }
 
     /// How the track currently decoding is being listened to, for
@@ -1364,6 +1321,3 @@ mod tests;
 
 #[cfg(test)]
 mod claim_tests;
-
-#[cfg(test)]
-mod clip_gain_tests;

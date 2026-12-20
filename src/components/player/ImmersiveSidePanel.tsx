@@ -21,7 +21,6 @@ interface ImmersiveSidePanelProps {
    *  the whole line. */
   buttonBarRef?: RefObject<HTMLDivElement | null>;
   /** Said above the lyrics when they are shown without being followed. */
-  lyricsNotice?: string | null;
 }
 
 /**
@@ -52,7 +51,6 @@ export function ImmersiveSidePanel({
   activeTab,
   onTabChange,
   buttonBarRef,
-  lyricsNotice = null,
 }: ImmersiveSidePanelProps) {
   const { t } = useTranslation();
 
@@ -62,10 +60,9 @@ export function ImmersiveSidePanel({
     { id: "tracklist", label: t("immersive.tracklist.tab"), icon: ListOrdered },
   ];
 
-  // The view's buttons (panel, Canvas, ⋯, share, close) float over this
+  // The view's buttons (panel, ⋯, share, close) float over this
   // panel's top right. A fixed breakpoint cannot tell whether the tabs fit
-  // beside them: the Canvas buttons come and go with the track, and the
-  // pill's width depends on the language ("File d'attente" is not "Play
+  // beside them: the pill's width depends on the language ("File d'attente" is not "Play
   // queue"). A 48rem breakpoint dropped the pill below the buttons in a
   // panel that had room for it, which pushed the lyrics — and the focused
   // line they centre in their own scroller — down the screen (#733,
@@ -245,7 +242,6 @@ export function ImmersiveSidePanel({
           onImport={() => void lyrics.importLyrics()}
           onRefetch={() => void lyrics.refetch()}
           showHeader={false}
-          notice={lyricsNotice}
         />
       ) : activeTab === "queue" ? (
         <ImmersiveQueueTab />

@@ -40,11 +40,7 @@
           "data:",
           "blob:"
         ],
-        "media-src": [
-          "'self'",
-          "asset:",
-          "http://asset.localhost"
-        ],
+        "media-src": "'none'",
         "font-src": "'self'",
         "object-src": "'none'",
         "base-uri": "'none'",

@@ -1,13 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  X,
-  Clapperboard,
-  PanelBottom,
-  PanelRight,
-  Mic2,
-  Tv,
-} from "lucide-react";
+import { X, PanelBottom, PanelRight, Mic2, Tv } from "lucide-react";
 import { useModalA11y } from "../../hooks/useModalA11y";
 import { usePlayer } from "../../hooks/usePlayer";
 import { useTrackLyrics } from "../../hooks/useTrackLyrics";
@@ -26,10 +19,6 @@ import { ImmersiveSidePanel, type ImmersiveTab } from "./ImmersiveSidePanel";
 import { ImmersiveLyricsColumn } from "./ImmersiveLyricsColumn";
 import { ImmersiveShareButton } from "./ImmersiveShareButton";
 import { shareableLyricLines } from "../../lib/lyricsCard";
-import { LINUX } from "../../hooks/usePlayableVideo";
-import { ClipStage } from "./ClipStage";
-import { openClipForTrack, useOpenClip } from "../../lib/clipPlayer";
-import { useTrackClip } from "../../hooks/useTrackClip";
 
 /** Below this width the dual-column layout collapses to a single column
  *  with a now-playing ⇄ panel toggle — two columns only make sense at
@@ -65,15 +54,6 @@ const THEATER_WAKE_EVENTS = [
   "keydown",
   "wheel",
 ] as const;
-
-/**
- * The view fades in everywhere but Linux. WebKitGTK 2.54 rebuilds its
- * layers each time a video appears inside a full-window layer that is
- * still animating, and a motion cover or Canvas mounting during the fade
- * blacked the whole window out three times before it settled. Without the
- * fade one short flash is left: WebKit creating the video layer itself.
- */
-const FADE_IN = LINUX ? "" : " animate-fade-in";
 
 interface ImmersiveViewProps {
   /** Which entry point opened the view — only used to pick the first
@@ -141,10 +121,7 @@ export function ImmersiveView({
     startsInTheater ? true : null,
   );
   const theater = theaterOverride ?? theaterMode;
-  const openClip = useOpenClip();
-  const clipShown = openClip !== null;
   const lyrics = useTrackLyrics();
-  const trackClip = useTrackClip(currentTrack);
 
   // Escape close + focus trap. Only mounted while open → pass `true`.
   const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
@@ -183,28 +160,6 @@ export function ImmersiveView({
   const narrow =
     viewportWidth < (portrait ? PORTRAIT_NARROW_BREAKPOINT : NARROW_BREAKPOINT);
 
-  // The track's music video beside its lyrics: in the hero, where the
-  // cover is, with the lyrics panel following it — whenever the track has
-  // lyrics and the window two columns. Enlarged, it covers the whole view
-  // as before (`ClipStage`), and shrinking it brings it back here. Without
-  // lyrics, or for another track's clip, the clip covers the view.
-  const [expandedClip, setExpandedClip] = useState<number | null>(null);
-  // The frame takes the focus when Shrink, which had it, gives way to it.
-  const [shrunkClip, setShrunkClip] = useState<number | null>(null);
-  // Lyrics still being looked up count as lyrics: the view opened from the
-  // panel's Enlarge, the clip already playing, would otherwise cover the
-  // view for the moment the lookup takes, then fold into the frame.
-  const lyricsPending =
-    lyrics.payload == null && lyrics.error == null && lyrics.isFetching;
-  const clipHasLyrics =
-    lyricsPending ||
-    (lyrics.payload != null &&
-      lyrics.payload.content.trim() !== "" &&
-      lyrics.error == null);
-  const clipBesideLyrics =
-    openClip?.trackId === currentTrack?.id && openClip !== null && clipHasLyrics && !narrow;
-  const clipFramed =
-    clipBesideLyrics && openClip !== null && expandedClip !== openClip.session;
   // Two genuinely distinct interfaces, chosen by the merged pref (and
   // forced to the classic one on narrow windows where two columns don't
   // fit):
@@ -215,10 +170,7 @@ export function ImmersiveView({
   //    unchanged — no panel, no queue).
   // Theater mode always has the two columns: the tracklist beside the
   // cover is what it is for.
-  // A clip beside its lyrics asks for them too: the classic view shows one
-  // column at a time, and the clip would have nowhere to play while the
-  // lyrics are up.
-  const dual = (mergedLyrics || theater || clipFramed) && !narrow;
+  const dual = (mergedLyrics || theater) && !narrow;
   // Where the panel docks in the dual layout: beside now-playing, or below
   // it on a portrait window. Theater mode follows the same rule — a TV
   // turned on its side wants its tracklist below the cover too.
@@ -336,7 +288,7 @@ export function ImmersiveView({
   // Focus goes back to the view itself, so the key that wakes it reaches
   // the shortcuts — Space, the arrows, what a remote sends — rather than
   // pressing an unseen button or jumping to a focused tracklist row. Not
-  // from a dialog or a menu opened over the view (the Canvas picker):
+  // from a dialog or a menu opened over the view:
   // that one is being read, and keeps its focus.
   const [idle, setIdle] = useState(false);
   useEffect(() => {
@@ -482,33 +434,8 @@ export function ImmersiveView({
       // global ring is unlayered, hence the important).
       tabIndex={-1}
     >
-      {/* Blurred artwork background — flat dark gradient fallback. Same
-          recipe as the old overlays. The fade-in (`FADE_IN`, none on
-          Linux) lives here so the opaque `bg-zinc-950` above paints solid
-          from frame 1.
-
-          Deliberately a pre-resized variant, and **only** one: behind a
-          64 px blur at 150% scale a 128 px source is indistinguishable,
-          and the thumbnails the artwork pipeline generates are
-          single-frame. An animated cover — what "Change cover → Local
-          file" accepts, since it takes webp and refuses video — was
-          otherwise decoded frame by frame *and* blurred over the whole
-          screen, which is the stutter reported in #615.
-
-          Hence the branch on `staticBackdrop` rather than on
-          `artwork_path`, and no `path` passed for a library track:
-          `size="2x"` falls back to the full source when neither thumbnail
-          exists, which would have put the animated file right back here on
-          an album the thumbnail worker has not caught up with. No static
-          variant means the gradient, not the animation. It still plays,
-          once, on the foreground cover. A stream's `path` is the one
-          exception — see `streamBackdrop`.
-
-          Blurred once, not once per frame (`PrecomputedBlur`): a CSS blur
-          over the whole screen is recomputed under every frame the lyrics
-          repaint, which held the view to 4–9 frames a
-          second under WebKitGTK's software renderer. */}
-      <div className={`absolute inset-0 overflow-hidden${FADE_IN}`}>
+      {/* Blur a static thumbnail once, with a gradient when none is available. */}
+      <div className={`absolute inset-0 overflow-hidden animate-fade-in`}>
         {staticBackdrop ? (
           <PrecomputedBlur
             key={staticBackdrop}
@@ -529,15 +456,11 @@ export function ImmersiveView({
         <div className="absolute inset-0 bg-black/65" />
       </div>
 
-      {/* Foreground. Inert while a music video covers it (#1073): out of
-          reach of Tab and of the pointer, so nothing unseen can be pressed.
-      */}
-        <div
-          inert={clipShown && !clipFramed}
-          className={`relative h-full flex flex-col text-white${FADE_IN}`}
-          style={theaterZoom !== 1 ? { zoom: theaterZoom } : undefined}
-        >
-          {/* Shared top bar — panel toggle + share + close. Absolute so
+      <div
+        className={`relative h-full flex flex-col text-white animate-fade-in`}
+        style={theaterZoom !== 1 ? { zoom: theaterZoom } : undefined}
+      >
+        {/* Shared top bar — panel toggle + share + close. Absolute so
             the columns own the full height underneath. The side panel
             measures it to know how much of its own top line is free.
 
@@ -547,201 +470,148 @@ export function ImmersiveView({
             buttons swallowed clicks meant for what is underneath — the
             end of the side panel's tabs when they fit with little to
             spare (#752 review), and a strip of the lyrics or queue. */}
-          <div
-            ref={buttonBarRef}
-            data-theater-chrome
-            className="absolute top-0 end-0 z-10 flex items-center justify-end gap-3 px-8 py-6 pointer-events-none *:pointer-events-auto"
-          >
-            {currentTrack &&
-              (dual ? (
-                <button
-                  type="button"
-                  onClick={togglePanel}
-                  aria-label={t("immersive.togglePanel")}
-                  aria-pressed={panelShown}
-                  title={t("immersive.togglePanel")}
-                  className={`p-2.5 rounded-full transition-colors ${
-                    panelShown
-                      ? "bg-white/25 text-white"
-                      : "bg-white/10 hover:bg-white/20 text-white/80"
-                  }`}
-                >
-                  {panelBelow ? (
-                    <PanelBottom size={22} />
-                  ) : (
-                    <PanelRight className="rtl:-scale-x-100" size={22} />
-                  )}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={toggleClassicLyrics}
-                  aria-label={t("playerBar.lyrics")}
-                  aria-pressed={classicSide === "lyrics"}
-                  title={t("playerBar.lyrics")}
-                  className={`p-2.5 rounded-full transition-colors ${
-                    classicSide === "lyrics"
-                      ? "bg-white/25 text-white"
-                      : "bg-white/10 hover:bg-white/20 text-white/80"
-                  }`}
-                >
-                  <Mic2 size={22} />
-                </button>
-              ))}
-            {/* Open the track's music video (#1073), as the now-playing
-              panel's "Switch to video" does: the clip covers this view
-              (`ClipStage`), whose own controls go back to the audio. The
-              clapperboard, not the Canvas's play square beside it. */}
-            {currentTrack && trackClip && !clipShown && (
+        <div
+          ref={buttonBarRef}
+          data-theater-chrome
+          className="absolute top-0 end-0 z-10 flex items-center justify-end gap-3 px-8 py-6 pointer-events-none *:pointer-events-auto"
+        >
+          {currentTrack &&
+            (dual ? (
               <button
                 type="button"
-                onClick={() =>
-                  openClipForTrack(currentTrack, trackClip, currentTrack)
-                }
-                aria-label={t("clip.switchToVideo")}
-                title={t("clip.switchToVideo")}
-                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white/80 transition-colors"
-              >
-                <Clapperboard size={22} />
-              </button>
-            )}
-
-
-            {currentTrack && (
-              <ImmersiveShareButton
-                track={currentTrack}
-                // Empty while a fetch runs: the previous track's lyrics
-                // linger until the new ones land.
-                lyricLines={
-                  lyrics.isFetching ? [] : shareableLyricLines(lyrics)
-                }
-                activeLyricIndex={lyrics.activeIndex}
-              />
-            )}
-            <button
-              type="button"
-              onClick={toggleTheater}
-              aria-label={t("immersive.theater")}
-              aria-pressed={theater}
-              title={t("immersive.theater")}
-              className={`p-2.5 rounded-full transition-colors ${
-                theater
-                  ? "bg-white/25 text-white"
-                  : "bg-white/10 hover:bg-white/20 text-white/80"
-              }`}
-            >
-              <Tv size={22} />
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t("common.close")}
-              className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-            >
-              <X size={22} />
-            </button>
-          </div>
-
-          {/* Columns — or rows, with the panel below on a portrait window. */}
-          <div
-            className={`flex-1 flex min-h-0${panelBelow ? " flex-col" : ""}`}
-          >
-            {showNowPlaying && (
-              <div
-                // Stacked, the column is a size container: the cover is
-                // capped by the column's height, not the window's.
-                className={`min-w-0 min-h-0 flex-1 transition-all duration-300${
-                  panelBelow ? " [container-type:size]" : ""
+                onClick={togglePanel}
+                aria-label={t("immersive.togglePanel")}
+                aria-pressed={panelShown}
+                title={t("immersive.togglePanel")}
+                className={`p-2.5 rounded-full transition-colors ${
+                  panelShown
+                    ? "bg-white/25 text-white"
+                    : "bg-white/10 hover:bg-white/20 text-white/80"
                 }`}
               >
-                <ImmersiveNowPlaying
-                  stacked={panelBelow}
-                  onClose={onClose}
-                  onNavigateToArtist={onNavigateToArtist}
-                  onNavigateToAlbum={onNavigateToAlbum}
-                  isLiked={isLiked}
-                  onToggleLike={onToggleLike}
-                  clipFrame={
-                    clipFramed && openClip
-                      ? {
-                          onEnlarge: () => setExpandedClip(openClip.session),
-                          focusEnlarge: shrunkClip === openClip.session,
-                        }
-                      : null
-                  }
-                />
-              </div>
-            )}
-            {/* NEW merged view → tabbed control panel on the right, or
+                {panelBelow ? (
+                  <PanelBottom size={22} />
+                ) : (
+                  <PanelRight className="rtl:-scale-x-100" size={22} />
+                )}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={toggleClassicLyrics}
+                aria-label={t("playerBar.lyrics")}
+                aria-pressed={classicSide === "lyrics"}
+                title={t("playerBar.lyrics")}
+                className={`p-2.5 rounded-full transition-colors ${
+                  classicSide === "lyrics"
+                    ? "bg-white/25 text-white"
+                    : "bg-white/10 hover:bg-white/20 text-white/80"
+                }`}
+              >
+                <Mic2 size={22} />
+              </button>
+            ))}
+          {currentTrack && (
+            <ImmersiveShareButton
+              track={currentTrack}
+              // Empty while a fetch runs: the previous track's lyrics
+              // linger until the new ones land.
+              lyricLines={lyrics.isFetching ? [] : shareableLyricLines(lyrics)}
+              activeLyricIndex={lyrics.activeIndex}
+            />
+          )}
+          <button
+            type="button"
+            onClick={toggleTheater}
+            aria-label={t("immersive.theater")}
+            aria-pressed={theater}
+            title={t("immersive.theater")}
+            className={`p-2.5 rounded-full transition-colors ${
+              theater
+                ? "bg-white/25 text-white"
+                : "bg-white/10 hover:bg-white/20 text-white/80"
+            }`}
+          >
+            <Tv size={22} />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("common.close")}
+            className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+          >
+            <X size={22} />
+          </button>
+        </div>
+
+        {/* Columns — or rows, with the panel below on a portrait window. */}
+        <div className={`flex-1 flex min-h-0${panelBelow ? " flex-col" : ""}`}>
+          {showNowPlaying && (
+            <div
+              // Stacked, the column is a size container: the cover is
+              // capped by the column's height, not the window's.
+              className={`min-w-0 min-h-0 flex-1 transition-all duration-300${
+                panelBelow ? " [container-type:size]" : ""
+              }`}
+            >
+              <ImmersiveNowPlaying
+                stacked={panelBelow}
+                onClose={onClose}
+                onNavigateToArtist={onNavigateToArtist}
+                onNavigateToAlbum={onNavigateToAlbum}
+                isLiked={isLiked}
+                onToggleLike={onToggleLike}
+              />
+            </div>
+          )}
+          {/* NEW merged view → tabbed control panel on the right, or
               below on a portrait window. Below, the floating buttons sit
               over now-playing, not over the panel, so the panel does not
               measure them: its tabs have the whole line. */}
-            {dual && panelShown && currentTrack && (
-              <div
-                className={
-                  panelBelow
-                    ? "min-h-0 h-[45%] shrink-0 border-t border-white/10"
-                    : "min-w-0 w-2/5 border-s border-white/10"
-                }
-              >
-                <ImmersiveSidePanel
-                  track={currentTrack}
-                  lyrics={lyrics}
-                  activeTab={activeTab}
-                  onTabChange={setActiveTab}
-                  buttonBarRef={panelBelow ? undefined : buttonBarRef}
-                />
-              </div>
-            )}
-            {/* CLASSIC view → lyrics-only fullscreen (pre-#328 behaviour). */}
-            {!dual && classicSide === "lyrics" && currentTrack && (
-              <div className="min-w-0 flex-1">
-                <ImmersiveLyricsColumn
-                  track={currentTrack}
-                  payload={lyrics.payload}
-                  lrcLines={lyrics.lrcLines}
-                  isSynced={lyrics.isSynced}
-                  activeIndex={lyrics.activeIndex}
-                  activeWordIndex={lyrics.activeWordIndex}
-                  activeBackgroundWordIndex={
-                    lyrics.activeBackgroundWordIndex
-                  }
-                  overlapIndex={lyrics.overlapIndex}
-                  overlapWordIndex={lyrics.overlapWordIndex}
-                  overlapBackgroundWordIndex={
-                    lyrics.overlapBackgroundWordIndex
-                  }
-                  activeInterlude={lyrics.activeInterlude}
-                  isFetching={lyrics.isFetching}
-                  error={lyrics.error}
-                  staticText={lyrics.staticText}
-                  onSeek={lyrics.seekToLine}
-                  onImport={() => void lyrics.importLyrics()}
-                  onRefetch={() => void lyrics.refetch()}
-                  onCoverClick={toggleClassicLyrics}
-                />
-              </div>
-            )}
-          </div>
+          {dual && panelShown && currentTrack && (
+            <div
+              className={
+                panelBelow
+                  ? "min-h-0 h-[45%] shrink-0 border-t border-white/10"
+                  : "min-w-0 w-2/5 border-s border-white/10"
+              }
+            >
+              <ImmersiveSidePanel
+                track={currentTrack}
+                lyrics={lyrics}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+                buttonBarRef={panelBelow ? undefined : buttonBarRef}
+              />
+            </div>
+          )}
+          {/* CLASSIC view → lyrics-only fullscreen (pre-#328 behaviour). */}
+          {!dual && classicSide === "lyrics" && currentTrack && (
+            <div className="min-w-0 flex-1">
+              <ImmersiveLyricsColumn
+                track={currentTrack}
+                payload={lyrics.payload}
+                lrcLines={lyrics.lrcLines}
+                isSynced={lyrics.isSynced}
+                activeIndex={lyrics.activeIndex}
+                activeWordIndex={lyrics.activeWordIndex}
+                activeBackgroundWordIndex={lyrics.activeBackgroundWordIndex}
+                overlapIndex={lyrics.overlapIndex}
+                overlapWordIndex={lyrics.overlapWordIndex}
+                overlapBackgroundWordIndex={lyrics.overlapBackgroundWordIndex}
+                activeInterlude={lyrics.activeInterlude}
+                isFetching={lyrics.isFetching}
+                error={lyrics.error}
+                staticText={lyrics.staticText}
+                onSeek={lyrics.seekToLine}
+                onImport={() => void lyrics.importLyrics()}
+                onRefetch={() => void lyrics.refetch()}
+                onCoverClick={toggleClassicLyrics}
+              />
+            </div>
+          )}
         </div>
-
-      {/* A track's music video enlarged (#1073), over everything above and
-          outside the theater zoom — unless it plays in the hero beside its
-          lyrics, where Shrink brings it back to. */}
-      {!clipFramed && (
-        <ClipStage
-          onShrink={
-            clipBesideLyrics
-              ? () => {
-                  setShrunkClip(openClip?.session ?? null);
-                  setExpandedClip(null);
-                }
-              : undefined
-          }
-        />
-      )}
-
-
+      </div>
     </div>
   );
 }

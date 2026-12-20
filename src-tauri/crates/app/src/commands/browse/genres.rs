@@ -142,7 +142,6 @@ pub async fn set_genre_artwork_from_file(
             .take(crate::commands::deezer::MAX_IMAGE_BYTES as u64 + 1)
             .read_to_end(&mut bytes)?;
         if bytes.len() > crate::commands::deezer::MAX_IMAGE_BYTES {
-            // Same reasoning as `media_file::store_hash_addressed_mp4`:
             // the capped read knows only "over", so stat for the number
             // worth printing.
             let actual = std::fs::metadata(&file_path)

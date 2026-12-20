@@ -202,8 +202,6 @@ error_kinds! {
     UnsupportedImage,
     /// A picture file with nothing in it.
     ImageFileEmpty,
-    /// A video the user picked that is not an MP4.
-    UnsupportedVideo,
     /// A file the user picked is over the size the app takes; `max` is
     /// that size, written for a person ("10.0 MB").
     FileTooLarge,

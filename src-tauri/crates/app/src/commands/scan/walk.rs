@@ -60,10 +60,7 @@ pub(super) fn drive_is_away(root: &Path, was_mount: bool) -> bool {
 ///
 /// **The reserved directory is pruned as the walk meets it**, so the whole
 /// branch is skipped rather than each file in it being tested and refused
-/// -- and so Keepraw Music's own media (issue #695) never reaches
-/// `is_scannable_audio`, which would accept a Canvas clip on sight: `mp4`
-/// is an audio extension here, legitimately, and only `ogg` / `oga` pay
-/// for a header read before the scanner believes the extension.
+///.
 ///
 /// The root is never pruned, whatever it is called: a library folder the
 /// user happens to have named `.keepraw` is still their library, and
@@ -163,20 +160,8 @@ pub(super) fn collect_scannable_files_with(
             walk.files.push(entry.path().to_path_buf());
         }
     }
-    // A music video beside its song is that song's clip, not a second
-    // track (#1073): `mp4` is an audio extension, and the test above takes
-    // it on sight. Only an `.mp4` named like another file is opened.
-    // Each candidate is a file opened, which a stop must not wait out; and a
-    // stopped filter returns no list, since a half-filtered one would be
-    // taken for the folder's contents like any other.
-    let clips = keepraw_music_core::scanner::clips::drop_clips(&mut walk.files, |path| {
-        !should_stop() && keepraw_music_core::scanner::clips::file_has_video_track(path)
-    });
     if should_stop() {
         return Ok(None);
-    }
-    if clips > 0 {
-        tracing::debug!(clips, "music videos left out of the walk as clips");
     }
     Ok(Some(walk))
 }

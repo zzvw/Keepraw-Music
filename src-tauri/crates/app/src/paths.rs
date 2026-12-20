@@ -19,8 +19,6 @@ pub const PROFILE_AVATAR_FILE: &str = "avatar.png";
 ///     └── <profile_id>/
 ///         ├── data.db           (per-profile database)
 ///         ├── avatar.png        (the profile's picture, when it has one)
-///         ├── motion/           (per-profile manual motion covers, never evicted)
-///         ├── canvas/           (per-profile manual Canvas clips, never evicted)
 ///         └── remote-downloads/ (offline copies the user asked for)
 ///
 /// <cache_root>/                        <- `root` unless the user moved it
@@ -44,8 +42,7 @@ pub const PROFILE_AVATAR_FILE: &str = "avatar.png";
 /// stays**: every directory under `cache_root` is content-addressed,
 /// LRU-evicted or, for podcast episodes, kept under a quota and fetched
 /// again from their host, so the worst case of a failed or missing move
-/// is a re-fetch. The databases, the manual motion covers, the manual Canvas
-/// clips and the offline downloads are things the user would have to
+/// is a re-fetch. The databases and the offline downloads are things the user would have to
 /// recreate by hand, so moving them would be a migration rather than a
 /// setting, and they stay put.
 #[derive(Debug, Clone)]

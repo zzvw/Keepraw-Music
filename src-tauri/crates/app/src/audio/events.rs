@@ -48,7 +48,7 @@ pub struct RadioMetadataPayload {
     /// which paints its own station favicon / Deezer lookup instead.
     pub artwork_hash: Option<String>,
     /// The track's identifier on the server, for the surfaces that must name
-    /// it there — the Canvas lookup above all. The `track_id` above cannot:
+    /// it there. The `track_id` above cannot:
     /// it is a negative sentinel minted per playback, meaningful only to this
     /// process. `None` for live radio, which has no server track.
     pub remote_track_id: Option<String>,

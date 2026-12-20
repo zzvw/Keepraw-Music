@@ -22,6 +22,7 @@ fn directive<'a>(config: &'a Value, name: &str) -> Vec<&'a str> {
 #[test]
 fn image_and_connection_sources_are_local() {
     let config = windows_config();
+    assert_eq!(config["app"]["security"]["csp"]["media-src"], "'none'");
     assert_eq!(
         directive(&config, "connect-src"),
         ["ipc:", "http://ipc.localhost"]

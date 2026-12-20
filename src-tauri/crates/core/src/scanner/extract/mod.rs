@@ -112,6 +112,9 @@ pub fn is_scannable_audio(path: &Path) -> bool {
     if !AUDIO_EXTENSIONS.contains(&extension.as_str()) {
         return false;
     }
+    if matches!(extension.as_str(), "mp4" | "m4a") {
+        return super::mp4_audio::is_audio_only(path);
+    }
     let refusal = match extension.as_str() {
         "wv" => crate::audio_format::wavpack::refusal(path),
         "ape" => crate::audio_format::ape::refusal(path),

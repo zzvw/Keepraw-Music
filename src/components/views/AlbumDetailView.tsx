@@ -20,7 +20,7 @@ import { StarRating } from "../common/StarRating";
 import { PlayingIndicator } from "../common/PlayingIndicator";
 import { SelectionActionBar } from "../common/SelectionActionBar";
 import { Lightbox } from "../common/Lightbox";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { resolveArtwork } from "../../lib/tauri/artwork";
 import { usePlayer } from "../../hooks/usePlayer";
 import {
   isPlayClick,
@@ -511,7 +511,10 @@ export function AlbumDetailView({
       {trackContextMenu.render()}
 
       <Lightbox
-        src={album.artwork_path ? convertFileSrc(album.artwork_path) : null}
+        src={resolveArtwork(
+          { x1: album.artwork_path_1x, x2: album.artwork_path_2x },
+          "2x",
+        )}
         alt={album.title}
         isOpen={isLightboxOpen}
         onClose={() => setIsLightboxOpen(false)}

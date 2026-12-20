@@ -6,7 +6,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 
 use crate::{
     audio::{
@@ -50,9 +50,6 @@ static LOUDNESS_SWITCH_ORDER: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// Send `cmd` to the decoder and publish the switch it sets right away, in
 /// one step against any other loudness switch ([`LOUDNESS_SWITCH_ORDER`]).
-/// Published now as well as by the decoder when it drains the command (the
-/// same plain store), so the clip's gain read at `player:loudness-changed`
-/// sees the new value.
 fn send_and_publish(
     engine: &AudioEngine,
     cmd: AudioCmd,
@@ -71,7 +68,6 @@ fn send_and_publish(
 /// Persisted in `profile_setting['audio.normalize']`.
 #[tauri::command]
 pub async fn player_set_normalize(
-    app: AppHandle,
     state: tauri::State<'_, AppState>,
     engine: tauri::State<'_, Arc<AudioEngine>>,
     enabled: bool,
@@ -91,18 +87,7 @@ pub async fn player_set_normalize(
         },
     )
     .await?;
-    loudness_changed(&app);
     Ok(())
-}
-
-/// The event a music video's gain is asked again at
-/// ([`crate::commands::clip::get_clip_gain`]): a setting that changes
-/// what the engine puts on a track's samples besides the volume slider —
-/// ReplayGain, its options and mode, normalization — was just applied.
-pub(crate) const EVENT_LOUDNESS_CHANGED: &str = "player:loudness-changed";
-
-fn loudness_changed(app: &AppHandle) {
-    let _ = app.emit(EVENT_LOUDNESS_CHANGED, ());
 }
 
 /// Allowed DSD → PCM FIR tap counts. 256 is the historical default
@@ -180,7 +165,6 @@ pub async fn player_set_dsd_dop(
 /// Persisted in `profile_setting['audio.replaygain']`.
 #[tauri::command]
 pub async fn player_set_replaygain(
-    app: AppHandle,
     state: tauri::State<'_, AppState>,
     engine: tauri::State<'_, Arc<AudioEngine>>,
     enabled: bool,
@@ -200,7 +184,6 @@ pub async fn player_set_replaygain(
         },
     )
     .await?;
-    loudness_changed(&app);
     Ok(())
 }
 
@@ -222,7 +205,6 @@ pub const REPLAYGAIN_ADJUST_LIMIT_DB: f32 = 15.0;
 /// 'audio.replaygain_fallback' | 'audio.replaygain_prevent_clipping']`.
 #[tauri::command]
 pub async fn player_set_replaygain_options(
-    app: AppHandle,
     state: tauri::State<'_, AppState>,
     engine: tauri::State<'_, Arc<AudioEngine>>,
     preamp_db: f32,
@@ -268,7 +250,6 @@ pub async fn player_set_replaygain_options(
         Ok(())
     })
     .await?;
-    loudness_changed(&app);
     Ok(())
 }
 
@@ -287,7 +268,6 @@ pub async fn player_set_replaygain_options(
 /// Persisted in `profile_setting['audio.replaygain_mode']`.
 #[tauri::command]
 pub async fn player_set_replaygain_mode(
-    app: AppHandle,
     state: tauri::State<'_, AppState>,
     engine: tauri::State<'_, Arc<AudioEngine>>,
     mode: String,
@@ -311,7 +291,6 @@ pub async fn player_set_replaygain_mode(
         },
     )
     .await?;
-    loudness_changed(&app);
     Ok(())
 }
 

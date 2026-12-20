@@ -213,21 +213,6 @@ impl LastLoad {
         })
     }
 
-    /// What the decoder's stream for this load carries for its
-    /// ReplayGain: the gain, and the `source_type` the listening context
-    /// is read from, as the decoder opens it.
-    pub(crate) fn stream_gain(&self) -> (TrackGain, &str) {
-        use super::super::decoder::FILE_SOURCE_TYPE;
-        match &self.source {
-            LastLoadSource::Local {
-                source_type,
-                replay_gain,
-                ..
-            } => (*replay_gain, source_type.as_str()),
-            LastLoadSource::ExternalFile { replay_gain, .. } => (*replay_gain, FILE_SOURCE_TYPE),
-        }
-    }
-
     /// Rebuild the command that resumes this load at `start_ms`.
     ///
     /// The intent is the caller's to choose, and the two callers choose
