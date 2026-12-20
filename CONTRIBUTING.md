@@ -1,6 +1,6 @@
 # Contributing to Keepraw Music
 
-Thanks for wanting to help. Keepraw Music is a local music player built with **Tauri 2 + React 19 + TypeScript** on a **Rust** audio engine, using the **bun** toolchain. This file is the canonical contributing guide for the Keepraw Music family — the satellite repos (the server, the mobile app and the tools around the player) link back here and add their own specifics on top.
+Thanks for wanting to help. Keepraw Music is a local music player built with **Tauri 2 + React 19 + TypeScript** on a **Rust** audio engine, using the **Bun** toolchain.
 
 By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 

@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-WaveFlow is a Tauri 2 desktop music player with a React/Vite frontend and Rust backend. Frontend code lives in `src/`: reusable UI in `components/common/`, layout shells in `components/layout/`, player controls in `components/player/`, route-level screens in `components/views/`, hooks in `hooks/`, contexts in `contexts/`, typed Tauri wrappers in `lib/tauri/`, and translations in `i18n/locales/`. Rust code lives in `src-tauri/src/`, with Tauri commands under `commands/`, audio engine code under `audio/`, database helpers under `db/`, and SQLite migrations in `src-tauri/migrations/{app,profile}/`. Static branding assets are in `assets/`; broader docs are in `docs/`.
+Keepraw Music is a Tauri 2 desktop music player with a React/Vite frontend and Rust backend. Frontend code lives in `src/`, including typed Tauri wrappers in `lib/tauri/` and translations in `i18n/locales/`. Rust code lives in `src-tauri/crates/`, with Tauri commands, audio engine code and database helpers under `app/src/`, and SQLite migrations in `src-tauri/migrations/{app,profile}/`. The original brand icon is in `keepraw/brand/`; developer documentation is in `docs/`.
 
 ## Build, Test, and Development Commands
 

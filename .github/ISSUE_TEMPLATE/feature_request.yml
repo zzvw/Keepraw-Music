@@ -1,14 +1,14 @@
 name: Feature request
-description: Suggest a new capability, an existing-feature improvement, or a UX polish for WaveFlow.
+description: Suggest a new capability, an existing-feature improvement, or a UX polish for Keepraw Music.
 title: "feat: <one-line summary>"
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the suggestion. WaveFlow is opinionated — features that fit its vision, a local-first desktop player for the files you own, land much faster than those that don't. The more you can justify *why* this matters, the easier it is to scope.
+        Thanks for the suggestion. Keepraw Music is opinionated — features that fit its vision, a local-first desktop player for the files you own, land much faster than those that don't. The more you can justify *why* this matters, the easier it is to scope.
 
-        You can write in your own language: a [Simplified Chinese form](https://github.com/InstaZDLL/WaveFlow/issues/new?template=feature_request_zh-CN.yml) is available, and a request in any other language is read too.
+        You can write in your own language: a [Simplified Chinese form](https://github.com/zzvw/Keepraw-Music/issues/new?template=feature_request_zh-CN.yml) is available, and a request in any other language is read too.
 
   - type: textarea
     id: problem

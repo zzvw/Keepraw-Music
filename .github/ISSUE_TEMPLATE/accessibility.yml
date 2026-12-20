@@ -1,5 +1,5 @@
 name: Accessibility barrier
-description: Something in WaveFlow is hard or impossible to use with your way of working — keyboard, screen reader, zoom, contrast, motion…
+description: Something in Keepraw Music is hard or impossible to use with your way of working — keyboard, screen reader, zoom, contrast, motion…
 title: "a11y: <one-line summary>"
 labels: ["scope: a11y"]
 body:
@@ -8,7 +8,7 @@ body:
       value: |
         Thanks for telling us. You do not need to tell us about a disability or any health condition: what you tried and what got in the way is all we need. You can write in your own language.
 
-        [ACCESSIBILITY.md](https://github.com/InstaZDLL/WaveFlow/blob/main/ACCESSIBILITY.md) says what WaveFlow does today, what we already know about, and how reports are handled.
+        [ACCESSIBILITY.md](https://github.com/zzvw/Keepraw-Music/blob/main/ACCESSIBILITY.md) says what Keepraw Music does today, what we already know about, and how reports are handled.
 
   - type: textarea
     id: task
@@ -40,7 +40,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: WaveFlow version
+      label: Keepraw Music version
       description: Shown in the avatar menu (top right) → About.
       placeholder: "2.0.1"
     validations:
@@ -53,10 +53,6 @@ body:
       description: Settings → Appearance → Skin. Choose "Not sure" if you do not know.
       options:
         - Fluid
-        - Liquid
-        - Pulse
-        - Editorial
-        - Lounge
         - Studio
         - Not sure
     validations:
@@ -67,8 +63,8 @@ body:
     attributes:
       label: How do you use your computer?
       description: |
-        Your input method or assistive technology, with its version if you know it: keyboard only, a screen reader, a magnifier, voice control, a switch, an eye tracker, the system's high contrast or reduce-motion setting, WaveFlow's own contrast or zoom… Whatever helps us reproduce what you saw.
-      placeholder: "Keyboard only, WaveFlow zoom at 150 %, High contrast on."
+        Your input method or assistive technology, with its version if you know it: keyboard only, a screen reader, a magnifier, voice control, a switch, an eye tracker, the system's high contrast or reduce-motion setting, Keepraw Music's own contrast or zoom… Whatever helps us reproduce what you saw.
+      placeholder: "Keyboard only, Keepraw Music zoom at 150 %, High contrast on."
     validations:
       required: true
 

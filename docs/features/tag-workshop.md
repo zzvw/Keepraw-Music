@@ -104,6 +104,6 @@ A batch that wrote nothing is not kept.
 
 ## Where the code is
 
-- [`waveflow_core::tag_workshop`](../../src-tauri/crates/core/src/tag_workshop.rs) — the fields, the normalized form, validation, the diff; [`proposal`](../../src-tauri/crates/core/src/tag_workshop/proposal.rs) (feature `musicbrainz`); [`journal`](../../src-tauri/crates/core/src/tag_workshop/journal.rs) (feature `sqlite`).
+- [`keepraw_music_core::tag_workshop`](../../src-tauri/crates/core/src/tag_workshop.rs) — the fields, the normalized form, validation, the diff; [`proposal`](../../src-tauri/crates/core/src/tag_workshop/proposal.rs) (feature `musicbrainz`); [`journal`](../../src-tauri/crates/core/src/tag_workshop/journal.rs) (feature `sqlite`).
 - [`commands/tag_workshop.rs`](../../src-tauri/crates/app/src/commands/tag_workshop.rs) — open, preview, apply, undo, the batches, the match; [`read.rs`](../../src-tauri/crates/app/src/commands/tag_workshop/read.rs) reads a file's fields (DSF through the `id3` crate) and builds the `TrackEdit` that writes them.
 - [`TagWorkshopView`](../../src/components/views/TagWorkshopView.tsx) and [`WorkshopPreviewModal`](../../src/components/views/tagWorkshop/WorkshopPreviewModal.tsx).

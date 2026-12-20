@@ -174,7 +174,7 @@ A release is never offered as playable without a matched track: "playable" is th
 
 ### Pieces
 
-- **Core** — [`waveflow_core::release_radar`](../../src-tauri/crates/core/src/release_radar.rs): the Lucene query, the parsing, the title rules and the matcher, all pure; [`musicbrainz`](../../src-tauri/crates/core/src/release_radar/musicbrainz.rs), the release-group search client; [`store`](../../src-tauri/crates/core/src/release_radar/store.rs), the two tables. The family is [`smart_playlists::release_radar`](../../src-tauri/crates/core/src/smart_playlists/release_radar.rs).
+- **Core** — [`keepraw_music_core::release_radar`](../../src-tauri/crates/core/src/release_radar.rs): the Lucene query, the parsing, the title rules and the matcher, all pure; [`musicbrainz`](../../src-tauri/crates/core/src/release_radar/musicbrainz.rs), the release-group search client; [`store`](../../src-tauri/crates/core/src/release_radar/store.rs), the two tables. The family is [`smart_playlists::release_radar`](../../src-tauri/crates/core/src/smart_playlists/release_radar.rs).
 - **App** — [`commands/release_radar.rs`](../../src-tauri/crates/app/src/commands/release_radar.rs): the scan (`release_radar_scan`), the view's read (`release_radar_list`) and the local playlist rewrite (`release_radar_refresh_playlist`). The scan is the app's because it needs the offline switch, the task row, the pacing across awaits and the profile it runs for.
 - **Tables** — `release_radar_artist` (what the radar learnt about an artist: its MusicBrainz id, when it was last asked about) and `release_radar_release` (one row per release group) — see [storage.md](../architecture/storage.md#release-radar). The radar never writes the library's own `artist` table.
 
@@ -379,7 +379,7 @@ It reads the rules through `get_custom_smart_playlist_rules` rather than parsing
 
 Five presets, each a **tempo gate plus a shape**
 ([`commands/mood_radio.rs`](../../src-tauri/crates/app/src/commands/mood_radio.rs),
-scoring in [`waveflow_core::mood`](../../src-tauri/crates/core/src/mood.rs)).
+scoring in [`keepraw_music_core::mood`](../../src-tauri/crates/core/src/mood.rs)).
 The gate decides what may be considered; everything inside it is ranked
 by how well it fits, and the forty tracks that play are the best of the
 pool rather than the first forty drawn out of it (#616).

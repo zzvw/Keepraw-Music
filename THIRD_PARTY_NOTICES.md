@@ -1,20 +1,20 @@
 # Third-Party Notices
 
-WaveFlow is licensed under the GNU General Public License v3.0. Some parts of
+Keepraw Music is licensed under GPL-3.0-only. Some parts of
 the source tree are derived from, ported from, inspired by, or vendor patched
 from third-party projects with compatible licenses.
 
-## syncedlyrics
+## Historical attribution: syncedlyrics (no longer included)
 
-`src-tauri/crates/syncedlyrics` is a Rust port of the multi-provider lyrics
+`src-tauri/crates/syncedlyrics` was a Rust port of the multi-provider lyrics
 lookup behavior originally provided by the `syncedlyrics` Python project. Its
 lineage is:
 
 1. Upstream Python project by Momo — <https://github.com/moehmeni/syncedlyrics>
 2. Forked and rewritten in Zig — <https://github.com/InstaZDLL/zig-syncedlyrics>
-3. Ported to Rust as the `waveflow-syncedlyrics` crate for WaveFlow (this tree)
+3. Ported to Rust as the `waveflow-syncedlyrics` crate in the upstream WaveFlow project.
 
-The Rust port itself is part of WaveFlow and is licensed under **GPL-3.0-only**
+The original Rust port was part of WaveFlow and is licensed under **GPL-3.0-only**
 (see [LICENSE](./LICENSE)). The MIT notice from the upstream Python project is
 preserved verbatim below — it covers the original implementation by Momo, not
 the InstaZDLL-authored Rust rewrite which is governed by the GPL terms.

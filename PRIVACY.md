@@ -1,18 +1,7 @@
-# Privacy policy
+# Keepraw Music 隐私说明
 
-_WaveFlow desktop, version 2.0 and later. Last updated: 7 November 2026._
+**Keepraw Music 不联网。** 应用不提供账号、在线曲库、广告、遥测、自动更新或后台同步，不向外部服务发送播放记录、文件路径或曲库内容。
 
-WaveFlow is a music player for the files on your computer. It has **no account, no telemetry, no analytics and no crash reporting**: nothing about you or how you use it is sent to the WaveFlow project. Your library, your listening history, your playlists and your settings stay in databases on your computer.
+应用在本机读取用户选择的音乐、歌词和封面，并在 `com.keepraw.music` 对应的本地数据目录保存曲库索引、设置、歌单、播放记录和缩略图。用户主动使用导入、导出或标签编辑时，应用只处理所选择的本地文件或目录。
 
-## Local operation
-
-The desktop player reads your local music, tags, embedded artwork, and lyrics. It does not query online metadata or lyric providers, connect to listening-service accounts, or send playback information to external services.
-
-Links you choose to open in your browser are handled by that browser, not by the player.
-
-## What stays on your computer
-
-- **Library and history:** per-profile databases hold tracks, playlists, ratings, play history, and preferences. A shared database holds app-wide settings.
-- **Cached files:** artwork and other local cache files remain on the computer. You can see their size in Settings → Storage.
-- **Logs:** kept locally. You can copy diagnostic logs to share them manually; the app does not upload them.
-- **Older installations:** the app can retain local databases and their backups. Removing the app does not necessarily remove its data directories.
+在界面中主动打开 GitHub 等外部链接时，系统会交给默认浏览器处理；浏览器的网络活动不属于播放器。

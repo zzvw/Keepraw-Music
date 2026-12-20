@@ -672,8 +672,8 @@
     "title": "About",
     "hero": {
       "subtitle": "Cross-platform HD music player",
-      "checkUpdates": "Check for updates",
-      "developedBy": "Developed by"
+      "source": "Source code on GitHub",
+      "attribution": "Keepraw Music is based on WaveFlow (© InstaZDLL, GPL-3.0-only). Upstream source:"
     },
     "sections": {
       "frameworkDesktop": "Desktop framework",

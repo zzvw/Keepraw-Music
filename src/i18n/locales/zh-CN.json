@@ -672,8 +672,8 @@
     "title": "关于",
     "hero": {
       "subtitle": "跨平台高清音乐播放器",
-      "checkUpdates": "检查更新",
-      "developedBy": "开发者"
+      "source": "在 GitHub 查看源码",
+      "attribution": "Keepraw Music 基于 WaveFlow（© InstaZDLL，GPL-3.0-only）修改。上游源码："
     },
     "sections": {
       "frameworkDesktop": "桌面框架",

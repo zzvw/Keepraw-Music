@@ -326,7 +326,7 @@ export function AboutView({
             </span>
             <span className="text-zinc-400 dark:text-zinc-600">·</span>
             <span className="text-zinc-600 dark:text-zinc-500 text-sm">
-              GPL-3.0 License
+              GPL-3.0-only
             </span>
           </div>
           <button
@@ -339,13 +339,24 @@ export function AboutView({
             className="flex items-center space-x-2 px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
           >
             <ExternalLink size={14} aria-hidden="true" />
-            <span>GitHub</span>
+            <span>{t("about.hero.source")}</span>
           </button>
           <p className="text-xs text-zinc-600 dark:text-zinc-500 mt-4">
-            {t("about.hero.developedBy")}{" "}
-            <span className="font-semibold text-zinc-800 dark:text-zinc-300">
-              Keepraw Music Team
-            </span>
+            {t("about.hero.attribution")}{" "}
+            <button
+              type="button"
+              className="underline"
+              onClick={() => {
+                openUrl("https://github.com/InstaZDLL/WaveFlow").catch((err) =>
+                  console.error("[AboutView] open upstream failed", err),
+                );
+              }}
+            >
+              https://github.com/InstaZDLL/WaveFlow
+            </button>
+          </p>
+          <p className="text-xs text-zinc-600 dark:text-zinc-500 mt-1">
+            Copyright (C) 2026 Keepraw
           </p>
         </div>
       </div>

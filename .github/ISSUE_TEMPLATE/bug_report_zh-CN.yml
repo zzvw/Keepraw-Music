@@ -1,5 +1,5 @@
 name: Bug 报告（简体中文）
-description: WaveFlow 出现异常：崩溃、行为异常、数据缺失。
+description: Keepraw Music 出现异常：崩溃、行为异常、数据缺失。
 title: "bug: <一句话概括问题>"
 labels: ["bug"]
 body:
@@ -10,12 +10,12 @@ body:
 
         欢迎用中文填写，我们也会阅读其他语言的报告。
 
-        安全问题请**不要**公开提交 issue，请参阅 [`.github/SECURITY.md`](https://github.com/InstaZDLL/WaveFlow/blob/main/.github/SECURITY.md) 中的私下报告方式。
+        安全问题请**不要**公开提交 issue，请参阅 [`.github/SECURITY.md`](https://github.com/zzvw/Keepraw-Music/blob/main/.github/SECURITY.md) 中的私下报告方式。
 
   - type: input
     id: version
     attributes:
-      label: WaveFlow 版本
+      label: Keepraw Music 版本
       description: 点击右上角的头像菜单 → “关于”即可看到。
       placeholder: "2.0.1"
     validations:
@@ -41,14 +41,14 @@ body:
   - type: dropdown
     id: install-source
     attributes:
-      label: WaveFlow 的安装方式
+      label: Keepraw Music 的安装方式
       options:
         - winget
         - GitHub Releases（NSIS .exe）
         - GitHub Releases（.msi）
-        - macOS 安装脚本（waveflow.app/install.sh）
+        - macOS 安装脚本（GitHub Releases DMG）
         - GitHub Releases（.dmg）
-        - AUR（waveflow-bin）
+        - AUR（keepraw-music-bin）
         - COPR（dnf）
         - APT 软件源（wave-flow）
         - GitHub Releases（.deb）
@@ -74,9 +74,9 @@ body:
     id: repro
     attributes:
       label: 重现步骤
-      description: 按顺序编号，让一个刚安装 WaveFlow 的人也能照着重现。
+      description: 按顺序编号，让一个刚安装 Keepraw Music 的人也能照着重现。
       placeholder: |
-        1. 打开 WaveFlow，曲库中包含 FLAC 文件。
+        1. 打开 Keepraw Music，曲库中包含 FLAC 文件。
         2. 进入“我的音乐” → “曲目”。
         3. 双击任意一首 FLAC 曲目。
         4. 观察：没有任何反应。

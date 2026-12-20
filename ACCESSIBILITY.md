@@ -20,11 +20,8 @@ This page says what Keepraw Music does today, what we know does not work well ye
 - **Visual effects.** In the same place, Reduced draws every surface flat: no blur, no glass, no glow, no ambient animation, the layout and the colours unchanged. Automatic picks Reduced on its own when the interface is drawn without a graphics processor, where those effects make it slow.
 - **Reduced motion.** When your system asks for reduced motion, ambient animations and loading spinners stand still, entrances appear in place instead of rising, and moving artwork (short looping videos and animated covers) is not shown.
 - **Lyrics motion.** Lyrics highlight the line and the word being sung. The livelier motion, where lines glide one after the other and each word rises as it is sung, is off by default, and stays off under reduced motion even when switched on.
-- **Right-to-left.** In Arabic the whole layout is mirrored: sidebars, menus and reading order follow the direction of the text, while timelines, sliders and playback buttons keep the direction of time.
 - **Names for controls.** Buttons that show only an icon are given a name in your language for assistive technology; if you find one without, please tell us. Notices such as "added to the queue" or a playback error are announced as they appear.
-- **The mini-player.** Its controls appear when you hover over it and also when the keyboard focus reaches them.
-- **The desktop lyrics window.** It opens without taking the keyboard from the application you are using. Once locked, it lets every click through to what is underneath; you unlock it from the tray icon, the "⋯" menu of the player bar, or Settings, and it always opens unlocked. Its text size goes from 20 to 72 pixels, with its colours, outline and background of your choosing.
-- **A calmer skin.** Studio is the flattest of the six skins. If a skin ever leaves the window unusable, starting Keepraw Music with `--safe-mode` opens it in Studio.
+- **A calmer skin.** Studio is the flatter of the two skins. If a skin ever leaves the window unusable, starting Keepraw Music with `--safe-mode` opens it in Studio.
 
 ## Priorities
 
@@ -94,7 +91,6 @@ What has been checked so far was checked by hand, with the change that added or 
 - **Sung lyrics.** The line and the word being sung are told apart from the rest by colour and brightness only.
 - **Playlist headers.** On a playlist whose header is coloured from its cover, in the dark theme, the small label and the counts around the title are held to a contrast of at least 3:1 rather than 4.5:1, with a soft shadow under them. That keeps the colour of the cover visible; the light theme holds 4.5:1.
 - **System colour themes.** Keepraw Music has not been checked under the operating system's forced-colour modes, such as Windows contrast themes. Its own High contrast setting is the supported route.
-- **Desktop lyrics on Wayland.** Under GNOME on Wayland, the desktop lyrics window cannot stay above other windows or keep its position. Settings → Appearance → Windows → Run through XWayland fixes both.
 - **Shortcuts from any application on Wayland.** They need the desktop's global shortcuts portal; on a desktop without it, that card says they are unavailable.
 - **A few names in English.** A small number of controls still have an English name for assistive technology whatever the interface language.
 
