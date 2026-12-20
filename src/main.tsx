@@ -7,29 +7,6 @@ import "./app.css";
 import "./lib/inputModality";
 // Its listener keeps the webview's own menu out of everything but text fields.
 import "./lib/nativeContextMenu";
-// Playfair Display is used for the greeting in Fluid and Lounge.
-import "@fontsource/playfair-display/400-italic.css";
-// Pulse skin — Space Grotesk for display + body, Space Mono for
-// the tech-track utility chrome (eyebrows, nav pills, time codes,
-// the `///` section markers). Loaded eagerly so the skin doesn't
-// FOUT when the user flips into it from Studio.
-// 500 and 600 serve the 2.0 layout's settled weights (480–600):
-// without them every title fell to 700.
-import "@fontsource/space-grotesk/400.css";
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/600.css";
-import "@fontsource/space-grotesk/700.css";
-import "@fontsource/space-mono/400.css";
-import "@fontsource/space-mono/700.css";
-// Liquid skin — DM Sans Variable (opsz axis). The variable
-// font carries both the weight axis (100-1000) and the optical-
-// sizing axis (9-40), so the same family scales from caption-
-// precise rendering at small sizes to display-generous
-// rendering at large sizes — the property the comment on
-// liquid.css promises. Single woff2 (~100-150 KB latin) instead
-// of four static weight files, plus zero glyph mismatch when
-// any new size shows up in the UI.
-import "@fontsource-variable/dm-sans/opsz.css";
 import { i18nReady } from "./i18n";
 import { markBundleReady, markI18nReady } from "./lib/startupTiming";
 import { playerSetClipOpen } from "./lib/tauri/clip";

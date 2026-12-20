@@ -175,7 +175,7 @@ export function OnboardingModal({
         : null;
 
   return createPortal(
-    <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/70 p-4 animate-fade-in">
       <div
         ref={dialogRef}
         role="dialog"

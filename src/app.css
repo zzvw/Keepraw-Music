@@ -1,12 +1,6 @@
 @import "tailwindcss";
 
-/* Tailwind v4 `dark:*` variant. Extended to also activate when the
-   active skin is a dark-only skin (Lounge / Pulse) so the existing
-   `dark:bg-X` / `dark:text-Y` utilities every component ships with
-   light up automatically — no per-skin manual bg/text overrides
-   needed. Studio stays theme-mode-driven (light or dark theme decides).
-   The `data-skin` attribute is on documentElement, so `[data-skin="lounge"] *` covers every element in the document. */
-@custom-variant dark (&:where(.dark, .dark *, :root[data-skin="lounge"] *, :root[data-skin="pulse"] *, :root[data-skin="fluid"] *));
+@custom-variant dark (&:where(.dark, .dark *, :root[data-skin="fluid"] *));
 
 /* ============================================================
    Layer scale (issue #390)
@@ -18,16 +12,11 @@
    `transform`, `opacity < 1`, `filter` or `will-change` creates one and
    clamps everything inside it to that ancestor's own z-index.
 
-   WaveFlow hits this constantly because the chrome is glassy: the TopBar
-   has `backdrop-blur-md`, and the Pulse / Liquid skins add
-   `backdrop-filter` to the PlayerBar and other containers. So the rule
-   is not "pick a bigger number" — it's "know which context you're in".
-
      z-10   in-panel sticky headers (NowPlayingPanel)
      z-20   content-level sticky group headers (HistoryView date header)
      z-30   TopBar — a stacking context; its dropdowns are clamped here,
             so it must outrank content chrome (z-20)
-     z-50   PlayerBar (`footer`) — a stacking context under Pulse/Liquid
+     z-50   PlayerBar (`footer`)
      z-100  overlays: context menus, dropdown popovers
      z-101  nested submenus
 
@@ -142,8 +131,6 @@
 /* Dark ground: push secondary text toward white. */
 :root[data-contrast="high"]:where(
     .dark,
-    [data-skin="lounge"],
-    [data-skin="pulse"],
     [data-skin="fluid"]
   ) {
   --wf-zinc-300: oklch(95% 0.004 286.286);
@@ -182,18 +169,6 @@
      prefixed form, so an engine that honours the standard property
      alone would keep its blur and this rule would silently do nothing
      on exactly the surfaces it exists for. Verified in the built CSS. */
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-
-/* On Linux, Lounge and Liquid use opaque surfaces instead of large
-   WebKitGTK backdrop layers. Keep the user-selected contrast setting
-   independent from this rendering safeguard. */
-:root[data-webkitgtk-safe]:is([data-skin="lounge"], [data-skin="liquid"]) *,
-:root[data-webkitgtk-safe]:is([data-skin="lounge"], [data-skin="liquid"])
-  *::before,
-:root[data-webkitgtk-safe]:is([data-skin="lounge"], [data-skin="liquid"])
-  *::after {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -308,12 +283,6 @@
   --track-row-hover: var(--fe-tone-1);
 }
 
-/* Pulse sits on the fluid layout: same specificity as the
-   rule above, so it has to come after it to win. */
-:root[data-skin="pulse"] {
-  --track-row-hover: color-mix(in srgb, var(--fe-accent) 8%, transparent);
-}
-
 /* Override substring-based surface rules only for unselected, idle rows.
    Every skin on the fluid layout. */
 :root[data-layout="fluid"]
@@ -379,6 +348,8 @@
 }
 
 @theme {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, monospace;
   --color-surface-dark: #121212;
   --color-surface-dark-elevated: #181818;
   /* Light-mode surface family. Defaults to flat white + a barely-perceivable
@@ -426,12 +397,6 @@ input[inputmode="decimal"] {
   --skin-divider: rgb(228 228 231); /* zinc-200 */
   --skin-grain: none;
 
-  --skin-font-display:
-    "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
-  --skin-font-body:
-    "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
   --skin-heading-weight: 600;
   --skin-display-tracking: -0.011em;
 
@@ -468,12 +433,12 @@ input[inputmode="decimal"] {
   border-color: var(--skin-divider);
 }
 @utility font-display {
-  font-family: var(--skin-font-display);
+  font-family: var(--font-sans);
   font-weight: var(--skin-heading-weight);
   letter-spacing: var(--skin-display-tracking);
 }
 @utility font-body {
-  font-family: var(--skin-font-body);
+  font-family: var(--font-sans);
 }
 
 /* Skin overrides live in dedicated files keyed off semantic
@@ -483,11 +448,6 @@ input[inputmode="decimal"] {
    specificity / substring-collision dance that made earlier
    iterations fragile. */
 @import "./styles/skins/fluid.css";
-/* Liquid, Pulse and Lounge paint their material over the
-   fluid layout, so they come after it. */
-@import "./styles/skins/liquid.css";
-@import "./styles/skins/pulse.css";
-@import "./styles/skins/lounge.css";
 /* Studio, the classic layout's material (Studio Refined). Flat by
    rule: it is the skin recovery lands on, so nothing in it may cost a
    frame without a GPU — see the file's header. */
@@ -902,24 +862,12 @@ select:not([multiple], [size]:not([size="1"])) {
   background: transparent;
 }
 
-/* Dark-mode scrollbar tone — light thumb on dark surface.
-   Matches the same set of "dark-effective" roots as the
-   extended `@custom-variant dark` declaration at the top of
-   the file: explicit `.dark` class OR a dark-only skin
-   (`data-skin="lounge"` / `data-skin="pulse"`) on the
-   documentElement. Without the skin selectors, picking Lounge
-   on top of a LIGHT theme left the scrollbar in light-mode
-   tone (dark thumb on a dark glass body) = invisible. */
 .dark ::-webkit-scrollbar-thumb,
-:root[data-skin="lounge"] ::-webkit-scrollbar-thumb,
-:root[data-skin="pulse"] ::-webkit-scrollbar-thumb,
 :root[data-skin="fluid"] ::-webkit-scrollbar-thumb {
   background-color: rgba(244, 244, 245, 0.12);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover,
-:root[data-skin="lounge"] ::-webkit-scrollbar-thumb:hover,
-:root[data-skin="pulse"] ::-webkit-scrollbar-thumb:hover,
 :root[data-skin="fluid"] ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(244, 244, 245, 0.25);
 }
@@ -931,8 +879,6 @@ select:not([multiple], [size]:not([size="1"])) {
 }
 
 .dark *,
-:root[data-skin="lounge"] *,
-:root[data-skin="pulse"] *,
 :root[data-skin="fluid"] * {
   scrollbar-color: rgba(244, 244, 245, 0.12) transparent;
 }
@@ -1115,25 +1061,19 @@ select:not([multiple], [size]:not([size="1"])) {
  * on a dark gradient is already past the contrast floor, and forcing it
  * opaque would flatten the hero for no legibility gain. */
 :root[data-contrast="high"],
-:root[data-effects="reduced"],
-:root[data-webkitgtk-safe]:is([data-skin="lounge"], [data-skin="liquid"]) {
+:root[data-effects="reduced"] {
   --wf-contrast-surface: var(--color-surface-light);
 }
 
 :root:is([data-contrast="high"], [data-effects="reduced"]):where(
     .dark,
-    [data-skin="lounge"],
-    [data-skin="pulse"],
     [data-skin="fluid"]
-  ),
-:root[data-webkitgtk-safe][data-skin="liquid"].dark {
+  ) {
   --wf-contrast-surface: var(--color-surface-dark);
 }
 
 :root[data-contrast="high"] .wf-glass,
-:root[data-effects="reduced"] .wf-glass,
-:root[data-webkitgtk-safe]:is([data-skin="lounge"], [data-skin="liquid"])
-  .wf-glass {
+:root[data-effects="reduced"] .wf-glass {
   background-color: var(--wf-contrast-surface);
 }
 

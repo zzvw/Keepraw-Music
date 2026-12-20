@@ -49,8 +49,7 @@ const FALLBACK: TextMetricsStyle = {
  * The typography a measurement has to reproduce.
  *
  * Read off a live element rather than hardcoded, and not only for the
- * family: the skins swap the body face (Playfair, Space Grotesk, DM
- * Sans), and the table header is uppercase and letter-spaced where the
+ * family: the table header is uppercase and letter-spaced where the
  * cells are neither. Measuring a header label as lower-case, unspaced
  * text under-measures it by a wide margin, and the column it sizes then
  * truncates its own title.

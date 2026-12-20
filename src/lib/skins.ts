@@ -24,8 +24,7 @@
  * baseline equivalents.
  */
 
-export type SkinId =
-  "studio" | "lounge" | "pulse" | "liquid" | "fluid";
+export type SkinId = "studio" | "fluid";
 
 /**
  * The interface a skin paints. `classic` is the layout the app shipped
@@ -48,13 +47,7 @@ export interface SkinPreset {
   /**
    * How the fluid layout draws its signature pieces; read only when
    * `layout` is `fluid`. Fluid's wave runs along the player bar's top
-   * edge and its Mood Radio is one tempo band; Liquid's light line sits
-   * on the player plate and its moods are five glass capsules; Pulse
-   * keeps Fluid's two shapes and paints them as neon (`pulse.css`);
-   * Lounge draws the progress as a line of light that fills the player
-   * bar from below (`horizon`), its Mood Radio as a receiver's tuning
-   * dial (`tuner`), and lights the whole window with the record
-   * (`atmosphere: "room"`, `lounge.css`).
+   * edge and its Mood Radio is one tempo band.
    */
   fluid?: {
     /**
@@ -72,14 +65,6 @@ export interface SkinPreset {
      * beside it (`MoodTuner`, structure in `fluid.css`).
      */
     moodRadio: "spectrum" | "capsules" | "tuner";
-    /**
-     * What lights the window behind everything: the layout's two pools
-     * of the cover's colour (`pools`, the default, `body::before` in
-     * `fluid.css`), or the playing record itself, blurred to a colour
-     * field over the whole window (`room`, `SkinAmbientBackdrop`).
-     * `SkinAmbientBackdrop` reads this, never the skin id.
-     */
-    atmosphere?: "pools" | "room";
   };
   /** i18n key suffix, e.g. `appearance.skins.fluid.label`. */
   labelKey: string;
@@ -149,10 +134,6 @@ export interface SkinPreset {
    * sticks with the system sans baseline.
    */
   typography: {
-    /** Font-family stack used by display / heading surfaces. */
-    display: string;
-    /** Font-family stack used by body / interactive elements. */
-    body: string;
     /** Heading font-weight (Studio uses semibold). */
     headingWeight: number;
     /** Display letter-spacing — tighter or looser spacing. */
@@ -207,24 +188,13 @@ export const SKIN_PRESETS: SkinPreset[] = [
       pill: "9999px",
     },
     surface: {
-      // Depth through tone, not borders: a hairline highlight on top
-      // and a long, dark, soft drop — never an outline.
-      shadowCard:
-        "inset 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 30px -18px rgb(0 0 0 / 0.9)",
-      shadowElevated:
-        "inset 0 1px 0 rgb(255 255 255 / 0.06), 0 26px 44px -22px rgb(0 0 0 / 0.8)",
+      shadowCard: "none",
+      shadowElevated: "0 8px 20px -10px rgb(0 0 0 / 0.6)",
       backdrop: "none",
       divider: "rgb(255 255 255 / 0.07)",
       grain: "",
     },
     typography: {
-      // DM Sans Variable for everything (the optical-size axis gives
-      // display-grade rendering at headline sizes); Playfair's italic
-      // appears in one place only — the greeting — and is referenced
-      // from fluid.css directly, as Pulse does with Space Mono.
-      display:
-        '"DM Sans Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      body: '"DM Sans Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
       headingWeight: 560,
       displayTracking: "-0.03em",
     },
@@ -270,9 +240,6 @@ export const SKIN_PRESETS: SkinPreset[] = [
       grain: "",
     },
     typography: {
-      display:
-        '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-      body: '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
       headingWeight: 600,
       displayTracking: "-0.011em",
     },
@@ -283,190 +250,7 @@ export const SKIN_PRESETS: SkinPreset[] = [
       ease: "cubic-bezier(0.16, 1, 0.3, 1)",
     },
   },
-  {
-    id: "lounge",
-    // The 2.0 interface, as a listening room: the record lights the
-    // whole window (`atmosphere: "room"`), the progress is a line of
-    // light filling the bar from below, Mood Radio a tuning dial.
-    // `lounge.css` is the material over `fluid.css`; the direction is
-    // written in `docs/design/lounge-listening-room.md`.
-    layout: "fluid",
-    fluid: { progress: "horizon", moodRadio: "tuner", atmosphere: "room" },
-    labelKey: "settings.appearance.skins.lounge.label",
-    descriptionKey: "settings.appearance.skins.lounge.description",
-    density: {
-      // A touch more air than Fluid around the music; lists stay
-      // close to it, the room is not a reason to scroll further.
-      navRow: 1.15,
-      topBar: 1.05,
-      listRow: 1.1,
-      cardPad: 1.35,
-    },
-    radius: {
-      // Soft, rounded — nothing sharp in a lounge.
-      card: "1.25rem",
-      button: "9999px",
-      input: "0.875rem",
-      pill: "9999px",
-    },
-    surface: {
-      // Smoked glass: a warm top light and a long, soft, dark drop.
-      shadowCard:
-        "inset 0 1px 0 rgb(255 214 225 / 0.06), 0 18px 44px -24px rgb(8 0 4 / 0.85)",
-      shadowElevated:
-        "inset 0 1px 0 rgb(255 214 225 / 0.09), 0 28px 60px -28px rgb(8 0 4 / 0.9)",
-      // No backdrop blur on the chrome: the room behind it is already
-      // a blurred colour field, so blurring it again buys nothing.
-      backdrop: "none",
-      divider: "rgb(255 156 188 / 0.14)",
-      grain: "",
-    },
-    typography: {
-      // The structure's DM Sans, set lighter: the lounge voice is
-      // quiet. The greeting keeps the layout's serif italic.
-      display:
-        '"DM Sans Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      body: '"DM Sans Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      headingWeight: 460,
-      displayTracking: "-0.03em",
-    },
-    motion: {
-      // Slow + smooth — every transition feels like a fade-in.
-      // Springs are intentionally underdamped (softer) so cover
-      // swaps glide instead of snapping.
-      duration: 0.45,
-      springStiffness: 140,
-      springDamping: 22,
-      ease: "cubic-bezier(0.22, 1, 0.36, 1)",
-    },
-  },
-  {
-    id: "pulse",
-    // The 2.0 interface, as a neon deck: the wave along the player bar's
-    // edge glows, the mood band is a tempo deck. `pulse.css` is the
-    // material over `fluid.css`; the direction is written in
-    // `docs/design/pulse-neon-deck.md`.
-    layout: "fluid",
-    fluid: { progress: "edge", moodRadio: "spectrum" },
-    labelKey: "settings.appearance.skins.pulse.label",
-    descriptionKey: "settings.appearance.skins.pulse.description",
-    density: {
-      // Tight + punchy. Pulse is a clubby skin: list rows
-      // compress closer together so the user gets more of the
-      // catalogue in view at once.
-      navRow: 0.9,
-      topBar: 0.95,
-      listRow: 0.85,
-      cardPad: 0.9,
-    },
-    radius: {
-      // Pills everywhere. Buttons, chips, even cards lean
-      // heavily into the pill shape — reads as gaming/club
-      // UI.
-      card: "1rem",
-      button: "9999px",
-      input: "9999px",
-      pill: "9999px",
-    },
-    surface: {
-      // Neon halos — what makes Pulse distinct. The accent is the
-      // theme's (so the custom and cover accent modes of #895 drive
-      // it), and every active element wears it as a halo rather than
-      // a fill. The hairline is Pulse's edge: a 1 px rail on black.
-      shadowCard:
-        "inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 0 24px -8px var(--accent-400)",
-      shadowElevated:
-        "inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 0 48px -12px var(--accent-400)",
-      backdrop: "none",
-      // Subtle white divider — Pulse is dark-only so the lines
-      // need to lift off the OLED base.
-      divider: "rgb(255 255 255 / 0.1)",
-      grain: "",
-    },
-    typography: {
-      // Space Grotesk for the body / display — a geometric sans
-      // with mechanical character ticks that read as "tech /
-      // club". Space Mono ALSO ships in main.tsx for the utility
-      // chrome (labels, time codes, the `///` markers), but it is
-      // NOT exposed via this preset — pulse.css points the layout's
-      // `--fe-font-editorial` at it. The preset only carries the
-      // two roles the SkinPreset shape declares (display + body),
-      // so the mono family lives at the CSS layer where it's used.
-      // Both families bundled via `@fontsource/*` in main.tsx.
-      display:
-        '"Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      body: '"Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      headingWeight: 700,
-      displayTracking: "-0.02em",
-    },
-    motion: {
-      // Punchy spring — short duration, stiff spring,
-      // overdamped enough to feel bouncy without overshooting.
-      // Pulse animations land.
-      duration: 0.18,
-      springStiffness: 480,
-      springDamping: 22,
-      ease: "cubic-bezier(0.34, 1.56, 0.64, 1)",
-    },
-  },
-  {
-    id: "liquid",
-    layout: "fluid",
-    fluid: { progress: "inline", moodRadio: "capsules" },
-    labelKey: "settings.appearance.skins.liquid.label",
-    descriptionKey: "settings.appearance.skins.liquid.description",
-    density: {
-      // Apple Vibrancy density — open, breathable. Cards have
-      // room to refract; panels don't crowd the aurora bg.
-      navRow: 1.15,
-      topBar: 1.2,
-      listRow: 1.15,
-      cardPad: 1.3,
-    },
-    radius: {
-      // Soft pill-card territory. Buttons are full pills; cards
-      // use 2rem so the glass reads as continuous surface rather
-      // than chiselled rectangles.
-      card: "2rem",
-      button: "9999px",
-      input: "9999px",
-      pill: "9999px",
-    },
-    surface: {
-      // Multi-layer inset shadows are the SIGNATURE — they're
-      // the difference between "real glass with light catching
-      // its top edge" and "translucent rectangle". The recipe
-      // here lives in `liquid.css` because it depends on CSS
-      // variables (--c-light, --c-dark, --glass-reflex-*) that
-      // shift between light + dark theme; we point to them via
-      // var() so a theme swap re-tunes the highlights.
-      shadowCard: "0 4px 24px -1px rgb(0 0 0 / 0.18)",
-      shadowElevated: "0 12px 36px -4px rgb(0 0 0 / 0.32)",
-      backdrop: "blur(24px) saturate(150%)",
-      divider: "rgb(255 255 255 / 0.08)",
-      grain: "",
-    },
-    typography: {
-      // DM Sans variable — opsz axis (9..40) so the same family
-      // reads as caption-precise at small sizes and display-
-      // generous at large sizes. Sans-serif throughout —
-      // Apple's design language doesn't pair with a serif here.
-      display:
-        '"DM Sans Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      body: '"DM Sans Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      headingWeight: 600,
-      displayTracking: "-0.022em",
-    },
-    motion: {
-      // Apple-ish ease-out. Not springy — Vibrancy reads as
-      // CALM, not kinetic. Slightly long duration so panel
-      // hovers feel like settling into place.
-      duration: 0.36,
-      springStiffness: 180,
-      springDamping: 26,
-      ease: "cubic-bezier(0.22, 1, 0.36, 1)",
-    },
-  },
+
 ];
 
 export function findSkin(id: string | null | undefined): SkinPreset {
@@ -509,8 +293,6 @@ export function applySkin(skin: SkinPreset) {
   root.style.setProperty("--skin-grain", skin.surface.grain || "none");
 
   // Typography
-  root.style.setProperty("--skin-font-display", skin.typography.display);
-  root.style.setProperty("--skin-font-body", skin.typography.body);
   root.style.setProperty(
     "--skin-heading-weight",
     `${skin.typography.headingWeight}`,

@@ -27,7 +27,7 @@
 
 /* The dark selector mirrors the `dark:` variant in app.css: Lounge and
    Pulse are dark skins that never set `.dark` on a light theme. */
-:is(.dark, :root[data-skin="lounge"], :root[data-skin="pulse"]) .settings-view {
+:is(.dark, :root[data-skin="fluid"]) .settings-view {
   --st-card: rgb(255 255 255 / 0.03);
   --st-card-edge: rgb(255 255 255 / 0.08);
   --st-edge-hover: rgb(255 255 255 / 0.16);
@@ -517,7 +517,7 @@ section.settings-group > .settings-group-heading {
   grid-template-rows: 18% 1fr 18%;
 }
 
-:is(.dark, :root[data-skin="lounge"], :root[data-skin="pulse"])
+:is(.dark, :root[data-skin="fluid"])
   .sp-skin--studio {
   --sp-bg: #121212;
   --sp-side: #181818;
@@ -676,7 +676,7 @@ section.settings-group > .settings-group-heading {
 }
 
 /* Fluid: near-black, the cover's light in a corner. */
-.sp-skin--fluid.sp-skin--fluid {
+.sp-skin--fluid {
   background:
     radial-gradient(
       ellipse 70% 60% at 30% 0%,
@@ -684,108 +684,6 @@ section.settings-group > .settings-group-heading {
       transparent 70%
     ),
     var(--sp-bg);
-}
-
-/* Liquid: the aurora's three pools behind glass. */
-.sp-skin--fluid.sp-skin--liquid {
-  --sp-bg: #13141c;
-  --sp-rail: rgb(255 255 255 / 0.07);
-  --sp-ink: #f4f4f8;
-  --sp-tile: rgb(255 255 255 / 0.12);
-  --sp-floating: rgb(255 255 255 / 0.14);
-  --sp-edge: rgb(255 255 255 / 0.18);
-  background:
-    radial-gradient(
-      ellipse 60% 55% at 12% 10%,
-      rgb(139 124 246 / 0.7),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 60% 55% at 92% 24%,
-      rgb(108 199 240 / 0.6),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 70% 55% at 40% 110%,
-      rgb(94 224 184 / 0.5),
-      transparent 72%
-    ),
-    var(--sp-bg);
-}
-
-.sp-skin--liquid .sp-fluid__band > span {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
-}
-
-/* Pulse: black, the accent lit like a tube. */
-.sp-skin--fluid.sp-skin--pulse {
-  --sp-bg: #000000;
-  --sp-rail: #0a0a0c;
-  --sp-ink: #f4f4f5;
-  --sp-tile: transparent;
-  --sp-floating: #0a0a0c;
-  --sp-edge: rgb(255 255 255 / 0.1);
-}
-
-.sp-skin--pulse .sp-fluid__band > span {
-  box-shadow:
-    inset 0 0 0 1px var(--sp-accent),
-    0 0 6px -1px var(--sp-accent);
-}
-
-.sp-skin--pulse .sp-fluid__kicker,
-.sp-skin--pulse .sp-dot,
-.sp-skin--pulse .sp-app__play {
-  box-shadow: 0 0 6px var(--sp-accent);
-}
-
-.sp-skin--pulse .sp-fluid__bar {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--sp-accent) 60%, transparent),
-    0 0 8px -2px var(--sp-accent);
-}
-
-/* Editorial: paper, ink and rules, the accent deep. */
-.sp-skin--fluid.sp-skin--editorial {
-  --sp-bg: #f0ebd8;
-  --sp-rail: #e8e2ce;
-  --sp-ink: #1a1a1a;
-  --sp-ink-2: rgb(26 26 26 / 0.22);
-  --sp-edge: rgb(26 26 26 / 0.28);
-  --sp-tile: rgb(26 26 26 / 0.12);
-  --sp-floating: #f0ebd8;
-  --sp-accent: var(--accent-800);
-}
-
-.sp-skin--editorial .sp-fluid__title {
-  border-radius: 0;
-  box-shadow:
-    0 6px 0 -4px var(--sp-bg),
-    0 7px 0 -4px var(--sp-edge);
-}
-
-.sp-skin--editorial .sp-fluid__band > span,
-.sp-skin--editorial .sp-fluid__bar {
-  border-radius: 0;
-}
-
-/* Lounge: a wine room, two warm lights. */
-.sp-skin--fluid.sp-skin--lounge {
-  --sp-bg: #14070c;
-  --sp-rail: rgb(31 11 19 / 0.8);
-  --sp-ink: #fbf1f4;
-  --sp-ink-2: rgb(251 241 244 / 0.16);
-  --sp-tile: rgb(255 214 225 / 0.1);
-  --sp-floating: rgb(36 11 21 / 0.8);
-  --sp-edge: rgb(255 156 188 / 0.14);
-  background:
-    radial-gradient(circle at 14% 8%, rgb(137 24 58 / 0.7), transparent 55%),
-    radial-gradient(circle at 88% 22%, rgb(194 102 45 / 0.4), transparent 50%),
-    linear-gradient(135deg, #1f050e, #0c060b 56%, #24070f);
-}
-
-.sp-skin--lounge .sp-fluid__band > span {
-  border-radius: 8px;
 }
 
 /* Contrast and effects: one half or the other, both on the diagonal for

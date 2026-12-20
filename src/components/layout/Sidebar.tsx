@@ -37,7 +37,6 @@ import { WaveFlowLogo } from "../common/WaveFlowLogo";
 import { CreatePlaylistModal } from "../common/CreatePlaylistModal";
 import { ImportPlaylistModal } from "../common/ImportPlaylistModal";
 import { SmartPlaylistEditorModal } from "../common/SmartPlaylistEditorModal";
-import { usePlayer } from "../../hooks/usePlayer";
 import { useProfile } from "../../hooks/useProfile";
 import { useSkin } from "../../hooks/useSkin";
 import { useLibrary } from "../../hooks/useLibrary";
@@ -310,7 +309,7 @@ export function Sidebar({
             collapsed ? "justify-center" : "space-x-2"
           }`}
         >
-          <RailMark />
+          <WaveFlowLogo className="w-7 h-7 shrink-0 text-emerald-500 dark:text-emerald-400" />
           <span
             className={`text-zinc-800 dark:text-white ${collapsed ? "sr-only" : ""}`}
           >
@@ -759,20 +758,6 @@ export function Sidebar({
         }}
       />
     </aside>
-  );
-}
-
-/**
- * The product's mark, swelling while music plays. Its own component so
- * the player state re-renders the mark alone, not the whole column.
- */
-function RailMark() {
-  const { isPlaying } = usePlayer();
-  return (
-    <WaveFlowLogo
-      animated={isPlaying}
-      className="w-7 h-7 shrink-0 text-emerald-500 dark:text-emerald-400"
-    />
   );
 }
 

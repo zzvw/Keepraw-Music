@@ -2052,21 +2052,9 @@
           "label": "Studio",
           "description": "紧凑的界面、柔和的阴影、简洁的无衬线字体。"
         },
-        "lounge": {
-          "label": "Lounge",
-          "description": "聆听室——封面照亮整个房间，烟熏酒红玻璃，一道填满播放栏的光线，用调谐刻度盘选择心情。"
-        },
-        "pulse": {
-          "label": "Pulse",
-          "description": "Neon Deck——OLED 纯黑，细线勾勒的界面，主题强调色化作霓虹点亮活动元素，等宽标签，弹性动效。"
-        },
-        "liquid": {
-          "label": "Liquid",
-          "description": "Aurora Glass——由封面染色的发光玻璃，柔和粉彩，心情胶囊，回应手势的光，浅色或深色主题。"
-        },
         "fluid": {
           "label": "Fluid",
-          "description": "电影感编辑风格 — 封面点亮页面，杂志式排版，波浪曲线，心情光谱。"
+          "description": "宽松布局、紧凑的工具栏，并以正在播放的封面色点缀。"
         }
       },
       "accent": {

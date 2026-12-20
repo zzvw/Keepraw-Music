@@ -12,8 +12,6 @@ import { useProfile } from "../../hooks/useProfile";
 import { usePlayer } from "../../hooks/usePlayer";
 import { getProfileSetting, setProfileSetting } from "../../lib/tauri/profile";
 import { Sidebar } from "./Sidebar";
-import { SkinAmbientBackdrop } from "./SkinAmbientBackdrop";
-import { SkinPlayingState } from "./SkinPlayingState";
 import { SkinMotionWrapper } from "./SkinMotionWrapper";
 import { useDragDropImport } from "../../hooks/useDragDropImport";
 import { DropTargetsOverlay } from "./DropTargetsOverlay";
@@ -823,8 +821,6 @@ export function AppLayout() {
 
   return (
     <SkinMotionWrapper>
-      <SkinAmbientBackdrop />
-      <SkinPlayingState />
       <div className="flex flex-col h-screen font-sans">
         <div className="flex flex-col h-screen bg-app-ambient text-zinc-600 dark:text-zinc-300 relative">
           {/* Linux with the decorations turned off: the strip that

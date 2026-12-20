@@ -2128,21 +2128,9 @@
           "label": "Studio",
           "description": "Dense interface, soft shadows, clean sans-serif type."
         },
-        "lounge": {
-          "label": "Lounge",
-          "description": "Listening Room — the cover lights the whole room, smoked wine glass, a line of light that fills the bar, a tuner dial for the moods."
-        },
-        "pulse": {
-          "label": "Pulse",
-          "description": "Neon Deck — OLED black, hairline chrome, the theme's accent as neon on whatever is live, mono labels, springy motion."
-        },
-        "liquid": {
-          "label": "Liquid",
-          "description": "Aurora Glass — luminous glass tinted by the cover, pastels, mood capsules, light that answers your hand, light or dark theme."
-        },
         "fluid": {
           "label": "Fluid",
-          "description": "Cinematic editorial — the cover lights the page, magazine typography, wave curves, a mood spectrum."
+          "description": "Spacious layout with a compact control rail and the playing cover’s colours."
         }
       },
       "accent": {

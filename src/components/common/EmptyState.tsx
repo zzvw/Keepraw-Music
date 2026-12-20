@@ -69,7 +69,7 @@ export function EmptyState({
             the old disc (2.5 rem past the icon) plus twice the blur. */}
         <div
           aria-hidden="true"
-          className={`soft-glow absolute -inset-[10.5rem] animate-breathing ${GLOW_CLASSES[accent]}`}
+          className={`soft-glow absolute -inset-[10.5rem] ${GLOW_CLASSES[accent]}`}
         />
         <div
           className={`relative ${sizes.icon} ${shapeClass} flex items-center justify-center shadow-sm ${ICON_CONTAINER_CLASSES[accent]}`}

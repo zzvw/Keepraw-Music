@@ -65,9 +65,7 @@ export function ThemePreview({ preset }: { preset: ThemePreset }) {
 }
 
 /** A skin's layout and ground: Studio's sidebar, top bar and full-width
- *  bar; the fluid skins' rail, display title, band and floating bar, each
- *  on its material (the near-black and the cover's light, the aurora
- *  behind glass, the neon, the paper, the wine room). */
+ *  bar; Fluid's rail, display title and floating bar. */
 export function SkinPreview({ skinId }: { skinId: SkinId }) {
   if (skinId === "studio") {
     return (
@@ -96,7 +94,7 @@ export function SkinPreview({ skinId }: { skinId: SkinId }) {
     );
   }
   return (
-    <span className={`sp-skin sp-skin--fluid sp-skin--${skinId}`}>
+    <span className="sp-skin sp-skin--fluid">
       <span className="sp-fluid__rail">
         <span className="sp-dot" />
         <span className="sp-fluid__mark" />

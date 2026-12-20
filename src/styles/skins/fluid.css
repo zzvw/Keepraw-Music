@@ -82,17 +82,13 @@
   --fe-glow-deep: #0f2b22;
 
   --fe-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --fe-font:
-    "DM Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --fe-font-editorial: "Playfair Display", Georgia, serif;
 }
 
 :root[data-layout="fluid"],
 :root[data-layout="fluid"] body {
   color: var(--fe-ink);
   background-color: var(--fe-bg);
-  font-family: var(--fe-font);
-  font-optical-sizing: auto;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -105,8 +101,7 @@
 }
 
 /* Two soft pools of the cover's colour behind the content column,
-   plus a grain so the dark never reads as a flat digital slab. The
-   atmosphere is fixed, so nothing repaints on scroll. */
+   kept static as the page scrolls. */
 :root[data-layout="fluid"] body::before {
   content: "";
   position: fixed;
@@ -124,18 +119,6 @@
       color-mix(in srgb, var(--fe-glow-deep) 70%, transparent),
       transparent 72%
     );
-  transition: background 900ms var(--fe-ease);
-}
-:root[data-layout="fluid"] body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.045;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  background-size: 160px 160px;
 }
 /* Everything the app draws sits above the atmosphere. */
 :root[data-layout="fluid"] #root {
@@ -156,7 +139,7 @@
   line-height: 1.1;
 }
 :root[data-layout="fluid"] .fe-editorial {
-  font-family: var(--fe-font-editorial);
+  font-family: var(--font-sans);
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -569,18 +552,6 @@
 :root[data-layout="fluid"] .fe-spectrum__wave svg {
   width: 200%;
   height: 100%;
-  animation: fe-wave-drift var(--fe-wave-period, 9s) linear infinite;
-}
-:root[data-layout="fluid"]
-  .fe-spectrum__seg[data-disabled]
-  .fe-spectrum__wave
-  svg {
-  animation-play-state: paused;
-}
-@keyframes fe-wave-drift {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
 }
 :root[data-layout="fluid"] .fe-spectrum__detail {
   display: grid;
@@ -764,8 +735,7 @@
   isolation: isolate;
   background-color: var(--fe-surface);
   box-shadow:
-    inset 0 1px 0 var(--fe-edge),
-    inset 0 0 0 1px var(--fe-hairline);
+    inset 0 1px 0 var(--fe-edge);
 }
 /* Forty minor graduations, and a major one over each station. */
 :root[data-layout="fluid"] .fe-tuner__scale {
@@ -865,8 +835,7 @@
   overflow: hidden;
   background-color: var(--fe-surface);
   box-shadow:
-    inset 0 1px 0 var(--fe-edge),
-    inset 0 0 0 1px var(--fe-hairline);
+    inset 0 1px 0 var(--fe-edge);
 }
 @container (min-width: 43rem) {
   :root[data-layout="fluid"] .fe-tuner__readout {
@@ -1399,9 +1368,7 @@
 :root[data-layout="fluid"] [data-topbar-search-field]:focus-within {
   background-color: var(--fe-tone-2) !important;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--fe-accent) 60%, transparent),
-    0 0 0 4px color-mix(in srgb, var(--fe-accent) 10%, transparent),
-    0 18px 40px -22px color-mix(in srgb, var(--fe-glow) 90%, rgb(0 0 0)) !important;
+    inset 0 0 0 1px color-mix(in srgb, var(--fe-accent) 60%, transparent) !important;
 }
 :root[data-layout="fluid"] [data-topbar-search-field] > svg:first-child {
   width: 1rem;
@@ -1551,8 +1518,7 @@
   background-color: var(--fe-surface-2) !important;
   color: var(--fe-ink-2);
   box-shadow:
-    inset 0 1px 0 var(--fe-edge-strong),
-    0 30px 60px -24px rgb(0 0 0 / 0.9) !important;
+    inset 0 1px 0 var(--fe-edge-strong) !important;
 }
 :root[data-layout="fluid"]
   [data-topbar-popover]
@@ -1643,7 +1609,7 @@
 :root[data-layout="fluid"] main h1,
 :root[data-layout="fluid"] main h2,
 :root[data-layout="fluid"] main h3 {
-  font-family: var(--fe-font) !important;
+  font-family: var(--font-sans) !important;
   letter-spacing: -0.022em;
 }
 :root[data-layout="fluid"] main h1 {
@@ -1740,8 +1706,7 @@
   background-color: var(--fe-surface-2) !important;
   border-color: transparent !important;
   box-shadow:
-    inset 0 1px 0 var(--fe-edge-strong),
-    0 30px 60px -24px rgb(0 0 0 / 0.9) !important;
+    inset 0 1px 0 var(--fe-edge-strong) !important;
 }
 /* Track table: tone-separated header, hover from `--track-row-hover`. */
 :root[data-layout="fluid"] [data-track-table] {
@@ -2276,7 +2241,7 @@
   box-shadow: -1px 0 0 var(--fe-hairline);
 }
 :root[data-layout="fluid"] .fe-panel :is(h2, h3) {
-  font-family: var(--fe-font);
+  font-family: var(--font-sans);
   letter-spacing: -0.02em;
 }
 /* Tabs: text, the open one in full ink with the flow line under it. */
@@ -2504,7 +2469,7 @@
 }
 /* The button back to the sung line, in the skin's ink. */
 :root[data-layout="fluid"] [data-lyrics-resume] {
-  font-family: var(--fe-font);
+  font-family: var(--font-sans);
   background-color: var(--fe-accent) !important;
   color: var(--fe-accent-ink) !important;
 }
@@ -2527,7 +2492,7 @@
    their distance from the sung line.
    ============================================================ */
 :root[data-layout="fluid"] [data-immersive] h1 {
-  font-family: var(--fe-font);
+  font-family: var(--font-sans);
   font-size: clamp(2rem, 2.4vw, 2.75rem) !important;
   font-weight: 560 !important;
   letter-spacing: -0.035em;
@@ -2613,7 +2578,7 @@
   ul
   > li
   > button[class*="text-3xl"] {
-  font-family: var(--fe-font);
+  font-family: var(--font-sans);
   font-weight: 560 !important;
   letter-spacing: -0.02em;
   line-height: 1.2 !important;
@@ -2736,8 +2701,7 @@
 :root[data-layout="fluid"] [data-drop-overlay] {
   gap: 1.25rem;
   padding: 2.25rem;
-  background-color: color-mix(in srgb, var(--fe-bg) 72%, transparent);
-  backdrop-filter: blur(14px);
+  background-color: rgb(0 0 0 / 0.68);
 }
 :root[data-layout="fluid"] [data-drop-target] {
   border: 0;
@@ -2755,8 +2719,7 @@
 :root[data-layout="fluid"] [data-drop-target][data-active] {
   background-color: var(--fe-surface-2);
   box-shadow:
-    inset 0 0 0 1.5px var(--fe-accent),
-    0 28px 64px -32px var(--fe-glow);
+    inset 0 0 0 1.5px var(--fe-accent);
   transform: translateY(-3px);
 }
 :root[data-layout="fluid"] [data-drop-icon] {
@@ -2769,7 +2732,7 @@
 :root[data-layout="fluid"] [data-drop-title] {
   position: relative;
   padding-bottom: 0.875rem;
-  font-family: var(--fe-font);
+  font-family: var(--font-sans);
   font-size: 1.625rem;
   font-weight: 540;
   letter-spacing: -0.022em;

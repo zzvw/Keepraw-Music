@@ -57,7 +57,6 @@ export function SkinPickerCard() {
           label: (
             <span
               style={{
-                fontFamily: preset.typography.display,
                 fontWeight: preset.typography.headingWeight,
                 letterSpacing: preset.typography.displayTracking,
               }}

@@ -365,34 +365,6 @@
     },
     {
         "type": "file",
-        "url": "https://registry.npmjs.org/@fontsource-variable/dm-sans/-/dm-sans-5.3.1.tgz",
-        "sha512": "d0172b93313ccc6ffab52862d625c86761d745f953b60b4a202c5118e3a5b3ffa8c6b3a10d16c319d987bd121ee0363a5dc0d53fa7ee9084091814a6344ca07a",
-        "dest-filename": "2b93313ccc6ffab52862d625c86761d745f953b60b4a202c5118e3a5b3ffa8c6b3a10d16c319d987bd121ee0363a5dc0d53fa7ee9084091814a6344ca07a",
-        "dest": "flatpak-node/npm-cache/_cacache/content-v2/sha512/d0/17"
-    },
-    {
-        "type": "file",
-        "url": "https://registry.npmjs.org/@fontsource/playfair-display/-/playfair-display-5.3.1.tgz",
-        "sha512": "3e230a5c02419b6cc82023859ce31517f451e22dde6f0cab4bf61232aeb0d6a2c49107212802631ee0c6ef78a407454f439c9993f8762bab54c57fa816bb9b89",
-        "dest-filename": "0a5c02419b6cc82023859ce31517f451e22dde6f0cab4bf61232aeb0d6a2c49107212802631ee0c6ef78a407454f439c9993f8762bab54c57fa816bb9b89",
-        "dest": "flatpak-node/npm-cache/_cacache/content-v2/sha512/3e/23"
-    },
-    {
-        "type": "file",
-        "url": "https://registry.npmjs.org/@fontsource/space-grotesk/-/space-grotesk-5.3.1.tgz",
-        "sha512": "cf9ce1fbc224f76dc9db0272e7537188355c1845793c0918097289e0f3257ba9ba03aa789c860a75370df8c5b1c51bec406db9ffc0a0dc5cd8ee09f457d5ec9f",
-        "dest-filename": "e1fbc224f76dc9db0272e7537188355c1845793c0918097289e0f3257ba9ba03aa789c860a75370df8c5b1c51bec406db9ffc0a0dc5cd8ee09f457d5ec9f",
-        "dest": "flatpak-node/npm-cache/_cacache/content-v2/sha512/cf/9c"
-    },
-    {
-        "type": "file",
-        "url": "https://registry.npmjs.org/@fontsource/space-mono/-/space-mono-5.3.1.tgz",
-        "sha512": "f46bceb1a2979abcba83296d88d467f5fce23eb6121e700bea272a765e4a4ae8f08c514b69a6818e34a964783ddcb2d87a83bd0904d31a9abe047fdb4e689f0f",
-        "dest-filename": "ceb1a2979abcba83296d88d467f5fce23eb6121e700bea272a765e4a4ae8f08c514b69a6818e34a964783ddcb2d87a83bd0904d31a9abe047fdb4e689f0f",
-        "dest": "flatpak-node/npm-cache/_cacache/content-v2/sha512/f4/6b"
-    },
-    {
-        "type": "file",
         "url": "https://registry.npmjs.org/@humanfs/core/-/core-0.19.2.tgz",
         "sha512": "5215cd9be08531671b0a15f2c05c249a1aa3b373d10a67126bf85f0602c86fba10e4735bd704b489c5ac1ad48050d81e7c7788f9e06b03c2357f199b1ec19dbc",
         "dest-filename": "cd9be08531671b0a15f2c05c249a1aa3b373d10a67126bf85f0602c86fba10e4735bd704b489c5ac1ad48050d81e7c7788f9e06b03c2357f199b1ec19dbc",
@@ -3084,12 +3056,6 @@
     },
     {
         "type": "inline",
-        "contents": "48ac7af4f479b33bdd6081c1dd27a4e7e674f79d\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@fontsource/space-grotesk/-/space-grotesk-5.3.1.tgz\", \"integrity\": \"sha512-z5zh+8Ik923J2wJy51NxiDVcGEV5PAkYCXKJ4PMle6m6A6p4nIYKdTcN+MWxxRvsQG25/8Cg3FzY7gn0V9Xsnw==\", \"time\": 0, \"size\": 325142, \"metadata\": {\"url\": \"https://registry.npmjs.org/@fontsource/space-grotesk/-/space-grotesk-5.3.1.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
-        "dest-filename": "fa3e57080ef834f9c31854978f6d7db6ebd78f265183181fdf266c803612",
-        "dest": "flatpak-node/npm-cache/_cacache/index-v5/12/90"
-    },
-    {
-        "type": "inline",
         "contents": "49b2f4d64b7312fc956db67f815c8f357be43d17\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz\", \"integrity\": \"sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==\", \"time\": 0, \"size\": 17410, \"metadata\": {\"url\": \"https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
         "dest-filename": "696cef60a8ac3fd8982ca350e9d8943578f2ad0ea2e8434665f71f4200ac",
         "dest": "flatpak-node/npm-cache/_cacache/index-v5/52/ee"
@@ -3222,12 +3188,6 @@
     },
     {
         "type": "inline",
-        "contents": "58b95fffcf01df3303250344449fcadd13a09726\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@fontsource/playfair-display/-/playfair-display-5.3.1.tgz\", \"integrity\": \"sha512-PiMKXAJBm2zIICOFnOMVF/RR4i3ebwyrS/YSMq6w1qLEkQchKAJjHuDG73ikB0VPQ5yZk/h2K6tUxX+oFrubiQ==\", \"time\": 0, \"size\": 1438469, \"metadata\": {\"url\": \"https://registry.npmjs.org/@fontsource/playfair-display/-/playfair-display-5.3.1.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
-        "dest-filename": "df3c6eee2ff2c0735357cfdd00399a9189f1841f7329f8aff782ea13fac4",
-        "dest": "flatpak-node/npm-cache/_cacache/index-v5/b8/7c"
-    },
-    {
-        "type": "inline",
         "contents": "5935b0004e69442b354101b1a8fbb9eb7459b991\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@keyv/serialize/-/serialize-1.1.1.tgz\", \"integrity\": \"sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==\", \"time\": 0, \"size\": 2937, \"metadata\": {\"url\": \"https://registry.npmjs.org/@keyv/serialize/-/serialize-1.1.1.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
         "dest-filename": "a8ae92e55173bf37984847abd9668945b8bc848e6cf6e7a850fe603a3e0d",
         "dest": "flatpak-node/npm-cache/_cacache/index-v5/37/e7"
@@ -3279,12 +3239,6 @@
         "contents": "5b0815b8077edec8c269906e42d75ff2c3e78c13\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/hermes-estree/-/hermes-estree-0.25.1.tgz\", \"integrity\": \"sha512-0wUoCcLp+5Ev5pDW2OriHC2MJCbwLwuRx+gAqMTOkGKJJiBCLjtrvy4PWUGn6MIVefecRpzoOZ/UV6iGdOr+Cw==\", \"time\": 0, \"size\": 42718, \"metadata\": {\"url\": \"https://registry.npmjs.org/hermes-estree/-/hermes-estree-0.25.1.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
         "dest-filename": "fc27cfb6810dfc068ee7d191bef5ae97b790a31ed7de8fff35dbe8ad3aad",
         "dest": "flatpak-node/npm-cache/_cacache/index-v5/3d/65"
-    },
-    {
-        "type": "inline",
-        "contents": "5be1effbd73800100f05e0bb698d14fc86cf3125\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@fontsource/space-mono/-/space-mono-5.3.1.tgz\", \"integrity\": \"sha512-9GvOsaKXmry6gyltiNRn9fziPrYSHnAL6icqdl5KSujwjFFLaaaBjjSpZHg93LLYeoO9CQTTGpq+BH/bTmifDw==\", \"time\": 0, \"size\": 294008, \"metadata\": {\"url\": \"https://registry.npmjs.org/@fontsource/space-mono/-/space-mono-5.3.1.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
-        "dest-filename": "76cdf2f80a4bcf7c2f315b7829eecc267ad023032ee0cc9f175ab989d566",
-        "dest": "flatpak-node/npm-cache/_cacache/index-v5/d0/f1"
     },
     {
         "type": "inline",
@@ -4119,12 +4073,6 @@
         "contents": "bf5ae3dc1caf72b667276054740fffdbec12565e\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/minimatch/-/minimatch-11.0.13.tgz\", \"integrity\": \"sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==\", \"time\": 0, \"size\": 126518, \"metadata\": {\"url\": \"https://registry.npmjs.org/minimatch/-/minimatch-11.0.13.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
         "dest-filename": "6bb0038148899b25c3f0b0e5e8b1def4bd1c98c8a765e62bbd12b9a5a43d",
         "dest": "flatpak-node/npm-cache/_cacache/index-v5/94/5b"
-    },
-    {
-        "type": "inline",
-        "contents": "bf8a951f3d48b4a73d3f4016f3f4a46a543dc9c5\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@fontsource-variable/dm-sans/-/dm-sans-5.3.1.tgz\", \"integrity\": \"sha512-0BcrkzE8zG/6tShi1iXIZ2HXRflTtgtKICxRGOOls/+oxrOhDRbDGdmHvRIe4DY6XcDVP6fukIQJGBSmNEygeg==\", \"time\": 0, \"size\": 546161, \"metadata\": {\"url\": \"https://registry.npmjs.org/@fontsource-variable/dm-sans/-/dm-sans-5.3.1.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
-        "dest-filename": "3a7d245e02f47d9d0e483addf1958a6d66573cea778e91571662ab4c5cfe",
-        "dest": "flatpak-node/npm-cache/_cacache/index-v5/fb/a4"
     },
     {
         "type": "inline",

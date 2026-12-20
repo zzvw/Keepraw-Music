@@ -37,7 +37,7 @@ export function DropTargetsOverlay({
   return createPortal(
     <div
       data-drop-overlay
-      className="fixed inset-0 z-100 pointer-events-none flex gap-4 p-6 bg-black/45 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-100 pointer-events-none flex gap-4 p-6 bg-black/45 animate-fade-in"
     >
       {!importOnly && (
         <Target

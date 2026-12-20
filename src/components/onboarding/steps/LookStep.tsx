@@ -45,7 +45,6 @@ export function LookStep({ onTouch }: { onTouch: () => void }) {
             label: (
               <span
                 style={{
-                  fontFamily: preset.typography.display,
                   fontWeight: preset.typography.headingWeight,
                   letterSpacing: preset.typography.displayTracking,
                 }}
