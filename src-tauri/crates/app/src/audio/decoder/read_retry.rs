@@ -314,19 +314,8 @@ impl ReadRetry {
     }
 }
 
-/// A path for the log. A track opened again is always a file, but should an
-/// address ever get here, it goes through `redact_url`: its query may hold a
-/// token.
 fn describe(path: Option<&Path>) -> String {
-    let Some(path) = path else {
-        return String::new();
-    };
-    let shown = path.to_string_lossy();
-    if shown.contains("://") {
-        crate::audio::http_source::redact_url(&shown)
-    } else {
-        shown.into_owned()
-    }
+    path.map_or_else(String::new, |path| path.to_string_lossy().into_owned())
 }
 
 /// How long the ramps last: short enough to sound like a cut, long enough

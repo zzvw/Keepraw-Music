@@ -26,7 +26,6 @@ import {
 import { SortablePlaylistRow } from "./SortablePlaylistRow";
 import { createPortal } from "react-dom";
 import { Tooltip } from "../../common/Tooltip";
-import { RemoteArtwork } from "../../common/RemoteArtwork";
 import { Artwork } from "../../common/Artwork";
 
 interface PlaylistTrackTableProps {
@@ -43,24 +42,17 @@ interface PlaylistTrackTableProps {
   /** The whole table comes from one source — a playlist is one or the
    *  other, never a mix — so the branch is decided once here rather than
    *  per row. */
-  remote: boolean;
   /** Settings → Rating column on album and playlist pages. Ignored for a
    *  server playlist: its tracks have no file here to rate, so the column
    *  would be empty from top to bottom. */
   showRating: boolean;
   currentTrackId: number | null;
-  /** Server id of the track playing now, read off the live remote queue.
-   *  A remote row's own `id` is a negative sentinel, so matching on it
-   *  would highlight nothing, quietly. */
-  currentRemoteId: string | null;
   isPlaying: boolean;
   onPlayTrack: (index: number) => void;
   likedIds: Set<number>;
   onToggleLike: (track: PlaylistTrack) => void;
   onNavigateToAlbum: (albumId: number) => void;
   onNavigateToArtist: (artistId: number) => void;
-  onNavigateToRemoteAlbum?: (remoteAlbumId: string) => void;
-  onNavigateToRemoteArtist?: (remoteArtistId: string) => void;
   unknownLabel: string;
   headerLabels: {
     number: string;
@@ -73,18 +65,11 @@ interface PlaylistTrackTableProps {
   likeLabel: string;
   unlikeLabel: string;
   reorderLabel: string;
-  removeLabel: string;
-  awaitingLabel: string;
   onContextMenuRow: (event: React.MouseEvent, track: Track) => void;
   /** Keyboard equivalent (Menu / Shift+F10). Returns `true` when it
    *  opened the menu, so the row's own key handling can stand down. */
   onRowMenuKey: (event: React.KeyboardEvent, track: Track) => boolean;
   onReorder: (fromIndex: number, toIndex: number) => void;
-  /** Remote only: drop the entry at this index. The local side removes
-   *  from the context menu, which a server row has no equivalent of. */
-  onRemoveAt?: (index: number) => void;
-  /** Remote only: a server write is in flight. */
-  busy: boolean;
   isSelected: (id: number) => boolean;
   /** Something is selected: every row shows its checkbox. */
   selectionActive: boolean;
@@ -114,30 +99,22 @@ export function PlaylistTrackTable({
   placeholderLabels,
   onRemovePlaceholder,
   isLoading,
-  remote,
   showRating,
   currentTrackId,
-  currentRemoteId,
   isPlaying,
   onPlayTrack,
   likedIds,
   onToggleLike,
   onNavigateToAlbum,
   onNavigateToArtist,
-  onNavigateToRemoteAlbum,
-  onNavigateToRemoteArtist,
   unknownLabel,
   headerLabels,
   likeLabel,
   unlikeLabel,
   reorderLabel,
-  removeLabel,
-  awaitingLabel,
   onContextMenuRow,
   onRowMenuKey,
   onReorder,
-  onRemoveAt,
-  busy,
   isSelected,
   selectionActive,
   onToggleSelect,
@@ -154,10 +131,8 @@ export function PlaylistTrackTable({
   // once the table is wide enough (`@4xl` on the `@container` root, not the
   // window: the sidebar and the side panels narrow it) to leave the title
   // its room. Below that it is dropped, header and cells alike.
-  const withRating = showRating && !remote;
-  const gridCols = remote
-    ? "grid-cols-[1.5rem_3rem_2.75rem_1fr_1fr_1fr_5rem_2rem_2rem]"
-    : withRating
+  const withRating = showRating;
+  const gridCols = withRating
       ? "grid-cols-[1.5rem_3rem_2.75rem_1fr_1fr_1fr_5rem_2rem] @4xl:grid-cols-[1.5rem_3rem_2.75rem_1fr_1fr_1fr_6rem_5rem_2rem]"
       : "grid-cols-[1.5rem_3rem_2.75rem_1fr_1fr_1fr_5rem_2rem]";
   const { ratingOf, rate } = useTrackRatings(tracks, "PlaylistView");
@@ -293,7 +268,6 @@ export function PlaylistTrackTable({
           <Clock size={14} />
         </span>
         <span aria-hidden="true" />
-        {remote && <span aria-hidden="true" />}
       </div>
       <DndContext
         sensors={sensors}
@@ -345,43 +319,25 @@ export function PlaylistTrackTable({
                   rowHeight={PLAYLIST_ROW_HEIGHT}
                   top={virtualRow.start - scrollMargin}
                   gridCols={gridCols}
-                  remote={remote}
                   showRating={withRating}
                   rating={ratingOf(track.id, track.rating)}
                   onRate={rate}
-                  isCurrent={
-                    remote
-                      ? currentRemoteId != null &&
-                        track.remote_id === currentRemoteId
-                      : track.id === currentTrackId
-                  }
+                  isCurrent={track.id === currentTrackId}
                   isPlaying={isPlaying}
-                  isLiked={
-                    remote
-                      ? track.remote_starred === true
-                      : likedIds.has(track.id)
-                  }
-                  isRowSelected={!remote && isSelected(track.id)}
+                  isLiked={likedIds.has(track.id)}
+                  isRowSelected={isSelected(track.id)}
                   selectionActive={selectionActive}
-                  onToggleSelect={
-                    remote ? undefined : () => onToggleSelect(track.id)
-                  }
+                  onToggleSelect={() => onToggleSelect(track.id)}
                   likeLabel={likeLabel}
                   unlikeLabel={unlikeLabel}
                   unknownLabel={unknownLabel}
                   reorderLabel={reorderLabel}
-                  removeLabel={removeLabel}
-                  awaitingLabel={awaitingLabel}
-                  busy={busy}
                   onPlayTrack={onPlayTrack}
                   onContextMenuRow={onContextMenuRow}
                   onRowMenuKey={onRowMenuKey}
                   onToggleLike={onToggleLike}
                   onNavigateToAlbum={onNavigateToAlbum}
                   onNavigateToArtist={onNavigateToArtist}
-                  onNavigateToRemoteAlbum={onNavigateToRemoteAlbum}
-                  onNavigateToRemoteArtist={onNavigateToRemoteArtist}
-                  onRemoveAt={dragEnabled ? onRemoveAt : undefined}
                   onRowSelect={onRowSelect}
                   dragEnabled={dragEnabled}
                 />
@@ -398,7 +354,6 @@ export function PlaylistTrackTable({
             {activeTrack ? (
               <PlaylistRowPreview
                 track={activeTrack}
-                remote={remote}
                 unknownLabel={unknownLabel}
               />
             ) : null}
@@ -491,11 +446,9 @@ function PlaceholderRow({
 
 function PlaylistRowPreview({
   track,
-  remote,
   unknownLabel,
 }: {
   track: PlaylistTrack;
-  remote: boolean;
   unknownLabel: string;
 }) {
   return (
@@ -503,21 +456,13 @@ function PlaylistRowPreview({
       <div className="shrink-0 p-1 -ms-1 text-zinc-400">
         <GripVertical size={14} />
       </div>
-      {remote ? (
-        <RemoteArtwork
-          hash={track.artwork_hash ?? null}
-          className="w-10 h-10 rounded-md"
-          iconSize={18}
-        />
-      ) : (
-        <Artwork
+              <Artwork
           path={track.artwork_path}
           className="w-10 h-10"
           iconSize={18}
           alt={track.album_title ?? track.title}
           rounded="md"
         />
-      )}
       <div className="flex-1 min-w-0">
         <div className="text-sm truncate text-zinc-800 dark:text-zinc-200">
           {track.title}

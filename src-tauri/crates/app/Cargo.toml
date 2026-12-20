@@ -17,18 +17,6 @@ homepage = "https://waveflow.app"
 name = "waveflow_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
-[features]
-default = ["sync_v2"]
-# Remote music source + user-data sync v2 (RFC-005). Now ON by default —
-# the remote-source surface is promoted into shipped builds. A build that
-# wants to compile it out (e.g. to trim binary size) can still opt out via
-# `--no-default-features`. The `sync_v1` protocol it
-# replaced was removed in the RFC-005 cutover (the server no longer speaks
-# it); `mod sync` is now permanently the no-op stub so the ~70 CRUD emit
-# call sites still compile, and v2 does not touch them — local-entity CRUD
-# is no longer synchronized.
-sync_v2 = []
-
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 # Build-time changelog generation (build.rs): parses `git log` and
@@ -40,7 +28,7 @@ serde_json = "1"
 # Workspace-local: the business-logic crate. `sqlite` enables the
 # `sqlx::FromRow` derives on every domain type so the desktop command
 # handlers can still use them as `query_as` targets.
-waveflow-core = { path = "../core", features = ["sqlite", "playback", "musicbrainz", "lan"] }
+waveflow-core = { path = "../core", features = ["sqlite", "playback", "musicbrainz"] }
 
 # `macos-private-api`: a transparent window on macOS goes through a
 # private AppKit API, and the desktop lyrics overlay (#582) is one. It
@@ -162,33 +150,8 @@ cpal = "0.18"
 rtrb = "0.4"
 crossbeam-channel = "0.5"
 # HTTP client for Deezer public API metadata enrichment.
-# `blocking` is enabled so the audio decoder thread can open a live
-# HTTP stream synchronously from inside its non-tokio worker (Web
-# Radio: see `audio::http_source`). The async client stays the
-# default everywhere else.
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "blocking"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 
-# WebSocket client for the multi-device sync subscriber (Phase
-# 1.f.desktop.4b). Same rustls stack as reqwest so the TLS roots stay
-# unified; `connect-with-request` lets us attach the Bearer JWT to the
-# WS upgrade headers (the server's middleware extracts it before
-# routing to the upgrade handler).
-tokio-tungstenite = { version = "0.30", default-features = false, features = [
-    "connect",
-    "rustls-tls-native-roots",
-] }
-
-# The process-wide default `CryptoProvider` of rustls 0.23, installed once
-# in `lib.rs::run` (`startup::install_crypto_provider`) before the first
-# TLS handshake: aws-lc-rs, for its hybrid post-quantum key exchange
-# (X25519MLKEM768), which *ring* lacks. reqwest and the updater's client
-# take the installed provider ahead of their own (*ring*, which their
-# features still compile in and nothing then selects), and
-# tokio-tungstenite's `connect_async` has no other: it panics with "no
-# process-level CryptoProvider available" without one. aws-lc-rs builds a
-# C library (AWS-LC) with the target's C compiler; on Windows x86-64 the
-# crate's prebuilt assembly objects stand in for NASM when it is absent
-# (docs/RELEASING.md).
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs"] }
 
 # Regex for stripping HTML from Last.fm bio summaries
@@ -224,32 +187,7 @@ sha2 = "0.11"
 # `url` is already in our transitive tree via reqwest.
 url = "2"
 
-# Local callback server for remote authentication.
-tiny_http = "0.12"
-
-# DLNA / UPnP MediaServer.
-#
-# - `axum` drives the HTTP server (description.xml, ContentDirectory
-#   SOAP control endpoint, /stream/<id> with Range, /art/<hash>).
-# - `quick-xml` parses incoming SOAP envelopes and writes DIDL-Lite
-#   responses without dragging in a full XML stack.
-# - `socket2` is needed for IP_MULTICAST_TTL / IP_ADD_MEMBERSHIP on the
-#   239.255.255.250:1900 SSDP socket — `tokio::net::UdpSocket` doesn't
-#   surface those flags directly.
-# - `if-addrs` enumerates the host's LAN IPs so the SSDP LOCATION
-#   header advertises the address the client can actually reach
-#   (rather than 127.0.0.1).
-axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
-# Adapter that wraps a tokio AsyncRead as a Stream<Bytes>, used to
-# pipe a fs::File limited to a Range window into axum::body::Body
-# without buffering the whole window in memory.
-tokio-util = { version = "0.7", features = ["io"] }
 quick-xml = { version = "0.42", features = ["serialize"] }
-# SMB shares (`netlib::smb`). Pure Rust, SMB 2 and 3 only. Pinned: it moves
-# fast, and a share's behaviour is only known from what was tested against.
-smb2 = "=0.39.0"
-socket2 = "0.6"
-if-addrs = "0.16"
 uuid = { version = "1", features = ["v4", "v5"] }
 
 # Profile export / import: bundle the per-profile `data.db` + the

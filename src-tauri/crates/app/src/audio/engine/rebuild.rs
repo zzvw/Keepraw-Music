@@ -329,8 +329,7 @@ pub(super) fn pause_pending_after(cmd: &AudioCmd, current: bool) -> bool {
         AudioCmd::Pause => true,
         AudioCmd::Resume
         | AudioCmd::LoadAndPlay { .. }
-        | AudioCmd::LoadRemoteFileAndPlay { .. }
-        | AudioCmd::LoadUrlAndPlay { .. } => false,
+        | AudioCmd::LoadExternalFileAndPlay { .. } => false,
         _ => current,
     }
 }

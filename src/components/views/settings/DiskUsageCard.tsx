@@ -11,10 +11,6 @@ import {
 } from "../../../lib/tauri/storage";
 import { clearMotionCache } from "../../../lib/tauri/motionArtwork";
 import { clearCanvasCache } from "../../../lib/tauri/canvas";
-import {
-  remoteClearArtworkCache,
-  remoteClearStreamCache,
-} from "../../../lib/tauri/remoteServer";
 import { formatBytes } from "../../../lib/format";
 import { invalidateAllMotionArtwork } from "../../../hooks/useAlbumMotionArtwork";
 import { invalidateAllTrackCanvas } from "../../../hooks/useTrackCanvas";
@@ -33,8 +29,6 @@ const EMPTY: Partial<Record<DiskUsageEntry["id"], () => Promise<unknown>>> = {
     await clearCanvasCache();
     invalidateAllTrackCanvas();
   },
-  remoteArtwork: remoteClearArtworkCache,
-  remoteStream: remoteClearStreamCache,
 };
 
 /**

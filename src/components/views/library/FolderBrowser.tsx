@@ -8,10 +8,6 @@ import type { Translator } from "../../../lib/translator";
 import { type Playlist } from "../../../lib/tauri/playlist";
 import { useEffect, useMemo, useState } from "react";
 import {
-  displayTrackPath,
-  useNetworkSources,
-} from "../../../lib/networkTracks";
-import {
   ChevronRight,
   CornerLeftUp,
   LayoutGrid,
@@ -118,7 +114,6 @@ export function FolderBrowser({
   // rather than from a stack of visited folders, so arriving by any
   // route -- a click, a restored state, a deep link later -- gives the
   // same trail.
-  const networkSources = useNetworkSources();
   const crumbs = useMemo(() => {
     if (!listing) return [] as { label: string; path: string }[];
     const sep = listing.path.includes("\\") ? "\\" : "/";
@@ -135,7 +130,7 @@ export function FolderBrowser({
     // is a value rather than a missing one, and would render a crumb
     // with no label at all.
     const rootLabel =
-      displayTrackPath(root, networkSources).split(sep).filter(Boolean).pop() ||
+      root.split(sep).filter(Boolean).pop() ||
       root;
     const out = [{ label: rootLabel, path: root }];
     if (listing.path.length > root.length) {
@@ -147,7 +142,7 @@ export function FolderBrowser({
       }
     }
     return out;
-  }, [listing, networkSources]);
+  }, [listing]);
 
   const here = listing?.path ?? null;
 

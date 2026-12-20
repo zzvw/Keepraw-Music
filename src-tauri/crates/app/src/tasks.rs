@@ -68,24 +68,6 @@ const PROGRESS_THROTTLE: Duration = Duration::from_millis(250);
 pub enum TaskKind {
     LibraryScan,
     Analysis,
-    // The server source's three walks (`crate::remote`), which only a
-    // `sync_v2` build starts. Kept in the enum without it, so the slug
-    // contract and its test do not depend on the feature set.
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    CatalogueMirror,
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    Reconcile,
-    /// A favourite, rating or playback preference carried across every
-    /// confirmed local/server link at once
-    /// (`crate::remote::reconciliation::apply_bulk`).
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    ReconcileBulk,
-    /// The outbound queue sent pass after pass once a bulk copy filled it
-    /// (`crate::remote::drain::spawn_until_settled`), from its second pass.
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    ServerPush,
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    Upload,
     Thumbnails,
     /// Files dropped on the window, copied into the folder WaveFlow
     /// manages under the user's music ([`crate::drop_import`]).
@@ -105,10 +87,6 @@ pub enum TaskKind {
     /// A track put on its music video, to follow its lyrics on the clip
     /// ([`crate::commands::clip_align::align_track_clip`]): a full decode of both.
     ClipAlignment,
-    /// The next track's whole copy fetched from the server, for a transition
-    /// to it to open a file ([`crate::remote::server_source::fetch`]).
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    ServerCopy,
 }
 
 impl TaskKind {
@@ -116,11 +94,6 @@ impl TaskKind {
         match self {
             Self::LibraryScan => "library_scan",
             Self::Analysis => "analysis",
-            Self::CatalogueMirror => "catalogue_mirror",
-            Self::Reconcile => "reconcile",
-            Self::ReconcileBulk => "reconcile_bulk",
-            Self::ServerPush => "server_push",
-            Self::Upload => "upload",
             Self::Thumbnails => "thumbnails",
             Self::DropImport => "drop_import",
             Self::CacheMove => "cache_move",
@@ -128,7 +101,6 @@ impl TaskKind {
             Self::ReleaseRadar => "release_radar",
             Self::TagWorkshop => "tag_workshop",
             Self::ClipAlignment => "clip_alignment",
-            Self::ServerCopy => "server_copy",
         }
     }
 }

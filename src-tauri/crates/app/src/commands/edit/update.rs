@@ -55,14 +55,6 @@ pub(crate) async fn rehash_track_file(
     // these bytes have just changed. Dropping it here rather than relying on
     // `(size, mtime)` to notice covers the one case that pair cannot: a
     // rewrite that lands on the same size and whose mtime a tool preserved.
-    #[cfg(feature = "sync_v2")]
-    if let Err(err) = crate::remote::hashing::forget(pool, track_id).await {
-        tracing::warn!(
-            track = track_id,
-            ?err,
-            "could not drop the cached full hash"
-        );
-    }
     Ok(new_hash)
 }
 
@@ -255,7 +247,7 @@ pub async fn update_track_tags(
     .fetch_optional(&*pool)
     .await?;
     let row = row.ok_or_else(|| AppError::Other(format!("track {track_id} not found")))?;
-    crate::netlib::refuse_if_network(&row.file_path)?;
+    crate::paths::require_local_track(&row.file_path)?;
     let path = std::path::PathBuf::from(&row.file_path);
 
     // 1b. A save that will be refused should not pause the music first,
@@ -427,7 +419,7 @@ pub async fn update_tracks_batch(
             summary.errors.push((*track_id, "track not found".into()));
             continue;
         };
-        if let Err(err) = crate::netlib::refuse_if_network(&row.file_path) {
+        if let Err(err) = crate::paths::require_local_track(&row.file_path) {
             summary.errors.push((*track_id, err.to_string()));
             continue;
         }

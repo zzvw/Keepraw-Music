@@ -96,7 +96,7 @@ pub(super) fn maybe_emit_progress(
     }
     let current_dir = current_path
         .and_then(Path::parent)
-        .map(crate::netlib::display_path);
+        .map(|path| path.to_string_lossy().into_owned());
     let _ = app.emit(
         "scan:progress",
         ScanProgress {

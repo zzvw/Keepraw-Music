@@ -5,7 +5,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAlbumArtistContextMenu } from "../../../hooks/useAlbumArtistContextMenu";
 import { usePageScroll } from "../../../hooks/usePageScroll";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { RemoteArtwork } from "../../common/RemoteArtwork";
 import { Artwork } from "../../common/Artwork";
 import { HiResBadge } from "../../common/HiResBadge";
 import { Plus } from "lucide-react";
@@ -19,9 +18,6 @@ interface AlbumGridProps {
   onAddToPlaylist: (playlistId: number, albumId: number) => void;
   onCreatePlaylist: (albumId: number) => void;
   onAlbumClick: (albumId: number) => void;
-  /** A server album has no local rowid and none of the gestures below —
-   *  no playlist, no cover picker — so it gets its own click path. */
-  onRemoteAlbumClick: (remoteAlbumId: string) => void;
   onChangeCover: (albumId: number) => void;
 }
 
@@ -33,7 +29,6 @@ export function AlbumGrid({
   onAddToPlaylist,
   onCreatePlaylist,
   onAlbumClick,
-  onRemoteAlbumClick,
   onChangeCover,
 }: AlbumGridProps) {
   "use no memo";
@@ -134,15 +129,9 @@ export function AlbumGrid({
   }, [openMenuAlbumId]);
 
   const renderAlbumCard = (album: LibraryAlbumRow) => {
-    // A server album carries a UUID, not a rowid, and none of the local
-    // gestures apply to it: it is in no local playlist, and its cover lives
-    // on the server. So everything keyed on a numeric id is computed only
-    // for the local half rather than coerced for both.
-    const remote = album.source === "remote";
-    const localId = remote ? null : Number(album.id);
+    const localId = Number(album.id);
     const isMenuOpen = localId !== null && openMenuAlbumId === localId;
-    const open = () =>
-      localId !== null ? onAlbumClick(localId) : onRemoteAlbumClick(album.id);
+    const open = () => onAlbumClick(localId);
     return (
       <div
         key={`${album.source}:${album.id}`}
@@ -152,14 +141,7 @@ export function AlbumGrid({
         className="group flex flex-col space-y-2 cursor-pointer relative"
       >
         <div className="relative">
-          {remote ? (
-            <RemoteArtwork
-              hash={album.artwork_hash}
-              className="w-full aspect-square rounded-2xl shadow-sm group-hover:shadow-md transition-shadow"
-              iconSize={44}
-            />
-          ) : (
-            <Artwork
+                      <Artwork
               path={album.artwork_path}
               path1x={album.artwork_path_1x}
               path2x={album.artwork_path_2x}
@@ -173,19 +155,10 @@ export function AlbumGrid({
               iconSize={44}
               rounded="2xl"
             />
-          )}
           <HiResBadge
             bitDepth={album.max_bit_depth}
             sampleRate={album.max_sample_rate}
           />
-          {/* The chip is the whole point of unifying the navigation: one
-              list, and every row says where it comes from. Local rows carry
-              none — the device is the unmarked case. */}
-          {remote && (
-            <span className="absolute top-2 start-2 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-black/60 text-white backdrop-blur-sm">
-              {t("library.source.remote")}
-            </span>
-          )}
           {/* A real button rather than a role on the card. `role="button"`
               makes its descendants presentational, which would have hidden the
               "+" below from assistive technology — one gap traded for another.

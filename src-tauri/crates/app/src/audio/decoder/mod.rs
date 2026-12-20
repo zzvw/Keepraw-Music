@@ -35,20 +35,13 @@ mod read_retry;
 mod tone;
 mod track;
 
-use control::{accept_load, discard_unplayable, drain_ring_silent};
+use control::{accept_load, drain_ring_silent};
 use dop::{maybe_match_source_rate, maybe_switch_dop_output, play_dop_track, restore_pcm_output};
 use tone::{play_test_tone, ToneEnd};
 use track::play_track;
 
-/// The `source_type` of a stream opened from a URL: a station, or a
-/// server track streamed (a remote-queue entry, or a library track whose
-/// file failed to open). Read back by `LastLoad::stream_gain`.
-pub(crate) const URL_SOURCE_TYPE: &str = "radio";
 /// The `source_type` of a file the user opened without importing it.
 pub(crate) const FILE_SOURCE_TYPE: &str = "file";
-/// The `source_type` of a remote-queue track played from a local copy.
-pub(crate) const REMOTE_FILE_SOURCE_TYPE: &str = "remote-local";
-
 /// Minimum interval between `player:position` events emitted during
 /// playback. Keeps UI traffic bounded to ~4 Hz regardless of packet
 /// cadence.
@@ -102,47 +95,13 @@ impl ErrorPayload {
     fn of(kind: &'static str, message: String) -> Self {
         Self { message, kind }
     }
-
-    /// [`Self::track_failed`], or the share behind the track going away,
-    /// which says something else to the user: this is not the track's fault.
-    fn from_failure(message: String) -> Self {
-        if message.contains(crate::netlib::UNREACHABLE_MESSAGE) {
-            Self::of("network-source-lost", message)
-        } else {
-            Self::track_failed(message)
-        }
-    }
 }
 
-/// A read let go because a command replaces or stops what plays. Not a
-/// failure of anything, and the command is already next in line.
 fn was_released(error: &str) -> bool {
     error.contains(waveflow_core::playback::read_ahead::READ_RELEASED)
 }
 
-/// What the user is told when a library track will not open, or `None`
-/// when the open was given up for a newer command (`replaced`, or a read
-/// released under it) and there is nothing to report.
-///
-/// The one report for every way a track is reached — a queue step, an
-/// auto-advance, and the first track of a queue just started, which
-/// `play_tracks_with_intent` hands here rather than checking itself
-/// (#1065): a file that is gone says `track-failed`, a share that is down
-/// `network-source-lost`.
-fn open_failure_report(
-    path: &std::path::Path,
-    err: String,
-    replaced: bool,
-) -> Option<ErrorPayload> {
-    if replaced || was_released(&err) {
-        return None;
-    }
-    Some(ErrorPayload::from_failure(
-        crate::netlib::explain_open_failure(path, err),
-    ))
-}
-
-/// Common path for `LoadAndPlay` / `LoadUrlAndPlay` — fire the right
+/// Common path for file playback — fire the right
 /// analytics message depending on how the stream finished. Live
 /// radio (`finished.track_id < 0`, `finished.source_type == "radio"`)
 /// skips the play_event credit entirely — there's no library row to
@@ -230,11 +189,10 @@ fn handle_playback_outcome(
                 "playback failed"
             );
             if !was_released(&err) {
-                let _ = app.emit(EVENT_ERROR, ErrorPayload::from_failure(err.clone()));
+                let _ = app.emit(EVENT_ERROR, ErrorPayload::track_failed(err.clone()));
             }
             // Read the live `current_track_id` rather than the
-            // id passed in from the original `LoadAndPlay` /
-            // `LoadUrlAndPlay` command: `play_track`'s crossfade
+            // id passed in from the original load command: `play_track`'s crossfade
             // swap (and the gapless EOF hand-off) reassigns the
             // active stream to a pre-fetched track and updates
             // the atomic accordingly. Using the request id would
@@ -450,7 +408,6 @@ fn decoder_loop(
                     }
                 };
 
-                let releases = crate::netlib::media::release_count();
                 let dsd_taps = shared.dsd_taps.load(Ordering::Acquire) as usize;
                 let open = |path: &std::path::Path| {
                     ActiveStream::open(
@@ -464,15 +421,11 @@ fn decoder_loop(
                         dop_engaged,
                     )
                 };
-                let stream = match open_or_its_file(&path, open) {
+                let stream = match open(&path) {
                     Ok(s) => s,
                     Err(err) => {
                         tracing::warn!(?err, path = %path.display(), "open failed");
-                        let replaced = waveflow_core::network_locator::is_locator_path(&path)
-                            && crate::netlib::media::release_count() != releases;
-                        if let Some(payload) = open_failure_report(&path, err, replaced) {
-                            let _ = app.emit(EVENT_ERROR, payload);
-                        }
+                        let _ = app.emit(EVENT_ERROR, ErrorPayload::track_failed(err));
                         transition_state(&shared, &app, PlayerState::Idle, Some(track_id));
                         continue;
                     }
@@ -532,11 +485,8 @@ fn decoder_loop(
                     Some(path.display().to_string()),
                 );
             }
-            AudioCmd::LoadRemoteFileAndPlay {
-                // Kept: the two repair paths below re-send under this same
-                // intent rather than claiming a newer one (#622).
-                intent,
-                origin,
+            AudioCmd::LoadExternalFileAndPlay {
+                intent: _,
                 path,
                 start_ms,
                 track_id,
@@ -544,8 +494,6 @@ fn decoder_loop(
                 title,
                 artist,
                 artwork_url,
-                fallback_url,
-                discard_on_failure,
                 replay_gain,
             } => {
                 shared.clear_ab_loop();
@@ -555,21 +503,12 @@ fn decoder_loop(
                 shared.restart_clock(start_ms, 0, false);
                 shared.current_track_id.store(track_id, Ordering::Release);
                 if let Err(err) = restore_pcm_output(&app, producer) {
-                    tracing::warn!(%err, "no output for this remote track");
+                    tracing::warn!(%err, "no output for this file");
                     let _ = app.emit(EVENT_ERROR, ErrorPayload::track_failed(err));
                     transition_state(&shared, &app, PlayerState::Idle, Some(track_id));
                     continue;
                 }
 
-                let is_file = origin == super::engine::DetachedOrigin::File;
-                // A file played without importing it has no server behind
-                // it: the remote session has nothing to say about it.
-                let remote_meta = if is_file {
-                    crate::remote_playback::RemoteStreamMeta::default()
-                } else {
-                    let state = app.state::<crate::state::AppState>();
-                    state.remote_playback.current_stream_meta()
-                };
                 emit_radio_metadata(
                     &app,
                     RadioMetadataPayload {
@@ -577,12 +516,12 @@ fn decoder_loop(
                         title: title.clone(),
                         artist: artist.clone(),
                         artwork_url: artwork_url.clone(),
-                        is_remote: !is_file,
-                        duration_ms: remote_meta.duration_ms.or(Some(duration_ms as i64)),
-                        artwork_hash: remote_meta.artwork_hash,
-                        remote_track_id: remote_meta.remote_id,
-                        is_file,
-                        file_path: is_file.then(|| path.display().to_string()),
+                        is_remote: false,
+                        duration_ms: Some(duration_ms as i64),
+                        artwork_hash: None,
+                        remote_track_id: None,
+                        is_file: true,
+                        file_path: Some(path.display().to_string()),
                     },
                 );
 
@@ -590,64 +529,14 @@ fn decoder_loop(
                     &path,
                     track_id,
                     duration_ms,
-                    if is_file {
-                        FILE_SOURCE_TYPE
-                    } else {
-                        REMOTE_FILE_SOURCE_TYPE
-                    }
-                    .to_string(),
+                    FILE_SOURCE_TYPE.to_string(),
                     None,
                     replay_gain,
                     shared.dsd_taps.load(Ordering::Acquire) as usize,
-                    // Local-first playback of a reconciled remote track never
-                    // takes the DoP path: DoP requires re-opening the exclusive
-                    // output at `dsd_rate / 16` via `maybe_switch_dop_output`,
-                    // which this branch doesn't do. Handing DoP words to an
-                    // output still clocked for PCM is white noise, so a DSD
-                    // file reached this way plays through DSD → PCM.
                     false,
                 ) {
                     Ok(stream) => stream,
                     Err(err) => {
-                        tracing::warn!(
-                            ?err,
-                            path = %path.display(),
-                            has_server_fallback = fallback_url.is_some(),
-                            "remote local source open failed"
-                        );
-                        discard_unplayable(&path, discard_on_failure);
-                        if let Some(url) = fallback_url.filter(|_| !crate::offline::is_offline()) {
-                            pending_cmd = Some(AudioCmd::LoadUrlAndPlay {
-                                // The repair path continues the load it was
-                                // handed, so it keeps that load's intent
-                                // rather than claiming a newer one (#622).
-                                intent,
-                                url,
-                                ext_hint: None,
-                                track_id,
-                                title,
-                                artist,
-                                artwork_url,
-                                // Streaming the same recording from the
-                                // server instead of the local file must
-                                // not change its level.
-                                replay_gain,
-                                // Not cached: this is the repair path for a
-                                // file that would not open, and the target
-                                // that named it is two commands upstream.
-                                // Caching here would also risk re-writing the
-                                // very entry that just failed to decode.
-                                cache: None,
-                                // Whatever failed was a finite file, and its
-                                // replacement on the server is one too — this
-                                // is the path a vanished library track takes.
-                                // Its duration came with the command and is
-                                // the only place that knows it, since no
-                                // remote session is running.
-                                duration_ms: Some(duration_ms),
-                            });
-                            continue;
-                        }
                         let _ = app.emit(EVENT_ERROR, ErrorPayload::track_failed(err));
                         transition_state(&shared, &app, PlayerState::Idle, Some(track_id));
                         continue;
@@ -664,30 +553,6 @@ fn decoder_loop(
                     &mut pending_cmd,
                     analytics_tx,
                 );
-                if outcome.is_err() {
-                    if let Some(url) = fallback_url.filter(|_| !crate::offline::is_offline()) {
-                        tracing::warn!(
-                            path = %path.display(),
-                            "remote local decode failed; falling back to server"
-                        );
-                        discard_unplayable(&path, discard_on_failure);
-                        pending_cmd = Some(AudioCmd::LoadUrlAndPlay {
-                            // See above: the same load, continued.
-                            intent,
-                            url,
-                            ext_hint: None,
-                            replay_gain,
-                            track_id,
-                            title,
-                            artist,
-                            artwork_url,
-                            // See above: a repair path does not repopulate.
-                            cache: None,
-                            duration_ms: Some(duration_ms),
-                        });
-                        continue;
-                    }
-                }
                 handle_playback_outcome(
                     outcome,
                     &shared,
@@ -695,146 +560,6 @@ fn decoder_loop(
                     analytics_tx,
                     Some(path.display().to_string()),
                 );
-            }
-            AudioCmd::LoadUrlAndPlay {
-                // Arbitrated on receipt (#622).
-                intent: _,
-                url,
-                ext_hint,
-                track_id,
-                title,
-                artist,
-                artwork_url,
-                replay_gain,
-                cache,
-                duration_ms: declared_duration_ms,
-            } => {
-                tracing::info!(
-                    track_id,
-                    url = %super::http_source::redact_url(&url),
-                    "decoder picked up LoadUrlAndPlay"
-                );
-                shared.clear_ab_loop();
-                transition_state(&shared, &app, PlayerState::Loading, Some(track_id));
-
-                unpause_and_drain_ring(producer, &shared);
-                shared.restart_clock(0, 0, false);
-                shared.current_track_id.store(track_id, Ordering::Release);
-                if let Err(err) = restore_pcm_output(&app, producer) {
-                    tracing::warn!(%err, "no output for this stream");
-                    let _ = app.emit(EVENT_ERROR, ErrorPayload::track_failed(err));
-                    transition_state(&shared, &app, PlayerState::Idle, Some(track_id));
-                    continue;
-                }
-
-                // Defence in depth: `player_play_url` already gates on
-                // `offline::is_offline()` before dispatching the
-                // command, but the decoder is the last hop before
-                // reqwest::blocking opens a socket. Honouring the
-                // toggle here guarantees the project-wide convention
-                // ("every outbound HTTP path checks offline first")
-                // holds even if some future code path enqueues a
-                // LoadUrlAndPlay directly.
-                if crate::offline::is_offline() {
-                    let _ = app.emit(
-                        EVENT_ERROR,
-                        ErrorPayload::of("offline", "offline mode is enabled".to_string()),
-                    );
-                    transition_state(&shared, &app, PlayerState::Idle, Some(track_id));
-                    continue;
-                }
-
-                let remote_meta = {
-                    let state = app.state::<crate::state::AppState>();
-                    state.remote_playback.current_stream_meta()
-                };
-                let is_remote = remote_meta.is_remote;
-                emit_radio_metadata(
-                    &app,
-                    RadioMetadataPayload {
-                        track_id,
-                        title: title.clone(),
-                        artist: artist.clone(),
-                        artwork_url: artwork_url.clone(),
-                        is_remote,
-                        // What the caller declared wins: it knows about streams
-                        // no remote session covers, and a session that is not
-                        // running has nothing to say about this one.
-                        duration_ms: declared_duration_ms
-                            .map(|ms| ms as i64)
-                            .or(remote_meta.duration_ms),
-                        // Cover hash for a remote track — the frontend turns
-                        // it into a data URL for the PlayerBar.
-                        artwork_hash: remote_meta.artwork_hash,
-                        remote_track_id: remote_meta.remote_id,
-                        is_file: false,
-                        file_path: None,
-                    },
-                );
-
-                // Snapshot the redacted URL once for both log sites
-                // below + the outcome handler — `redact_url` is a
-                // small string clone, cheap, and avoids per-log re-
-                // parses while keeping any userinfo / query / stream
-                // ticket out of the rolling log file.
-                let redacted = super::http_source::redact_url(&url);
-
-                let opened = match cache {
-                    Some(target) => {
-                        super::http_source::HttpMediaSource::open_seekable_caching(&url, target)
-                    }
-                    None => super::http_source::HttpMediaSource::open_seekable(&url),
-                };
-                let http_source = match opened {
-                    Ok(s) => s,
-                    Err(err) => {
-                        tracing::warn!(?err, url = %redacted, "url stream open failed");
-                        let _ = app.emit(
-                            EVENT_ERROR,
-                            ErrorPayload::of("stream-failed", format!("url stream open: {err}")),
-                        );
-                        transition_state(&shared, &app, PlayerState::Idle, Some(track_id));
-                        continue;
-                    }
-                };
-
-                let stream = match ActiveStream::open_from_source(
-                    Box::new(http_source),
-                    ext_hint.as_deref(),
-                    track_id,
-                    // duration_ms = 0 is the live-stream sentinel —
-                    // play_track interprets it to suppress crossfade
-                    // prefetch + end-of-track guard.
-                    0,
-                    URL_SOURCE_TYPE.to_string(),
-                    None,
-                    // Empty for a live station; carries the track's own
-                    // gain when this is a library track that fell back
-                    // to streaming from the server.
-                    replay_gain,
-                ) {
-                    Ok(s) => s,
-                    Err(err) => {
-                        tracing::warn!(?err, url = %redacted, "radio stream probe failed");
-                        let _ = app.emit(
-                            EVENT_ERROR,
-                            ErrorPayload::of("stream-failed", format!("radio stream probe: {err}")),
-                        );
-                        transition_state(&shared, &app, PlayerState::Idle, Some(track_id));
-                        continue;
-                    }
-                };
-                let outcome = play_track(
-                    stream,
-                    0,
-                    producer,
-                    &shared,
-                    cmd_rx,
-                    &app,
-                    &mut pending_cmd,
-                    analytics_tx,
-                );
-                handle_playback_outcome(outcome, &shared, &app, analytics_tx, Some(redacted));
             }
             AudioCmd::SwapProducer(new_producer) => {
                 // The output thread was rebuilt on a different cpal
@@ -970,168 +695,6 @@ pub struct FinishedTrack {
     pub source_id: Option<i64>,
 }
 
-/// Open `path` with `open`. A server-first load or offer that does not open
-/// — its copy removed or undecodable since it was handed, its ticket gone by
-/// an output rebuild — opens the library file it stands for instead, once:
-/// a file too, never the network
-/// ([`crate::remote::server_source::open_failed`]).
-pub(crate) fn open_or_its_file<T>(
-    path: &std::path::Path,
-    open: impl Fn(&std::path::Path) -> Result<T, String>,
-) -> Result<T, String> {
-    let opened = open(path);
-    #[cfg(feature = "sync_v2")]
-    let opened = opened.or_else(|err| {
-        // Let go of for a newer command: given up, not opened elsewhere.
-        if was_released(&err) {
-            return Err(err);
-        }
-        match crate::remote::server_source::open_failed(path) {
-            Some(file) => {
-                tracing::warn!(?err, "server-first track did not open; opening its file");
-                open(&file)
-            }
-            None => Err(err),
-        }
-    });
-    opened
-}
-
-/// The library file a server-first stream stands for (its locator, or the
-/// copy of it a transition was handed), opened afresh with a decoder of its
-/// own, as the same track. `None` for any other stream, and for a file
-/// that does not open.
-#[cfg(feature = "sync_v2")]
-fn library_file_for(stream: &ActiveStream, dsd_taps: usize) -> Option<ActiveStream> {
-    let file = crate::remote::server_source::library_file_of(stream.source_path.as_deref()?)?;
-    ActiveStream::open(
-        &file,
-        stream.track_id,
-        stream.duration_ms,
-        stream.source_type.clone(),
-        stream.source_id,
-        stream.replay_gain,
-        dsd_taps,
-        false,
-    )
-    .map_err(|err| tracing::warn!(%err, "server-first track: its file did not open either"))
-    .ok()
-}
-
-/// The library file in place of a server-first stream that broke where its
-/// reader could not carry on at the same byte (a transcode, a file not
-/// proved to hold the server's bytes, a copy that stopped decoding), or
-/// whose seek the server refused: opened afresh, with a decoder of its own,
-/// and sought to `at_ms`. With the place the seek landed. `None` for any
-/// other stream, for a file that does not open, and for one that cannot be
-/// sought there (shorter than the place, say): nothing then plays from a
-/// place the clock does not show, and the track fails with its read's
-/// error.
-#[cfg(feature = "sync_v2")]
-pub(crate) fn library_file_in_place(
-    stream: &ActiveStream,
-    dsd_taps: usize,
-    at_ms: u64,
-) -> Option<(ActiveStream, u64)> {
-    let mut opened = library_file_for(stream, dsd_taps)?;
-    let Some(landed) = opened.try_seek_ms(at_ms) else {
-        tracing::warn!(
-            at_ms,
-            "server-first track: its file could not be sought to the time reached"
-        );
-        return None;
-    };
-    tracing::warn!(
-        at_ms,
-        "server-first track: stream broke; carrying on in the file at the time reached"
-    );
-    Some((opened, landed))
-}
-
-/// The next track held ready was handed as a copy of a server's track, under
-/// an account that has left since: its bytes are that account's, so the
-/// library file takes its place, opened here without the network, or no
-/// next track at all when it does not open (the auto-advance then loads it).
-/// Asked when a next track is stored and when an account leaves; a fade
-/// already under way keeps the stream it started with.
-#[cfg(feature = "sync_v2")]
-pub(super) fn next_of_an_account_that_left(
-    pending_next: &mut Option<ActiveStream>,
-    shared: &SharedPlayback,
-) {
-    let Some(next) = pending_next.as_ref() else {
-        return;
-    };
-    let left = next
-        .source_path
-        .as_deref()
-        .is_some_and(crate::remote::server_source::handed_under_an_account_that_left);
-    if !left {
-        return;
-    }
-    tracing::info!(
-        track_id = next.track_id,
-        "next track: its server copy is an account's that left; its file instead"
-    );
-    let dsd_taps = shared.dsd_taps.load(Ordering::Acquire) as usize;
-    *pending_next = library_file_for(next, dsd_taps).map(|mut file| {
-        file.set_time_shift(shared.time_shift());
-        file
-    });
-    if pending_next.is_none() {
-        control::clear_next_hints(shared);
-    }
-}
-
-/// How many server accounts left: [`next_of_an_account_that_left`] is asked
-/// again when it changes.
-#[cfg(feature = "sync_v2")]
-pub(super) fn account_changes() -> u64 {
-    crate::remote::server_source::account_changes()
-}
-
-/// Without the server source, no next track is a server's copy.
-#[cfg(not(feature = "sync_v2"))]
-pub(super) fn next_of_an_account_that_left(
-    _pending_next: &mut Option<ActiveStream>,
-    _shared: &SharedPlayback,
-) {
-}
-
-/// Without the server source, no account leaves.
-#[cfg(not(feature = "sync_v2"))]
-pub(super) fn account_changes() -> u64 {
-    0
-}
-
-/// Without the server source, no stream stands for a library file.
-#[cfg(not(feature = "sync_v2"))]
-pub(crate) fn library_file_in_place(
-    _stream: &ActiveStream,
-    _dsd_taps: usize,
-    _at_ms: u64,
-) -> Option<(ActiveStream, u64)> {
-    None
-}
-
-/// Whether `stream` is a server-first stream or the copy of one, which
-/// stands for a library file ([`library_file_in_place`]).
-fn stands_for_a_file(stream: &ActiveStream) -> bool {
-    #[cfg(feature = "sync_v2")]
-    {
-        stream
-            .source_path
-            .as_deref()
-            .and_then(crate::remote::server_source::library_file_of)
-            .is_some()
-    }
-    #[cfg(not(feature = "sync_v2"))]
-    {
-        let _ = stream;
-        false
-    }
-}
-
 #[cfg(test)]
 mod crossfade_mix_tests;
 
@@ -1143,9 +706,6 @@ mod apply_setting_tests;
 
 #[cfg(test)]
 mod idle_stop_tests;
-
-#[cfg(test)]
-mod open_failure_tests;
 
 #[cfg(test)]
 mod load_ordering_tests;

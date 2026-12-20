@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { usePlayer } from "./usePlayer";
 import { useLyricsTimeline, type ActiveInterlude } from "./useLyricsTimeline";
 import type { LyricsClock } from "./useLyricsClock";
-import { isFileTrack, isRemoteTrack } from "../lib/playerSources";
+import { isFileTrack } from "../lib/playerSources";
 import { pickFile } from "../lib/tauri/dialog";
 import {
   clearLyrics,
@@ -52,7 +52,6 @@ export interface TrackLyrics {
   /** True when the current track is a remote-source stream (RFC-005).
    *  Synced lyrics still render (its position aligns), but the library-row
    *  mutations — import / refetch / clear / edit — don't apply. */
-  isRemote: boolean;
   /** True for a file played without importing it: synced, no library row,
    *  so the same mutations don't apply. */
   isFile: boolean;
@@ -127,7 +126,6 @@ export function useTrackLyrics(
   // mid-play — and the library-row mutation actions (edit / import /
   // refetch / clear) are hidden by the consumers.
 
-  const isRemote = isRemoteTrack(currentTrack);
 
   const isFile = isFileTrack(currentTrack);
   const filePath = isFile ? (currentTrack?.file_path ?? null) : null;
@@ -145,7 +143,7 @@ export function useTrackLyrics(
   // Previous streaming state (radio OR remote) so the fetch effect can
   // tell a context switch — into, out of, or between streaming sources —
   // from a same-context library track change.
-  const isStream = isRemote || isFile;
+  const isStream = isFile;
   const prevIsStreamRef = useRef(isStream);
 
   // ── Fetch when the focused track changes ─────────────────────────
@@ -201,7 +199,7 @@ export function useTrackLyrics(
     return () => {
       cancelled = true;
     };
-  }, [trackId, isRemote, isStream, isFile, filePath]);
+  }, [trackId, isStream, isFile, filePath]);
 
   // ── Parse, and follow the position ───────────────────────────────
   const {
@@ -324,7 +322,6 @@ export function useTrackLyrics(
     error,
     lrcLines,
     isSynced,
-    isRemote,
     isFile,
     activeIndex,
     activeWordIndex,

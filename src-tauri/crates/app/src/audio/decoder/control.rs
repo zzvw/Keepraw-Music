@@ -329,11 +329,7 @@ pub(super) fn drain_commands(
             // delivered is skipped and decoding continues — acting on it
             // would stop the current track to install a selection the user
             // had already replaced (#622).
-            Ok(
-                cmd @ (AudioCmd::LoadAndPlay { .. }
-                | AudioCmd::LoadRemoteFileAndPlay { .. }
-                | AudioCmd::LoadUrlAndPlay { .. }),
-            ) => {
+            Ok(cmd @ (AudioCmd::LoadAndPlay { .. } | AudioCmd::LoadExternalFileAndPlay { .. })) => {
                 if !accept_load(&cmd, shared) {
                     continue;
                 }
@@ -406,8 +402,7 @@ pub(super) fn drain_commands(
                         // than resuming on a superseded selection (#622).
                         Ok(
                             cmd @ (AudioCmd::LoadAndPlay { .. }
-                            | AudioCmd::LoadRemoteFileAndPlay { .. }
-                            | AudioCmd::LoadUrlAndPlay { .. }),
+                            | AudioCmd::LoadExternalFileAndPlay { .. }),
                         ) => {
                             if !accept_load(&cmd, shared) {
                                 continue;
@@ -560,9 +555,6 @@ fn take_next(
                         shared.time_shift(),
                         shared.dsd_taps.load(Ordering::Acquire) as usize,
                     );
-                    // An offer worked out before its account left, stored
-                    // after: its file instead.
-                    super::next_of_an_account_that_left(pending_next, shared);
                 }
             }
             // Hints describe the stream prepared: none when the
@@ -624,7 +616,7 @@ fn store_next(
             false,
         )
     };
-    match super::open_or_its_file(&path, open) {
+    match open(&path) {
         Ok(mut s) => {
             // Prefetched stream needs the active speed too so its
             // first packet decode builds the resampler at the right
@@ -640,23 +632,5 @@ fn store_next(
                 "failed to open next track for crossfade — skipping fade"
             );
         }
-    }
-}
-
-/// Drop a reproducible copy that would not play.
-///
-/// Only ever called with `allowed` set for a stream-cache entry: the server
-/// still holds those bytes, so a file that fails to open or decode is worth
-/// losing to make the next play refetch it. A reconciled file from the user's
-/// own library reaches the same failure path and must survive it — it is
-/// theirs, and a decoder that deletes a listener's music because a codec
-/// tripped would be a far worse bug than a cache miss.
-pub(super) fn discard_unplayable(path: &std::path::Path, allowed: bool) {
-    if !allowed {
-        return;
-    }
-    match std::fs::remove_file(path) {
-        Ok(()) => tracing::info!(path = %path.display(), "dropped unplayable cached stream"),
-        Err(err) => tracing::warn!(?err, path = %path.display(), "could not drop cached stream"),
     }
 }

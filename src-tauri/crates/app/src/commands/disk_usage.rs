@@ -240,24 +240,6 @@ pub async fn disk_usage(state: tauri::State<'_, AppState>) -> AppResult<DiskUsag
         true,
     ));
     if let Some(id) = profile {
-        #[cfg(feature = "sync_v2")]
-        {
-            items.push(Item::tree(
-                "remoteArtwork",
-                vec![paths.profile_remote_artwork_dir(id)],
-                true,
-            ));
-            items.push(Item::tree(
-                "remoteStream",
-                vec![paths.profile_remote_stream_dir(id)],
-                true,
-            ));
-            items.push(Item::tree(
-                "remoteDownloads",
-                vec![paths.profile_remote_download_dir(id)],
-                false,
-            ));
-        }
         items.push(Item::tree(
             "manualMedia",
             vec![paths.profile_motion_dir(id), paths.profile_canvas_dir(id)],

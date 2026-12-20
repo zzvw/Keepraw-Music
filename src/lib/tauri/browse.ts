@@ -319,12 +319,10 @@ interface ListLibraryAlbumsResponse {
  */
 export async function listLibraryAlbums(
   libraryId: number | null,
-  source: LibrarySource | null,
   options?: { orderBy?: string; direction?: "asc" | "desc" },
 ): Promise<LibraryAlbumRow[]> {
   const resp = await invoke<ListLibraryAlbumsResponse>("list_library_albums", {
     libraryId,
-    source,
     orderBy: options?.orderBy ?? null,
     direction: options?.direction ?? null,
   });
@@ -422,12 +420,10 @@ export interface ListLibraryTracksResponse {
  */
 export async function listLibraryTracks(
   libraryId: number | null,
-  source: LibrarySource | null,
   options?: { orderBy?: string; direction?: "asc" | "desc" },
 ): Promise<LibraryTrackRow[]> {
   const resp = await invoke<ListLibraryTracksResponse>("list_library_tracks", {
     libraryId,
-    source,
     orderBy: options?.orderBy ?? null,
     direction: options?.direction ?? null,
   });
@@ -637,14 +633,12 @@ interface ListLibraryArtistsResponse {
  */
 export async function listLibraryArtists(
   libraryId: number | null,
-  source: LibrarySource | null,
   options?: { orderBy?: string; direction?: "asc" | "desc" },
 ): Promise<LibraryArtistRow[]> {
   const resp = await invoke<ListLibraryArtistsResponse>(
     "list_library_artists",
     {
       libraryId,
-      source,
       orderBy: options?.orderBy ?? null,
       direction: options?.direction ?? null,
     },

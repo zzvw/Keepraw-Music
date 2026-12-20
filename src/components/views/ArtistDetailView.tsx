@@ -35,16 +35,8 @@ import { useArtistBioCollapsed } from "../../hooks/useArtistBioCollapsed";
 import { ArtistMusicBrainzFacts } from "../common/ArtistMusicBrainzFacts";
 import { useArtistHero } from "../../hooks/useArtistHero";
 import {
-  remoteArtwork,
-  remoteGetArtist,
-  type RemoteArtist,
-} from "../../lib/tauri/remoteServer";
-import { getSimilarArtistsByName } from "../../lib/tauri/similar";
-import { RemoteArtwork } from "../common/RemoteArtwork";
-import {
   getArtistDetail,
   enrichArtistDeezer,
-  enrichArtistByName,
   type ArtistDetail,
 } from "../../lib/tauri/detail";
 import { resolveArtwork, resolveRemoteImage } from "../../lib/tauri/artwork";
@@ -59,92 +51,25 @@ import {
 import { useAlbumArtistContextMenu } from "../../hooks/useAlbumArtistContextMenu";
 import type { Translator } from "../../lib/translator";
 
-/**
- * A server artist in the shape the view already speaks.
- *
- * Everything the server has no answer for is `null`, which is what those
- * fields already mean locally before enrichment has run — and the enrichment
- * that fills them is the same one, keyed by name instead of by row.
- */
-function toArtistDetail(artist: RemoteArtist): ArtistDetail {
-  return {
-    // Never read: every site that acts on a rowid checks the source first.
-    id: -1,
-    name: artist.name,
-    artwork_hash: artist.artwork_hash,
-    artwork_path: null,
-    artwork_path_1x: null,
-    artwork_path_2x: null,
-    picture_url: null,
-    picture_path: null,
-    picture_path_1x: null,
-    picture_path_2x: null,
-    fans_count: null,
-    bio_short: null,
-    bio_full: null,
-    background_url: null,
-    background_path: null,
-    // A server artist has no local row to hold a chosen backdrop.
-    has_custom_background: false,
-    // The server's artist payload lists albums and no tracks, so there is no
-    // top-track section to fill rather than an empty one to explain.
-    track_count: 0,
-    album_count: artist.albums.length,
-    albums: artist.albums.map((album, index) => ({
-      source: "remote" as const,
-      remote_id: album.id,
-      artwork_hash: album.artwork_hash,
-      id: -(index + 1),
-      title: album.title,
-      year: album.year,
-      track_count: 0,
-      total_duration_ms: 0,
-      artwork_path: null,
-      artwork_path_1x: null,
-      artwork_path_2x: null,
-    })),
-  };
-}
-
 interface ArtistDetailViewProps {
   artistId: number | null;
-  /** Set instead of `artistId` when the artist is the bound server's.
-   *  Exactly one of the two is ever set. */
-  remoteArtistId?: string | null;
   onNavigateToAlbum: (albumId: number) => void;
-  onNavigateToRemoteAlbum?: (remoteAlbumId: string) => void;
   /// Click target for similar-artist cards that map to a row in the
   /// user's library. Suggestions without a `library_artist_id` aren't
   /// clickable — there's no in-app destination for an external artist.
   onNavigateToArtist: (artistId: number) => void;
 }
 
-/**
- * One artist's page, from the device or from the bound server.
- *
- * The server carries an artist's name, their portrait and their albums — and
- * nothing else: no biography, no fan count, no background. That was already
- * true of a library artist, which is why both sides get the photo, the hero
- * background and the biography from the same by-name enrichment. The only real
- * difference is how the enrichment is keyed: a local artist resolves a cached
- * Deezer id through its own row, a server artist has no row and goes by name.
- */
 export function ArtistDetailView({
   artistId,
-  remoteArtistId = null,
   onNavigateToAlbum,
-  onNavigateToRemoteAlbum,
   onNavigateToArtist,
 }: ArtistDetailViewProps) {
   const { t } = useTranslation();
-  // Which catalogue this artist came from. Everything keyed on a local rowid
-  // is gated on it.
-  const remote = remoteArtistId != null;
   // The identity of what is being asked for, as opposed to what is loaded —
   // see `AlbumDetailView`: a snapshot read for another artist counts as
   // absent, not as an approximation of this one.
-  const artistKey =
-    remoteArtistId != null ? `remote:${remoteArtistId}` : `local:${artistId}`;
+  const artistKey = `local:${artistId}`;
   const { playTracks, currentTrack, toggleShuffle, isShuffled, isPlaying } =
     usePlayer();
 
@@ -224,7 +149,7 @@ export function ArtistDetailView({
 
   // Load artist detail
   useEffect(() => {
-    if (artistId == null && remoteArtistId == null) {
+    if (artistId == null) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setArtist(null);
       setTracks([]);
@@ -240,15 +165,10 @@ export function ArtistDetailView({
       setBioFull(null);
       setBioExpanded(false);
       try {
-        // A server artist has no track list to intersect: its payload lists
-        // albums only, so the top-track section is absent rather than empty.
-        const [detail, artistTracks] =
-          remoteArtistId != null
-            ? [toArtistDetail(await remoteGetArtist(remoteArtistId)), []]
-            : await Promise.all([
-                getArtistDetail(artistId as number),
-                listArtistTracks(artistId as number),
-              ]);
+        const [detail, artistTracks] = await Promise.all([
+          getArtistDetail(artistId),
+          listArtistTracks(artistId),
+        ]);
         if (cancelled) return;
         setArtist(detail);
         setLoadedKey(artistKey);
@@ -292,7 +212,7 @@ export function ArtistDetailView({
     return () => {
       cancelled = true;
     };
-  }, [artistId, remoteArtistId, artistKey, editRefetch]);
+  }, [artistId, artistKey, editRefetch]);
 
   // Load liked IDs
   useEffect(() => {
@@ -304,22 +224,7 @@ export function ArtistDetailView({
   // Similar artists (Last.fm primary, Deezer fallback). Loaded after
   // the main detail so it never blocks the initial paint.
   useEffect(() => {
-    // Keyed by row locally, by name for a server artist — which is what the
-    // curated-override path needs the local row for, and why the two are not
-    // one call.
-    //
-    // Gated on the snapshot matching what is being asked for. The by-name
-    // branch reads `artist.name`, and during navigation that is still the
-    // *previous* artist: firing here would fetch the wrong artist's
-    // neighbours and paint them under the new one's name.
-    const pending =
-      !settled || artist == null
-        ? null
-        : remoteArtistId != null
-          ? getSimilarArtistsByName(artist.name)
-          : artistId != null
-            ? getSimilarArtists(artistId)
-            : null;
+    const pending = settled && artistId != null ? getSimilarArtists(artistId) : null;
     if (!pending) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSimilar([]);
@@ -334,7 +239,7 @@ export function ArtistDetailView({
     return () => {
       cancelled = true;
     };
-  }, [artistId, remoteArtistId, artist, settled, overrideRefetch]);
+  }, [artistId, artist, settled, overrideRefetch]);
 
   // Deezer enrichment. Gated on `artist` being loaded so the
   // "local-wins-over-Deezer" guard below can read `artwork_path` from a
@@ -346,15 +251,7 @@ export function ArtistDetailView({
     // artist does not get overwritten by the new one's — it stays, under the
     // new one's name, for as long as the page is open.
     if (!settled || artist == null) return;
-    // Same enrichment, two keys. A local artist resolves a cached Deezer id
-    // through its own row, which is also what carries a curated override; a
-    // server artist has no row, so it goes by name.
-    const pending =
-      remoteArtistId != null
-        ? enrichArtistByName(artist.name)
-        : artistId != null
-          ? enrichArtistDeezer(artistId)
-          : null;
+    const pending = artistId != null ? enrichArtistDeezer(artistId) : null;
     if (!pending) return;
     let cancelled = false;
     pending
@@ -384,7 +281,6 @@ export function ArtistDetailView({
     };
   }, [
     artistId,
-    remoteArtistId,
     hasLocalArtistImage,
     artist,
     settled,
@@ -403,7 +299,7 @@ export function ArtistDetailView({
 
   // Either identifier will do — testing only the local one is what sent every
   // server album to the empty state in `AlbumDetailView`.
-  if ((artistId == null && remoteArtistId == null) || (!artist && !isLoading)) {
+  if ((artistId == null) || (!artist && !isLoading)) {
     return (
       <EmptyState
         icon={<Music2 size={40} />}
@@ -490,8 +386,7 @@ export function ArtistDetailView({
             with nothing painted the button is the only affordance there
             is. Local artists only: a server artist has no row to write
             the choice to. */}
-        {!remote && (
-          <button
+        <button
             type="button"
             onClick={() => setIsBackdropPickerOpen(true)}
             aria-label={t("artistBackdropPicker.title")}
@@ -506,22 +401,12 @@ export function ArtistDetailView({
           >
             <ImageIcon size={16} />
           </button>
-        )}
         {/* `relative` keeps the header above the absolutely-positioned
             backdrop without inventing a z-index. */}
         <div className="relative flex items-center space-x-8">
           {/* Artist photo + edit overlay (visible on hover/focus) */}
           <div className="relative shrink-0 group">
-            {!pictureSrc && remote && artist.artwork_hash ? (
-              /* The server's own portrait. Shown while the by-name enrichment
-                 is in flight and kept if it never finds anything — no
-                 lightbox, which opens the original file, and there is none. */
-              <RemoteArtwork
-                hash={artist.artwork_hash}
-                className="w-48 h-48 rounded-full shadow-lg"
-                iconSize={64}
-              />
-            ) : pictureSrc ? (
+            {pictureSrc ? (
               /* Keyboard-accessible lightbox trigger; omitted when no artist photo */
               <button
                 type="button"
@@ -548,8 +433,7 @@ export function ArtistDetailView({
             {/* Both edits write into the local `artist` row — the picked
                 image and the curated metadata alike. A server artist has no
                 such row. */}
-            {!remote && (
-              <div className="absolute end-2 bottom-2 pointer-events-none">
+            <div className="absolute end-2 bottom-2 pointer-events-none">
                 <button
                   type="button"
                   onClick={() => setIsImagePickerOpen(true)}
@@ -560,7 +444,6 @@ export function ArtistDetailView({
                   <Pencil size={16} />
                 </button>
               </div>
-            )}
           </div>
 
           <div className="flex-1 min-w-0 pt-2">
@@ -608,8 +491,7 @@ export function ArtistDetailView({
                 permanently disabled buttons would say the page is broken
                 rather than that the discography below is the way in. */}
             <div className="flex items-center space-x-3">
-              {!remote && (
-                <>
+              <>
                   <button
                     type="button"
                     onClick={handlePlayAll}
@@ -629,9 +511,7 @@ export function ArtistDetailView({
                     <span>{t("artistDetail.shuffle")}</span>
                   </button>
                 </>
-              )}
-              {!remote && (
-                <button
+              <button
                   type="button"
                   onClick={() => setIsMetadataEditorOpen(true)}
                   className={`${secondaryButtonClass} px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center space-x-2 transition-colors shadow-sm`}
@@ -639,7 +519,6 @@ export function ArtistDetailView({
                   <Pencil size={16} />
                   <span>{t("artistDetail.editMetadata")}</span>
                 </button>
-              )}
               <ShareImageButton
                 fileStem={artist.name}
                 iconSize={16}
@@ -648,18 +527,7 @@ export function ArtistDetailView({
                 buildCard={async () =>
                   renderCollectionCard({
                     shape: "circle",
-                    // A server artist with no photo found by name still has
-                    // the portrait the header falls back to, cached on disk
-                    // under its hash.
-                    imageSrc:
-                      pictureSrc ??
-                      (remote && artist.artwork_hash
-                        ? await remoteArtwork(artist.artwork_hash)
-                            .then((path) =>
-                              resolveArtwork({ full: path }, "full"),
-                            )
-                            .catch(() => null)
-                        : null),
+                    imageSrc: pictureSrc,
                     title: artist.name,
                     subtitle: `${t("artistDetail.trackCount", {
                       count: artist.track_count,
@@ -684,7 +552,7 @@ export function ArtistDetailView({
 
       {/* What MusicBrainz says, once the user accepted the match. A
           server artist has no local decision to read. */}
-      {!remote && artistId != null && (
+      {artistId != null && (
         // Keyed: another artist's page starts from no facts, not from
         // the previous artist's while its own loads.
         <ArtistMusicBrainzFacts key={artistId} artistId={artistId} />
@@ -818,26 +686,13 @@ export function ArtistDetailView({
           <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-5">
             {artist.albums.map((album) => (
               <button
-                key={album.remote_id ?? album.id}
+                key={album.id}
                 type="button"
-                onClick={() =>
-                  album.remote_id
-                    ? onNavigateToRemoteAlbum?.(album.remote_id)
-                    : onNavigateToAlbum(album.id)
-                }
-                {...(album.remote_id
-                  ? {}
-                  : tileMenu.bind({ kind: "album", id: album.id }))}
+                onClick={() => onNavigateToAlbum(album.id)}
+                {...tileMenu.bind({ kind: "album", id: album.id })}
                 className="group flex flex-col space-y-2 text-start"
               >
-                {album.source === "remote" ? (
-                  <RemoteArtwork
-                    hash={album.artwork_hash ?? null}
-                    className="w-full aspect-square rounded-2xl shadow-sm group-hover:shadow-md transition-shadow"
-                    iconSize={44}
-                  />
-                ) : (
-                  <Artwork
+                <Artwork
                     path={album.artwork_path}
                     path1x={album.artwork_path_1x}
                     path2x={album.artwork_path_2x}
@@ -849,7 +704,6 @@ export function ArtistDetailView({
                     iconSize={44}
                     rounded="2xl"
                   />
-                )}
                 <div className="px-1">
                   <div className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 truncate">
                     {album.title}
@@ -904,8 +758,7 @@ export function ArtistDetailView({
       {/* Mounted only for a local artist: their triggers are hidden for a
           server one, and mounting them anyway would hand each the negative
           sentinel. */}
-      {!remote && (
-        <>
+      <>
           <ArtistImagePickerModal
             artistId={artist.id}
             artistName={artist.name}
@@ -945,7 +798,6 @@ export function ArtistDetailView({
             }}
           />
         </>
-      )}
     </div>
   );
 }

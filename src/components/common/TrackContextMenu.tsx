@@ -29,7 +29,6 @@ import type { Playlist } from "../../lib/tauri/playlist";
 import { resolvePlaylistColor } from "../../lib/playlistVisuals";
 import { PlaylistIcon } from "../../lib/PlaylistIcon";
 import { isNetworkPath } from "../../lib/networkTracks";
-import { isRemoteTrack } from "../../lib/playerSources";
 import { TrackMoodSubmenu } from "./TrackMoodSubmenu";
 import { openTagWorkshop } from "../../lib/tagWorkshop";
 import { useTrackClip } from "../../hooks/useTrackClip";
@@ -287,7 +286,7 @@ export function TrackContextMenu({
       )}
 
       {/* A server track plays under a sentinel id no mood can store. */}
-      {!isRemoteTrack(track) && (
+      {(
         <TrackMoodSubmenu trackId={track.id} onClose={onClose} />
       )}
 
@@ -355,14 +354,14 @@ export function TrackContextMenu({
         label={t("trackActions.properties")}
         onSelect={closeAfter(() => onShowProperties(track))}
       />
-      {onReplaceFile && !isRemoteTrack(track) && !onShare && (
+      {onReplaceFile && !onShare && (
         <ContextMenuItem
           icon={<FileAudio size={14} />}
           label={t("trackActions.replaceFile")}
           onSelect={closeAfter(() => onReplaceFile(track))}
         />
       )}
-      {!isRemoteTrack(track) && !onShare && (
+      {!onShare && (
         <ContextMenuItem
           icon={<Tags size={14} />}
           label={t("tagWorkshop.openFromMenu")}

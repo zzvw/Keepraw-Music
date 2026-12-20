@@ -93,17 +93,6 @@ import {
 } from "../../../lib/tauri/lyrics";
 import { getOfflineMode, setOfflineMode } from "../../../lib/tauri/offline";
 import {
-  dlnaGetConfig,
-  dlnaSetConfig,
-  type DlnaConfig,
-} from "../../../lib/tauri/dlna";
-import {
-  mpdGetConfig,
-  mpdSetConfig,
-  type MpdConfig,
-} from "../../../lib/tauri/mpd";
-import { remoteGetStatus } from "../../../lib/tauri/remoteServer";
-import {
   getClipsInLibrary,
   setClipsInLibrary,
 } from "../../../lib/tauri/libraryMedia";
@@ -123,7 +112,6 @@ import { setSortIgnoreArticles } from "../../../hooks/useSortIgnoreArticles";
 import { applyWindowChrome } from "../../../hooks/useWindowChrome";
 import { SINGLE_CLICK_PLAY_EVENT } from "../../../hooks/useSingleClickPlay";
 import { AUTOPLAY_EVENT } from "../../../hooks/useAutoplay";
-import { WAVESYNC_VPN_EVENT } from "../../../hooks/useWaveSyncVpn";
 import { ENRICHMENT_SETTING_EVENTS } from "../../../hooks/useEnrichmentSettings";
 import { cancelEnrichment } from "../../../lib/tauri/enrichment";
 import { GENERATOR_ALBUM_MODE_EVENT } from "../../../hooks/useGeneratorAlbumMode";
@@ -170,22 +158,9 @@ import {
   parseId as parseLyricsHighlightId,
 } from "../../../hooks/useLyricsHighlightColor";
 import {
-  DEFAULT_BITRATE,
-  REMOTE_TRANSCODE_EVENT,
-  type RemoteTranscodeFormat,
-} from "../../../hooks/useRemoteTranscode";
-import {
-  parsePlaybackPreference,
-  REMOTE_PLAYBACK_PREFERENCE_EVENT,
-} from "../../../hooks/useRemotePlaybackPreference";
-import {
   clearGlobalShortcuts,
   globalShortcutsStatus,
 } from "../../../lib/tauri/globalShortcuts";
-import {
-  NETWORK_CACHE_LIMIT_EVENT,
-  notifyNetworkCacheLimitChanged,
-} from "../../../lib/tauri/networkLibrary";
 
 /**
  * The live state a reset has to go through rather than around: the theme
@@ -215,12 +190,7 @@ export interface SettingsResetContext {
 interface SharedReads {
   audio(): Promise<AudioSettingsSnapshot>;
   eq(): Promise<EqSnapshot>;
-  dlna(): Promise<DlnaConfig>;
-  mpd(): Promise<MpdConfig>;
   displayBackend(): Promise<DisplayBackendStatus>;
-  remoteSignedIn(): Promise<boolean>;
-  /** Signed in and bootstrapped: what the cards over the links ask. */
-  remoteBootstrapped(): Promise<boolean>;
 }
 
 function sharedReads(): SharedReads {
@@ -238,26 +208,7 @@ function sharedReads(): SharedReads {
   return {
     audio: once("audio", playerGetAudioSettings),
     eq: once("eq", playerGetEq),
-    dlna: once("dlna", dlnaGetConfig),
-    mpd: once("mpd", mpdGetConfig),
     displayBackend: once("displayBackend", displayBackendStatus),
-    remoteSignedIn: once("remote", async () => {
-      try {
-        return (await remoteGetStatus()).signed_in;
-      } catch {
-        // No remote backend in this build, or none bound: the card that
-        // shows the setting hides itself the same way.
-        return false;
-      }
-    }),
-    remoteBootstrapped: once("remoteBootstrapped", async () => {
-      try {
-        const status = await remoteGetStatus();
-        return status.signed_in && status.bootstrapped;
-      } catch {
-        return false;
-      }
-    }),
   };
 }
 
@@ -531,40 +482,6 @@ function replayGainOption(
   };
 }
 
-/** One field of the DLNA config, which is written whole. Enabled comes
- *  first in the registry, so a page reset that turns the server off does
- *  it before the name or the port moves, and nothing restarts on the
- *  way. */
-function dlnaField<F extends keyof DlnaConfig>(
-  key: "dlna.enabled" | "dlna.server_name" | "dlna.port",
-  field: F,
-): SettingAccessor {
-  const fallback = SETTINGS[key].defaultValue as DlnaConfig[F];
-  return {
-    inspect: async (_ctx, reads) =>
-      labelIf((await reads.dlna())[field] !== fallback, key),
-    reset: async () => {
-      const current = await dlnaGetConfig();
-      await dlnaSetConfig({ ...current, [field]: fallback });
-    },
-  };
-}
-
-/** Same for MPD. The password is a credential and keeps its value. */
-function mpdField<F extends "enabled" | "port">(
-  key: "mpd.enabled" | "mpd.port",
-  field: F,
-): SettingAccessor {
-  const fallback = SETTINGS[key].defaultValue as MpdConfig[F];
-  return {
-    inspect: async (_ctx, reads) =>
-      labelIf((await reads.mpd())[field] !== fallback, key),
-    reset: async () => {
-      const current = await mpdGetConfig();
-      await mpdSetConfig({ ...current, [field]: fallback });
-    },
-  };
-}
 
 const DESKTOP_LYRICS_FIELD_LABELS: Record<keyof DesktopLyricsStyle, string> = {
   fontSize: "settings.desktopLyrics.fontSize",
@@ -1023,97 +940,8 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
     getOfflineMode,
     setOfflineMode,
   ),
-  "wavesync.allow_private_vpn": profileBool(
-    "wavesync.allow_private_vpn",
-    WAVESYNC_VPN_EVENT,
-  ),
   // Ahead of the format: its default is the one of the format in force,
   // which the format's own reset is about to turn off.
-  "remote.transcode.bitrate": {
-    inspect: async (ctx, reads) => {
-      if (!(await reads.remoteSignedIn())) return [];
-      const format = await readTranscodeFormat(ctx);
-      if (format === "off") return [];
-      const raw = await getProfileSetting(
-        "remote.transcode.bitrate",
-        ctx.profileId,
-      );
-      const stored = Number.parseInt(raw ?? "", 10);
-      return labelIf(
-        Number.isFinite(stored) && stored !== DEFAULT_BITRATE[format],
-        "remote.transcode.bitrate",
-      );
-    },
-    reset: async (ctx) => {
-      const format = await readTranscodeFormat(ctx);
-      if (format === "off") return;
-      await setProfileSetting(
-        "remote.transcode.bitrate",
-        String(DEFAULT_BITRATE[format]),
-        "int",
-        ctx.profileId,
-      );
-      window.dispatchEvent(new CustomEvent(REMOTE_TRANSCODE_EVENT));
-    },
-  },
-  "remote.transcode.format": {
-    inspect: async (ctx, reads) =>
-      labelIf(
-        (await reads.remoteSignedIn()) &&
-          (await readTranscodeFormat(ctx)) !==
-            SETTINGS["remote.transcode.format"].defaultValue,
-        "remote.transcode.format",
-      ),
-    reset: async (ctx) => {
-      await setProfileSetting(
-        "remote.transcode.format",
-        SETTINGS["remote.transcode.format"].defaultValue,
-        "string",
-        ctx.profileId,
-      );
-      window.dispatchEvent(new CustomEvent(REMOTE_TRANSCODE_EVENT));
-    },
-  },
-  "remote.playback_preference": {
-    inspect: async (ctx, reads) =>
-      labelIf(
-        // Shown by the matching card, which only a bootstrapped binding
-        // displays: a sign-in whose first walk failed hides it.
-        (await reads.remoteBootstrapped()) &&
-          parsePlaybackPreference(
-            await getProfileSetting(
-              "remote.playback_preference",
-              ctx.profileId,
-            ),
-          ) !== SETTINGS["remote.playback_preference"].defaultValue,
-        "remote.playback_preference",
-      ),
-    reset: async (ctx) => {
-      await setProfileSetting(
-        "remote.playback_preference",
-        SETTINGS["remote.playback_preference"].defaultValue,
-        "string",
-        ctx.profileId,
-      );
-      window.dispatchEvent(new CustomEvent(REMOTE_PLAYBACK_PREFERENCE_EVENT));
-    },
-  },
-  "dlna.enabled": dlnaField("dlna.enabled", "enabled"),
-  // The name and the ports are shown only while their server is on.
-  "dlna.server_name": shownWhen(
-    dlnaField("dlna.server_name", "server_name"),
-    async (_ctx, reads) => (await reads.dlna()).enabled,
-  ),
-  "dlna.port": shownWhen(
-    dlnaField("dlna.port", "port"),
-    async (_ctx, reads) => (await reads.dlna()).enabled,
-  ),
-  "mpd.enabled": mpdField("mpd.enabled", "enabled"),
-  "mpd.port": shownWhen(
-    mpdField("mpd.port", "port"),
-    async (_ctx, reads) => (await reads.mpd()).enabled,
-  ),
-
   // ---- Keyboard shortcuts ----------------------------------------------
   "ui.shortcuts": {
     inspect: async () => {
@@ -1140,20 +968,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
   },
 
   // ---- Storage and backups ---------------------------------------------
-  "network.cache_max_gb": afterReset(
-    profileRow("network.cache_max_gb", {
-      parse: (raw) => {
-        const value = Number.parseInt(raw ?? "", 10);
-        return Number.isFinite(value)
-          ? value
-          : SETTINGS["network.cache_max_gb"].defaultValue;
-      },
-      serialize: String,
-      valueType: "int",
-      event: NETWORK_CACHE_LIMIT_EVENT,
-    }),
-    notifyNetworkCacheLimitChanged,
-  ),
   // The backend reads the row when a download starts, so nothing else to tell.
   "media.clips_in_library": command(
     "media.clips_in_library",
@@ -1161,15 +975,6 @@ const ACCESSORS: Record<SettingKey, SettingAccessor> = {
     setClipsInLibrary,
   ),
 };
-
-async function readTranscodeFormat(
-  ctx: SettingsResetContext,
-): Promise<RemoteTranscodeFormat> {
-  const raw = await getProfileSetting("remote.transcode.format", ctx.profileId);
-  return raw === "mp3" || raw === "opus"
-    ? raw
-    : SETTINGS["remote.transcode.format"].defaultValue;
-}
 
 function keysOf(category: SettingsCategory): SettingKey[] {
   return SETTING_KEYS.filter((key) => SETTINGS[key].category === category);

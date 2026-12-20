@@ -13,38 +13,24 @@ mod commands;
 mod db;
 mod desktop_lyrics;
 mod display_backend;
-mod dlna;
+mod drop_import;
 mod error;
 mod external_open;
+mod external_playback;
 mod global_shortcuts;
+mod launch_args;
 mod logging;
 mod main_window;
 mod media_controls;
 mod metadata_artwork;
-mod mpd;
-mod netlib;
 mod notifications;
 mod offline;
 mod paths;
 mod player_actions;
 mod power;
 mod queue;
-mod render_mode;
-// Remote play queue (RFC-005). Plain in-memory data — compiled
-// unconditionally so the always-present player control seams can probe
-// and clear it; the `sync_v2`-gated orchestration lives in
-// `remote::playback`.
-mod drop_import;
-mod external_playback;
-mod launch_args;
 mod remote_playback;
-// Remote music source + user-data sync v2 (RFC-005). `mod sync` is now
-// permanently the no-op stub — the retired v1 protocol was removed in
-// the RFC-005 cutover — and v2 does not synchronize local-entity CRUD at
-// all, so the ~70 emit call sites keep resolving to the stub and this
-// tree never touches them.
-#[cfg(feature = "sync_v2")]
-mod remote;
+mod render_mode;
 mod skin_recovery;
 mod sleep_timer;
 mod smart_playlists;
@@ -64,7 +50,6 @@ mod sync;
 mod thumbnails;
 mod trash;
 mod watcher;
-mod wavesync;
 mod webview_memory;
 
 use std::sync::atomic::AtomicBool;
@@ -354,7 +339,6 @@ pub fn run() {
             commands::browse::clear_genre_artwork,
             commands::deezer::enrich_album_deezer,
             commands::deezer::enrich_artist_deezer,
-            commands::deezer::enrich_artist_by_name,
             commands::artist_overrides::get_artist_overrides,
             commands::artist_overrides::set_artist_metadata_overrides,
             commands::artist_split::split_artist,
@@ -364,8 +348,6 @@ pub fn run() {
             commands::deezer::batch_fetch_missing_album_covers,
             commands::deezer::batch_fetch_missing_artist_pictures,
             commands::similar::get_similar_artists,
-            #[cfg(feature = "sync_v2")]
-            commands::similar::get_similar_artists_by_name,
             commands::radio::start_radio,
             commands::home_suggestion::get_home_suggestion,
             commands::mood_radio::start_mood_radio,
@@ -378,13 +360,6 @@ pub fn run() {
             commands::global_shortcuts::global_shortcuts_suspend,
             commands::global_shortcuts::global_shortcuts_clear,
             commands::disk_usage::disk_usage,
-            commands::mpd::mpd_get_config,
-            commands::mpd::mpd_set_config,
-            commands::mpd::mpd_get_status,
-            commands::dlna::dlna_get_config,
-            commands::dlna::dlna_set_config,
-            commands::dlna::dlna_get_status,
-            commands::dlna::dlna_set_labels,
             commands::motion_artwork::fetch_album_motion_artwork,
             commands::motion_artwork::clear_motion_cache,
             commands::motion_artwork::set_album_motion_artwork_from_file,
@@ -415,177 +390,8 @@ pub fn run() {
             commands::integration::listenbrainz_disconnect,
             commands::integration::get_notifications_track_change,
             commands::integration::set_notifications_track_change,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_get_status,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_detect_server,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_begin_login,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_sign_out,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_forget_server,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_sync_now,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_get_overview,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_stream_url,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_transcode_status,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_download_track,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_upload_libraries,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_upload_survey,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_upload_tracks,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_cancel_upload,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_import_folders,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_import_tracks,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_list_downloads,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_downloads_info,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_remove_download,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_clear_downloads,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_stream_cache_info,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_clear_stream_cache,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_artwork,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_play_playlist,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_get_play_queue,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_queue_jump,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_list_playlists,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_list_playlist_tracks,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_list_queue,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_set_favorite,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_set_rating,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_track_canvas,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_track_clip,
-            #[cfg(feature = "sync_v2")]
-            commands::clip::get_remote_track_clip,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_get_track_tags,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_update_track_tags,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_discard_failed_changes,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_create_playlist,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_update_playlist,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_delete_playlist,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_remove_playlist_track,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_reorder_playlist_track,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_search_catalogue,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_get_album,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_get_artist,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_play_tracks,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_add_playlist_tracks,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_scrobble,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_save_queue,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_create_share,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_update_share,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_delete_share,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_artwork_cache_info,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_clear_artwork_cache,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_mirror_catalogue,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_cancel_catalogue_mirror,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_catalogue_stats,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_clear_catalogue,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_reconcile_scan,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_cancel_reconcile_scan,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_reconciliation_summary,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_reconciliation_link_page,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_preview_reconciliation_bulk,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_apply_reconciliation_bulk,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_confirm_reconciliation,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_reject_reconciliation,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_set_reconciliation_preference,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_remove_reconciliation_link,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_copy_reconciliation_favorite,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_copy_reconciliation_rating,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_preview_playlist_conversion,
-            #[cfg(feature = "sync_v2")]
-            commands::remote_auth::remote_convert_playlist,
-            #[cfg(feature = "sync_v2")]
-            commands::network_library::network_source_test,
-            commands::network_library::network_source_add,
-            commands::network_library::network_source_list,
-            commands::network_library::network_source_set_credentials,
-            commands::network_library::network_source_remove,
-            commands::network_library::network_blocked_tracks,
-            commands::network_library::network_cache_info,
-            commands::network_library::network_cache_clear,
-            commands::network_library::network_cache_limit_changed,
             commands::offline::get_offline_mode,
             commands::offline::set_offline_mode,
-            commands::wavesync::wavesync_get_view,
-            commands::wavesync::wavesync_start,
-            commands::wavesync::wavesync_discover,
-            commands::wavesync::wavesync_join,
-            commands::wavesync::wavesync_leave,
-            commands::wavesync::wavesync_dismiss,
-            commands::wavesync::wavesync_approve,
-            commands::wavesync::wavesync_new_code,
-            commands::wavesync::wavesync_remove_participant,
-            commands::wavesync::wavesync_set_rights,
-            commands::wavesync::wavesync_remove,
-            commands::wavesync::wavesync_play_entry,
-            commands::wavesync::wavesync_offer_hand_over,
-            commands::wavesync::wavesync_answer_hand_over,
-            commands::wavesync::wavesync_dismiss_hand_over,
             commands::preferences::get_minimize_to_tray,
             commands::preferences::set_minimize_to_tray,
             commands::preferences::get_release_webview_in_tray,

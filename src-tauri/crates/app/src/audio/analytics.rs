@@ -115,8 +115,6 @@ pub enum AnalyticsMsg {
         finished_listened_ms: u64,
         finished_source_type: String,
         finished_source_id: Option<i64>,
-        /// The track the decoder went on to.
-        next_track_id: i64,
     },
 }
 
@@ -168,10 +166,6 @@ async fn handle_message(
             crate::sleep_timer::track_end_reached(app);
             return Ok(());
         }
-        // A guest's track the WaveSync host played: the shared queue moves on.
-        if crate::wavesync::host_turn(app, crate::wavesync::Turn::Ended, *intent).await {
-            return Ok(());
-        }
         // A file played without importing it: its own queue moves on.
         if state.external_playback.is_active() {
             if let Err(err) = crate::external_playback::advance(app, Direction::Next, *intent).await
@@ -179,13 +173,6 @@ async fn handle_message(
                 tracing::warn!(%err, "file auto-advance failed");
             }
             return Ok(());
-        }
-        #[cfg(feature = "sync_v2")]
-        if state.remote_playback.is_active() {
-            if let Err(err) = crate::remote::playback::advance(app, Direction::Next, *intent).await
-            {
-                tracing::warn!(%err, "remote auto-advance failed");
-            }
         }
         return Ok(());
     }
@@ -247,11 +234,6 @@ async fn handle_message(
                     tracing::debug!("auto-advance with no engine in state; skipping it");
                     return Ok(());
                 };
-                // Hosting WaveSync: a guest's track may come before the next
-                // row of the queue.
-                if crate::wavesync::host_turn(app, crate::wavesync::Turn::Ended, *intent).await {
-                    return Ok(());
-                }
                 // Peeked, and under the publish lock from here: the cursor
                 // moves only once this auto-advance has claimed the
                 // dispatch (#632), and the index it commits has to belong
@@ -260,13 +242,6 @@ async fn handle_message(
                 // queue pointing at its successor.
                 // A next track that plays from the server and whose ticket
                 // was not minted ahead: minted now, before the lock.
-                crate::commands::player::mint_ahead(
-                    &state,
-                    &pool,
-                    profile_id,
-                    queue::peek_step(&pool, Direction::Next, queue::read_repeat_mode(&pool).await),
-                )
-                .await;
                 let _publish = engine.lock_publish().await;
                 // A load published since the one that ended: a step (Next, a
                 // jump, a replay, the start of a queue) that waited for its
@@ -298,7 +273,7 @@ async fn handle_message(
                     }
                 };
                 if let Some((index, track)) = next {
-                    let path = crate::commands::player::path_now(&pool, profile_id, &track).await;
+                    let path = track.as_path();
                     let replay_gain =
                         crate::commands::player::fetch_replay_gain(&pool, track.id).await;
                     if !engine.claim_dispatch(*intent) {
@@ -361,13 +336,6 @@ async fn handle_message(
         // pool needed).
         AnalyticsMsg::RemoteTrackEnded { .. } | AnalyticsMsg::Flush(_) => {}
         AnalyticsMsg::PrefetchNext => {
-            // WaveSync: a guest prepares the session's next entry; a host
-            // the guest's track that comes next, or the row after one.
-            if crate::wavesync::guest_prepare_next(app)
-                || crate::wavesync::host_prepare_next(app).await
-            {
-                return Ok(());
-            }
             // Only a library track hands over to the library queue. A
             // remote track or a file played without importing it plays
             // under a negative id and advances its own queue at its end;
@@ -406,8 +374,6 @@ async fn handle_message(
             .map_err(|e| format!("next track: {e}"))?;
             // A next track that plays from the server and whose copy is not
             // whole yet was not offered: this fetches it, and offers it then.
-            #[cfg(feature = "sync_v2")]
-            super::next_track::prewarm_soon(app);
         }
         AnalyticsMsg::WakeNext => {
             // A library track's next one, as for the prefetch above: any
@@ -422,8 +388,6 @@ async fn handle_message(
                 // now if it is not whole yet, its server asked again, so a
                 // server gone since the track started is known (and its file
                 // offered) before the decoder asks for the next track.
-                #[cfg(feature = "sync_v2")]
-                super::next_track::prewarm_soon(app);
                 super::next_track::wake(next.file_path);
             }
         }
@@ -460,7 +424,6 @@ async fn handle_message(
             finished_listened_ms,
             finished_source_type,
             finished_source_id,
-            next_track_id,
         } => {
             // Credit the just-finished track (treated as completed
             // since the crossfade window only starts at the tail). A track
@@ -476,13 +439,8 @@ async fn handle_message(
                 )
                 .await;
             }
-            // WaveSync: a hand-off into or out of a guest's track is the
-            // session's, and a guest's own hand-offs move no library queue.
-            match crate::wavesync::host_handed_off(app, *finished_track_id, *next_track_id) {
-                crate::wavesync::HandOff::Handled => return Ok(()),
-                crate::wavesync::HandOff::Library => {}
-                crate::wavesync::HandOff::NotMine if *finished_track_id <= 0 => return Ok(()),
-                crate::wavesync::HandOff::NotMine => {}
+            if *finished_track_id <= 0 {
+                return Ok(());
             }
 
             // Bump the cursor so the QueuePanel reflects the new

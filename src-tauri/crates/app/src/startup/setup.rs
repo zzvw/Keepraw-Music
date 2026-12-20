@@ -8,15 +8,13 @@ use tauri::{Listener, Manager};
 
 use crate::audio::{self, AudioEngine};
 use crate::error::AppError;
-#[cfg(feature = "sync_v2")]
-use crate::remote;
 use crate::state::AppState;
 #[cfg(target_os = "windows")]
 use crate::taskbar_buttons;
 use crate::watcher::WatcherManager;
 use crate::{
-    backup_prompt, commands, desktop_lyrics, dlna, global_shortcuts, launch_args, logging,
-    media_controls, mpd, render_mode, skin_recovery, tasks,
+    backup_prompt, commands, desktop_lyrics, global_shortcuts, launch_args, logging,
+    media_controls, render_mode, skin_recovery, tasks,
 };
 
 use super::resume_point::{current_resume_point, write_resume_point};
@@ -108,7 +106,6 @@ pub(crate) fn setup(
         tracing::warn!(%err, "profile pictures: could not be checked against their rows");
     }
     app.manage(desktop_lyrics::DesktopLyricsState::default());
-    app.manage(crate::wavesync::WaveSync::default());
     app.manage(commands::clip_align::ClipAlignJobs::default());
 
     // Artwork reaches the webview through `convertFileSrc`, which
@@ -136,19 +133,6 @@ pub(crate) fn setup(
     // nothing until it returns, so the plugin's dialog asked from
     // `AppState::init` would wait on it forever.
     backup_prompt::install_running(app.handle().clone());
-
-    // Remote source wake-up socket (RFC-005). Gated on `sync_v2`,
-    // so a build can carry the remote source or not.
-    #[cfg(feature = "sync_v2")]
-    {
-        // Its `connect_async` builds a rustls config from the
-        // process-wide `CryptoProvider`, which `run` installed
-        // before the builder existed (`install_crypto_provider`).
-        // The subscriber owns its own gates — unbound profile,
-        // signed out, offline, no journal — so spawning it
-        // unconditionally costs an idle loop and nothing else.
-        remote::socket::spawn(app.handle().clone());
-    }
 
     // Audio engine lives alongside AppState. `new` spawns the cpal
     // output thread (silence callback) and the decoder thread, both
@@ -243,10 +227,6 @@ pub(crate) fn setup(
         }
     });
     app.manage(watcher);
-
-    // WebDAV and SMB shares: the opener the decoder needs, and the sources of
-    // the active profile.
-    crate::netlib::start(app.handle().clone());
 
     // Scan-on-start. Honours `profile_setting['library.scan_on_start']`
     // (default OFF — opt in so power users with terabyte libraries
@@ -345,53 +325,6 @@ pub(crate) fn setup(
     // Registers from a task: the native backend runs each
     // registration on this thread, free once `setup` returns.
     global_shortcuts::init(app.handle(), global_shortcut_backend);
-
-    // DLNA / UPnP MediaServer auto-start. Reads the persisted
-    // `dlna.enabled` flag at boot and forwards the config to
-    // the worker so users don't have to flip the toggle every
-    // launch. Failure is non-fatal — the Settings page will
-    // surface `last_error` next time the user opens it.
-    tauri::async_runtime::spawn({
-        let handle = app.handle().clone();
-        async move {
-            let state = handle.state::<AppState>();
-            let cfg = match dlna::config::load(&state.app_db).await {
-                Ok(c) => c,
-                Err(err) => {
-                    tracing::warn!(?err, "DLNA config load failed");
-                    return;
-                }
-            };
-            if cfg.enabled {
-                match commands::dlna::build_resources(&state).await {
-                    Ok(resources) => state.dlna.start(cfg, resources),
-                    Err(err) => tracing::warn!(?err, "DLNA boot resources unavailable"),
-                }
-            }
-        }
-    });
-
-    // MPD protocol server auto-start (issue #471). Same shape as
-    // the DLNA block above: read the persisted `mpd.enabled`
-    // flag so a user who opted in doesn't have to re-toggle it
-    // every launch. Off by default — that flag *is* the security
-    // decision, since enabling the server binds every interface.
-    tauri::async_runtime::spawn({
-        let handle = app.handle().clone();
-        async move {
-            let state = handle.state::<AppState>();
-            let cfg = match mpd::config::load(&state.app_db).await {
-                Ok(c) => c,
-                Err(err) => {
-                    tracing::warn!(?err, "MPD config load failed");
-                    return;
-                }
-            };
-            if cfg.enabled {
-                state.mpd.start(cfg, handle.clone());
-            }
-        }
-    });
 
     super::tray::build(app)?;
 

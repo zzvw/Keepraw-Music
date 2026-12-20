@@ -1,122 +1,14 @@
-//! In-memory remote play queue (RFC-005 sync_v2).
-//!
-//! A remote playlist plays by streaming each track from the bound server
-//! over HTTP — the same single-URL path Web Radio uses — rather than from
-//! the local `queue_item` table, whose rows are library row ids joined to
-//! the `track` table. A projected remote track has no such row (the
-//! projection deliberately never lands in local tables, RFC-005
-//! Decision 1), so its queue lives here instead: an ordered list of
-//! server track ids plus the metadata needed to drive the PlayerBar,
-//! held entirely in memory and rebuilt from the projection each time the
-//! user starts a playlist.
-//!
-//! ## Why this is a separate structure, not a variant of `QueueTrack`
-//!
-//! [`crate::queue::QueueTrack`] is `FromRow` of a multi-join query over
-//! `track` / `album` / `artist` / `artwork`, consumed by the local
-//! player, MPD, the media-key surface and the PlayerBar payload. Teaching
-//! it about rows that have no local identity would ripple through every
-//! one of those. Keeping the remote queue parallel — like the radio
-//! session, which is also id-less and in-memory — leaves the local queue
-//! path untouched.
-//!
-//! ## The discriminator
-//!
-//! Playback tells a remote session apart from a library track by the
-//! sign of the engine's `current_track_id` (negative = non-library source), and
-//! a remote session apart from a *plain radio* stream by
-//! [`RemotePlayback::is_active`]. The session is cleared the instant a
-//! library track becomes current (see `emit_track_changed`) or a radio
-//! stream is started (`player_play_url`), so a stale session can never
-//! hijack the next advance.
-//!
-//! Clearing alone stopped being enough once loads became ordered (#622):
-//! a remote start whose own load is dropped as superseded would install
-//! its session *after* that clear and take the transport back. So the
-//! install is guarded on both sides — `remote::playback::play_entries`
-//! installs nothing when its intent is already superseded, and undoes its
-//! install through [`RemotePlayback::clear_if`] when it is superseded
-//! while starting. `clear_if` rather than `clear` because by then the
-//! session may be a newer one someone else installed — or the same one
-//! the user has navigated inside, which is why every navigation takes a
-//! fresh revision too. A start that failed is undone the same way
-//! ([`RemotePlayback::restore_if`]), or the queue it could not play from would
-//! take over Next.
-//!
-//! ## Shared with the files played without importing them
-//!
-//! The session itself — a queue in memory, its cursor, the revisions that
-//! let a superseded start undo only its own install — is generic
-//! ([`DetachedSession`]). [`crate::external_playback`] runs the same
-//! session over files the user opened without adding them to the library,
-//! so the ordering rules above hold for both without two copies of them.
-//!
-//! This module holds only plain data (no dependency on the `sync_v2`-gated
-//! [`crate::remote`] tree) so it can be compiled unconditionally and read
-//! from the always-present control seams. The orchestration that mints
-//! tickets and drives the engine lives in [`crate::remote::playback`],
-//! which is gated.
-
-// Most of this module's surface is consumed only by the `sync_v2`-gated
-// `remote::playback` orchestration and the always-present control seams
-// under `#[cfg(feature = "sync_v2")]`. In a stock build those callers are
-// compiled out, so all but `clear()` reads as dead code even though it is
-// live wherever the feature is on (and under `cfg(test)`). Same treatment,
-// same reason, as `queue/mod.rs` and `remote/mod.rs`.
-#![allow(dead_code)]
-
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use crate::queue::{Direction, RepeatMode};
 
-/// One entry of a remote play queue: a server track id plus the metadata
-/// the PlayerBar, the queue panel and the seekbar read. Cloned out of the
-/// lock before any await.
-#[derive(Debug, Clone)]
-pub struct RemoteEntry {
-    pub id: String,
-    pub title: Option<String>,
-    pub artist: Option<String>,
-    /// Server id of the primary artist, so the "About the artist" panel can
-    /// link to the remote artist view and fetch its photo. `None` when the
-    /// server has no primary artist for the track.
-    pub artist_id: Option<String>,
-    pub artwork_hash: Option<String>,
-    pub duration_ms: Option<i64>,
-}
-
-/// An ordered play queue held in memory, and its cursor.
 #[derive(Debug, Clone)]
 pub struct DetachedQueue<E> {
     pub entries: Vec<E>,
     pub index: usize,
 }
 
-/// The remote play queue.
-pub type RemoteQueue = DetachedQueue<RemoteEntry>;
-
-/// A one-lock snapshot of what the decoder stamps on a remote track's
-/// `player:radio-metadata` emit. See [`RemotePlayback::current_stream_meta`].
-#[derive(Debug, Clone, Default)]
-pub struct RemoteStreamMeta {
-    pub is_remote: bool,
-    pub duration_ms: Option<i64>,
-    pub artwork_hash: Option<String>,
-    /// The track's identifier **on the server**, which the local one cannot
-    /// stand in for: a remote track plays under a negative sentinel id
-    /// ([`crate::commands::player`] mints a fresh one per track), so nothing
-    /// downstream can name it to the server without this. Same reason
-    /// `artwork_hash` is here.
-    pub remote_id: Option<String>,
-}
-
-/// Process-wide handle on a queue played outside the library queue, if
-/// any: the remote one ([`RemotePlayback`]) or files played without
-/// importing them. Held on [`crate::state::AppState`]. A `std::sync::Mutex`
-/// (not tokio) so the synchronous control seams — `emit_track_changed`,
-/// the player commands — can clear or probe it without an await; the guard
-/// is never held across one.
 pub struct DetachedSession<E> {
     inner: Mutex<Option<DetachedQueue<E>>>,
     /// Names the current state of the session, so a caller can undo its
@@ -143,9 +35,6 @@ impl<E> Default for DetachedSession<E> {
         }
     }
 }
-
-/// The remote play session.
-pub type RemotePlayback = DetachedSession<RemoteEntry>;
 
 impl<E: Clone> DetachedSession<E> {
     /// Drop any active session. Called whenever a library track or a radio
@@ -272,25 +161,6 @@ impl<E: Clone> DetachedSession<E> {
                 *guard = None;
                 None
             }
-        }
-    }
-}
-
-impl DetachedSession<RemoteEntry> {
-    /// The facts the decoder stamps on a remote track's
-    /// `player:radio-metadata` emit — whether a session is active, and the
-    /// cursor entry's duration, artwork hash and server id — read under a
-    /// single lock. Separate calls could straddle a `clear()` and emit
-    /// `is_remote = true` with a `None` duration/artwork (or the reverse),
-    /// so they must come from one guard.
-    pub fn current_stream_meta(&self) -> RemoteStreamMeta {
-        let guard = self.inner.lock().expect("detached session poisoned");
-        let entry = guard.as_ref().and_then(|q| q.entries.get(q.index));
-        RemoteStreamMeta {
-            is_remote: guard.is_some(),
-            duration_ms: entry.and_then(|e| e.duration_ms),
-            artwork_hash: entry.and_then(|e| e.artwork_hash.clone()),
-            remote_id: entry.map(|e| e.id.clone()),
         }
     }
 }

@@ -91,7 +91,7 @@
   </tr>
 </table>
 
-<p align="center"><sub>Also inside: smart playlists and Daily Mix · WebDAV and SMB shares · DLNA and MPD servers · statistics and Wrapped · 17 languages · a library per profile</sub></p>
+<p align="center"><sub>Also inside: smart playlists and Daily Mix · statistics and Wrapped · 17 languages · a library per profile</sub></p>
 
 ## Music you can see
 
@@ -141,7 +141,7 @@ The essentials of each area; every heading links to its full description.
 
 ### 📚 [Library](docs/features/library.md)
 
-- Folder scan with a live watcher, and **WebDAV and SMB shares** read as library folders
+- Folder scan with a live watcher
 - Browse by album, artist, genre, year or folder; search with pinyin for Chinese titles
 - A **Quality** tab that spots fake lossless, duplicates, album completeness, and a file replaced by a better copy without losing its plays, likes and playlists
 
@@ -165,8 +165,6 @@ The essentials of each area; every heading links to its full description.
 ### 🔌 [Connections](docs/features/integrations.md)
 
 - Last.fm scrobbling, Discord Rich Presence, artwork and biographies fetched once and cached
-- Optional [DLNA / UPnP](docs/features/dlna.md) and [MPD](docs/features/mpd.md) servers for the clients you already use
-- Your own [WaveFlow Server](#the-waveflow-family) as a second source, synced across devices
 - An offline switch that cuts all network access
 
 ## Extend WaveFlow
@@ -295,8 +293,7 @@ WaveFlow is the centre of a small family of free, open-source apps that share it
       <br />
       <b><a href="https://github.com/InstaZDLL/waveflow-server">🌐 WaveFlow Server</a></b>
       <br />
-      <i>Your music, everywhere you listen.</i> A self-hosted music server in one Rust binary, with a web player built in and the OpenSubsonic API your phone apps already speak. Point WaveFlow at it and its catalogue joins your library; favourites, ratings and playlists follow you from one device to the next.
-      <br />
+      <i>Your music, everywhere you listen.</i> A self-hosted music server in one Rust binary, with a web player built in and the OpenSubsonic API your phone apps already speak.<br />
       <a href="https://github.com/InstaZDLL/waveflow-server#install"><b>Install the server →</b></a>
     </td>
     <td width="50%" valign="top">
@@ -342,7 +339,7 @@ On Linux, the AppImage that `bun run tauri build` leaves under `src-tauri/target
 
 Every feature in detail, the architecture and the storage layout live under [`docs/`](docs/README.md):
 
-- **Features** — [playback](docs/features/playback.md) · [library](docs/features/library.md) · [enrichment](docs/features/enrichment.md) · [tag workshop](docs/features/tag-workshop.md) · [playlists](docs/features/playlists.md) · [smart playlists](docs/features/smart-playlists.md) · [integrations](docs/features/integrations.md) · [plugins](docs/features/plugins.md) · [DLNA / UPnP](docs/features/dlna.md) · [MPD](docs/features/mpd.md) · [UI & UX](docs/features/ui.md)
+- **Features** — [playback](docs/features/playback.md) · [library](docs/features/library.md) · [enrichment](docs/features/enrichment.md) · [tag workshop](docs/features/tag-workshop.md) · [playlists](docs/features/playlists.md) · [smart playlists](docs/features/smart-playlists.md) · [integrations](docs/features/integrations.md) · [plugins](docs/features/plugins.md) · [UI & UX](docs/features/ui.md)
 - **Design** — [Fluid Editorial](docs/design/fluid-editorial.md) · [Liquid](docs/design/liquid-aurora-glass.md) · [Pulse](docs/design/pulse-neon-deck.md) · [Editorial](docs/design/editorial-broadsheet.md) · [Lounge](docs/design/lounge-listening-room.md) · [Studio](docs/design/studio-refined.md)
 - **Architecture** — [cross-cutting invariants](docs/architecture/invariants.md) · [crate layout](docs/architecture/crates.md) · [audio engine](docs/architecture/audio.md) · [database & paths](docs/architecture/storage.md)
 - **Contributing** — [CONTRIBUTING.md](CONTRIBUTING.md) · [ACCESSIBILITY.md](ACCESSIBILITY.md) · [developer guide](docs/CONTRIBUTING.md) · [RELEASING.md](docs/RELEASING.md)

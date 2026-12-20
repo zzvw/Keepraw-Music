@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use super::super::engine::{AudioCmd, DetachedOrigin, LoadIntent};
+use super::super::engine::{AudioCmd, LoadIntent};
 use super::super::replay_gain::{GainMode, TrackGain};
 use super::*;
 use crate::queue::ShuffleMode;
@@ -127,16 +127,15 @@ fn a_server_row_takes_the_fallback_and_the_pre_amp() {
     assert!(close(shared.clip_gain(-1, None), db(-2.0)));
 }
 
-/// A server track the engine is playing takes the gain its load carries,
+/// An external file the engine is playing takes the gain its load carries,
 /// read as the decoder opens that stream.
 #[test]
-fn a_playing_server_track_takes_its_loads_gain() {
+fn a_playing_external_file_takes_its_loads_gain() {
     let shared = replay_gain_on(GainMode::Track);
     decoding(
         &shared,
-        &AudioCmd::LoadRemoteFileAndPlay {
+        &AudioCmd::LoadExternalFileAndPlay {
             intent: LoadIntent::from_raw(1),
-            origin: DetachedOrigin::Remote,
             path: PathBuf::from("/dev/null"),
             start_ms: 0,
             track_id: -5,
@@ -144,8 +143,6 @@ fn a_playing_server_track_takes_its_loads_gain() {
             title: None,
             artist: None,
             artwork_url: None,
-            fallback_url: None,
-            discard_on_failure: false,
             replay_gain: TrackGain {
                 gain_db: Some(-4.0),
                 ..Default::default()

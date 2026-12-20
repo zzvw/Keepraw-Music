@@ -19,19 +19,16 @@ Some features do reach the network. Each of them is listed below with what it se
 | Plugins you install                  | When you use them             | What each plugin needs (see below)                        |
 | Last.fm, ListenBrainz                           | No, needs your account        | What you play                                             |
 | Library enrichment, Release Radar (MusicBrainz) | No                            | Album titles and artist names                             |
-| WaveFlow Server, WebDAV and SMB shares          | No, needs an address you give | Whatever you sync, stream or read                         |
-| DLNA and MPD servers                            | No                            | Your library, to devices on your local network            |
 
 Every service you reach also sees your **IP address** and the time of the request, as with any connection on the internet.
 
 ## Offline mode
 
-**Settings → Connections → Connectivity → Offline mode** stops WaveFlow from contacting the online services in this list: the update check, covers and pictures, biographies, lyrics, Last.fm and ListenBrainz, MusicBrainz, the plugin store and the plugins' own requests, WaveFlow Server and network shares. What was already fetched stays in its cache and is still shown.
+**Settings → Connections → Connectivity → Offline mode** stops WaveFlow from contacting the online services in this list: the update check, covers and pictures, biographies, lyrics, Last.fm and ListenBrainz, MusicBrainz, the plugin store and the plugins' own requests. What was already fetched stays in its cache and is still shown.
 
 Offline mode does **not** stop:
 
 - Discord Rich Presence, which talks to the Discord app on your computer; turn it off on its own switch;
-- the DLNA and MPD servers, which only serve your local network and are off unless you turn them on;
 - possibly, a picture that was never fetched before and that the interface loads straight from its address, such as a photo in a cover or artist picker.
 
 ## Each feature in detail
@@ -73,20 +70,12 @@ Off until you connect your account in **Settings → Connections**. Once connect
 
 **Library enrichment** is off by default. Turned on in **Settings → Library → Enrichment**, it looks up your albums, tracks and artists on MusicBrainz (`musicbrainz.org`) and their covers on the Cover Art Archive (`coverartarchive.org`, served by the Internet Archive), sending titles and artist names. What it finds is written into WaveFlow's database only, never into your files. **Release Radar** and the **tag workshop** send the same kind of request when you start them yourself.
 
-### WaveFlow Server and network shares
-
-Only when you link a [WaveFlow Server](https://github.com/InstaZDLL/waveflow-server) or add a WebDAV or SMB share, at an address you give. WaveFlow then talks to that server or share alone, with the credentials you entered: it reads, streams and, for WaveFlow Server, syncs your favourites, ratings, playlists and plays, and uploads the tracks you choose to send.
-
-### DLNA and MPD servers
-
-Both off by default, in **Settings → Connections → Network sharing**. Turned on, they make WaveFlow visible on your **local network**: the DLNA server lets other devices browse and play your library, including the audio files themselves, without a password; the MPD server lets an MPD client see your queue and control playback, with an optional password. Nothing is sent to the internet.
-
 ## What stays on your computer
 
 - **Your library and your history**: one database per profile, holding your tracks, playlists, likes, ratings, play history and settings, and one shared database for app-wide settings and caches.
 - **Caches**: covers, artist pictures, lyrics, Canvas clips, in a folder you can move in **Settings → Storage and backups**.
 - **Logs**: kept for seven days on your computer. **Settings → Maintenance → Diagnostics → Copy logs** copies them to your clipboard so you can paste them into a report yourself; nothing is uploaded.
-- **Credentials**: your Last.fm session, your ListenBrainz token, your WaveFlow Server tokens, the passwords of your network shares and your MPD password are stored in WaveFlow's databases on your computer. They are not encrypted there, so anyone with access to your user account can read them.
+- **Credentials**: your Last.fm session and your ListenBrainz token (and any saved server tokens or share passwords left by an older installation) are stored in WaveFlow's databases on your computer. They are not encrypted there, so anyone with access to your user account can read them.
 
 Uninstalling WaveFlow may leave its data folders behind; remove them to erase everything.
 

@@ -281,13 +281,7 @@ pub async fn analyze_track(
         .fetch_optional(&*pool)
         .await?;
     let path = path.ok_or_else(|| AppError::Other(format!("track {track_id} not found")))?;
-    let path_buf = crate::netlib::local_copy(&path).ok_or_else(|| {
-        AppError::shown(
-            crate::error::ShownKind::NetworkTrackNotCached,
-            "this track is on a network share and is not cached yet",
-        )
-    })?;
-
+    let path_buf = std::path::PathBuf::from(path);
     // Decode is blocking + CPU-bound; keep it off the tokio reactor.
     let result: AnalysisResult = tokio::task::spawn_blocking(move || analyze_file(&path_buf))
         .await
@@ -422,7 +416,7 @@ pub(crate) async fn mark_lossless_unmeasured(pool: &SqlitePool) -> AppResult<u64
     let ids: Vec<i64> = tokio::task::spawn_blocking(move || {
         measured
             .into_iter()
-            .filter(|(_, path)| crate::netlib::local_copy(path).is_some())
+            .filter(|(_, path)| !waveflow_core::network_locator::is_locator(path))
             .map(|(id, _)| id)
             .collect()
     })
@@ -579,10 +573,11 @@ async fn run_reserved(app: &AppHandle, pool: &SqlitePool) -> AppResult<LibraryAn
         );
         // A track on a share is analysed from its cached copy, or left for a
         // later sweep: decoding it would mean downloading the whole library.
-        let Some(path_buf) = crate::netlib::local_copy(&file_path) else {
+        if waveflow_core::network_locator::is_locator(&file_path) {
             processed += 1;
             continue;
-        };
+        }
+        let path_buf = std::path::PathBuf::from(file_path);
         let join = tokio::task::spawn_blocking(move || analyze_file(&path_buf)).await;
         match join {
             Ok(Ok(result)) => {

@@ -33,18 +33,16 @@ impl ParkedSession {
     /// outrank anything claimed before it.
     ///
     /// A park in the track's last two seconds starts it over, as the
-    /// persisted resume point does (#898). A stream carries no position
-    /// worth adjusting: its resume starts where the server is. A position
+    /// persisted resume point does (#898). A position
     /// the user sought to while parked is kept as it is: that is a choice,
     /// not a track left finished.
     pub(crate) fn into_command(self, intent: LoadIntent) -> AudioCmd {
         let start_ms = match &self.load.source {
             _ if self.seeked => self.start_ms,
             LastLoadSource::Local { duration_ms, .. }
-            | LastLoadSource::RemoteFile { duration_ms, .. } => {
+            | LastLoadSource::ExternalFile { duration_ms, .. } => {
                 crate::queue::resume_position(self.start_ms, *duration_ms)
             }
-            LastLoadSource::Url { .. } => self.start_ms,
         };
         self.load.into_command(intent, start_ms)
     }
@@ -108,36 +106,11 @@ pub(crate) enum LastLoadSource {
         source_id: Option<i64>,
         replay_gain: TrackGain,
     },
-    Url {
-        url: String,
-        ext_hint: Option<String>,
-        /// Carried so a device flap mid-stream resumes at the same
-        /// level. Empty for a live station; set when a library track
-        /// is being streamed from the server after its local file
-        /// failed to open.
-        replay_gain: TrackGain,
-        /// Carried so a finite stream comes back finite — see
-        /// [`AudioCmd::LoadUrlAndPlay`].
-        duration_ms: Option<u64>,
-    },
-    RemoteFile {
-        origin: DetachedOrigin,
+    ExternalFile {
         path: PathBuf,
         duration_ms: u64,
-        fallback_url: Option<String>,
         replay_gain: TrackGain,
     },
-}
-
-/// Whose session a file played by [`AudioCmd::LoadRemoteFileAndPlay`]
-/// belongs to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DetachedOrigin {
-    /// A track of the remote queue (RFC-005).
-    Remote,
-    /// A file the user opened without importing it
-    /// ([`crate::external_playback`]).
-    File,
 }
 
 impl LastLoad {
@@ -173,41 +146,8 @@ impl LastLoad {
                     replay_gain: *replay_gain,
                 },
             }),
-            AudioCmd::LoadUrlAndPlay {
+            AudioCmd::LoadExternalFileAndPlay {
                 intent,
-                url,
-                ext_hint,
-                track_id,
-                title,
-                artist,
-                artwork_url,
-                replay_gain,
-                // A cache target belongs to one open response and does not
-                // survive into a new one. Everything else about the stream
-                // does: flattening it to "radio" here is what would bring a
-                // finite server track back forward-only and ICY-parsed, just
-                // because the audio device changed.
-                cache: _,
-                duration_ms,
-            } => Some(Self {
-                intent: *intent,
-                track_id: *track_id,
-                // A stream starts where the server is, not where we left
-                // off; the resume ignores this for `Url` anyway.
-                start_ms: 0,
-                title: title.clone(),
-                artist: artist.clone(),
-                artwork_url: artwork_url.clone(),
-                source: LastLoadSource::Url {
-                    url: url.clone(),
-                    ext_hint: ext_hint.clone(),
-                    replay_gain: *replay_gain,
-                    duration_ms: *duration_ms,
-                },
-            }),
-            AudioCmd::LoadRemoteFileAndPlay {
-                intent,
-                origin,
                 path,
                 start_ms,
                 track_id,
@@ -215,10 +155,6 @@ impl LastLoad {
                 title,
                 artist,
                 artwork_url,
-                fallback_url,
-                // Recorded whatever it was, and re-dispatched as `false` —
-                // see `into_command`.
-                discard_on_failure: _,
                 replay_gain,
             } => Some(Self {
                 intent: *intent,
@@ -227,11 +163,9 @@ impl LastLoad {
                 title: title.clone(),
                 artist: artist.clone(),
                 artwork_url: artwork_url.clone(),
-                source: LastLoadSource::RemoteFile {
-                    origin: *origin,
+                source: LastLoadSource::ExternalFile {
                     path: path.clone(),
                     duration_ms: *duration_ms,
-                    fallback_url: fallback_url.clone(),
                     replay_gain: *replay_gain,
                 },
             }),
@@ -283,25 +217,14 @@ impl LastLoad {
     /// ReplayGain: the gain, and the `source_type` the listening context
     /// is read from, as the decoder opens it.
     pub(crate) fn stream_gain(&self) -> (TrackGain, &str) {
-        use super::super::decoder::{FILE_SOURCE_TYPE, REMOTE_FILE_SOURCE_TYPE, URL_SOURCE_TYPE};
+        use super::super::decoder::FILE_SOURCE_TYPE;
         match &self.source {
             LastLoadSource::Local {
                 source_type,
                 replay_gain,
                 ..
             } => (*replay_gain, source_type.as_str()),
-            LastLoadSource::Url { replay_gain, .. } => (*replay_gain, URL_SOURCE_TYPE),
-            LastLoadSource::RemoteFile {
-                origin,
-                replay_gain,
-                ..
-            } => (
-                *replay_gain,
-                match origin {
-                    DetachedOrigin::File => FILE_SOURCE_TYPE,
-                    DetachedOrigin::Remote => REMOTE_FILE_SOURCE_TYPE,
-                },
-            ),
+            LastLoadSource::ExternalFile { replay_gain, .. } => (*replay_gain, FILE_SOURCE_TYPE),
         }
     }
 
@@ -339,43 +262,12 @@ impl LastLoad {
                 // anyway for the file path.
                 replay_gain,
             },
-            LastLoadSource::Url {
-                url,
-                ext_hint,
-                replay_gain,
-                duration_ms,
-            } => AudioCmd::LoadUrlAndPlay {
-                intent,
-                url,
-                ext_hint,
-                track_id: self.track_id,
-                title: self.title,
-                artist: self.artist,
-                artwork_url: self.artwork_url,
-                replay_gain,
-                // Not cached on resume: the target belongs to the response
-                // that was open, and this is a new one.
-                cache: None,
-                // Restored, not assumed. Flattening every resumed stream to
-                // "radio" would bring a finite server track back forward-only
-                // and ICY-parsed, just because the device changed.
-                duration_ms,
-            },
-            LastLoadSource::RemoteFile {
-                origin,
+            LastLoadSource::ExternalFile {
                 path,
                 duration_ms,
-                fallback_url,
                 replay_gain,
-            } => AudioCmd::LoadRemoteFileAndPlay {
+            } => AudioCmd::LoadExternalFileAndPlay {
                 intent,
-                origin,
-                // Never `true` on a resume. The flag authorises deleting the
-                // file when it will not decode, and that is a judgement about
-                // a copy we just fetched — not about one we are re-opening
-                // because the audio device moved. A stream-cache entry that
-                // really is bad still falls back to `fallback_url`.
-                discard_on_failure: false,
                 path,
                 start_ms,
                 track_id: self.track_id,
@@ -383,7 +275,6 @@ impl LastLoad {
                 title: self.title,
                 artist: self.artist,
                 artwork_url: self.artwork_url,
-                fallback_url,
                 replay_gain,
             },
         }

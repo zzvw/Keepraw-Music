@@ -32,7 +32,7 @@ pub use command::{AudioCmd, LoadIntent};
 pub use notice::{ExclusiveRefusal, OutputMode};
 pub(super) use rebuild::{FollowOutcome, OutputEvent, REBUILD_SETTLE_WINDOW};
 pub(crate) use replaced::replaced;
-pub use resume::{DetachedOrigin, LastLoad};
+pub use resume::LastLoad;
 #[cfg(test)]
 pub(crate) use turns::TestEngine;
 pub(crate) use turns::Turns;
@@ -429,8 +429,6 @@ impl AudioEngine {
         let _ = self.cmd_tx.send(AudioCmd::Shutdown);
         // Past the budget the play is lost, so a dead share, a station that is
         // reconnecting or an episode's host must not spend it.
-        crate::netlib::media::release_starved_readers();
-        crate::wavesync::release_stalled_reads();
         let decoder = self
             .decoder
             .lock()
@@ -517,10 +515,7 @@ impl AudioEngine {
         if let Some(intent) = published {
             self.shared.mark_load_published(intent.get());
         }
-        if releases {
-            crate::netlib::media::release_starved_readers();
-            crate::wavesync::release_stalled_reads();
-        }
+        if releases {}
         Ok(())
     }
 
@@ -534,8 +529,6 @@ impl AudioEngine {
         self.cmd_tx
             .send(AudioCmd::Unload)
             .map_err(|e| e.to_string())?;
-        crate::netlib::media::release_starved_readers();
-        crate::wavesync::release_stalled_reads();
         Ok(())
     }
 

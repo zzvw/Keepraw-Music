@@ -21,7 +21,6 @@ pub(crate) fn emit_track_changed(
     track: &QueueTrack,
     profile_id: Option<i64>,
 ) {
-    crate::audio::next_track::prewarm_soon(app);
     // A library track is now current, so any remote play queue the user
     // was on is over. This is the single choke point every local-start
     // path funnels through (play_tracks / next / previous / jump /
@@ -30,7 +29,6 @@ pub(crate) fn emit_track_changed(
     // never reaches this function — it drives the engine by URL and never
     // builds a `QueueTrack` — so it never clears itself out from under.
     if let Some(state) = app.try_state::<AppState>() {
-        state.remote_playback.clear();
         state.external_playback.clear();
     }
     let payload = queue_track_to_payload_with_paths(paths, track.clone(), profile_id);

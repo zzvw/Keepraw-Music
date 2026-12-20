@@ -10,7 +10,7 @@ import { usePlayerQueue } from "../../hooks/usePlayerQueue";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { usePlayer } from "../../hooks/usePlayer";
 import { detachedQueueOf } from "../../lib/playerSources";
-import { RemoteQueueView } from "../layout/RemoteQueueView";
+import { ExternalQueueView } from "../layout/ExternalQueueView";
 import { playerJumpToIndex } from "../../lib/tauri/player";
 import { formatDuration } from "../../lib/tauri/track";
 import { formatPlaylistDuration } from "../../lib/playlistDuration";
@@ -39,7 +39,7 @@ export function ImmersiveTracklistTab() {
   if (detachedSource) {
     return (
       <div className="flex-1 min-h-0 flex flex-col px-6 pb-8">
-        <RemoteQueueView key={detachedSource} source={detachedSource} whole />
+        <ExternalQueueView key={detachedSource} source={detachedSource} whole />
       </div>
     );
   }

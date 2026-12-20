@@ -254,28 +254,6 @@ async fn resolve_similar_by_name(
     Ok(out)
 }
 
-/// Similar artists for a remote-source artist (RFC-005), keyed by name.
-///
-/// A remote artist has no local row, so this skips the curated-override
-/// and local-resolve steps of [`get_similar_artists`] and goes straight to
-/// the shared by-name core. Suggestions that happen to be in the user's
-/// library still resolve their `library_artist_id`, so the remote artist
-/// view can link those to the local artist page.
-#[cfg(feature = "sync_v2")]
-#[tauri::command]
-pub async fn get_similar_artists_by_name(
-    state: tauri::State<'_, AppState>,
-    name: String,
-) -> AppResult<Vec<SimilarArtistDto>> {
-    let name = name.trim();
-    if name.is_empty() {
-        return Ok(Vec::new());
-    }
-    let pool = state.require_profile_pool().await?;
-    let artwork_dir = state.paths.metadata_artwork_dir.clone();
-    resolve_similar_by_name(&state, &pool, &artwork_dir, name, None).await
-}
-
 /// Read the user's curated similar list (issue #323) for `artist_id`,
 /// resolved into display DTOs. Returns an empty vec when no override is
 /// set — the caller then falls through to the online cascade. Every

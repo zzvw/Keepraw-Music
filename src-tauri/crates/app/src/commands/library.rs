@@ -529,7 +529,7 @@ pub(crate) async fn insert_checked_folder(
     ) {
         return Err(AppError::FolderOverlap {
             relation,
-            existing: crate::netlib::display_path(&existing),
+            existing: existing.to_string_lossy().into_owned(),
         });
     }
     Ok(SqliteLibraryRepository::new(pool.clone())

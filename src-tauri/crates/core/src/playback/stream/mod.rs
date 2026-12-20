@@ -482,17 +482,6 @@ pub fn wake(path: &Path) -> std::io::Result<u64> {
     std::io::copy(&mut head, &mut std::io::sink())
 }
 
-/// How the app opens a track that lives on a share. The core knows no
-/// source, credential or cache: only that a locator is not a file.
-pub type NetworkOpener = dyn Fn(&str) -> Result<Box<dyn MediaSource>, String> + Send + Sync;
-
-static NETWORK_OPENER: std::sync::OnceLock<Box<NetworkOpener>> = std::sync::OnceLock::new();
-
-/// Install [`NetworkOpener`]. Once per process; a second call is ignored.
-pub fn set_network_opener(opener: Box<NetworkOpener>) {
-    let _ = NETWORK_OPENER.set(opener);
-}
-
 impl ActiveStream {
     /// Open `path`, probe + build the codec, and stash everything
     /// needed to feed the resample/channel-convert pipeline. The
@@ -540,25 +529,8 @@ impl ActiveStream {
             .and_then(|s| s.to_str())
             .map(|s| s.to_ascii_lowercase());
 
-        // A track on a share: `path` is a locator, not a file. Decoded like
-        // any other source from here on, which is what gives it gapless,
-        // crossfade and seeking.
-        if let Some(locator) = path
-            .to_str()
-            .filter(|p| crate::network_locator::is_locator(p))
-        {
-            let opener = NETWORK_OPENER
-                .get()
-                .ok_or_else(|| "no network source support in this build".to_string())?;
-            return Self::open_from_source(
-                opener(locator)?,
-                ext.as_deref(),
-                track_id,
-                duration_ms,
-                source_type,
-                source_id,
-                replay_gain,
-            );
+        if crate::network_locator::is_locator_path(path) {
+            return Err("Network shares are no longer supported".into());
         }
 
         // DSD has its own pipeline — symphonia doesn't decode it.
@@ -590,18 +562,7 @@ impl ActiveStream {
         )
     }
 
-    /// Probe + decode any `MediaSource`. Shared between the file-backed
-    /// path (`open(path)` above) and the live-stream path
-    /// (`audio::http_source::HttpMediaSource` for Web Radio).
-    ///
-    /// `ext_hint` is forwarded to the probe so symphonia ranks the
-    /// correct demuxer first when the source's bytes don't lead with an
-    /// unambiguous magic — Icecast servers often serve "audio/mpeg"
-    /// streams that need the "mp3" hint to probe cleanly.
-    ///
-    /// `duration_ms = 0` is the canonical "live stream" marker — the
-    /// decoder loop reads this to suppress the end-of-track guard, the
-    /// crossfade prefetch hand-off, and the auto-advance round trip.
+    /// Probe and decode a seekable media source, optionally using its file extension.
     pub fn open_from_source(
         source: Box<dyn MediaSource>,
         ext_hint: Option<&str>,

@@ -17,7 +17,7 @@ export type LibraryTrackClip = { kind: "local" } & TrackClip;
 /**
  * The video named like the track — beside it, in a `Clips` folder beside
  * it, or the track's own file when it is a video. Looked up at each call,
- * on disk; `null` when there is none. A server track asks {@link getRemoteTrackClip}.
+ * on disk; `null` when there is none.
  */
 export function getTrackClip(
   trackId: number,
@@ -25,30 +25,7 @@ export function getTrackClip(
   return invoke<LibraryTrackClip | null>("get_track_clip", { trackId });
 }
 
-/** A server track's clip. Mirrors `commands::clip::RemoteTrackClip`. */
-export type RemoteTrackClip =
-  ({ kind: "local" } & TrackClip) | { kind: "server" };
-
-/**
- * A server track's music video (RFC-029 decision 9): the clip beside the
- * local file it was reconciled with when there is one, otherwise the
- * server's when the mirror says it has one. With `probe`, a track the mirror
- * knows nothing about is asked of the server; without, it has none.
- */
-export function getRemoteTrackClip(
-  remoteTrackId: string,
-  probe: boolean,
-): Promise<RemoteTrackClip | null> {
-  return invoke<RemoteTrackClip | null>("get_remote_track_clip", {
-    remoteTrackId,
-    probe,
-  });
-}
-
-/** A local clip or a server clip ticketed when it opens. */
-export type ClipSource =
-  | { kind: "local"; localPath: string }
-  | { kind: "server"; remoteTrackId: string };
+export type ClipSource = { kind: "local"; localPath: string };
 
 /** The flag's writes in flight, one after the other. */
 let clipOpenChain: Promise<void> = Promise.resolve();

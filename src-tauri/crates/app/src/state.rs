@@ -9,9 +9,7 @@ use tokio::sync::{Notify, RwLock};
 
 use crate::{
     db,
-    dlna::DlnaServer,
     error::{AppError, AppResult},
-    mpd::MpdServer,
     paths::AppPaths,
 };
 
@@ -141,22 +139,6 @@ impl ProfilePool {
     pub fn into_parts(self) -> (SqlitePool, ProfileLease) {
         (self.pool, self._lease)
     }
-
-    /// Give up lease tracking and keep only the pool.
-    ///
-    /// Reserved for long-lived handles held by a worker for the life of
-    /// the process rather than for the span of one command — leasing
-    /// those would stall every profile switch until
-    /// [`LEASE_DRAIN_TIMEOUT`] for no benefit. Such a handle is back to
-    /// the pre-#332 exposure and must tolerate `PoolClosed`.
-    ///
-    /// The only caller is the DLNA worker, which today keeps serving
-    /// from the *previous* profile's (now closed) pool after a switch —
-    /// a pre-existing gap, not something the lease changes either way.
-    /// See issue #399.
-    pub fn into_unleashed(self) -> SqlitePool {
-        self.pool
-    }
 }
 
 /// A value built from a leased pool, carrying the lease with it.
@@ -276,12 +258,6 @@ pub struct AppState {
     pub cache_move_lock: Arc<tokio::sync::Mutex<()>>,
     pub app_db: SqlitePool,
     pub profile: Arc<RwLock<Option<ActiveProfile>>>,
-    /// DLNA / UPnP MediaServer worker. Always present (the worker
-    /// thread is spawned at init even when DLNA is disabled) so the
-    /// Settings page can call into it without re-spawning.
-    pub dlna: DlnaServer,
-    /// MPD protocol server (issue #471). Opt-in, off by default.
-    pub mpd: MpdServer,
     /// Wake handle of the v1 sync drain task (Phase 1.f.desktop.4a).
     /// CRUD command sites still call `notify()` after `tx.commit()`,
     /// but since the RFC-005 cutover `crate::sync` is the permanent
@@ -327,11 +303,6 @@ pub struct AppState {
     /// does not go through this handle.
     #[allow(dead_code)]
     pub ws: Arc<crate::sync::ws::SubscribeHandle>,
-    /// The active remote play queue, if any (RFC-005). Streams its tracks
-    /// by URL rather than from `queue_item`; cleared the moment a library
-    /// track or a radio stream takes over. Always present — a stock build
-    /// simply never populates it (the command that does is `sync_v2`-gated).
-    pub remote_playback: crate::remote_playback::RemotePlayback,
     /// Files played without importing them ([`crate::external_playback`]).
     pub external_playback: crate::external_playback::ExternalPlayback,
 }
@@ -379,25 +350,6 @@ impl AppState {
     /// A state over `app_db` and no active profile, for a test that drives real
     /// code paths through it: what would otherwise need a running Tauri app.
     /// The DLNA and MPD workers are only spawned, never started.
-    #[cfg(all(test, feature = "sync_v2"))]
-    pub(crate) async fn for_test(root: std::path::PathBuf, app_db: SqlitePool) -> Self {
-        Self {
-            paths: AppPaths::from_root(root),
-            cache_root_fallback: None,
-            cache_move_lock: Arc::new(tokio::sync::Mutex::new(())),
-            app_db,
-            profile: Arc::new(RwLock::new(None)),
-            dlna: DlnaServer::spawn(),
-            mpd: MpdServer::spawn(),
-            drain: Arc::new(crate::sync::drain::DrainHandle),
-            drain_lock: Arc::new(tokio::sync::Mutex::new(())),
-            backfill_lock: Arc::new(tokio::sync::Mutex::new(())),
-            profile_switch_lock: Arc::new(tokio::sync::Mutex::new(())),
-            ws: Arc::new(crate::sync::ws::SubscribeHandle),
-            remote_playback: crate::remote_playback::RemotePlayback::default(),
-            external_playback: crate::external_playback::ExternalPlayback::default(),
-        }
-    }
 
     /// Initialize the application state during Tauri setup.
     ///
@@ -456,8 +408,6 @@ impl AppState {
             cache_move_lock: Arc::new(tokio::sync::Mutex::new(())),
             app_db,
             profile: Arc::new(RwLock::new(None)),
-            dlna: DlnaServer::spawn(),
-            mpd: MpdServer::spawn(),
             // The stub's no-op handle; no task is ever wired to it
             // (see the field). CRUD command sites `notify()` it
             // harmlessly.
@@ -466,7 +416,6 @@ impl AppState {
             backfill_lock: Arc::new(tokio::sync::Mutex::new(())),
             profile_switch_lock: Arc::new(tokio::sync::Mutex::new(())),
             ws: Arc::new(crate::sync::ws::SubscribeHandle),
-            remote_playback: crate::remote_playback::RemotePlayback::default(),
             external_playback: crate::external_playback::ExternalPlayback::default(),
         };
 
@@ -576,25 +525,9 @@ impl AppState {
             let mut guard = self.profile.write().await;
             let previous = guard.take();
             *guard = Some(ActiveProfile::new(profile_id, pool));
-            // Drop any remote play session *under the same lock* as the
-            // swap, so no concurrent `profile.read()` can observe the new
-            // profile alongside the previous one's playback state (queue,
-            // cursor) (RFC-005). The fallible setup above runs before the
-            // lock, so a failed `ensure_profile_dirs` / `open` still leaves
-            // the current session intact. The clear only takes the
-            // `remote_playback` mutex briefly and never re-enters the
-            // profile lock, so the profile→remote_playback order is
-            // consistent and deadlock-free.
-            self.remote_playback.clear();
             // The files' queue reads the profile's repeat mode and is
             // checked against its library: it goes with the profile too.
             self.external_playback.clear();
-            // A channel's episodes are that profile's rows.
-            // Its shares too: a locator resolved from here on must not
-            // reach a share of the profile left, even under the same uuid
-            // (#1143). The new profile's own are read by
-            // `netlib::reload_active` once the swap is done.
-            crate::netlib::profile_changed(Some(profile_id));
             on_swap();
             previous
         };
@@ -617,18 +550,9 @@ impl AppState {
         let previous = {
             let mut guard = self.profile.write().await;
             let previous = guard.take();
-            // Same reason as activate_profile: no remote session may outlive
-            // the profile whose tracks it points at (RFC-005). Cleared under
-            // the profile write lock so the session and the profile go away
-            // together; the clear only touches the `remote_playback` mutex,
-            // never the profile lock, so the ordering stays deadlock-free.
-            self.remote_playback.clear();
             // The files' queue reads the profile's repeat mode and is
             // checked against its library: it goes with the profile too.
             self.external_playback.clear();
-            // A channel's episodes are that profile's rows.
-            // And its shares, which no profile has now.
-            crate::netlib::profile_changed(None);
             previous
         };
         if let Some(previous) = previous {

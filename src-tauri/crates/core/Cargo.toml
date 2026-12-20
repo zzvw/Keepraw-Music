@@ -44,31 +44,6 @@ musicbrainz = ["dep:tokio", "tokio/time"]
 # the vendored time-stretch library are what it adds, and the server needs
 # neither.
 playback = ["dep:rubato", "dep:cc"]
-# The LAN listener (`crate::lan`), shared by WaveSync (RFC-010) and the phone
-# link (RFC-008): which peers may connect, TLS with a certificate made on the
-# machine, the code exchange (SPAKE2 bound to the TLS session), the tokens,
-# the WebSocket on top, mDNS. Here rather than in the app so its tests run
-# where the app's test binary does not start (Windows). The server listens on
-# no LAN and leaves it off.
-lan = [
-    "dep:tokio",
-    "tokio/net",
-    "tokio/time",
-    "tokio/io-util",
-    "tokio/sync",
-    "tokio/macros",
-    "dep:tokio-rustls",
-    "dep:tokio-tungstenite",
-    "dep:futures-util",
-    "dep:rcgen",
-    "dep:mdns-sd",
-    "dep:if-addrs",
-    "dep:socket2",
-    "dep:spake2",
-    "dep:hmac",
-    "dep:sha2",
-]
-
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
@@ -212,26 +187,6 @@ lofty = "0.25"
 # parses it via the lower-level `id3` crate.
 id3 = "1"
 
-sha2 = { version = "0.11", optional = true }
-# The LAN listener (`lan` feature). TLS over the rustls stack the app already
-# links, with aws-lc-rs as its provider (the one with the hybrid post-quantum
-# key exchange, X25519MLKEM768; it builds a C library, AWS-LC, with the
-# target's C compiler); the WebSocket of the `tokio-tungstenite` the remote
-# source already uses; a certificate generated on the machine by the same
-# library, DER only (no `pem`); the provider's CSPRNG for codes and tokens,
-# so no crypto crate is named here for itself; an mDNS daemon with no async runtime and no Avahi over D-Bus (so the
-# Flatpak needs no new permission); SPAKE2 so that the code is never sent and
-# cannot be guessed offline from a recorded exchange, and HMAC-SHA256 for the
-# confirmations that bind it to one TLS session.
-tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"], optional = true }
-tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"], optional = true }
-futures-util = { version = "0.3", default-features = false, features = ["sink", "std"], optional = true }
-rcgen = { version = "0.14", default-features = false, features = ["crypto", "aws_lc_rs"], optional = true }
-mdns-sd = { version = "0.22", optional = true }
-if-addrs = { version = "0.16", optional = true }
-socket2 = { version = "0.6", optional = true }
-spake2 = { version = "0.4", optional = true }
-hmac = { version = "0.13", optional = true }
 pinyin = { version = "0.11.0", default-features = false, features = ["plain"] }
 unicode-normalization = { version = "0.1.25", optional = true }
 # Text files the user brings (sidecar lyrics, an imported .lrc, a
@@ -264,9 +219,3 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-uti
 # The enrichment store's tests run the real profile migrations, so a
 # constraint or a foreign key the schema declares is one the tests meet.
 sqlx = { version = "0.9", default-features = false, features = ["macros", "migrate", "sqlite", "runtime-tokio"] }
-
-# Two machines finding and joining each other through `crate::lan`, without
-# the app: `cargo run -p waveflow-core --features lan --example lan_probe`.
-[[example]]
-name = "lan_probe"
-required-features = ["lan"]

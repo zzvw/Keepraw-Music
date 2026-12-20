@@ -24,7 +24,6 @@ pub async fn player_jump_to_index(
     engine: tauri::State<'_, Arc<AudioEngine>>,
     position: i64,
 ) -> AppResult<()> {
-    crate::wavesync::refuse_own_playback(&app)?;
     // Before the first await (#622): the queue read and the ReplayGain
     // lookup below are exactly where a newer click overtakes this one.
     let intent = engine.next_load_intent();
@@ -35,14 +34,13 @@ pub async fn player_jump_to_index(
     // would put the cursor on a track this load never resolved.
     // A track the user set to play from the server: its ticket minted now,
     // before the lock, so the peek below resolves it without the network.
-    mint_ahead(&state, &pool, profile_id, queue::peek_jump(&pool, position)).await;
     let _publish = engine.lock_publish().await;
     // Peeked, not applied: the cursor moves below, once this load is
     // known to be the one that will play (#632).
     let Some((index, track)) = queue::peek_jump(&pool, position).await? else {
         return Err(AppError::Other("queue is empty".into()));
     };
-    let path = path_now(&pool, profile_id, &track).await;
+    let path = track.as_path();
     let replay_gain = fetch_replay_gain(&pool, track.id).await;
     // Nothing has been written yet, so this is the last moment at which
     // giving up costs nothing (#632). Past it the gain is in hand and the
@@ -93,7 +91,6 @@ pub async fn player_play_tracks(
     start_index: usize,
     album_ordered: Option<bool>,
 ) -> AppResult<()> {
-    crate::wavesync::refuse_own_playback(&app)?;
     // Claimed before the queue is even filled (#622): this command does
     // the most preparation of any load path, so it is the one most likely
     // to finish after a Next the user pressed while waiting for it.
@@ -217,62 +214,7 @@ pub(crate) async fn play_tracks_with_intent(
     // it and re-claim immediately before they publish.
     drop(publish);
 
-    // The server copy of a track the user set to play from there, or the
-    // file. Resolved here, off the lock: it can wait on a stream ticket.
-    let pb = play_path(&state, &pool, profile_id, &track).await;
-    // Whether the first track can be opened is the decoder's to find out,
-    // here as on every other way a track is reached (#1065): a missing
-    // file, or a share that is down, fails at its open, which says so
-    // through `player:error` and leaves the player idle on that track.
-    // Refusing here instead sent nothing to the decoder, so the previous
-    // track played on under the new one's label, with no message — the
-    // queue had already been replaced. A share needs no check of its own
-    // on the way: the decoder's open answers a source known to be down
-    // from memory, without asking the network.
-    //
-    // The one thing worth trying first: a local file that is gone may be a
-    // recording the bound server holds.
-    #[cfg(feature = "sync_v2")]
-    if !waveflow_core::network_locator::is_locator_path(&pb) && !pb.is_file() {
-        // Played from there instead when this track was proved to be one
-        // the server holds. Announced rather than silent — the row keeps
-        // saying the file is missing, because it is.
-        if let Some(url) = server_stand_in(&state, &pool, profile_id, track.id).await {
-            tracing::info!(
-                track_id = track.id,
-                path = %track.file_path,
-                "local file missing; playing the linked server copy"
-            );
-            let replay_gain = fetch_replay_gain(&pool, track.id).await;
-            // Both slow reads are done, so the lock comes back for the
-            // publish itself.
-            let _publish = engine.lock_publish().await;
-            if !engine.claim_dispatch(intent) {
-                tracing::debug!("play_tracks superseded before the server stand-in");
-                return Ok(());
-            }
-            emit_track_changed(&app, &state.paths, &track, Some(profile_id));
-            return engine.send(AudioCmd::LoadRemoteFileAndPlay {
-                intent,
-                origin: crate::audio::engine::DetachedOrigin::Remote,
-                // The missing path on purpose: the decoder's repair path
-                // is exactly this situation, and reusing it keeps one
-                // implementation of "try the file, then the server".
-                path: pb,
-                start_ms: 0,
-                track_id: track.id,
-                duration_ms: track.duration_ms.max(0) as u64,
-                title: Some(track.title.clone()),
-                artist: track.artist_name.clone(),
-                artwork_url: None,
-                fallback_url: Some(url),
-                // The user's own library row. Never ours to delete.
-                discard_on_failure: false,
-                replay_gain,
-            });
-        }
-    }
-
+    let pb = track.as_path();
     let replay_gain = fetch_replay_gain(&pool, track.id).await;
     // Claimed again, because the reads above are awaits: the queue is
     // already replaced and there is no undoing that, but the label and
@@ -338,18 +280,6 @@ pub async fn player_add_to_queue(
     engine: tauri::State<'_, Arc<AudioEngine>>,
     track_ids: Vec<i64>,
 ) -> AppResult<()> {
-    // A WaveSync guest's queue is the host's: its tracks go there.
-    if let Some(added) = tauri::Manager::state::<crate::wavesync::WaveSync>(&app)
-        .guest_add(
-            &app,
-            &state,
-            &track_ids,
-            waveflow_core::wavesync::Position::End,
-        )
-        .await
-    {
-        return added.map(|_| ());
-    }
     let pool = state.require_profile_pool().await?;
     // An empty queue is built rather than added to, so it decides
     // afresh what it is made of — and picks stacked by hand are not a
@@ -378,18 +308,6 @@ pub async fn player_play_next(
     engine: tauri::State<'_, Arc<AudioEngine>>,
     track_ids: Vec<i64>,
 ) -> AppResult<()> {
-    // A WaveSync guest's tracks go right after what the host plays.
-    if let Some(added) = tauri::Manager::state::<crate::wavesync::WaveSync>(&app)
-        .guest_add(
-            &app,
-            &state,
-            &track_ids,
-            waveflow_core::wavesync::Position::Next,
-        )
-        .await
-    {
-        return added.map(|_| ());
-    }
     let pool = state.require_profile_pool().await?;
     // Same as "Add to queue": only the empty-queue branch replaces the
     // queue, and only then does what it is made of change (#647).
@@ -415,27 +333,14 @@ pub async fn player_next(
     state: tauri::State<'_, AppState>,
     engine: tauri::State<'_, Arc<AudioEngine>>,
 ) -> AppResult<()> {
-    if let Some(result) = crate::wavesync::guest_control(&app, crate::wavesync::Control::Next).await
-    {
-        return result;
-    }
     // Claimed with the invocation, before either branch (#622) — the
     // remote queue needs it too, and it mints none of its own.
     let intent = engine.next_load_intent();
-    // Hosting WaveSync: a guest's track may come next.
-    if crate::wavesync::host_turn(&app, crate::wavesync::Turn::Next, intent).await {
-        return Ok(());
-    }
     // A remote play queue takes over next/previous while it is active: its
     // tracks stream by URL and have no row in the local `queue_item` table.
     // Files played without importing them, the same way, and a channel's episodes.
     if state.external_playback.is_active() {
         crate::external_playback::advance(&app, Direction::Next, intent).await?;
-        return Ok(());
-    }
-    #[cfg(feature = "sync_v2")]
-    if state.remote_playback.is_active() {
-        crate::remote::playback::advance(&app, Direction::Next, intent).await?;
         return Ok(());
     }
     let (pool, profile_id) = state.require_profile_snapshot().await?;
@@ -445,13 +350,6 @@ pub async fn player_next(
     // now, and committing it after another producer replaced that queue
     // would put the cursor on a track this load never resolved.
     // As for a jump: a server ticket minted before the lock.
-    mint_ahead(
-        &state,
-        &pool,
-        profile_id,
-        queue::peek_step(&pool, Direction::Next, repeat),
-    )
-    .await;
     let _publish = engine.lock_publish().await;
     // At the end of the queue with autoplay on, the queue grows first and
     // this step lands on what was added — the same call every other
@@ -486,7 +384,7 @@ pub async fn player_next(
         crate::autoplay::undo_if_added(topped_up, &pool).await;
         return Ok(());
     };
-    let path = path_now(&pool, profile_id, &track).await;
+    let path = track.as_path();
     let replay_gain = fetch_replay_gain(&pool, track.id).await;
     // Nothing has been written yet, so this is the last moment at which
     // giving up costs nothing (#632). Past it the gain is in hand and the
@@ -525,11 +423,6 @@ pub async fn player_previous(
     state: tauri::State<'_, AppState>,
     engine: tauri::State<'_, Arc<AudioEngine>>,
 ) -> AppResult<()> {
-    if let Some(result) =
-        crate::wavesync::guest_control(&app, crate::wavesync::Control::Previous).await
-    {
-        return result;
-    }
     // As in `player_next`: claimed with the invocation, before every
     // branch (#622). The restart-in-place branch below sends no load, and
     // an intent that is never sent orders nothing.
@@ -539,17 +432,8 @@ pub async fn player_previous(
     if engine.position_ms() > 3000 {
         return crate::player_actions::restart_current(&app).await;
     }
-    // Hosting WaveSync: back from a guest's track.
-    if crate::wavesync::host_turn(&app, crate::wavesync::Turn::Previous, intent).await {
-        return Ok(());
-    }
     if state.external_playback.is_active() {
         crate::external_playback::advance(&app, Direction::Previous, intent).await?;
-        return Ok(());
-    }
-    #[cfg(feature = "sync_v2")]
-    if state.remote_playback.is_active() {
-        crate::remote::playback::advance(&app, Direction::Previous, intent).await?;
         return Ok(());
     }
     let (pool, profile_id) = state.require_profile_snapshot().await?;
@@ -559,18 +443,11 @@ pub async fn player_previous(
     // now, and committing it after another producer replaced that queue
     // would put the cursor on a track this load never resolved.
     // As for a jump: a server ticket minted before the lock.
-    mint_ahead(
-        &state,
-        &pool,
-        profile_id,
-        queue::peek_step(&pool, Direction::Previous, repeat),
-    )
-    .await;
     let _publish = engine.lock_publish().await;
     let Some((index, track)) = queue::peek_step(&pool, Direction::Previous, repeat).await? else {
         return Ok(());
     };
-    let path = path_now(&pool, profile_id, &track).await;
+    let path = track.as_path();
     let replay_gain = fetch_replay_gain(&pool, track.id).await;
     // Nothing has been written yet, so this is the last moment at which
     // giving up costs nothing (#632). Past it the gain is in hand and the
@@ -594,29 +471,4 @@ pub async fn player_previous(
         source_id: None,
         replay_gain,
     })
-}
-
-/// A stream URL for the server copy of a local track whose file is gone.
-///
-/// `None` for every ordinary reason — no server bound, no confirmed link,
-/// offline, the mint refused — and each of them means the caller reports the
-/// missing file, which is the honest answer when there is nothing to play
-/// instead.
-#[cfg(feature = "sync_v2")]
-async fn server_stand_in(
-    state: &AppState,
-    pool: &sqlx::SqlitePool,
-    profile_id: i64,
-    local_track_id: i64,
-) -> Option<String> {
-    if crate::offline::is_offline() {
-        return None;
-    }
-    let remote_id = crate::remote::reconciliation::linked_remote_track(pool, local_track_id)
-        .await
-        .ok()
-        .flatten()?;
-    crate::remote::stream::ticket_url(state, profile_id, &remote_id)
-        .await
-        .ok()
 }

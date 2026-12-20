@@ -160,19 +160,11 @@ modules:
       #   --config              Override beforeBuildCommand from
       #                         `bun run build` (no bun in the sandbox)
       #                         to `npm run build`.
-      #   --no-default-features Drops the `updater` Cargo feature so
-      #     --features sync_v2  tauri-plugin-updater isn't compiled in
-      #                         (flatpak update owns the upgrade flow
-      #                         uncontested) and adds back the other
-      #                         default feature, the WaveFlow Server
-      #                         source. Keep this list in step with
-      #                         `default` in crates/app/Cargo.toml.
       - |
         HOME=$PWD npx tauri build \
           --no-bundle \
           --no-sign \
-          --config '{"build":{"beforeBuildCommand":"npm run build"}}' \
-          -- --no-default-features --features sync_v2
+          --config '{"build":{"beforeBuildCommand":"npm run build"}}'
 
       # Install the binary
       - install -Dm755 src-tauri/target/release/waveflow /app/bin/waveflow

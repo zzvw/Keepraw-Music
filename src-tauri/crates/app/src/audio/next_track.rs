@@ -51,12 +51,12 @@ pub const AUTOMIX_PREFETCH_LEAD_MS: u64 = 2_000;
 /// whole copy is on disk, fetched ahead ([`prewarm_soon`]); until then,
 /// nothing is (`ClearNextTrack`), as for a share track not yet in the cache,
 /// and the fetch that makes it whole sends the answer again. Nothing here
-/// asks the network. `profile_id` is the profile `pool` belongs to.
+/// accesses the network.
 ///
 /// The caller holds the engine's publish lock.
 pub async fn send_next(
     pool: &SqlitePool,
-    profile_id: i64,
+    _profile_id: i64,
     shared: &SharedPlayback,
     repeat: RepeatMode,
     send: impl Fn(AudioCmd),
@@ -65,15 +65,9 @@ pub async fn send_next(
     if current_id <= 0 {
         return Ok(());
     }
-    // Hosting WaveSync with a guest's track next: the session hands that
-    // one to the decoder (`wavesync::host_prepare_next`), not the queue.
-    if crate::wavesync::next_is_a_guests() {
-        return Ok(());
-    }
     let cursor = queue::current_track(pool).await?.map(|t| t.id);
     // An emptied queue (cleared from an MPD client) names no next track.
     if cursor.is_none() && queue::queue_length(pool).await? == 0 {
-        crate::wavesync::note_next_offered(current_id, None);
         send(AudioCmd::ClearNextTrack { after: current_id });
         return Ok(());
     }
@@ -84,30 +78,11 @@ pub async fn send_next(
         );
         return Ok(());
     }
-    let Some((position, track)) = queue::peek_next_at(pool, repeat).await? else {
-        crate::wavesync::note_next_offered(current_id, None);
+    let Some((_, track)) = queue::peek_next_at(pool, repeat).await? else {
         send(AudioCmd::ClearNextTrack { after: current_id });
         return Ok(());
     };
-    // The decoder opens this on its own thread, with a second of audio queued.
-    // A track on a share is offered once it is in the cache; until then the
-    // transition is left to the end of the track, a short gap instead of a
-    // cut. The download that makes it ready revises this answer.
-    if !crate::netlib::ready_for_transition(&track.file_path) {
-        crate::wavesync::note_next_offered(current_id, None);
-        send(AudioCmd::ClearNextTrack { after: current_id });
-        return Ok(());
-    }
-    // A track that plays from the server likewise, once its whole copy is on
-    // disk: the fetch that makes it so revises this answer.
-    let Some(path) = crate::commands::player::plan_next_path(pool, profile_id, &track)
-        .await
-        .ready()
-    else {
-        crate::wavesync::note_next_offered(current_id, None);
-        send(AudioCmd::ClearNextTrack { after: current_id });
-        return Ok(());
-    };
+    let path = track.as_path();
     let replay_gain = crate::commands::player::fetch_replay_gain(pool, track.id).await;
 
     // Smart-crossfade hint: whether the next track shares an album with
@@ -162,7 +137,6 @@ pub async fn send_next(
         automix_fade = automix_plan(pool, current_id, &track, u64::from(base_ms)).await;
     }
 
-    crate::wavesync::note_next_offered(current_id, Some((track.id, position)));
     send(AudioCmd::SetNextTrack {
         after: current_id,
         path,
@@ -209,10 +183,6 @@ pub async fn revise(app: &AppHandle) {
     // remote track, must not grow it through autoplay below.
     let shared = engine.shared();
     if !shared.next_wanted.load(Ordering::Acquire) {
-        return;
-    }
-    // WaveSync's next, if the session decides it.
-    if crate::wavesync::guest_prepare_next(app) || crate::wavesync::host_prepare_next(app).await {
         return;
     }
     if shared.current_track_id.load(Ordering::Acquire) <= 0 {
@@ -264,93 +234,7 @@ pub fn revise_soon(app: &AppHandle) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         revise(&app).await;
-        prewarm_next(&app).await;
     });
-}
-
-/// A track started or the queue changed: when the next track is on a share,
-/// start fetching it now, so it is in the cache by the time the decoder asks
-/// (`netlib::media`); when it plays from the server, mint its stream ticket
-/// and fetch its whole copy now ([`crate::remote::server_source::fetch`]).
-/// Without a share, and in a build without the server source, no cost at all.
-pub fn prewarm_soon(app: &AppHandle) {
-    if !crate::netlib::has_sources() && !cfg!(feature = "sync_v2") {
-        return;
-    }
-    let app = app.clone();
-    tauri::async_runtime::spawn(async move { prewarm_next(&app).await });
-}
-
-async fn prewarm_next(app: &AppHandle) {
-    let shares = crate::netlib::has_sources();
-    if !shares && !cfg!(feature = "sync_v2") {
-        return;
-    }
-    let state = app.state::<AppState>();
-    let Ok((pool, profile_id)) = state.require_profile_snapshot().await else {
-        return;
-    };
-    // Taken before the queue is read, under the profile's lease: a newer ask
-    // (the queue changed meanwhile) or a profile switch overtakes it, and
-    // what it then fetches is refused ([`crate::remote::server_source::fetch`]).
-    #[cfg(feature = "sync_v2")]
-    let generation = crate::remote::server_source::begin_fetch();
-    let repeat = queue::read_repeat_mode(&pool).await;
-    let Ok(Some(track)) = queue::peek_next(&pool, repeat).await else {
-        // Nothing next: a copy on its way is no longer wanted.
-        #[cfg(feature = "sync_v2")]
-        crate::remote::server_source::no_fetch_wanted(generation);
-        return;
-    };
-    #[cfg(feature = "sync_v2")]
-    if let crate::commands::player::PlannedPath::Pending(pending) =
-        crate::commands::player::plan_next_path(&pool, profile_id, &track).await
-    {
-        // The lease goes back before the round trips: a profile switch
-        // waits on it.
-        drop(pool);
-        let path = crate::commands::player::mint(&state, profile_id, pending).await;
-        if let Some(locator) = path
-            .to_str()
-            .filter(|path| waveflow_core::network_locator::is_locator(path))
-        {
-            let locator = locator.to_string();
-            let task_app = app.clone();
-            let fetched = tauri::async_runtime::spawn_blocking(move || {
-                crate::remote::server_source::fetch(&locator, generation, |cancel| {
-                    crate::tasks::start(&task_app, crate::tasks::TaskKind::ServerCopy, 0, cancel)
-                })
-            })
-            .await;
-            if !matches!(fetched, Ok(true)) && !crate::offline::is_offline() {
-                tracing::debug!(
-                    track_id = track.id,
-                    "server-first next track: no whole copy"
-                );
-            }
-        } else {
-            // Its file is offered instead: no copy is wanted.
-            crate::remote::server_source::no_fetch_wanted(generation);
-        }
-        // Offer it now, if the decoder has already asked: its copy once
-        // whole, its file once the server failed.
-        revise(app).await;
-        return;
-    }
-    // A local track next, or a server one whose copy is already whole: a
-    // copy still on its way is another track's.
-    #[cfg(feature = "sync_v2")]
-    crate::remote::server_source::no_fetch_wanted(generation);
-    #[cfg(not(feature = "sync_v2"))]
-    let _ = profile_id;
-    drop(pool);
-    if shares && !crate::netlib::ready_for_transition(&track.file_path) {
-        let app = app.clone();
-        crate::netlib::media::prewarm(track.file_path, move || {
-            // Offer it now, if the decoder has already asked.
-            tauri::async_runtime::spawn(async move { revise(&app).await });
-        });
-    }
 }
 
 /// How long before the next track is asked for it is woken ([`wake`]): far
@@ -363,10 +247,7 @@ static WAKING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::ne
 
 /// Read the head of the next track, `path`, on a thread of its own, so the
 /// disk it is on is awake when the decoder opens it
-/// ([`waveflow_core::playback::stream::wake`]). A track on a share read
-/// directly has its own fetch ahead ([`prewarm_soon`]), and is left to it;
-/// a guest's track, which WaveSync plays next instead of the queue's, has
-/// nothing on a local disk to wake.
+/// ([`waveflow_core::playback::stream::wake`]).
 ///
 /// One read at a time: a disk that does not answer holds its read as long
 /// as it does not, and the seeks that ask again meanwhile would otherwise
@@ -374,7 +255,7 @@ static WAKING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::ne
 /// disk that one is reading will be awake for it all the same, or the next
 /// track is opened as it always was.
 pub fn wake(path: String) {
-    if waveflow_core::network_locator::is_locator(&path) || crate::wavesync::next_is_a_guests() {
+    if waveflow_core::network_locator::is_locator(&path) {
         return;
     }
     if WAKING

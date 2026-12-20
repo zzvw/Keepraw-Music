@@ -200,7 +200,7 @@ export function ImmersiveView({
   const reducedMotion = usePrefersReducedMotion();
   const canvasPath = useTrackCanvas(currentTrack);
   // The playing track's music video, probed as the now-playing panel does.
-  const trackClip = useTrackClip(currentTrack, true);
+  const trackClip = useTrackClip(currentTrack);
   const [canvasPickerOpen, setCanvasPickerOpen] = useState(false);
   // Freeze the target track + its Canvas state when the picker opens, so an
   // auto-advance to the next track mid-dialog can't redirect a set/remove

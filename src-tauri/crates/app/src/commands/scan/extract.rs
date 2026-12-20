@@ -13,8 +13,8 @@ use lofty::tag::ItemKey;
 use waveflow_core::scanner::{
     extract_album_artist, extract_album_artist_mbid, extract_artist_credit,
     extract_compilation_flag, extract_cover, extract_folder_cover, extract_musical_key,
-    extract_rating, extract_replay_gain, file_type_label, hash_file, hash_reader, split_genres,
-    ExtractedCover, ExtractedFile, ReplayGainTags,
+    extract_rating, extract_replay_gain, file_type_label, hash_file, split_genres, ExtractedCover,
+    ExtractedFile, ReplayGainTags,
 };
 
 use crate::error::AppResult;
@@ -421,97 +421,6 @@ pub(super) fn extract_file(
     ))
 }
 
-/// One file on a share into an `ExtractedFile`, reading only its two hash
-/// windows in most cases: the same digest as a local copy of it, and the tags
-/// served from those same bytes. DSD never gets here (the walk leaves it out).
-pub(super) fn extract_network_file(
-    path: &Path,
-    listing: &crate::netlib::scan::Listing,
-    artwork_dir: &Path,
-    timings: &ScanTimings,
-) -> Result<ExtractedFile, String> {
-    use std::io::{Seek, SeekFrom};
-
-    let locator = path.to_str().ok_or("not a locator")?;
-    let meta = listing.meta(locator).ok_or("not in the listing")?;
-    let size = meta.size as i64;
-    let modified_ms = meta.modified_ms;
-
-    let t_hash = Instant::now();
-    let mut reader = listing
-        .open_for_scan(locator, meta)
-        .map_err(|e| format!("read: {e}"))?;
-    let hash = hash_reader(&mut reader, meta.size).map_err(|e| format!("hash: {e}"))?;
-    timings
-        .hash_us
-        .fetch_add(t_hash.elapsed().as_micros() as u64, Ordering::Relaxed);
-
-    let hint = lofty::file::FileType::from_path(path);
-    let t_tag = Instant::now();
-    let tagged = waveflow_core::scanner::extract::read_tagged_from(&mut reader, hint);
-    timings
-        .tag_us
-        .fetch_add(t_tag.elapsed().as_micros() as u64, Ordering::Relaxed);
-    let tagged = match tagged {
-        Ok(tagged) => tagged,
-        Err(err) => {
-            // The same rule as a local file (#873), over the same reader.
-            reader
-                .seek(SeekFrom::Start(0))
-                .map_err(|e| format!("read: {e}"))?;
-            waveflow_core::tagio::chapter_nesting::check_reader(&mut reader)
-                .map_err(|e| e.to_string())?;
-            let stream = waveflow_core::scanner::extract::probe_playable_source(
-                Box::new(reader),
-                path.extension().and_then(|e| e.to_str()),
-            )
-            .ok_or_else(|| format!("lofty: {err}"))?;
-            tracing::warn!(error = %err, "tags unreadable; listing the file from its audio stream");
-            return Ok(untagged_file(
-                path,
-                listing.folder_cover(locator, artwork_dir),
-                size,
-                modified_ms,
-                hash,
-                stream,
-            ));
-        }
-    };
-    // The walk trusted the extension here, having no bytes yet.
-    if let Some(codec) = waveflow_core::scanner::undecodable_stream(&tagged.file_type()) {
-        return Err(format!("this build cannot decode {codec}"));
-    }
-    // The same rule as a local file: readable tags do not make a playable one.
-    let decoder_channels = if waveflow_core::scanner::extract::decoder_decides(tagged.file_type()) {
-        let source = listing
-            .open_for_scan(locator, meta)
-            .map_err(|e| format!("read: {e}"))?;
-        waveflow_core::scanner::extract::decoder_channels_from(
-            Box::new(source),
-            path.extension().and_then(|e| e.to_str()),
-        )?
-    } else {
-        None
-    };
-    Ok(from_tagged(
-        path,
-        artwork_dir,
-        timings,
-        (size, modified_ms, hash),
-        tagged,
-        decoder_channels,
-        || {
-            reader.seek(SeekFrom::Start(0)).ok()?;
-            waveflow_core::scanner::extra_tags::read_concrete_tags_from(&mut reader, hint)
-        },
-        || listing.folder_cover(locator, artwork_dir),
-    ))
-}
-
-/// What the tags say, as an `ExtractedFile`. `stamp` is the file's size,
-/// modification time and hash; `decoder_channels` the count that wins over
-/// lofty's; the two closures read what lies outside the parsed tag, which a
-/// local file and one on a share get differently.
 fn from_tagged(
     path: &Path,
     artwork_dir: &Path,

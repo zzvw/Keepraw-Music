@@ -88,44 +88,6 @@ async fn local_clip(app: &AppHandle, file_path: String) -> Option<TrackClip> {
     })
 }
 
-/// Where a server track's clip plays from (RFC-029 decision 9).
-#[cfg(feature = "sync_v2")]
-#[derive(Debug, Serialize)]
-#[serde(tag = "kind", rename_all = "camelCase")]
-pub enum RemoteTrackClip {
-    /// The clip beside the local file the track was reconciled with: played
-    /// from the disk like any local clip.
-    Local(TrackClip),
-    /// The server's: played through a ticket minted when it opens
-    /// ([`crate::remote::clip::ticket`]), since a ticket lasts an hour and an
-    /// offer can wait longer than that.
-    Server,
-}
-
-/// `remote_track_id`'s clip, or `None`. A track reconciled with a local file
-/// plays the clip beside that file when it has one; otherwise the server's
-/// is offered when it has one ([`crate::remote::clip::on_server`]), asking
-/// the server only when the mirror knows nothing and `probe` is set.
-#[cfg(feature = "sync_v2")]
-#[tauri::command]
-pub async fn get_remote_track_clip(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    remote_track_id: String,
-    probe: bool,
-) -> AppResult<Option<RemoteTrackClip>> {
-    let pool = state.require_profile_pool().await?;
-    if let Some(path) =
-        crate::remote::reconciliation::linked_local_file(&pool, &remote_track_id).await?
-    {
-        if let Some(clip) = local_clip(&app, path.to_string_lossy().into_owned()).await {
-            return Ok(Some(RemoteTrackClip::Local(clip)));
-        }
-    }
-    let on_server = crate::remote::clip::on_server(&state, &pool, &remote_track_id, probe).await?;
-    Ok(on_server.then_some(RemoteTrackClip::Server))
-}
-
 /// The frontend opened or closed a clip. While one is open, a play / pause
 /// from outside the window drives the clip (a `clip:control` event)
 /// instead of the track.

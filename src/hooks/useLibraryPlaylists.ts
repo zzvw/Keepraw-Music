@@ -1,6 +1,4 @@
 import { useMemo } from "react";
-import { useRemoteSource } from "./useRemoteSource";
-import type { LibrarySourceFilter } from "./useLibrarySource";
 import type { LibrarySource } from "../lib/tauri/browse";
 import type { Playlist } from "../lib/tauri/playlist";
 
@@ -43,12 +41,9 @@ export interface LibraryPlaylistRow {
  */
 export function useLibraryPlaylists(
   localPlaylists: Playlist[],
-  source: LibrarySourceFilter,
 ): LibraryPlaylistRow[] {
-  const remote = useRemoteSource();
   return useMemo(() => {
     const rows: LibraryPlaylistRow[] = [];
-    if (source !== "remote") {
       for (const playlist of localPlaylists) {
         rows.push({
           source: "local",
@@ -64,26 +59,6 @@ export function useLibraryPlaylists(
           pending_creation: false,
         });
       }
-    }
-    if (source !== "local" && remote.available) {
-      for (const playlist of remote.playlists) {
-        rows.push({
-          source: "remote",
-          id: playlist.id,
-          name: playlist.name,
-          track_count: playlist.track_count,
-          total_duration_ms: playlist.duration_ms,
-          // The server's summary carries neither; consumers file them last
-          // rather than reading a missing key as zero.
-          updated_at: null,
-          position: null,
-          color_id: "",
-          icon_id: null,
-          cover_path: null,
-          pending_creation: playlist.pending_creation,
-        });
-      }
-    }
     return rows;
-  }, [localPlaylists, remote.available, remote.playlists, source]);
+  }, [localPlaylists]);
 }

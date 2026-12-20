@@ -75,15 +75,6 @@ pub(super) async fn cache_dirs(
     for id in profile_ids {
         let rel = format!("profiles/{id}");
         dirs.push((format!("{rel}/artwork"), paths.profile_artwork_dir(id)));
-        dirs.push((
-            format!("{rel}/remote-artwork"),
-            paths.profile_remote_artwork_dir(id),
-        ));
-        #[cfg(feature = "sync_v2")]
-        dirs.push((
-            format!("{rel}/remote-stream"),
-            paths.profile_remote_stream_dir(id),
-        ));
     }
     Ok(dirs)
 }

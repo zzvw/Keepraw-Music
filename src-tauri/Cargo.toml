@@ -9,18 +9,6 @@ members = ["crates/core", "crates/app"]
 #
 # See `docs/architecture/crates.md` for the split rationale (RFC-001 §5).
 
-[patch.crates-io]
-# Patch entries MUST live at the workspace root — Cargo silently ignores
-# `[patch.crates-io]` declared in a workspace member crate.
-#
-# smb2 0.39.0 does not announce SMB2_GLOBAL_CAP_ENCRYPTION, so a Samba share
-# that requires encryption refuses the session, and it derives a 256-bit signing
-# key under AES-256, so such a session cannot sign. Two lines; the ciphers were
-# already there. See vendor/smb2-0.39.0/PATCHES.md, which also says when to drop
-# this copy.
-smb2 = { path = "vendor/smb2-0.39.0" }
-
-
 # These two decode on the audio path and are far too slow unoptimised to play in
 # a debug build: one Monkey's Audio frame at Insane takes 55 s, against 1 to 2 s
 # optimised, with the track silent meanwhile.

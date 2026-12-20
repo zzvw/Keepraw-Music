@@ -241,7 +241,7 @@ pub(super) fn library_tracks_sql(order_clause: &str) -> String {
 ///
 /// `extra_where` is composed at the call site, never from user input: it
 /// holds `AND ...` fragments whose values are bound, and its `?`
-/// placeholders bind *after* the union's own five.
+/// placeholders bind *after* the library filter's two.
 pub(crate) fn library_tracks_sql_where(extra_where: &str, order_clause: &str) -> String {
     let musical_key = waveflow_core::effective_musical_key_sql!();
     format!(
@@ -297,77 +297,19 @@ pub(crate) fn library_tracks_sql_where(extra_where: &str, order_clause: &str) ->
               LEFT JOIN artwork aw ON aw.id = COALESCE(al.artwork_id, t.artwork_id)
              WHERE (? IS NULL OR t.library_id = ?)
                AND t.is_available = 1
-            UNION ALL
-            SELECT 'remote',
-                   rt.remote_id,
-                   NULL,
-                   rt.title,
-                   rt.album_id,
-                   rt.album,
-                   rt.artist_id,
-                   rt.artist,
-                   NULL,
-                   rt.duration_ms,
-                   rt.track_no,
-                   rt.disc_no,
-                   rt.year,
-                   rt.bitrate,
-                   NULL,
-                   NULL,
-                   NULL,
-                   rt.suffix,
-                   NULL,
-                   NULL,
-                   rt.size,
-                   rt.cached_at,
-                   rt.artwork_hash,
-                   NULL,
-                   NULL,
-                   COALESCE(rt.sort_artist, rt.artist),
-                   COALESCE(rt.sort_album, rt.album)
-              FROM remote_track rt
-             WHERE rt.in_catalogue = 1
-             -- A server track proven to be the same bytes as a local one is
-             -- not a second track. Without this the list shows the same
-             -- recording twice the moment a reconciliation pass or an import
-             -- establishes the link -- which is exactly when the user has the
-             -- most reason to expect one row.
-             --
-             -- Two narrowings, and neither is decoration. `confirmed` only:
-             -- a stale link is a guess, and hiding a track on a guess loses
-             -- it. And the local row must still be available -- when its file
-             -- has gone the local half already filtered it out, so dropping
-             -- the remote half too would remove from the library a track the
-             -- server can still play.
-               AND NOT EXISTS (
-                     SELECT 1 FROM remote_track_link l
-                       JOIN track lt ON lt.id = l.local_track_id
-                      WHERE l.remote_track_id = rt.remote_id
-                        AND l.status = 'confirmed'
-                        AND lt.is_available = 1
-                   )
-             -- A local library filter is a filter over local libraries; see
-             -- `list_library_albums`.
-               AND ? IS NULL
           )
-         WHERE (? IS NULL OR source = ?)
+         WHERE 1 = 1
            {extra_where}
          {order_clause}
 "#
     )
 }
 
-/// Every track the library can show, from the device and from the bound
-/// server, as one sorted list.
-///
-/// Not merged, on the same terms as the albums and the artists. A server track
-/// carries none of the local user data — no rating, no like, no tags — because
-/// none of it exists for a row that has no local counterpart.
+/// List tracks from the local library.
 #[tauri::command]
 pub async fn list_library_tracks(
     state: tauri::State<'_, AppState>,
     library_id: Option<i64>,
-    source: Option<String>,
     order_by: Option<String>,
     direction: Option<String>,
 ) -> AppResult<ListLibraryTracksResponse> {
@@ -380,9 +322,6 @@ pub async fn list_library_tracks(
     let raw = sqlx::query_as::<_, LibraryTrackRawRow>(sqlx::AssertSqlSafe(sql))
         .bind(library_id)
         .bind(library_id)
-        .bind(library_id)
-        .bind(source.as_deref())
-        .bind(source.as_deref())
         .fetch_all(&*pool)
         .await?;
 

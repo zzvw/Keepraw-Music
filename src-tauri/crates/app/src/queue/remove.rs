@@ -71,6 +71,7 @@ async fn adjust_current_index_after_removal(
 /// Playback is deliberately left alone — the decoder keeps whatever it
 /// already loaded. MPD's `clear` behaves the same way: it empties the
 /// queue, and stopping is a separate `stop`.
+#[cfg(test)]
 pub async fn clear(pool: &SqlitePool) -> AppResult<()> {
     let mut tx = pool.begin().await?;
     sqlx::query("DELETE FROM queue_item")
@@ -147,30 +148,4 @@ pub async fn remove_range(pool: &SqlitePool, start: i64, end: i64) -> AppResult<
 
     tx.commit().await?;
     Ok(removed)
-}
-
-/// Remove one entry by its `queue_item.id`.
-///
-/// Keyed on the row id rather than the position because that is the
-/// identity MPD's `deleteid` carries, and it stays valid even if the
-/// queue was reordered between the client reading it and acting on it.
-/// Returns `false` when no such row exists.
-pub async fn remove_by_queue_id(pool: &SqlitePool, queue_id: i64) -> AppResult<bool> {
-    let position: Option<i64> = sqlx::query_scalar("SELECT position FROM queue_item WHERE id = ?")
-        .bind(queue_id)
-        .fetch_optional(pool)
-        .await?;
-    let Some(position) = position else {
-        return Ok(false);
-    };
-    Ok(remove_range(pool, position, position + 1).await? > 0)
-}
-
-/// Look up a queue row's position from its id.
-pub async fn position_of_queue_id(pool: &SqlitePool, queue_id: i64) -> AppResult<Option<i64>> {
-    let position: Option<i64> = sqlx::query_scalar("SELECT position FROM queue_item WHERE id = ?")
-        .bind(queue_id)
-        .fetch_optional(pool)
-        .await?;
-    Ok(position)
 }

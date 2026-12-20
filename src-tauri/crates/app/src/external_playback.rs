@@ -24,7 +24,7 @@ use std::sync::Arc;
 use tauri::{AppHandle, Manager};
 use waveflow_core::playback::replay_gain::TrackGain;
 
-use crate::audio::engine::{DetachedOrigin, LoadIntent, Turns};
+use crate::audio::engine::{LoadIntent, Turns};
 use crate::audio::{AudioCmd, AudioEngine};
 use crate::error::{AppError, AppResult};
 use crate::queue::{Direction, RepeatMode};
@@ -240,7 +240,6 @@ pub async fn play_paths_with_intent(
     paths: Vec<PathBuf>,
     intent: LoadIntent,
 ) -> AppResult<()> {
-    crate::wavesync::refuse_own_playback(app)?;
     let files = tokio::task::spawn_blocking(move || expand(&paths))
         .await
         .map_err(|e| AppError::Other(format!("listing the files to play: {e}")))?;
@@ -402,7 +401,6 @@ async fn play_entries(
     }
     let state = app.state::<AppState>();
     // One detached queue at a time: these files now drive next / previous.
-    state.remote_playback.clear();
     let revision = state
         .external_playback
         .set(DetachedQueue { entries, index });
@@ -420,7 +418,6 @@ async fn play_entries(
 
 /// Move the cursor to `index` and play it: the queue panel's click.
 pub async fn jump_to(app: &AppHandle, index: usize) -> AppResult<()> {
-    crate::wavesync::refuse_own_playback(app)?;
     let engine = app.state::<Arc<AudioEngine>>();
     let intent = engine.next_load_intent();
     let state = app.state::<AppState>();
@@ -544,9 +541,8 @@ async fn play_current(app: &AppHandle, start_ms: u64, intent: LoadIntent) -> App
         .await
         .map_err(|e| AppError::Other(format!("reading {}: {e}", entry.path.display())))?;
     let engine = app.state::<Arc<AudioEngine>>();
-    engine.send(AudioCmd::LoadRemoteFileAndPlay {
+    engine.send(AudioCmd::LoadExternalFileAndPlay {
         intent,
-        origin: DetachedOrigin::File,
         path: entry.path,
         start_ms,
         track_id: crate::commands::player::next_radio_track_id(),
@@ -554,9 +550,6 @@ async fn play_current(app: &AppHandle, start_ms: u64, intent: LoadIntent) -> App
         title: Some(facts.title),
         artist: facts.artist,
         artwork_url: facts.cover.map(|p| p.display().to_string()),
-        fallback_url: None,
-        // The user's own file. Never ours to delete.
-        discard_on_failure: false,
         replay_gain: facts.replay_gain,
     })
 }

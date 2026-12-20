@@ -539,13 +539,11 @@ pub async fn player_get_automix(engine: tauri::State<'_, Arc<AudioEngine>>) -> A
 /// chosen for a voice never reaches music (RFC-009, decision 12).
 #[tauri::command]
 pub async fn player_set_speed(
-    app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     engine: tauri::State<'_, Arc<AudioEngine>>,
     value: f32,
     expected_profile_id: Option<i64>,
 ) -> AppResult<()> {
-    crate::wavesync::refuse_time_change(&app)?;
     let clamped = value.clamp(0.5, 2.0);
     save_then_apply(
         &state.profile,
@@ -594,13 +592,11 @@ pub async fn player_get_keep_pitch(engine: tauri::State<'_, Arc<AudioEngine>>) -
 /// The engine gets the value that was saved.
 #[tauri::command]
 pub async fn player_set_pitch_semitones(
-    app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     engine: tauri::State<'_, Arc<AudioEngine>>,
     value: i32,
     expected_profile_id: Option<i64>,
 ) -> AppResult<()> {
-    crate::wavesync::refuse_time_change(&app)?;
     let clamped = value.clamp(-MAX_PITCH_SEMITONES, MAX_PITCH_SEMITONES);
     save_then_apply(
         &state.profile,

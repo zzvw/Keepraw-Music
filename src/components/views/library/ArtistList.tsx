@@ -1,5 +1,4 @@
 import { type LibraryArtistRow } from "../../../lib/tauri/browse";
-import { useRemoteArtworkSrc } from "../../../hooks/useRemoteArtworkSrc";
 import { resolveArtwork } from "../../../lib/tauri/artwork";
 import { FadeInImage } from "../../common/FadeInImage";
 import type { Translator } from "../../../lib/translator";
@@ -11,29 +10,11 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { Plus } from "lucide-react";
 import { AddToPlaylistPopover } from "./AddToPlaylistPopover";
 
-/**
- * An artist's picture, from whichever source the row came from.
- *
- * Its own component because it holds a hook: `renderArtistTile` is a plain
- * function called in a loop, and a hook cannot live there. Calling
- * `useRemoteArtworkSrc` unconditionally — with `null` for a local artist — is
- * what keeps the rule satisfied while both paths share one tile.
- *
- * The load handlers are forwarded to `FadeInImage`, so a cover evicted between
- * being resolved and being painted is invalidated and fetched again here just
- * as it is in `RemoteArtwork`. They are inert on the local path, which has no
- * cache to invalidate.
- */
 function ArtistAvatar({ artist }: { artist: LibraryArtistRow }) {
-  const {
-    src: remoteSrc,
-    onError,
-    onLoad,
-  } = useRemoteArtworkSrc(artist.artwork_hash);
   // Use the full-resolution source so HiDPI screens render the avatar crisp at
   // any column width — same trade-off documented on `AlbumGrid`'s Artwork
   // usage. The 128 px 2x thumbnail upscaled soft on the 180–220 px tiles.
-  const localSrc = resolveArtwork(
+  const src = resolveArtwork(
     {
       full: artist.artwork_path ?? artist.picture_path,
       x1: artist.artwork_path_1x ?? artist.picture_path_1x,
@@ -42,7 +23,6 @@ function ArtistAvatar({ artist }: { artist: LibraryArtistRow }) {
     },
     "full",
   );
-  const src = artist.artwork_hash ? remoteSrc : localSrc;
   const initial = artist.name.trim().charAt(0).toUpperCase() || "?";
 
   if (!src) {
@@ -67,8 +47,6 @@ function ArtistAvatar({ artist }: { artist: LibraryArtistRow }) {
       // which fades out once the image is up.
       wrapperClassName="w-full aspect-square rounded-full shadow-sm group-hover:shadow-md transition-shadow"
       placeholderClassName="bg-linear-to-br from-violet-100 to-violet-200 dark:from-violet-900/40 dark:to-violet-800/30"
-      onError={onError}
-      onLoad={onLoad}
       placeholder={
         <span className="text-5xl font-bold text-violet-500/70 dark:text-violet-400/60">
           {initial}
@@ -86,8 +64,6 @@ interface ArtistListProps {
   onAddToPlaylist: (playlistId: number, artistId: number) => void;
   onCreatePlaylist: (artistId: number) => void;
   onArtistClick: (artistId: number) => void;
-  /** A server artist has no local rowid and none of the gestures above. */
-  onRemoteArtistClick: (remoteArtistId: string) => void;
   /**
    * Mutable ref the grid populates with a `(idx) => void` callback that
    * scrolls a specific artist into view. Used by the alphabet jump
@@ -105,7 +81,6 @@ export function ArtistList({
   onAddToPlaylist,
   onCreatePlaylist,
   onArtistClick,
-  onRemoteArtistClick,
   scrollToIndexRef,
 }: ArtistListProps) {
   "use no memo";
@@ -216,13 +191,9 @@ export function ArtistList({
     // A server artist has a UUID and none of the local gestures; see
     // `renderAlbumCard` for why the numeric id is computed rather than
     // coerced.
-    const remote = artist.source === "remote";
-    const localId = remote ? null : Number(artist.id);
-    const isMenuOpen = localId !== null && openMenuArtistId === localId;
-    const open = () =>
-      localId !== null
-        ? onArtistClick(localId)
-        : onRemoteArtistClick(artist.id);
+    const localId = Number(artist.id);
+    const isMenuOpen = openMenuArtistId === localId;
+    const open = () => onArtistClick(localId);
     return (
       <div
         key={`${artist.source}:${artist.id}`}
@@ -234,13 +205,6 @@ export function ArtistList({
       >
         <div className="relative w-full">
           <ArtistAvatar artist={artist} />
-          {/* Same chip as the album grid: one list, every tile says where it
-              comes from. */}
-          {remote && (
-            <span className="absolute top-1 end-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-black/60 text-white backdrop-blur-sm">
-              {t("library.source.remote")}
-            </span>
-          )}
           {/* See `renderAlbumCard`: a real button rather than a role on the
               tile, so the "+" below keeps its own semantics. */}
           <button

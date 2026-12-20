@@ -21,7 +21,6 @@ import { pickFile } from "../../lib/tauri/dialog";
 import { resolveRemoteImage } from "../../lib/tauri/artwork";
 import { PlaylistIcon } from "../../lib/PlaylistIcon";
 import { useModalA11y } from "../../hooks/useModalA11y";
-import { useRemoteSource } from "../../hooks/useRemoteSource";
 import { AnimatedModalContent, AnimatedModalShell } from "./AnimatedModalShell";
 import {
   playlistPreviewGradient,
@@ -49,7 +48,6 @@ interface CreatePlaylistModalProps {
     iconId: string;
     /** Also create a matching playlist on the bound remote server. Only
      *  ever true in a `sync_v2` build with a server connected. */
-    alsoOnServer: boolean;
   }) => Promise<Playlist | void> | void;
   /**
    * When provided, the modal switches to edit mode: title + button label
@@ -130,8 +128,6 @@ export function CreatePlaylistModal({
   // Remote source (RFC-005). When signed in to a native server, offer to
   // mirror the new playlist there. Self-hides otherwise, so stock builds
   // never render the (unlocalized) option.
-  const remote = useRemoteSource();
-  const [alsoOnServer, setAlsoOnServer] = useState(false);
   // `incomingTrackCount` as it stood when "Create" was pressed, which is
   // what the parent's add after the create inserts. The preview shows it
   // from then on: a queue that moves while a cover uploads must not
@@ -160,7 +156,6 @@ export function CreatePlaylistModal({
       setCreatedPlaylistId(null);
       setSubmittedCount(null);
       setSubmitError(null);
-      setAlsoOnServer(false);
       // Also collapse the cover "..." menu — call sites mount this
       // component unconditionally (parent owns the `isOpen` prop, not
       // a mount/unmount), so without this reset the menu would still
@@ -319,7 +314,6 @@ export function CreatePlaylistModal({
         colorId: selectedColorId,
         colorMode,
         iconId: selectedIconId,
-        alsoOnServer: !isEdit && remote.available && alsoOnServer,
       });
       if (isEdit || !pendingCoverPath) {
         onClose();
@@ -682,33 +676,6 @@ export function CreatePlaylistModal({
             })}
           </div>
         </div>
-
-        {/* Mirror to the remote server. Create mode only, and only when a
-            native server is connected. The server keeps its own playlist
-            metadata, so only the name travels; colour / icon / cover stay
-            local.
-
-            Localized like everything else: this used to be an English
-            literal, justified by sync_v2 being "unreachable in stock
-            builds" — true when the feature was opt-in, false since it
-            joined the default set, which left one English line in the
-            middle of a translated dialog. */}
-        {!isEdit && remote.available && (
-          <label className="flex items-center gap-2 mb-4 text-sm text-zinc-600 dark:text-zinc-300 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={alsoOnServer}
-              onChange={(e) => setAlsoOnServer(e.target.checked)}
-              className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-600 text-emerald-500 focus:ring-emerald-500"
-            />
-            <span>
-              {t("playlistModal.alsoOnServer", {
-                server:
-                  remote.serverName ?? t("playlistModal.alsoOnServerFallback"),
-              })}
-            </span>
-          </label>
-        )}
 
         {/* Footer actions */}
         {submitError && (

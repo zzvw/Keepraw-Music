@@ -7,7 +7,6 @@ use rtrb::Producer;
 
 use super::super::replay_gain::TrackGain;
 use super::super::state::SharedPlayback;
-use super::resume::DetachedOrigin;
 
 /// Sequence number identifying one playback intent (#622).
 ///
@@ -89,19 +88,9 @@ pub enum AudioCmd {
         /// time so the decoder thread stays out of the SQLite path.
         replay_gain: TrackGain,
     },
-    /// Play a file that is not a library track under a negative
-    /// `track_id`: a track of the active remote queue through its confirmed
-    /// local reconciliation link, or a file the user opened without
-    /// importing it ([`DetachedOrigin`]). The negative id keeps the queue
-    /// and UI semantics of that session; `fallback_url`, when available,
-    /// lets the decoder fall back to the server if the local file can no
-    /// longer be opened between selection and playback.
-    LoadRemoteFileAndPlay {
-        /// Ordering token for this load — see [`LoadIntent`].
+    /// Play a file the user opened without adding it to the library.
+    LoadExternalFileAndPlay {
         intent: LoadIntent,
-        /// Whose session the file belongs to: what the decoder announces it
-        /// as, and which queue its end advances.
-        origin: DetachedOrigin,
         path: PathBuf,
         start_ms: u64,
         track_id: i64,
@@ -109,16 +98,6 @@ pub enum AudioCmd {
         title: Option<String>,
         artist: Option<String>,
         artwork_url: Option<String>,
-        fallback_url: Option<String>,
-        /// Whether `path` is a reproducible copy that should be discarded if
-        /// it will not open or decode.
-        ///
-        /// True for a stream-cache entry, which can always be fetched again;
-        /// false for a reconciled file from the user's own library, which is
-        /// theirs and is never ours to delete. Without the distinction a bad
-        /// cache entry would fall back to the server on every single play
-        /// instead of once.
-        discard_on_failure: bool,
         replay_gain: TrackGain,
     },
     Pause,
@@ -186,63 +165,6 @@ pub enum AudioCmd {
     ClearNextTrack {
         after: i64,
     },
-    /// Play a live HTTP audio stream (Web Radio). The decoder opens
-    /// the URL in a blocking client (safe because the decoder thread
-    /// is non-tokio), wraps the response in a `HttpMediaSource`, and
-    /// reuses the symphonia probe + decode path.
-    ///
-    /// Distinct from `LoadAndPlay` because:
-    /// - `track_id` is a negative sentinel (no library row to write a
-    ///   `play_event` against),
-    /// - `duration_ms = 0` suppresses end-of-track guards / prefetch /
-    ///   auto-advance — the stream runs until the user hits Stop,
-    /// - `title` / `artist` / `artwork_url` ride along the command so
-    ///   the OS media overlay + Discord RPC + UI can be populated
-    ///   without a DB lookup.
-    LoadUrlAndPlay {
-        /// Ordering token for this load — see [`LoadIntent`].
-        intent: LoadIntent,
-        url: String,
-        /// File-extension hint forwarded to the symphonia probe (e.g.
-        /// "mp3", "aac"). Many Icecast streams need this to probe
-        /// cleanly because the first bytes aren't an unambiguous
-        /// magic — derive from the server's Content-Type when known.
-        ext_hint: Option<String>,
-        /// Sentinel track id — negative, unique per active radio
-        /// session so `current_track_id` reads can still distinguish
-        /// streams from one another.
-        track_id: i64,
-        title: Option<String>,
-        artist: Option<String>,
-        artwork_url: Option<String>,
-        /// Where to cache the bytes this stream reads, when it is a finite
-        /// remote-queue track worth keeping. `None` for radio, which is
-        /// endless and therefore never complete.
-        cache: Option<crate::audio::stream_cache::CacheTarget>,
-        /// Total length, when the caller knows it.
-        ///
-        /// The decoder used to take this from the remote session alone, which
-        /// leaves it unknown for a finite stream reached any other way — a
-        /// library track falling back to the server has a duration in its own
-        /// row, and dropping it costs the seekbar its total.
-        duration_ms: Option<u64>,
-        /// Force a finite, range-capable open even with no remote session
-        /// running.
-        ///
-        /// The decoder used to answer "file or radio?" from the *global*
-        /// remote-session state, which is right for the remote queue and
-        /// wrong for anyone else: a library track whose file vanished and
-        /// falls back to the server has no session, and would have been
-        /// opened with ICY — forward-only, and parsing metadata blocks out
-        /// of a FLAC. The question belongs to the command.
-        /// Loudness metadata for the stream. `TrackGain::default()`
-        /// for a live radio station — nothing knows anything about it
-        /// — but a library track that fell back to streaming from the
-        /// server is still the same recording, so it carries the gain
-        /// the local file would have used. Without this the fallback
-        /// is an audible level jump.
-        replay_gain: TrackGain,
-    },
     /// Hand the decoder thread a fresh ring producer after the output
     /// thread was rebuilt on a different cpal device. The decoder
     /// drops its old producer (the consumer is already gone with the
@@ -274,14 +196,14 @@ impl std::fmt::Debug for AudioCmd {
                 "LoadAndPlay {{ track_id: {track_id}, start_ms: {start_ms}, intent: {} }}",
                 intent.get()
             ),
-            AudioCmd::LoadRemoteFileAndPlay {
+            AudioCmd::LoadExternalFileAndPlay {
                 track_id,
                 start_ms,
                 intent,
                 ..
             } => write!(
                 f,
-                "LoadRemoteFileAndPlay {{ track_id: {track_id}, start_ms: {start_ms}, intent: {} }}",
+                "LoadExternalFileAndPlay {{ track_id: {track_id}, start_ms: {start_ms}, intent: {} }}",
                 intent.get()
             ),
             // `EpisodeLoad`'s own `Debug`, which holds no address.
@@ -307,24 +229,6 @@ impl std::fmt::Debug for AudioCmd {
                 write!(f, "SetNextTrack {{ after: {after}, track_id: {track_id} }}")
             }
             AudioCmd::ClearNextTrack { after } => write!(f, "ClearNextTrack {{ after: {after} }}"),
-            AudioCmd::LoadUrlAndPlay {
-                url,
-                track_id,
-                intent,
-                ..
-            } => {
-                // Redacted, not printed raw: a remote-queue URL carries a
-                // bearer stream ticket in its path, and a radio URL may
-                // carry userinfo or a `?key=`. This `Debug` is what every `?cmd` /
-                // `?err` logger reaches, so the redaction belongs here
-                // rather than at each call site.
-                write!(
-                    f,
-                    "LoadUrlAndPlay {{ track_id: {track_id}, url: {}, intent: {} }}",
-                    crate::audio::http_source::redact_url(url),
-                    intent.get()
-                )
-            }
             AudioCmd::SwapProducer(_) => write!(f, "SwapProducer(<producer>)"),
             AudioCmd::PlayTestTone => write!(f, "PlayTestTone"),
             AudioCmd::Shutdown => write!(f, "Shutdown"),
@@ -335,7 +239,7 @@ impl std::fmt::Debug for AudioCmd {
 impl AudioCmd {
     /// The ordering token of a load command, `None` for everything else.
     ///
-    /// Only the four loads are arbitrated: they are the commands that
+    /// Only the file loads are arbitrated: they are the commands that
     /// *replace* what is playing. Pause, Seek, a volume change and the
     /// rest act on whatever is current, so they are always meant for the
     /// state they find. `SetNextTrack` is deliberately absent too — it
@@ -347,8 +251,7 @@ impl AudioCmd {
     pub(crate) fn load_intent(&self) -> Option<LoadIntent> {
         match self {
             AudioCmd::LoadAndPlay { intent, .. }
-            | AudioCmd::LoadRemoteFileAndPlay { intent, .. }
-            | AudioCmd::LoadUrlAndPlay { intent, .. } => Some(*intent),
+            | AudioCmd::LoadExternalFileAndPlay { intent, .. } => Some(*intent),
             _ => None,
         }
     }

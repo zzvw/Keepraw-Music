@@ -157,19 +157,6 @@ pub enum AppError {
     #[error("the library folder {path} cannot be read: {reason}")]
     FolderUnreachable { path: String, reason: String },
 
-    /// A remote server answered a token refresh with this status. Its own variant
-    /// because a 401 means the account is signed out, where any other failure of a
-    /// refresh says nothing about it.
-    #[cfg(feature = "sync_v2")]
-    #[error("token refresh rejected with status {0}")]
-    RemoteRefreshRejected(u16),
-
-    /// A token refresh that got no answer anyone can read, so nothing is known of the
-    /// account.
-    #[cfg(feature = "sync_v2")]
-    #[error("token refresh failed: {0}")]
-    RemoteRefreshUnanswered(String),
-
     /// An error the interface shows the user, and says in their language.
     /// The `kind` names the sentence (`errors.<kind>` in the locales), the
     /// `params` fill its placeholders, and the English `message` is what
@@ -224,40 +211,6 @@ error_kinds! {
     OfflineLastfm,
     /// Offline mode refused connecting ListenBrainz.
     OfflineListenbrainz,
-    /// Offline mode refused signing in to a server. Raised by the remote
-    /// source, which only a `sync_v2` build has.
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    OfflineServerSignIn,
-    /// Offline mode refused reaching a server. `sync_v2` only, like the
-    /// one above.
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    OfflineServer,
-    /// A bulk copy across the local/server links is already running.
-    /// `sync_v2` only, like the two above.
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    ReconciliationBulkRunning,
-    /// Another profile became active between a bulk copy's preview and its
-    /// confirmation, or before a link's heart or rating was copied or a
-    /// playlist converted: nothing was copied. `sync_v2` only, like the one
-    /// above.
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    ReconciliationProfileChanged,
-    /// The server account changed between a bulk copy's preview and one
-    /// of its batches: that batch and the rest were not written. `sync_v2`
-    /// only, like the one above.
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    ReconciliationBindingChanged,
-    /// Another profile became active before a link of the reconciliation
-    /// was confirmed, refused, given a preference or removed: nothing was
-    /// changed. `sync_v2` only, like the one above.
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    ReconciliationLinkProfileChanged,
-    /// Another server account signed in on the profile while a push, a
-    /// sync or a token refresh was under way for the previous one: it
-    /// stopped, with nothing more sent or written for that account.
-    /// `sync_v2` only, like the one above.
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
-    RemoteAccountChanged,
     /// The ListenBrainz token field was left empty.
     ListenbrainzTokenEmpty,
     /// ListenBrainz did not accept the token.
@@ -277,66 +230,6 @@ error_kinds! {
     /// A cover change asked of a generated smart playlist (Daily Mix, On
     /// Repeat, Release Radar, a themed mix), whose generator owns it.
     GeneratedPlaylistCover,
-    /// Offline mode refused starting or joining a WaveSync session.
-    WavesyncOffline,
-    /// A WaveSync session is already running here.
-    WavesyncAlreadyInSession,
-    /// No WaveSync session is running here.
-    WavesyncNoSession,
-    /// The listener of a hosted session could not start.
-    WavesyncStartFailed,
-    /// The name to show the others is empty.
-    WavesyncNameRequired,
-    /// What was typed is not a WaveSync code.
-    WavesyncInvalidCode,
-    /// What was typed is not an address with a port, nor an invitation.
-    WavesyncInvalidAddress,
-    /// The address is not on the local network (or an allowed private VPN).
-    WavesyncNotPrivate,
-    /// The host does not answer.
-    WavesyncUnreachable,
-    /// The host's certificate is not the one the invitation named.
-    WavesyncFingerprint,
-    /// The code did not match.
-    WavesyncCodeRejected,
-    /// Too many wrong codes from this machine; `seconds` to wait.
-    WavesyncRetryLater,
-    /// The host is not admitting anyone.
-    WavesyncClosed,
-    /// The host drew a new code while this machine was joining.
-    WavesyncCodeExpired,
-    /// The host speaks another version of WaveSync.
-    WavesyncIncompatible,
-    /// The session is full.
-    WavesyncSessionFull,
-    /// The queue is full.
-    WavesyncQueueFull,
-    /// The session does not let this participant do that.
-    WavesyncNotAllowed,
-    /// The entry is no longer in the queue.
-    WavesyncEntryGone,
-    /// None of the tracks asked for can be shared (on a network share, DSD,
-    /// too large, missing).
-    WavesyncNotShareable,
-    /// The host did not answer a request in time.
-    WavesyncNoAnswer,
-    /// This machine follows a host's session and cannot start its own
-    /// playback.
-    WavesyncListening,
-    /// A guest's play, pause, seek or skip, while only the host controls the
-    /// session's playback.
-    WavesyncHostControls,
-    /// A guest's track would not start: its owner does not answer.
-    WavesyncOwnerUnreachable,
-    /// A change of speed or transposition while a session holds them at 1×
-    /// and untransposed.
-    WavesyncTimeHeld,
-    /// A guest's request while its connection to the host is being made
-    /// again.
-    WavesyncReconnecting,
-    /// An answer to the host's offer to host the session, once the offer
-    /// no longer stands.
-    WavesyncHandOverEnded,
 }
 
 impl AppError {

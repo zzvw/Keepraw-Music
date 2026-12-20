@@ -70,11 +70,10 @@ function start() {
     "library:rescanned",
     "artist:updated",
     // An enrichment decision applied or undone, a tag workshop batch
-    // written or undone, server changes applied: each rewrites rows the
+    // written or undone: each rewrites rows the
     // lists show.
     "enrichment:changed",
     "tag-workshop:changed",
-    "remote:synced",
   ]) {
     void listen(event, () => dropLibraryLists());
   }

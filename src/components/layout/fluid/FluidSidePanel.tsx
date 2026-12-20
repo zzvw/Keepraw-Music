@@ -6,14 +6,11 @@ import { usePlayer, type RightPanel } from "../../../hooks/usePlayer";
 import { NowPlayingPanel } from "../NowPlayingPanel";
 import { LyricsPanel } from "../LyricsPanel";
 import { QueuePanel } from "../QueuePanel";
-import { WaveSyncPanel } from "../../wavesync/WaveSyncPanel";
-import { useWaveSync, wavesyncActive } from "../../../hooks/useWaveSync";
 import { forwardArrowKey } from "../../../lib/direction";
 
 interface FluidSidePanelProps {
   onNavigateToArtist: (artistId: number) => void;
   onNavigateToAlbum: (albumId: number) => void;
-  onNavigateToRemoteArtist: (artistId: string) => void;
 }
 
 /**
@@ -30,25 +27,10 @@ interface FluidSidePanelProps {
 export function FluidSidePanel({
   onNavigateToArtist,
   onNavigateToAlbum,
-  onNavigateToRemoteArtist,
 }: FluidSidePanelProps) {
   const { t } = useTranslation();
   const { activeRightPanel, openRightPanel, closeRightPanel } = usePlayer();
-  // Three tabs, which is what the width holds. The panel that is up keeps its tab
-  // whatever plays: it was opened for a reason, and a tabpanel needs the tab it is
-  // labelled by. Otherwise an episode has a transcript and no lyrics, unless it is a
-  // bound server's, which has no transcript to offer.
-  // WaveSync's tab, while a session runs (or its panel is the one up: the
-  // end of a session is said there).
-  const { view: wavesync } = useWaveSync();
-  const TABS: RightPanel[] = [
-    "nowPlaying",
-    "lyrics",
-    "queue",
-    ...(wavesyncActive(wavesync) || activeRightPanel === "wavesync"
-      ? (["wavesync"] as RightPanel[])
-      : []),
-  ];
+  const TABS: RightPanel[] = ["nowPlaying", "lyrics", "queue"];
   // One panel for the three tabs: the ids tie each tab to it, and it to
   // the open tab, so a screen reader can walk from one to the other.
   const baseId = useId();
@@ -58,7 +40,6 @@ export function FluidSidePanel({
     nowPlaying: t("nowPlaying.fluid.details"),
     lyrics: t("lyrics.title"),
     queue: t("queue.title"),
-    wavesync: "WaveSync",
   };
 
   // Roving tabs: arrows move, Home / End jump, the focused tab opens.
@@ -140,12 +121,10 @@ export function FluidSidePanel({
               embedded
               onNavigateToArtist={onNavigateToArtist}
               onNavigateToAlbum={onNavigateToAlbum}
-              onNavigateToRemoteArtist={onNavigateToRemoteArtist}
             />
           )}
           {activeRightPanel === "lyrics" && <LyricsPanel embedded />}
           {activeRightPanel === "queue" && <QueuePanel embedded />}
-          {activeRightPanel === "wavesync" && <WaveSyncPanel embedded />}
         </div>
       </div>
     </motion.aside>

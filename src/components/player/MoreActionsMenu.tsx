@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   MessageSquareQuote,
   MoreHorizontal,
-  Users,
   Moon,
   SlidersHorizontal,
   X,
@@ -13,18 +12,13 @@ import {
 } from "lucide-react";
 
 import type { SleepTimerStatus } from "../../hooks/useSleepTimer";
+import { usePlayer } from "../../hooks/usePlayer";
 import { useDesktopLyricsStatus } from "../../hooks/useDesktopLyricsStatus";
 import { ToggleSwitch } from "../common/ToggleSwitch";
-import { usePlayer } from "../../hooks/usePlayer";
 import { MAX_PITCH_SEMITONES } from "../../lib/tauri/player";
 import { endCornerOrigin } from "../../lib/direction";
 import { AbLoopButton } from "./AbLoopButton";
 import { EqPresetPanel } from "./EqPresetButton";
-import {
-  openWaveSyncDialog,
-  useWaveSync,
-  wavesyncActive,
-} from "../../hooks/useWaveSync";
 
 const SLEEP_PRESETS_MIN = [5, 15, 30, 45, 60, 90];
 const SPEED_PRESETS = [0.75, 1.0, 1.25, 1.5, 2.0];
@@ -72,11 +66,7 @@ export function MoreActionsMenu({
     pitchSemitones,
     setPitchSemitones,
   } = usePlayer();
-  const { view: wavesync } = useWaveSync();
-  const sessionHoldsTime = wavesync?.status === "active";
-  const heardSemitones = sessionHoldsTime ? 0 : pitchSemitones;
   const desktopLyrics = useDesktopLyricsStatus();
-  const { openRightPanel } = usePlayer();
   const [isOpen, setIsOpen] = useState(false);
   const [customMinutes, setCustomMinutes] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -120,8 +110,8 @@ export function MoreActionsMenu({
   const isOffSpeed = Math.abs(playbackSpeed - 1.0) > 0.001;
   const speedBadge = isOffSpeed
     ? formatSpeed(playbackSpeed)
-    : heardSemitones !== 0
-      ? formatSemitones(heardSemitones)
+    : pitchSemitones !== 0
+      ? formatSemitones(pitchSemitones)
       : null;
   const triggerBadge = sleepBadge && showSleepInMenu ? sleepBadge : speedBadge;
   const triggerBadgeTone =
@@ -154,7 +144,7 @@ export function MoreActionsMenu({
             ? "text-emerald-500"
             : (sleepArmed && showSleepInMenu) ||
                 isOffSpeed ||
-                heardSemitones !== 0
+                pitchSemitones !== 0
               ? "text-emerald-500 hover:text-emerald-400"
               : "text-zinc-400 hover:text-zinc-800 dark:hover:text-white"
         }`}
@@ -195,11 +185,6 @@ export function MoreActionsMenu({
                   {formatSpeed(playbackSpeed)}
                 </span>
               </div>
-              {sessionHoldsTime && (
-                <div className="text-xs text-zinc-400">
-                  {t("player.speed.heldBySession")}
-                </div>
-              )}
 
               <input
                 type="range"
@@ -211,7 +196,6 @@ export function MoreActionsMenu({
                 step={0.05}
                 value={playbackSpeed}
                 onChange={(e) => setPlaybackSpeed(parseFloat(e.target.value))}
-                disabled={sessionHoldsTime}
                 aria-label={t("player.speed.slider")}
                 className="w-full accent-emerald-500 disabled:opacity-40"
               />
@@ -224,7 +208,6 @@ export function MoreActionsMenu({
                       key={preset}
                       type="button"
                       onClick={() => setPlaybackSpeed(preset)}
-                      disabled={sessionHoldsTime}
                       className={`py-1 disabled:opacity-40 disabled:pointer-events-none text-[11px] font-semibold tabular-nums rounded-md transition-colors ${
                         active
                           ? "bg-emerald-500 text-white"
@@ -258,9 +241,7 @@ export function MoreActionsMenu({
                   <button
                     type="button"
                     onClick={() => setPitchSemitones(pitchSemitones - 1)}
-                    disabled={
-                      sessionHoldsTime || pitchSemitones <= -MAX_PITCH_SEMITONES
-                    }
+                    disabled={pitchSemitones <= -MAX_PITCH_SEMITONES}
                     aria-label={t("player.speed.transposeDown")}
                     title={t("player.speed.transposeDown")}
                     className="w-7 h-7 flex items-center justify-center rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 disabled:opacity-40 disabled:pointer-events-none transition-colors"
@@ -270,23 +251,21 @@ export function MoreActionsMenu({
                   <button
                     type="button"
                     onClick={() => setPitchSemitones(0)}
-                    disabled={heardSemitones === 0}
+                    disabled={pitchSemitones === 0}
                     aria-label={t("player.speed.transposeReset")}
                     title={t("player.speed.transposeReset")}
                     className={`min-w-9 h-7 px-1 rounded-md text-sm font-bold tabular-nums transition-colors ${
-                      heardSemitones === 0
+                      pitchSemitones === 0
                         ? "text-zinc-400"
                         : "text-emerald-600 dark:text-emerald-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                     }`}
                   >
-                    {formatSemitones(heardSemitones)}
+                    {formatSemitones(pitchSemitones)}
                   </button>
                   <button
                     type="button"
                     onClick={() => setPitchSemitones(pitchSemitones + 1)}
-                    disabled={
-                      sessionHoldsTime || pitchSemitones >= MAX_PITCH_SEMITONES
-                    }
+                    disabled={pitchSemitones >= MAX_PITCH_SEMITONES}
                     aria-label={t("player.speed.transposeUp")}
                     title={t("player.speed.transposeUp")}
                     className="w-7 h-7 flex items-center justify-center rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 disabled:opacity-40 disabled:pointer-events-none transition-colors"
@@ -404,32 +383,6 @@ export function MoreActionsMenu({
                 </form>
               </div>
             )}
-
-            <div className="my-1 h-px bg-zinc-100 dark:bg-zinc-800" />
-
-            {/* WaveSync (RFC-010): always here, the one way in. A session
-              running opens its panel; otherwise the start / join dialog. */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsOpen(false);
-                if (wavesyncActive(wavesync)) openRightPanel("wavesync");
-                else openWaveSyncDialog();
-              }}
-              className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              <span className="flex items-center gap-2">
-                <Users size={14} className="text-zinc-400" />
-                {wavesyncActive(wavesync)
-                  ? "WaveSync"
-                  : t("wavesync.menu.open")}
-              </span>
-              {wavesyncActive(wavesync) && (
-                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                  {t("wavesync.menu.live")}
-                </span>
-              )}
-            </button>
 
             <div className="my-1 h-px bg-zinc-100 dark:bg-zinc-800" />
 

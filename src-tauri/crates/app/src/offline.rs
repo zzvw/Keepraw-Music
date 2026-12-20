@@ -51,10 +51,6 @@ pub(crate) fn scoped_to_this_thread(value: bool) -> ThisThread {
 
 /// Changes the answer inside a [`scoped_to_this_thread`], the way the toggle in
 /// Settings would change it while a request is in flight.
-#[cfg(all(test, feature = "sync_v2"))]
-pub(crate) fn flip_on_this_thread(value: bool) {
-    THIS_THREAD.set(Some(value));
-}
 
 /// Reset by drop: a panic must not leave the thread's next test offline.
 #[cfg(test)]

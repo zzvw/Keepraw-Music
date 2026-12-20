@@ -1,14 +1,12 @@
-import { useTrackBlocked } from "../../../lib/networkTracks";
 import { type PlaylistTrack } from "./playlistTypes";
 import { formatDuration, type Track } from "../../../lib/tauri/track";
 import { memo } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { isPlayClick } from "../../../hooks/useSingleClickPlay";
-import { GripVertical, Heart, X } from "lucide-react";
+import { GripVertical, Heart } from "lucide-react";
 import { RowSelectCheckbox } from "../../common/RowSelectCheckbox";
 import { PlayingIndicator } from "../../common/PlayingIndicator";
-import { RemoteArtwork } from "../../common/RemoteArtwork";
 import { Artwork } from "../../common/Artwork";
 import { HiResBadge } from "../../common/HiResBadge";
 import { StarRating } from "../../common/StarRating";
@@ -27,7 +25,6 @@ interface SortablePlaylistRowProps {
   /** From the server rather than the device. Gates the artwork source,
    *  the artist / album links, what the heart writes, and the local-only
    *  selection and context menu. */
-  remote: boolean;
   /** Settings → Rating column on album and playlist pages; never set on a
    *  server row, which has no file here to rate. */
   showRating: boolean;
@@ -46,10 +43,6 @@ interface SortablePlaylistRowProps {
   unlikeLabel: string;
   unknownLabel: string;
   reorderLabel: string;
-  removeLabel: string;
-  awaitingLabel: string;
-  /** Remote only: a server write is in flight. */
-  busy: boolean;
   onPlayTrack: (index: number) => void;
   onContextMenuRow: (event: React.MouseEvent, track: Track) => void;
   /** Keyboard equivalent (Menu / Shift+F10). Returns `true` when it
@@ -58,10 +51,6 @@ interface SortablePlaylistRowProps {
   onToggleLike: (track: PlaylistTrack) => void;
   onNavigateToAlbum: (albumId: number) => void;
   onNavigateToArtist: (artistId: number) => void;
-  onNavigateToRemoteAlbum?: (remoteAlbumId: string) => void;
-  onNavigateToRemoteArtist?: (remoteArtistId: string) => void;
-  /** Remote only, and only in the curated order: drop this entry. */
-  onRemoveAt?: (index: number) => void;
   onRowSelect: (track: PlaylistTrack, e: React.MouseEvent) => void;
   /** Hide the grip handle when the playlist is in a non-custom sort
    *  mode. dnd-kit's listeners are also detached so a desperate
@@ -77,7 +66,6 @@ export const SortablePlaylistRow = memo(function SortablePlaylistRow({
   top,
   rowHeight,
   gridCols,
-  remote,
   showRating,
   rating,
   onRate,
@@ -91,22 +79,15 @@ export const SortablePlaylistRow = memo(function SortablePlaylistRow({
   unlikeLabel,
   unknownLabel,
   reorderLabel,
-  removeLabel,
-  awaitingLabel,
-  busy,
   onPlayTrack,
   onContextMenuRow,
   onRowMenuKey,
   onToggleLike,
   onNavigateToAlbum,
   onNavigateToArtist,
-  onNavigateToRemoteAlbum,
-  onNavigateToRemoteArtist,
-  onRemoveAt,
   onRowSelect,
   dragEnabled,
 }: SortablePlaylistRowProps) {
-  const blocked = useTrackBlocked(remote ? null : Number(track.id));
   // Disable dnd-kit's per-item layout animations: they trigger CSS
   // transitions on every neighbour the drag crosses, which is what
   // makes the row feel sluggish on long playlists. The visual jump
@@ -171,7 +152,7 @@ export const SortablePlaylistRow = memo(function SortablePlaylistRow({
         if (e.target !== e.currentTarget) return;
         // The context menu acts on a rowid throughout; a server row has
         // none, so it is not offered rather than opened onto dead items.
-        if (!remote && onRowMenuKey(e, track)) return;
+        if (onRowMenuKey(e, track)) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           onPlayTrack(index);
@@ -182,12 +163,9 @@ export const SortablePlaylistRow = memo(function SortablePlaylistRow({
         if (e.key === " ") e.preventDefault();
       }}
       onContextMenu={(e) => {
-        if (remote) return;
         onContextMenuRow(e, track);
       }}
       className={`group grid ${gridCols} gap-4 px-5 items-center select-none transition-colors cursor-pointer border-b border-zinc-100 dark:border-zinc-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 ${
-        blocked ? "opacity-40 " : ""
-      }${
         isRowSelected
           ? "bg-blue-500/15 ring-1 ring-inset ring-blue-500/40 dark:bg-blue-500/20"
           : isCurrent
@@ -233,21 +211,13 @@ export const SortablePlaylistRow = memo(function SortablePlaylistRow({
           index + 1
         )}
       </span>
-      {remote ? (
-        <RemoteArtwork
-          hash={track.artwork_hash ?? null}
-          className="w-10 h-10 rounded-md"
-          iconSize={18}
-        />
-      ) : (
-        <Artwork
+              <Artwork
           path={track.artwork_path}
           className="w-10 h-10"
           iconSize={18}
           alt={track.album_title ?? track.title}
           rounded="md"
         />
-      )}
       <span
         className={`text-sm truncate flex items-center gap-2 ${
           isCurrent
@@ -256,7 +226,7 @@ export const SortablePlaylistRow = memo(function SortablePlaylistRow({
         }`}
       >
         <span className="truncate">
-          {track.title || (remote ? awaitingLabel : "")}
+          {track.title}
         </span>
         <HiResBadge
           bitDepth={track.bit_depth}
@@ -267,36 +237,20 @@ export const SortablePlaylistRow = memo(function SortablePlaylistRow({
       </span>
       {/* The server's ids are strings, so they cannot ride in the numeric
           `artist_id` / `album_id` the shared links navigate by. */}
-      {remote ? (
-        <RemoteEntityLink
-          name={track.artist_name}
-          id={track.remote_artist_id}
-          onNavigate={onNavigateToRemoteArtist}
-        />
-      ) : (
-        <ArtistLink
+              <ArtistLink
           name={track.artist_name}
           artistIds={track.artist_ids}
           onNavigate={onNavigateToArtist}
           fallback={unknownLabel}
           className="text-sm text-zinc-500 truncate"
         />
-      )}
-      {remote ? (
-        <RemoteEntityLink
-          name={track.album_title}
-          id={track.remote_album_id}
-          onNavigate={onNavigateToRemoteAlbum}
-        />
-      ) : (
-        <AlbumLink
+              <AlbumLink
           title={track.album_title}
           albumId={track.album_id}
           onNavigate={onNavigateToAlbum}
           fallback={unknownLabel}
           className="text-sm text-zinc-500 truncate"
         />
-      )}
       {showRating && (
         <div
           className="hidden @4xl:flex items-center"
@@ -330,63 +284,6 @@ export const SortablePlaylistRow = memo(function SortablePlaylistRow({
           <Heart size={14} className={isLiked ? "fill-current" : ""} />
         </button>
       </div>
-      {/* Remote only. Removing acts on the entry's position, which is why
-          the column is empty under a display sort — the same reason the
-          grip is. An empty slot keeps the columns lined up with the
-          header. */}
-      {remote &&
-        (onRemoveAt ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onRemoveAt(index);
-            }}
-            disabled={busy}
-            className="p-1 rounded text-zinc-300 dark:text-zinc-600 opacity-0 reveal:opacity-100 hover:text-red-500 dark:hover:text-red-400 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
-            aria-label={removeLabel}
-            title={removeLabel}
-          >
-            <X size={15} />
-          </button>
-        ) : (
-          <span aria-hidden="true" />
-        ))}
     </div>
   );
 });
-
-/**
- * An artist or album cell for a server track: a link when the server gave
- * us an id to navigate by, plain text when it did not.
- */
-function RemoteEntityLink({
-  name,
-  id,
-  onNavigate,
-}: {
-  name: string | null;
-  id: string | null | undefined;
-  onNavigate?: (id: string) => void;
-}) {
-  if (name && id && onNavigate) {
-    return (
-      <div className="min-w-0 text-sm text-zinc-500 truncate">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onNavigate(id);
-          }}
-          className="truncate max-w-full text-start hover:text-emerald-600 dark:hover:text-emerald-400 hover:underline"
-          title={name}
-        >
-          {name}
-        </button>
-      </div>
-    );
-  }
-  return (
-    <div className="min-w-0 text-sm text-zinc-500 truncate">{name ?? "—"}</div>
-  );
-}

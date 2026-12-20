@@ -1,4 +1,3 @@
-import { useTrackBlocked } from "../../lib/networkTracks";
 import {
   memo,
   useCallback,
@@ -52,7 +51,7 @@ import {
   type PlayerQueueSnapshot,
   type QueueTrackPayload,
 } from "../../lib/tauri/player";
-import { RemoteQueueView } from "./RemoteQueueView";
+import { ExternalQueueView } from "./ExternalQueueView";
 import { detachedQueueOf } from "../../lib/playerSources";
 
 /**
@@ -307,7 +306,7 @@ export function QueuePanel({
       {detachedSource ? (
         // Keyed by source so a switch between them mounts afresh rather
         // than showing one queue's rows under another's jumps.
-        <RemoteQueueView key={detachedSource} source={detachedSource} />
+        <ExternalQueueView key={detachedSource} source={detachedSource} />
       ) : total === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center">
           <div className="w-24 h-24 bg-zinc-100 dark:bg-zinc-800 rounded-2xl flex items-center justify-center mb-6 shadow-inner">
@@ -698,7 +697,6 @@ const SortableQueueRow = memo(function SortableQueueRow({
   // collision picks the row that's already at the same index). Using
   // CSS `top` keeps offsetTop honest. useSortable's own transform
   // stays as the only `transform` on the element.
-  const blocked = useTrackBlocked(item.id);
   const sortableTransform = CSS.Transform.toString(transform);
   const style: React.CSSProperties = {
     position: "absolute",
@@ -745,9 +743,7 @@ const SortableQueueRow = memo(function SortableQueueRow({
           if (e.target !== e.currentTarget) return;
           if (e.key === " ") e.preventDefault();
         }}
-        className={`group flex items-center space-x-2 p-2 rounded-lg transition-colors select-none cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-          blocked ? "opacity-40" : ""
-        }`}
+        className={`group flex items-center space-x-2 p-2 rounded-lg transition-colors select-none cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 `}
       >
         <button
           type="button"

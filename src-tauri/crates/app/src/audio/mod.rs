@@ -39,7 +39,6 @@ pub mod dop_pack;
 pub mod engine;
 pub mod eq;
 pub mod events;
-pub mod http_source;
 // The next track handed to the decoder, sent again when the queue changes.
 pub mod next_track;
 pub mod output;
@@ -57,7 +56,6 @@ pub use waveflow_core::playback::replay_gain;
 pub mod sink_watch;
 pub mod state;
 pub mod stereo;
-pub mod stream_cache;
 pub mod test_tone;
 #[cfg(target_os = "windows")]
 pub mod wasapi_exclusive;

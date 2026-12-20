@@ -378,7 +378,7 @@ pub(crate) async fn regen_covers_of_pool(
     let Ok((active, profile_id)) = state.require_profile_snapshot().await else {
         return;
     };
-    if crate::netlib::db_of(&active) != crate::netlib::db_of(pool) {
+    if active.connect_options().get_filename() != pool.connect_options().get_filename() {
         tracing::info!("custom smart playlist covers skipped: the profile changed under the pass");
         return;
     }

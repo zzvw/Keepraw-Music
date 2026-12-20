@@ -2,8 +2,6 @@ import type { SettingsCategory } from "../components/views/settings/settingsCata
 import type { CoverAction } from "../hooks/usePlayerBarLayout";
 import type { DesktopLyricsStyle } from "../hooks/useDesktopLyricsStyle";
 import type { LyricsHighlightId } from "../hooks/useLyricsHighlightColor";
-import type { RemoteTranscodeFormat } from "../hooks/useRemoteTranscode";
-import type { PlaybackPreference } from "./tauri/remoteServer";
 import type { StatsKpiId } from "../hooks/useHiddenKpis";
 import type { WrappedBannerMode } from "../hooks/useWrappedBannerVisibility";
 import { DEFAULT_ACCENT_CHOICE, type AccentChoice } from "./accent";
@@ -693,80 +691,6 @@ export const SETTINGS = {
     false,
     "settings.offlineMode.title",
   ),
-  /** Off: the block a mesh VPN numbers its devices from is also a
-   *  carrier's (RFC-010 decision 1). Read by the backend in
-   *  `wavesync::allow_private_vpn`. */
-  "wavesync.allow_private_vpn": setting(
-    "integrations",
-    "profile",
-    "bool",
-    false,
-    "settings.wavesyncVpn.title",
-  ),
-  /** `0` is "never chosen": the rate then follows the format's own
-   *  default, which is why the count compares against that instead.
-   *  Listed ahead of the format, so a page reset puts the rate back to
-   *  the default of the format in force before turning the format off. */
-  "remote.transcode.bitrate": setting(
-    "integrations",
-    "profile",
-    "int",
-    0,
-    "settings.remoteTranscode.bitrateLabel",
-  ),
-  "remote.transcode.format": setting<RemoteTranscodeFormat>(
-    "integrations",
-    "profile",
-    "string",
-    "off",
-    "settings.remoteTranscode.title",
-  ),
-  /** Where a local/server link created from now on plays from; read by
-   *  the backend when it writes the link. */
-  "remote.playback_preference": setting<PlaybackPreference>(
-    "integrations",
-    "profile",
-    "string",
-    "local_first",
-    "remote.reconciliation.defaultPreferenceLabel",
-  ),
-  "dlna.enabled": setting(
-    "integrations",
-    "app",
-    "bool",
-    false,
-    "settings.integrations.dlna.title",
-  ),
-  "dlna.server_name": setting(
-    "integrations",
-    "app",
-    "string",
-    "WaveFlow",
-    "settings.integrations.dlna.serverName",
-  ),
-  /** `0` lets the OS pick a free port. */
-  "dlna.port": setting(
-    "integrations",
-    "app",
-    "int",
-    0,
-    "settings.integrations.dlna.port",
-  ),
-  "mpd.enabled": setting(
-    "integrations",
-    "app",
-    "bool",
-    false,
-    "settings.integrations.mpd.title",
-  ),
-  "mpd.port": setting(
-    "integrations",
-    "app",
-    "int",
-    6600,
-    "settings.integrations.mpd.port",
-  ),
-
   // ---- Keyboard shortcuts ----------------------------------------------
   /** The user's overrides only; a binding left out is its default from
    *  `DEFAULT_BINDINGS`. Each overridden action counts, under its own
@@ -793,14 +717,6 @@ export const SETTINGS = {
   ),
 
   // ---- Storage and backups ---------------------------------------------
-  // Mirrored by `netlib::cache::DEFAULT_MAX_GB`.
-  "network.cache_max_gb": setting(
-    "data",
-    "profile",
-    "int",
-    5,
-    "settings.networkLibrary.cacheLimit",
-  ),
   "media.clips_in_library": setting(
     "data",
     "app",

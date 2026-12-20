@@ -4,21 +4,6 @@ use super::*;
 use std::path::PathBuf;
 use waveflow_core::playback::stream::ActiveStream;
 
-fn url_cmd(url: &str, track_id: i64, intent: u64) -> AudioCmd {
-    AudioCmd::LoadUrlAndPlay {
-        intent: LoadIntent::from_raw(intent),
-        url: url.to_string(),
-        ext_hint: Some("mp3".to_string()),
-        track_id,
-        title: Some("Test stream".to_string()),
-        artist: Some("Test artist".to_string()),
-        artwork_url: Some("https://example.invalid/art.jpg".to_string()),
-        cache: None,
-        duration_ms: None,
-        replay_gain: TrackGain::default(),
-    }
-}
-
 fn local_cmd(track_id: i64, intent: u64, start_ms: u64) -> AudioCmd {
     AudioCmd::LoadAndPlay {
         intent: LoadIntent::from_raw(intent),
@@ -32,48 +17,11 @@ fn local_cmd(track_id: i64, intent: u64, start_ms: u64) -> AudioCmd {
     }
 }
 
-fn remote_local_cmd(fallback_url: Option<&str>, track_id: i64) -> AudioCmd {
-    AudioCmd::LoadRemoteFileAndPlay {
-        intent: LoadIntent::from_raw(1),
-        origin: DetachedOrigin::Remote,
-        path: PathBuf::from("/dev/null"),
-        start_ms: 0,
-        track_id,
-        duration_ms: 1000,
-        title: Some("Remote track".to_string()),
-        artist: Some("Remote artist".to_string()),
-        artwork_url: None,
-        fallback_url: fallback_url.map(str::to_string),
-        discard_on_failure: false,
-        replay_gain: TrackGain {
-            gain_db: Some(-4.0),
-            peak: None,
-            peak_unverified: false,
-            ..Default::default()
-        },
-    }
-}
-
 fn live(intent: u64, track_id: i64, position_ms: u64) -> LivePosition {
     LivePosition {
         intent: Some(LoadIntent::from_raw(intent)),
         track_id,
         position_ms,
-    }
-}
-
-#[test]
-fn a_url_load_is_captured_verbatim() {
-    let snap = LastLoad::capture(&url_cmd("https://radio.invalid/live", -1, 1))
-        .expect("a load is captured");
-    assert_eq!(snap.track_id, -1);
-    assert_eq!(snap.title.as_deref(), Some("Test stream"));
-    match snap.source {
-        LastLoadSource::Url { url, ext_hint, .. } => {
-            assert_eq!(url, "https://radio.invalid/live");
-            assert_eq!(ext_hint.as_deref(), Some("mp3"));
-        }
-        _ => panic!("expected a URL load"),
     }
 }
 
@@ -328,59 +276,6 @@ fn a_resumed_library_track_keeps_the_source_it_came_from() {
 }
 
 #[test]
-fn online_device_change_reemits_remote_local_command_with_fallback() {
-    let snap = LastLoad::capture(&remote_local_cmd(Some("https://server.invalid/stream"), -3))
-        .expect("a load is captured");
-    let intent = snap.intent;
-    match snap.into_command(intent, 4_321) {
-        AudioCmd::LoadRemoteFileAndPlay {
-            path,
-            start_ms,
-            track_id,
-            duration_ms,
-            fallback_url,
-            replay_gain,
-            discard_on_failure,
-            ..
-        } => {
-            assert_eq!(path, PathBuf::from("/dev/null"));
-            assert_eq!(start_ms, 4_321);
-            assert_eq!(track_id, -3);
-            assert_eq!(duration_ms, 1_000);
-            assert_eq!(
-                fallback_url.as_deref(),
-                Some("https://server.invalid/stream")
-            );
-            assert_eq!(replay_gain.gain_db, Some(-4.0));
-            assert!(
-                !discard_on_failure,
-                "a resume never authorises deleting the file it re-opens"
-            );
-        }
-        _ => panic!("device change must resume the reconciled local file"),
-    }
-}
-
-#[test]
-fn offline_device_change_reemits_remote_local_command_without_fallback() {
-    let snap = LastLoad::capture(&remote_local_cmd(None, -3)).expect("a load is captured");
-    let intent = snap.intent;
-    match snap.into_command(intent, 7_654) {
-        AudioCmd::LoadRemoteFileAndPlay {
-            path,
-            start_ms,
-            fallback_url,
-            ..
-        } => {
-            assert_eq!(path, PathBuf::from("/dev/null"));
-            assert_eq!(start_ms, 7_654);
-            assert_eq!(fallback_url, None);
-        }
-        _ => panic!("offline device change must still resume locally"),
-    }
-}
-
-#[test]
 fn the_position_is_kept_for_the_load_it_belongs_to() {
     let snap = LastLoad::capture(&local_cmd(42, 5, 0)).expect("a load is captured");
     assert_eq!(resume_start_ms(&snap, live(5, 42, 90_000)), 90_000);
@@ -546,13 +441,23 @@ fn a_rebuild_after_hand_offs_resumes_the_track_playing_now() {
 /// A gapless hand-off out of a stream: the next track is a library one,
 /// and the rebuild resumes it, not the station.
 #[test]
-fn a_hand_off_out_of_a_stream_records_a_library_track() {
+fn a_hand_off_out_of_an_external_file_records_a_library_track() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("next.wav");
     write_wav(&path);
 
     let shared = SharedPlayback::new();
-    shared.record_accepted_load(&url_cmd("https://server.invalid/stream", -4, 3));
+    shared.record_accepted_load(&AudioCmd::LoadExternalFileAndPlay {
+        intent: LoadIntent::from_raw(3),
+        path: path.clone(),
+        track_id: -4,
+        start_ms: 0,
+        duration_ms: 1_000,
+        title: Some("External track".into()),
+        artist: None,
+        artwork_url: None,
+        replay_gain: TrackGain::default(),
+    });
     hand_off(&shared, &prepared(&path, 5, 0.0), 0);
 
     let load = shared.last_load().expect("a load on record");

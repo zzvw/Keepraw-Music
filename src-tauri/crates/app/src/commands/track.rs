@@ -807,7 +807,6 @@ struct LikedBulkChangedPayload {
 /// local/server link can move tens of thousands: one event each would
 /// flood every window, so the listeners read the liked set again instead.
 /// After the commit, like [`emit_liked_changed`].
-#[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
 pub(crate) fn emit_liked_bulk_changed(app: &tauri::AppHandle, liked: u64, unliked: u64) {
     use tauri::Emitter;
     let _ = app.emit(
@@ -820,7 +819,6 @@ pub(crate) fn emit_liked_bulk_changed(app: &tauri::AppHandle, liked: u64, unlike
 /// copied across every local/server link), as one `track:bulk-updated`
 /// carrying how many. The views that follow `track:updated` read their
 /// lists again on it instead of on one event per track. After the commit.
-#[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
 pub(crate) fn emit_tracks_bulk_updated(app: &tauri::AppHandle, count: u64) {
     use tauri::Emitter;
     let _ = app.emit("track:bulk-updated", count);

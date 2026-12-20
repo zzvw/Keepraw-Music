@@ -16,9 +16,7 @@
 ///   compiled in: it panics on the first `wss://` upgrade.
 ///
 /// aws-lc-rs rather than *ring* for its key exchange: it offers the hybrid
-/// X25519MLKEM768 first, which *ring* does not have (rustls deprecates it
-/// as a provider for that since 0.23.48). The LAN listener names the same
-/// provider for itself (`waveflow_core::lan`), whatever is installed here.
+/// X25519MLKEM768 first, which *ring* does not have.
 ///
 /// A second call changes nothing: `install_default` refuses once a default
 /// exists, and that refusal is dropped.

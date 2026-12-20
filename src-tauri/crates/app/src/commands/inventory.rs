@@ -543,9 +543,6 @@ pub async fn inventory_summary(
             sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(sql))
                 .bind(Option::<i64>::None)
                 .bind(Option::<i64>::None)
-                .bind(Option::<i64>::None)
-                .bind(Option::<String>::None)
-                .bind(Option::<String>::None)
                 .fetch_one(&*pool)
                 .await?
         };
@@ -603,9 +600,6 @@ pub async fn inventory_tracks(
     let raw = sqlx::query_as::<_, LibraryTrackRawRow>(sqlx::AssertSqlSafe(sql))
         .bind(Option::<i64>::None)
         .bind(Option::<i64>::None)
-        .bind(Option::<i64>::None)
-        .bind(Option::<String>::None)
-        .bind(Option::<String>::None)
         .fetch_all(&*pool)
         .await?;
 

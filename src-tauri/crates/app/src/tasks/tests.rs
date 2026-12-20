@@ -44,11 +44,6 @@ fn slugs_are_stable_and_distinct() {
     let all = [
         TaskKind::LibraryScan,
         TaskKind::Analysis,
-        TaskKind::CatalogueMirror,
-        TaskKind::Reconcile,
-        TaskKind::ReconcileBulk,
-        TaskKind::ServerPush,
-        TaskKind::Upload,
         TaskKind::Thumbnails,
         TaskKind::DropImport,
         TaskKind::CacheMove,
@@ -56,7 +51,6 @@ fn slugs_are_stable_and_distinct() {
         TaskKind::ReleaseRadar,
         TaskKind::TagWorkshop,
         TaskKind::ClipAlignment,
-        TaskKind::ServerCopy,
     ];
     let mut seen = std::collections::HashSet::new();
     for kind in all {
@@ -64,5 +58,4 @@ fn slugs_are_stable_and_distinct() {
     }
     assert_eq!(seen.len(), 18);
     assert_eq!(TaskKind::LibraryScan.slug(), "library_scan");
-    assert_eq!(TaskKind::CatalogueMirror.slug(), "catalogue_mirror");
 }

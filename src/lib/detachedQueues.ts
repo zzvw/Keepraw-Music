@@ -1,8 +1,3 @@
-import {
-  remoteGetPlayQueue,
-  remoteQueueJump,
-  type RemotePlayQueue,
-} from "./tauri/remoteServer";
 import { playerExternalJump, playerGetExternalQueue } from "./tauri/player";
 
 /**
@@ -11,13 +6,14 @@ import { playerExternalJump, playerGetExternalQueue } from "./tauri/player";
  * without importing them, and a channel's episodes. Same shape, so one view renders either;
  * each is read and jumped through its own commands.
  */
+export type ExternalPlayQueue = NonNullable<Awaited<ReturnType<typeof playerGetExternalQueue>>>;
+
 export const DETACHED_QUEUES = {
-  remote: { read: remoteGetPlayQueue, jump: remoteQueueJump },
   file: { read: playerGetExternalQueue, jump: playerExternalJump },
 } satisfies Record<
   string,
   {
-    read: () => Promise<RemotePlayQueue | null>;
+    read: () => Promise<ExternalPlayQueue | null>;
     jump: (index: number) => Promise<void>;
   }
 >;

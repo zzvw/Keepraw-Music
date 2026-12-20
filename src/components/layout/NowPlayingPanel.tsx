@@ -1,3 +1,4 @@
+import { enrichArtistDeezer } from "../../lib/tauri/detail";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
@@ -23,12 +24,7 @@ import {
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { useAlbumMotionArtwork } from "../../hooks/useAlbumMotionArtwork";
 import { useSlideshowLayer } from "../../hooks/useSlideshowLayer";
-import { isRemoteTrack, isStreamTrack } from "../../lib/playerSources";
-import {
-  remoteArtwork,
-  remoteGetArtist,
-  remoteGetPlayQueue,
-} from "../../lib/tauri/remoteServer";
+import { isStreamTrack } from "../../lib/playerSources";
 import { Artwork } from "../common/Artwork";
 import { MotionCoverOverlay } from "../player/MotionCoverOverlay";
 import { CanvasStage } from "../player/CanvasStage";
@@ -46,7 +42,6 @@ import { AlbumLink } from "../common/AlbumLink";
 import { NowPlayingTitleLink } from "../player/NowPlayingTitleLink";
 import { ArtistLink } from "../common/ArtistLink";
 import { Lightbox } from "../common/Lightbox";
-import { enrichArtistByName, enrichArtistDeezer } from "../../lib/tauri/detail";
 import { resolveArtwork } from "../../lib/tauri/artwork";
 import {
   playerGetQueue,
@@ -65,9 +60,6 @@ import { useAlbumArtistContextMenu } from "../../hooks/useAlbumArtistContextMenu
 interface NowPlayingPanelProps {
   onNavigateToArtist: (artistId: number) => void;
   onNavigateToAlbum: (albumId: number) => void;
-  /** Navigate to a remote artist (RFC-005) — used when the current track
-   *  is a remote stream, whose artist has a server id, not a local one. */
-  onNavigateToRemoteArtist: (artistId: string) => void;
   /** Inside the Fluid skin's tabbed shell: no frame, no header, the
    *  cover edge to edge with the title over it, the actions as pills. */
   embedded?: boolean;
@@ -87,7 +79,6 @@ interface NowPlayingPanelProps {
 export function NowPlayingPanel({
   onNavigateToArtist,
   onNavigateToAlbum,
-  onNavigateToRemoteArtist,
   embedded = false,
 }: NowPlayingPanelProps) {
   const { t } = useTranslation();
@@ -237,76 +228,6 @@ export function NowPlayingPanel({
     };
   }, [currentTrack?.artist_id, artistRefresh]);
 
-  // Remote-track artist (RFC-005). The synthesized remote Track has no
-  // local artist_id, so the enrichment effect above bails; resolve the
-  // server artist id from the live remote queue instead, and pull the
-  // artist photo the server carries. Bio still needs Last.fm by name (the
-  // panel's existing "set your key" message covers its absence).
-  const isRemote = isRemoteTrack(currentTrack);
-  const [remoteArtistId, setRemoteArtistId] = useState<string | null>(null);
-  useEffect(() => {
-    if (!isRemote) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setRemoteArtistId(null);
-      return;
-    }
-    // Clear the previous remote artist's resolved state before re-resolving
-    // — on a remote→remote change the local enrichment effect (keyed on the
-    // always-null artist_id) never re-runs, so nothing else would.
-    setRemoteArtistId(null);
-    setPictureSrc(null);
-    setBioShort(null);
-    setBioFull(null);
-    let cancelled = false;
-    void (async () => {
-      try {
-        const queue = await remoteGetPlayQueue();
-        if (cancelled || !queue) return;
-        const artistId = queue.entries[queue.index]?.artist_id ?? null;
-        setRemoteArtistId(artistId);
-
-        // Photo + bio by name (Deezer / Last.fm) — same as a library
-        // artist, since the server carries neither. The server's own
-        // artwork_hash is the portrait fallback when Deezer has nothing.
-        const name = currentTrack?.artist_name?.split(", ")[0] ?? null;
-        let gotPicture = false;
-        if (name) {
-          const e = await enrichArtistByName(name);
-          if (cancelled) return;
-          const resolved = resolveArtwork(
-            {
-              full: e.picture_path,
-              x1: e.picture_path_1x,
-              x2: e.picture_path_2x,
-              remoteUrl: e.picture_url,
-            },
-            "1x",
-          );
-          if (resolved) {
-            setPictureSrc(resolved);
-            gotPicture = true;
-          }
-          if (e.bio_short) setBioShort(e.bio_short);
-          if (e.bio_full) setBioFull(e.bio_full);
-        }
-        if (!gotPicture && artistId) {
-          const artist = await remoteGetArtist(artistId);
-          if (cancelled || !artist.artwork_hash) return;
-          // A local path from the disk cache, not a URL: the asset protocol
-          // serves it like any scanned cover.
-          const path = await remoteArtwork(artist.artwork_hash);
-          const url = path ? resolveArtwork({ full: path }, "full") : null;
-          if (!cancelled && url) setPictureSrc(url);
-        }
-      } catch (err) {
-        console.error("[NowPlaying] resolve remote artist failed", err);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isRemote, currentTrack?.id, currentTrack?.artist_name]);
-
   // The track after the current one, and — when the queue goes on with the
   // same record — that record's remaining tracks, as far as the queue keeps
   // to it. Read from the queue rather than from its source label, so an
@@ -334,19 +255,8 @@ export function NowPlayingPanel({
     bioFull != null && bioShort != null && bioFull.length > bioShort.length;
 
   const primaryArtistName = currentTrack?.artist_name?.split(", ")[0] ?? null;
-  // Whether the current artist can be opened — a local id, or a resolved
-  // remote id. Drives both the title-line link and the About-the-artist row.
-  const canOpenArtist = isRemote
-    ? remoteArtistId != null
-    : currentTrack?.artist_id != null;
+  const canOpenArtist = currentTrack?.artist_id != null;
   const openCurrentArtist = () => {
-    if (isRemote) {
-      if (remoteArtistId != null) {
-        onNavigateToRemoteArtist(remoteArtistId);
-        toggleNowPlaying();
-      }
-      return;
-    }
     if (currentTrack?.artist_id != null) {
       onNavigateToArtist(currentTrack.artist_id);
       toggleNowPlaying();
@@ -422,7 +332,7 @@ export function NowPlayingPanel({
   // (`ClipHost` keeps one surface at a time).
   // A server track the mirror knows nothing about is asked of the server
   // here, once per track that comes up.
-  const trackClip = useTrackClip(currentTrack, true);
+  const trackClip = useTrackClip(currentTrack);
   const clipState = useClipState();
   const clipOpen = clipState.clip !== null;
   const clipInPanel = clipOpen && !immersiveOpen;
@@ -454,20 +364,7 @@ export function NowPlayingPanel({
         {currentTrack.title}
       </NowPlayingTitleLink>
       <div className={`text-sm ${identityTone.artist}`}>
-        {isRemote ? (
-          canOpenArtist ? (
-            <button
-              type="button"
-              onClick={openCurrentArtist}
-              className="text-start hover:underline hover:text-emerald-600 dark:hover:text-emerald-400"
-            >
-              {currentTrack.artist_name}
-            </button>
-          ) : (
-            (currentTrack.artist_name ?? "")
-          )
-        ) : (
-          <ArtistLink
+                  <ArtistLink
             name={currentTrack.artist_name}
             artistIds={currentTrack.artist_ids}
             onNavigate={(id) => {
@@ -475,7 +372,6 @@ export function NowPlayingPanel({
               toggleNowPlaying();
             }}
           />
-        )}
       </div>
       {currentTrack.album_title && (
         <AlbumLink
@@ -900,7 +796,7 @@ export function NowPlayingPanel({
               </h3>
               <div
                 className="flex items-center space-x-3"
-                {...(!isRemote && currentTrack?.artist_id != null
+                {...(currentTrack?.artist_id != null
                   ? artistMenu.bind({
                       kind: "artist",
                       id: currentTrack.artist_id,

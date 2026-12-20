@@ -35,7 +35,9 @@ mod shuffle;
 pub use edit::{
     append, append_to_user_queue, fill_queue, insert_after_current, reorder, UserQueue,
 };
-pub use remove::{clear, position_of_queue_id, remove_by_queue_id, remove_range};
+#[cfg(test)]
+pub use remove::clear;
+pub use remove::remove_range;
 pub use shuffle::{shuffle, shuffle_by_album, unshuffle};
 
 /// Minimum track shape needed to hand off to the decoder thread. Kept
@@ -679,7 +681,7 @@ async fn first_playable(
         let Some(track) = track_at_position(pool, index).await? else {
             return Ok(None);
         };
-        if !crate::netlib::is_blocked(&track.file_path) {
+        if !waveflow_core::network_locator::is_locator(&track.file_path) {
             return Ok(Some((index, track)));
         }
         match stepped_index(length, index, direction, repeat) {

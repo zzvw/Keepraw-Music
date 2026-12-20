@@ -43,23 +43,11 @@ import {
 import { useTranslation } from "react-i18next";
 import type { LibraryTab } from "../../types";
 import { Tab } from "../common/Tab";
-import { remotePlayTracks } from "../../lib/tauri/remoteServer";
-import { useRemoteSource } from "../../hooks/useRemoteSource";
-import {
-  useLibrarySource,
-  type LibrarySourceFilter,
-} from "../../hooks/useLibrarySource";
 import { EmptyState } from "../common/EmptyState";
 import { ViewErrorBoundary } from "../common/ViewErrorBoundary";
 import { Tooltip } from "../common/Tooltip";
 import { CreatePlaylistModal } from "../common/CreatePlaylistModal";
 import { CoverPickerModal } from "../common/CoverPickerModal";
-import {
-  remoteDownloadTrack,
-  remoteListDownloads,
-} from "../../lib/tauri/remoteServer";
-import { ImportToLibraryModal } from "../common/ImportToLibraryModal";
-import { RemoteTrackTagsModal } from "../common/RemoteTrackTagsModal";
 import { SelectionActionBar } from "../common/SelectionActionBar";
 import { AlphabetIndex } from "../common/AlphabetIndex";
 import { useSortIgnoreArticles } from "../../hooks/useSortIgnoreArticles";
@@ -139,11 +127,6 @@ interface LibraryViewProps {
   activeTab: LibraryTab;
   setActiveTab: (tab: LibraryTab) => void;
   onNavigateToAlbum: (albumId: number) => void;
-  /** A server album opens the remote detail view; the two catalogues are
-   *  never merged, so they are never the same page. */
-  onNavigateToRemoteAlbum: (remoteAlbumId: string) => void;
-  onNavigateToRemoteArtist: (remoteArtistId: string) => void;
-  onNavigateToRemotePlaylist: (remotePlaylistId: string) => void;
   onNavigateToArtist: (artistId: number) => void;
   onNavigateToGenre: (genreId: number) => void;
   /** `null` opens the tracks with no usable year. */
@@ -191,10 +174,7 @@ export function LibraryView({
   activeTab,
   setActiveTab,
   onNavigateToAlbum,
-  onNavigateToRemoteAlbum,
   onNavigateToArtist,
-  onNavigateToRemoteArtist,
-  onNavigateToRemotePlaylist,
   onNavigateToGenre,
   onNavigateToYear,
   onNavigateToPlaylist,
@@ -241,22 +221,6 @@ export function LibraryView({
   // per-folder button free to start a second concurrent scan.
   const isAnyRescanActive =
     isRescanning || isDeepRescanning || deepRescanFolderId != null;
-  // Server tracks queued for an import, and what to call them in the modal's
-  // heading. `null` closes it.
-  const [importTargets, setImportTargets] = useState<{
-    ids: string[];
-    label: string;
-  } | null>(null);
-  // Server track whose tag editor is open, by its server identifier.
-  const [remoteTagsTrackId, setRemoteTagsTrackId] = useState<string | null>(
-    null,
-  );
-  const [downloadingRemote, setDownloadingRemote] = useState<Set<string>>(
-    () => new Set(),
-  );
-  const [downloadedRemote, setDownloadedRemote] = useState<Set<string>>(
-    () => new Set(),
-  );
   const [isCreatePlaylistModalOpen, setIsCreatePlaylistModalOpen] =
     useState(false);
   // When the create-playlist modal is opened from a popover's "+ New
@@ -290,7 +254,6 @@ export function LibraryView({
   const [albums, setAlbums] = useState<LibraryAlbumRow[]>(
     () => readLibraryList("albums", listScope) ?? [],
   );
-  const librarySource = useLibrarySource();
   const [artists, setArtists] = useState<LibraryArtistRow[]>(
     () => readLibraryList("artists", listScope) ?? [],
   );
@@ -554,29 +517,6 @@ export function LibraryView({
     // And on the inventory category: switching one shows other rows.
   }, [activeTab, folderPath, inventoryCategory, clearSelection]);
 
-  const { available: remoteAvailable } = useRemoteSource();
-
-  // Which server tracks are already kept offline, so the row's tick is right
-  // on first paint rather than only after the user downloads one this session.
-  // Silent on failure: a stock build has no such command, and a signed-out one
-  // has nothing to report — neither is worth a console error every mount.
-  useEffect(() => {
-    if (!remoteAvailable) return;
-    let cancelled = false;
-    void remoteListDownloads()
-      .then((kept) => {
-        if (!cancelled) {
-          setDownloadedRemote(
-            new Set(kept.map((entry) => entry.remote_track_id)),
-          );
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [remoteAvailable]);
-
   // Which custom tag keys the library holds. Only moves when a scan
   // has run, so it follows the library signature rather than any
   // render.
@@ -736,9 +676,9 @@ export function LibraryView({
   // very first paint instead of after the user picks a tab.
   useEffect(() => {
     // Both preferences gate the fetch, for the reason on the albums effect.
-    if (!tracksSort.isLoaded || !librarySource.ready) return;
+    if (!tracksSort.isLoaded) return;
     let cancelled = false;
-    const params = `${librarySource.source}|${tracksSort.sort.orderBy}|${tracksSort.sort.direction}`;
+    const params = `${tracksSort.sort.orderBy}|${tracksSort.sort.direction}`;
     const cached = readLibraryList<LibraryTrackRow[]>(
       "tracks",
       listScope,
@@ -752,7 +692,6 @@ export function LibraryView({
     const ticket = startLibraryListFetch("tracks");
     listLibraryTracks(
       null,
-      librarySource.source === "all" ? null : librarySource.source,
       tracksSort.sort,
     )
       .then((list) => {
@@ -773,8 +712,8 @@ export function LibraryView({
     listScope,
     tracksSort.isLoaded,
     tracksSort.sort,
-    librarySource.ready,
-    librarySource.source,
+
+
     editRefetch,
   ]);
 
@@ -782,11 +721,11 @@ export function LibraryView({
     // Both preferences gate the fetch: loading with either default and again
     // with the stored value would paint the wrong list first, and the source
     // filter is the more visible of the two to get wrong.
-    if (!albumsSort.isLoaded || !librarySource.ready) return;
+    if (!albumsSort.isLoaded) return;
     let cancelled = false;
     // A cached list for this very query paints at once and the fetch
     // below replaces it; without one, the tab waits on the fetch.
-    const params = `${librarySource.source}|${albumsSort.sort.orderBy}|${albumsSort.sort.direction}`;
+    const params = `${albumsSort.sort.orderBy}|${albumsSort.sort.direction}`;
     const cached = readLibraryList<LibraryAlbumRow[]>(
       "albums",
       listScope,
@@ -800,7 +739,6 @@ export function LibraryView({
     const ticket = startLibraryListFetch("albums");
     listLibraryAlbums(
       null,
-      librarySource.source === "all" ? null : librarySource.source,
       {
         orderBy: albumsSort.sort.orderBy,
         direction: albumsSort.sort.direction,
@@ -824,17 +762,17 @@ export function LibraryView({
     listScope,
     albumsSort.isLoaded,
     albumsSort.sort,
-    librarySource.ready,
-    librarySource.source,
+
+
     coverReloadKey,
     editRefetch,
   ]);
 
   useEffect(() => {
     // Both preferences gate the fetch, for the reason on the albums effect.
-    if (!artistsSort.isLoaded || !librarySource.ready) return;
+    if (!artistsSort.isLoaded) return;
     let cancelled = false;
-    const params = `${librarySource.source}|${artistsSort.sort.orderBy}|${artistsSort.sort.direction}`;
+    const params = `${artistsSort.sort.orderBy}|${artistsSort.sort.direction}`;
     const cached = readLibraryList<LibraryArtistRow[]>(
       "artists",
       listScope,
@@ -848,7 +786,6 @@ export function LibraryView({
     const ticket = startLibraryListFetch("artists");
     listLibraryArtists(
       null,
-      librarySource.source === "all" ? null : librarySource.source,
       artistsSort.sort,
     )
       .then((list) => {
@@ -869,8 +806,8 @@ export function LibraryView({
     listScope,
     artistsSort.isLoaded,
     artistsSort.sort,
-    librarySource.ready,
-    librarySource.source,
+
+
     editRefetch,
     artistRefetch,
   ]);
@@ -955,10 +892,7 @@ export function LibraryView({
 
   // Merged where they are read: both playlist surfaces already sorted in the
   // browser, so there is nothing for a compound select to unify.
-  const libraryPlaylists = useLibraryPlaylists(
-    userPlaylists,
-    librarySource.source,
-  );
+  const libraryPlaylists = useLibraryPlaylists(userPlaylists);
 
   // Browse one folder: its child directories, and the files directly
   // inside it. Two calls rather than one because the files come back in
@@ -1211,37 +1145,11 @@ export function LibraryView({
     }
   };
 
-  // The albums tab can be empty for two different reasons, and they deserve
-  // two different answers.
-  const sourceFilterEmptied =
-    librarySource.source !== "all" &&
-    ((activeTab === "tracks" && tracks.length === 0) ||
-      (activeTab === "albums" && albums.length === 0) ||
-      (activeTab === "artists" && artists.length === 0));
-  // Playlists is not in that list on purpose: `PlaylistGrid` owns its own
-  // empty state and never falls through to the generic one, so a narrowed
-  // source there is already explained where the user is looking.
-
-  // The two engines keep separate queues by design (RFC-005 decision 9), so a
-  // mixed list cannot produce a mixed queue. Playing a row therefore queues the
-  // run of rows from *its* source — which is why the chip on every row matters,
-  // and why narrowing the filter is how you get one continuous queue.
   const playRow = useCallback(
     (index: number) => {
       const row = tracks[index];
       if (!row) return;
-      const run = tracks.filter((candidate) => candidate.source === row.source);
-      const at = run.findIndex((candidate) => candidate.id === row.id);
-      if (row.source === "remote") {
-        void remotePlayTracks(
-          run.map((candidate) => candidate.id),
-          Math.max(at, 0),
-        ).catch((err: unknown) =>
-          console.error("[LibraryView] remotePlayTracks failed", err),
-        );
-        return;
-      }
-      void playTracks(run.map(toLocalTrack), Math.max(at, 0), {
+      void playTracks(tracks.map(toLocalTrack), index, {
         type: "library",
         id: null,
       });
@@ -1393,34 +1301,6 @@ export function LibraryView({
       isSelected={selection.isSelected}
       selectionActive={selection.checkboxMode}
       onToggleSelect={selection.toggleOne}
-      onNavigateToRemoteAlbum={onNavigateToRemoteAlbum}
-      onNavigateToRemoteArtist={onNavigateToRemoteArtist}
-      downloadingRemote={downloadingRemote}
-      downloadedRemote={downloadedRemote}
-      onDownloadRemote={(remoteTrackId) => {
-        setDownloadingRemote((prev) => new Set(prev).add(remoteTrackId));
-        void remoteDownloadTrack(remoteTrackId)
-          .then(() => {
-            setDownloadedRemote((prev) => new Set(prev).add(remoteTrackId));
-          })
-          .catch((err) => {
-            console.error("[LibraryView] download failed", err);
-          })
-          .finally(() => {
-            setDownloadingRemote((prev) => {
-              const next = new Set(prev);
-              next.delete(remoteTrackId);
-              return next;
-            });
-          });
-      }}
-      onImportRemote={(row) => {
-        setImportTargets({
-          ids: [String(row.id)],
-          label: row.title,
-        });
-      }}
-      onEditRemoteTags={setRemoteTagsTrackId}
       singleClickPlay={singleClickPlay}
       onRowSelect={(track, e) => {
         // Modifier-driven selection always wins so multi-select
@@ -1627,11 +1507,6 @@ export function LibraryView({
         activeTab === "artists" ||
         activeTab === "playlists") && (
         <div className="flex items-center justify-end space-x-3 -mt-4">
-          <SourceFilter
-            current={librarySource.source}
-            onChange={librarySource.setSource}
-            t={t}
-          />
           {activeTab === "tracks" && tracks.length > 0 && (
             <SortDropdown
               options={trackSortOptions(t)}
@@ -1689,7 +1564,6 @@ export function LibraryView({
                     setIsCreatePlaylistModalOpen(true);
                   }}
                   onAlbumClick={onNavigateToAlbum}
-                  onRemoteAlbumClick={onNavigateToRemoteAlbum}
                   onChangeCover={(albumId) => setCoverPickerAlbumId(albumId)}
                 />
               </>
@@ -1713,7 +1587,6 @@ export function LibraryView({
                       setIsCreatePlaylistModalOpen(true);
                     }}
                     onArtistClick={onNavigateToArtist}
-                    onRemoteArtistClick={onNavigateToRemoteArtist}
                     scrollToIndexRef={artistScrollToIndexRef}
                   />
                   {artistsSort.sort.orderBy === "name" &&
@@ -1751,8 +1624,6 @@ export function LibraryView({
                   playlists={libraryPlaylists}
                   sort={playlistsSort.sort}
                   onOpen={onNavigateToPlaylist}
-                  onOpenRemote={onNavigateToRemotePlaylist}
-                  sourceFiltered={librarySource.source !== "all"}
                 />
               </>
             )}
@@ -1935,17 +1806,9 @@ export function LibraryView({
         <EmptyState
           icon={<EmptyIcon size={40} />}
           title={t(`library.empty.${activeTab}.title`)}
-          // A narrowed source is a different emptiness: the library may be
-          // full and the answer is not to import a folder, which would add
-          // nothing to the half being looked at.
-          description={t(
-            sourceFilterEmptied
-              ? "library.empty.sourceFiltered.description"
-              : `library.empty.${activeTab}.description`,
-          )}
+          description={t(`library.empty.${activeTab}.description`)}
           className="py-20"
         >
-          {!sourceFilterEmptied && (
             <div className="mt-8 flex items-center flex-wrap justify-center gap-4">
               <button
                 type="button"
@@ -1957,7 +1820,6 @@ export function LibraryView({
                 <span>{t("library.actions.importFolder")}</span>
               </button>
             </div>
-          )}
         </EmptyState>
       )}
 
@@ -2013,40 +1875,6 @@ export function LibraryView({
             console.error("[LibraryView] create playlist failed", err);
             throw err;
           }
-        }}
-      />
-
-      <ImportToLibraryModal
-        isOpen={importTargets !== null}
-        onClose={() => setImportTargets(null)}
-        trackIds={importTargets?.ids ?? []}
-        label={importTargets?.label ?? ""}
-        onImported={() => {
-          // The imported files are local tracks now, so every list this view
-          // shows is one row out of date. Same refetch a tag edit triggers,
-          // rather than trusting the backend's `library:rescanned` to move
-          // `librariesSignature` — it only does when a library row itself
-          // changed.
-          refetchEdited();
-        }}
-      />
-
-      {/* Re-keyed on the identifier, so closing and reopening mounts a
-          fresh dialog instead of one still holding the previous form.
-          Without it, reopening the SAME track keeps `loadedId` equal to
-          `trackId`, the form reads as ready while its reload is still in
-          flight, and a quick Save would send stale values — which under a
-          wholesale patch withdraws whatever changed in between. Same
-          strategy the Properties dialog uses. */}
-      <RemoteTrackTagsModal
-        key={remoteTagsTrackId ?? "none"}
-        trackId={remoteTagsTrackId}
-        onClose={() => setRemoteTagsTrackId(null)}
-        onSaved={() => {
-          // The mirror row was rewritten in the same transaction that
-          // queued the patch, so the list is one row out of date the
-          // moment the modal closes. Same refetch an import triggers.
-          refetchEdited();
         }}
       />
 
@@ -2185,56 +2013,6 @@ interface SortDropdownProps {
   current: { orderBy: string; direction: "asc" | "desc" };
   onChange: (next: { orderBy: string; direction: "asc" | "desc" }) => void;
   t: Translator;
-}
-
-interface SourceFilterProps {
-  current: LibrarySourceFilter;
-  onChange: (next: LibrarySourceFilter) => void;
-  t: Translator;
-}
-
-/**
- * Which half of the library to show — a filter *inside* the list, which is
- * the whole difference between a unified library and two tabs.
- *
- * Renders nothing when no server is bound: a filter whose second option is
- * permanently empty is worse than no filter, and most profiles are local-only.
- */
-function SourceFilter({ current, onChange, t }: SourceFilterProps) {
-  const remote = useRemoteSource();
-  if (!remote.available) return null;
-
-  const options: { id: LibrarySourceFilter; label: string }[] = [
-    { id: "all", label: t("library.source.all") },
-    { id: "local", label: t("library.source.local") },
-    // The server's own name when we know it — "Serveur" is what it is, but
-    // the name is what the user recognises.
-    { id: "remote", label: remote.serverName ?? t("library.source.remote") },
-  ];
-
-  return (
-    <div
-      role="group"
-      aria-label={t("library.source.label")}
-      className="inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-700 p-0.5 text-xs"
-    >
-      {options.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          onClick={() => onChange(option.id)}
-          aria-pressed={current === option.id}
-          className={`px-2.5 py-1 rounded-md transition-colors max-w-40 truncate ${
-            current === option.id
-              ? "bg-zinc-100 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 font-medium"
-              : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
-          }`}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 function SortDropdown({ options, current, onChange, t }: SortDropdownProps) {

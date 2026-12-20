@@ -53,7 +53,7 @@ import {
   playerJumpToIndex,
   type PlayerQueueSnapshot,
 } from "../../lib/tauri/player";
-import { type RemotePlayQueue } from "../../lib/tauri/remoteServer";
+import type { ExternalPlayQueue } from "../../lib/detachedQueues";
 import { DETACHED_QUEUES } from "../../lib/detachedQueues";
 import { MiniLyricsStage } from "./mini/MiniLyricsStage";
 import { CoverWithControls, IconButton } from "./mini/MiniControls";
@@ -110,7 +110,7 @@ export function MiniPlayer() {
   // Two sources, because a remote session's queue is not in the local
   // `queue_item` table — it lives in memory on the backend. That is the
   // same split `QueuePanel` makes between its own body and
-  // `RemoteQueueView`, and without it this list showed whatever local
+  // `ExternalQueueView`, and without it this list showed whatever local
   // queue happened to be sitting there while a remote track played
   // (#685). Only one is live at a time.
   // Files played without importing them and a channel's episodes have an
@@ -160,11 +160,11 @@ export function MiniPlayer() {
   }, [fetchQueue, isRemoteSession]);
 
   // Remote: there is no `player:queue-changed` for it, and
-  // `RemoteQueueView` does not invent one — it refetches when the playing
+  // `ExternalQueueView` does not invent one — it refetches when the playing
   // track's id changes, because an advance or a jump moves the backend
   // cursor and flips the negative sentinel id with it. Same signal here,
   // so the two surfaces stay in step.
-  const [remoteQueue, setRemoteQueue] = useState<RemotePlayQueue | null>(null);
+  const [remoteQueue, setRemoteQueue] = useState<ExternalPlayQueue | null>(null);
   const remoteSeqRef = useRef(0);
   const currentTrackId = currentTrack?.id ?? null;
 
@@ -194,7 +194,7 @@ export function MiniPlayer() {
     // put the dead session's queue back.
     let ended = false;
     const seq = ++remoteSeqRef.current;
-    DETACHED_QUEUES[detachedSource ?? "remote"]
+    DETACHED_QUEUES[detachedSource ?? "file"]
       .read()
       .then((q) => {
         if (!ended && seq === remoteSeqRef.current) setRemoteQueue(q);
@@ -214,7 +214,7 @@ export function MiniPlayer() {
 
   // One row shape for both sources, so the list below renders once. A
   // remote entry can arrive before its metadata does, which is what
-  // `remote.common.awaitingMetadata` is for.
+  // `queue.awaitingFileMetadata` is for.
   const upNext = useMemo(() => {
     const from = Math.max(0, currentIndex + 1);
     if (isRemoteSession) {
@@ -222,7 +222,7 @@ export function MiniPlayer() {
       return remoteQueue.entries.slice(from).map((entry, i) => ({
         key: `${entry.id}:${from + i}`,
         absoluteIndex: from + i,
-        title: entry.title ?? t("remote.common.awaitingMetadata"),
+        title: entry.title ?? t("queue.awaitingFileMetadata"),
         artist: entry.artist,
       }));
     }

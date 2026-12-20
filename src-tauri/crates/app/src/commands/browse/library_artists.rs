@@ -91,7 +91,6 @@ pub(super) fn library_artist_order_clause(
 pub async fn list_library_artists(
     state: tauri::State<'_, AppState>,
     library_id: Option<i64>,
-    source: Option<String>,
     order_by: Option<String>,
     direction: Option<String>,
 ) -> AppResult<ListLibraryArtistsResponse> {
@@ -106,9 +105,6 @@ pub async fn list_library_artists(
     let raw = sqlx::query_as::<_, LibraryArtistRawRow>(sqlx::AssertSqlSafe(sql))
         .bind(library_id)
         .bind(library_id)
-        .bind(library_id)
-        .bind(source.as_deref())
-        .bind(source.as_deref())
         .fetch_all(&*pool)
         .await?;
 

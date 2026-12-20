@@ -21,9 +21,7 @@ import {
 } from "lucide-react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
-  displayTrackPath,
   isNetworkPath,
-  useNetworkSources,
 } from "../../lib/networkTracks";
 import { Artwork } from "./Artwork";
 import { HiResBadge } from "./HiResBadge";
@@ -205,7 +203,6 @@ export function TrackPropertiesModal({
   // has to be the one read with the values the form shows. Taken at the
   // click instead, it would already include the change it is meant to
   // catch.
-  const networkSources = useNetworkSources();
   const [fileStamp, setFileStamp] = useState<string | null>(null);
   // The stamp could not be read: the file is gone, moved or unreadable.
   // Save stays disabled, and the dialog says why and offers to reload.
@@ -1175,7 +1172,7 @@ export function TrackPropertiesModal({
               label={t("trackProperties.filePath")}
               value={
                 <span className="font-mono text-xs break-all">
-                  {displayTrackPath(track.file_path, networkSources)}
+                  {track.file_path}
                 </span>
               }
             />

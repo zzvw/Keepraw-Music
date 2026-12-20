@@ -2,7 +2,6 @@ import type { Profile } from "../../../../lib/tauri/profile";
 import { useTranslation } from "react-i18next";
 import { CacheLocationCard } from "../CacheLocationCard";
 import { ClipsInLibraryCard } from "../ClipsInLibraryCard";
-import { NetworkLibraryCard } from "../NetworkLibraryCard";
 import { DiskUsageCard } from "../DiskUsageCard";
 import { SettingsCategoryHeader } from "../SettingsCategoryHeader";
 import { SettingsGroup } from "../SettingsGroup";
@@ -136,7 +135,6 @@ export function DataSection({
       </SettingsGroup>
       <SettingsGroup id="storage" reveal={targetGroup === "storage"}>
         <CacheLocationCard language={i18n.resolvedLanguage ?? i18n.language} />
-        <NetworkLibraryCard language={i18n.resolvedLanguage ?? i18n.language} />
         <ClipsInLibraryCard />
         <div className="settings-row flex items-center justify-between">
           <div className="flex items-center space-x-4">

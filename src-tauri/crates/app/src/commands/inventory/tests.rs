@@ -100,9 +100,6 @@ async fn ids_for(pool: &SqlitePool, key: &str) -> Vec<i64> {
     sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(sql))
         .bind(Option::<i64>::None)
         .bind(Option::<i64>::None)
-        .bind(Option::<i64>::None)
-        .bind(Option::<String>::None)
-        .bind(Option::<String>::None)
         .fetch_all(pool)
         .await
         .unwrap()

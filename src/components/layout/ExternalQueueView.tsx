@@ -2,14 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { usePlayer } from "../../hooks/usePlayer";
-import { type RemotePlayQueue } from "../../lib/tauri/remoteServer";
+import type { ExternalPlayQueue } from "../../lib/detachedQueues";
 import { DETACHED_QUEUES } from "../../lib/detachedQueues";
 import { formatDuration } from "../../lib/tauri/track";
-import { RemoteArtwork } from "../common/RemoteArtwork";
+import { Artwork } from "../common/Artwork";
 
 /** Row height (px) the Up Next virtualizer estimates with — the button's
  *  `p-2` (16px) around a `h-10` (40px) cover. */
-const REMOTE_QUEUE_ROW_HEIGHT = 56;
+const EXTERNAL_QUEUE_ROW_HEIGHT = 56;
 
 /**
  * Queue panel body for a queue that lives in memory on the backend rather
@@ -24,8 +24,8 @@ const REMOTE_QUEUE_ROW_HEIGHT = 56;
  * Localized under the shared `remote.*` i18n namespace, like the rest of
  * the remote surface.
  */
-export function RemoteQueueView({
-  source = "remote",
+export function ExternalQueueView({
+  source = "file",
   whole = false,
 }: {
   source?: keyof typeof DETACHED_QUEUES;
@@ -34,7 +34,7 @@ export function RemoteQueueView({
   const { read, jump } = DETACHED_QUEUES[source];
   const { t } = useTranslation();
   const { currentTrack } = usePlayer();
-  const [queue, setQueue] = useState<RemotePlayQueue | null>(null);
+  const [queue, setQueue] = useState<ExternalPlayQueue | null>(null);
 
   // Re-read whenever the playing track changes: an advance / jump moves the
   // backend cursor, and the negative sentinel id flips with it, so this
@@ -61,7 +61,7 @@ export function RemoteQueueView({
   const handleJump = useCallback(
     (index: number) => {
       jump(index).catch((err) =>
-        console.error("[RemoteQueueView] jump failed", err),
+        console.error("[ExternalQueueView] jump failed", err),
       );
     },
     [jump],
@@ -81,7 +81,7 @@ export function RemoteQueueView({
   const rowVirtualizer = useVirtualizer({
     count: listCount,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => REMOTE_QUEUE_ROW_HEIGHT,
+    estimateSize: () => EXTERNAL_QUEUE_ROW_HEIGHT,
     overscan: 6,
   });
   const playingIndex = queue?.index ?? -1;
@@ -94,7 +94,7 @@ export function RemoteQueueView({
   if (!queue || queue.entries.length === 0) {
     return (
       <div className="flex-1 flex items-center justify-center text-sm text-zinc-500">
-        {t("remote.queue.empty")}
+        {t("queue.emptyTitle")}
       </div>
     );
   }
@@ -106,16 +106,16 @@ export function RemoteQueueView({
       {nowPlaying && (
         <section className="shrink-0">
           <div className="text-[10px] font-bold tracking-widest text-zinc-400 uppercase mb-2 px-1">
-            {t("remote.queue.nowPlaying")}
+            {t("queue.nowPlaying")}
           </div>
-          <RemoteQueueRow entry={nowPlaying} isCurrent />
+          <ExternalQueueRow entry={nowPlaying} isCurrent />
         </section>
       )}
       {listCount > 0 && (
         <section className="flex-1 flex flex-col min-h-0">
           {!whole && (
             <div className="text-[10px] font-bold tracking-widest text-zinc-400 uppercase mb-2 px-1">
-              {t("remote.queue.upNext")} · {upNextCount}
+              {t("queue.upNext", { count: upNextCount })}
             </div>
           )}
           <div
@@ -134,13 +134,13 @@ export function RemoteQueueView({
                 const entry = queue.entries[absoluteIndex];
                 if (!entry) return null;
                 return (
-                  <RemoteQueueRow
+                  <ExternalQueueRow
                     key={`${entry.id}-${absoluteIndex}`}
                     entry={entry}
                     isCurrent={absoluteIndex === queue.index}
                     played={whole && absoluteIndex < queue.index}
                     top={virtualRow.start}
-                    rowHeight={REMOTE_QUEUE_ROW_HEIGHT}
+                    rowHeight={EXTERNAL_QUEUE_ROW_HEIGHT}
                     onJump={() => handleJump(absoluteIndex)}
                   />
                 );
@@ -153,7 +153,7 @@ export function RemoteQueueView({
   );
 }
 
-function RemoteQueueRow({
+function ExternalQueueRow({
   entry,
   isCurrent = false,
   played = false,
@@ -161,7 +161,7 @@ function RemoteQueueRow({
   top,
   rowHeight,
 }: {
-  entry: RemotePlayQueue["entries"][number];
+  entry: ExternalPlayQueue["entries"][number];
   isCurrent?: boolean;
   /** Already played, in the whole-queue view: dimmed. */
   played?: boolean;
@@ -194,8 +194,8 @@ function RemoteQueueRow({
           : "hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
       }${played ? " opacity-60" : ""}`}
     >
-      <RemoteArtwork
-        hash={entry.artwork_hash}
+      <Artwork
+        path={null}
         className="w-10 h-10 rounded"
         iconSize={18}
       />
@@ -207,7 +207,7 @@ function RemoteQueueRow({
               : "text-zinc-800 dark:text-zinc-200"
           }`}
         >
-          {entry.title ?? t("remote.common.awaitingMetadata")}
+          {entry.title ?? t("queue.awaitingFileMetadata")}
         </div>
         <div className="text-xs text-zinc-500 truncate">
           {entry.artist ?? "—"}

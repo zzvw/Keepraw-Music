@@ -340,12 +340,8 @@ pub async fn list_folder_tracks(
     let artwork_dir = state.paths.profile_artwork_dir(profile_id);
 
     let order_clause = library_track_order_clause(order_by.as_deref(), direction.as_deref());
-    // A server track has no file path, so the band filter drops the
-    // remote half of the union on its own — but say it, because a
-    // reader should not have to derive it from a NULL comparison.
     let sql = library_tracks_sql_where(
-        "AND source = 'local'
-            AND file_path >= ?
+        "AND file_path >= ?
             AND file_path <  ?
             AND (? = 1 OR instr(substr(file_path, ?), ?) = 0)",
         &order_clause,
@@ -357,9 +353,6 @@ pub async fn list_folder_tracks(
     let raw = sqlx::query_as::<_, LibraryTrackRawRow>(sqlx::AssertSqlSafe(sql))
         .bind(library_id)
         .bind(library_id)
-        .bind(library_id)
-        .bind(Option::<String>::None)
-        .bind(Option::<String>::None)
         .bind(&low)
         .bind(&high)
         .bind(i64::from(recursive.unwrap_or(false)))

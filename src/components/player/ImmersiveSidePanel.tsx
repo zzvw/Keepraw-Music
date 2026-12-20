@@ -240,7 +240,7 @@ export function ImmersiveSidePanel({
           staticText={lyrics.staticText}
           // Hides the import / refetch CTA — neither applies without a
           // library row, which a remote-source stream also lacks.
-          hideEditor={lyrics.isRemote}
+          hideEditor={lyrics.isFile}
           onSeek={lyrics.seekToLine}
           onImport={() => void lyrics.importLyrics()}
           onRefetch={() => void lyrics.refetch()}

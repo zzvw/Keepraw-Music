@@ -10,7 +10,6 @@ import { ListMusic } from "lucide-react";
 import { usePageScroll } from "../../../hooks/usePageScroll";
 import { PlaylistIcon } from "../../../lib/PlaylistIcon";
 import {
-  colorForPlaylistId,
   resolvePlaylistColor,
 } from "../../../lib/playlistVisuals";
 import { resolveRemoteImage } from "../../../lib/tauri/artwork";
@@ -27,11 +26,8 @@ interface PlaylistGridProps {
    *  the sidebar's own manual order (`playlist.position`). */
   sort: SortState;
   onOpen: (playlistId: number) => void;
-  /** A server playlist has no local rowid and opens its own view. */
-  onOpenRemote: (remotePlaylistId: string) => void;
   /** Whether the list is empty because the source filter narrowed it, rather
    *  than because there is nothing to show. Two different messages. */
-  sourceFiltered: boolean;
 }
 
 /**
@@ -60,12 +56,10 @@ export function PlaylistGrid({
   playlists,
   sort,
   onOpen,
-  onOpenRemote,
-  sourceFiltered,
 }: PlaylistGridProps) {
   const { t, i18n } = useTranslation();
   // The same menu the sidebar rows open (#737).
-  const menu = usePlaylistContextMenu({ onOpenRemote });
+  const menu = usePlaylistContextMenu({});
 
   const sorted = useMemo(() => {
     // Locale-aware compare: a byte comparison sorts "Été" after "Zoo".
@@ -187,9 +181,7 @@ export function PlaylistGrid({
         // any playlists yet", and telling the user to create one would not
         // help: the half they are looking at is simply not this one.
         description={t(
-          sourceFiltered
-            ? "library.empty.sourceFiltered.description"
-            : "library.playlistsGrid.emptyHint",
+          "library.playlistsGrid.emptyHint",
         )}
       />
     );
@@ -226,7 +218,6 @@ export function PlaylistGrid({
                   key={`${playlist.source}:${playlist.id}`}
                   playlist={playlist}
                   onOpen={onOpen}
-                  onOpenRemote={onOpenRemote}
                   onContextMenu={(e) => menu.open(e, subjectOf(playlist))}
                   onKeyDown={(e) =>
                     void menu.openFromKeyboard(e, subjectOf(playlist))
@@ -245,25 +236,18 @@ export function PlaylistGrid({
 function PlaylistCard({
   playlist,
   onOpen,
-  onOpenRemote,
   onContextMenu,
   onKeyDown,
 }: {
   playlist: LibraryPlaylistRow;
   onOpen: (playlistId: number) => void;
-  onOpenRemote: (remotePlaylistId: string) => void;
   /** The menu lives in the grid, not the card: the grid is virtualized,
    *  so a card can unmount while its menu is open. */
   onContextMenu: (event: React.MouseEvent) => void;
   onKeyDown: (event: React.KeyboardEvent) => void;
 }) {
   const { t } = useTranslation();
-  const remote = playlist.source === "remote";
-  // A server playlist carries no `color_id`; the colour is derived from its
-  // identifier so it is stable and not the same swatch for all of them.
-  const color = remote
-    ? colorForPlaylistId(playlist.id)
-    : resolvePlaylistColor(playlist.color_id);
+  const color = resolvePlaylistColor(playlist.color_id);
   const coverUrl = resolveRemoteImage(playlist.cover_path, null);
 
   return (
@@ -273,7 +257,7 @@ function PlaylistCard({
     <button
       type="button"
       onClick={() =>
-        remote ? onOpenRemote(playlist.id) : onOpen(Number(playlist.id))
+        onOpen(Number(playlist.id))
       }
       data-playlist-card
       onContextMenu={onContextMenu}
@@ -301,12 +285,6 @@ function PlaylistCard({
       <div data-playlist-caption className="min-w-0 w-full">
         <div className="text-sm font-medium text-zinc-900 dark:text-white truncate flex items-center gap-1.5">
           <span className="truncate">{playlist.name}</span>
-          {/* One list, and every tile says where it comes from. */}
-          {remote && (
-            <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">
-              {t("library.source.remote")}
-            </span>
-          )}
         </div>
         <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
           {t("library.playlistsGrid.meta", {

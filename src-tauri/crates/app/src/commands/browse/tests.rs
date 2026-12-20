@@ -144,9 +144,6 @@ async fn pool() -> SqlitePool {
     pool
 }
 
-/// One local artist with one album and one track, and one server artist
-/// with one album and two tracks. The two artists share a name that only
-/// the normaliser makes comparable.
 async fn seed(pool: &SqlitePool) {
     for statement in [
         "INSERT INTO library (id, name, color_id, icon_id, created_at, updated_at,
@@ -163,30 +160,6 @@ async fn seed(pool: &SqlitePool) {
         // it would exercise a shape the library never holds.
         "UPDATE track SET primary_artist = 1 WHERE id = 1",
         "INSERT INTO track_artist (track_id, artist_id, position) VALUES (1, 1, 0)",
-        "INSERT INTO remote_artist (remote_id, name, artwork_hash, sort_key, mirrored_at)
-             VALUES ('ar-1', 'Aphex Twin', 'aa11', 'aphex twin', 1)",
-        "INSERT INTO remote_album (remote_id, title, artist, artist_id, song_count,
-                                       duration_ms, created_at, sort_title, sort_artist)
-             VALUES ('al-1', 'Drukqs', 'Aphex Twin', 'ar-1', 2, 1000, 100, 'drukqs',
-                     'aphex twin')",
-        "INSERT INTO remote_track (remote_id, title, artist_id, duration_ms, cached_at,
-                                       in_catalogue)
-             VALUES ('t-1', 'R1', 'ar-1', 0, 1, 1)",
-        "INSERT INTO remote_track (remote_id, title, artist_id, duration_ms, cached_at,
-                                       in_catalogue)
-             VALUES ('t-2', 'R2', 'ar-1', 0, 1, 1)",
-        // Fully described, so the track listing has something to sort and
-        // render: the two above are bare identifiers on purpose.
-        "UPDATE remote_track
-                SET artist = 'Aphex Twin', album = 'Drukqs', album_id = 'al-1',
-                    sort_artist = 'aphex twin', sort_album = 'drukqs',
-                    track_no = 1, disc_no = 1, artwork_hash = 'bb22'
-              WHERE remote_id IN ('t-1', 't-2')",
-        // Cached for a playlist but never walked: outside the catalogue,
-        // so the library must not list it.
-        "INSERT INTO remote_track (remote_id, title, artist, duration_ms, cached_at,
-                                       in_catalogue)
-             VALUES ('t-3', 'Not in the catalogue', 'Someone', 0, 1, 0)",
     ] {
         sqlx::raw_sql(statement).execute(pool).await.unwrap();
     }
@@ -456,8 +429,7 @@ async fn a_folder_listing_can_be_direct_or_recursive() {
     let (low, high) = folder_prefix_range(&root);
     let sep = std::path::MAIN_SEPARATOR.to_string();
     let sql = library_tracks_sql_where(
-        "AND source = 'local'
-                AND file_path >= ?
+        "AND file_path >= ?
                 AND file_path <  ?
                 AND (? = 1 OR instr(substr(file_path, ?), ?) = 0)",
         "ORDER BY file_path",
@@ -466,9 +438,6 @@ async fn a_folder_listing_can_be_direct_or_recursive() {
         let rows = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
             .bind(Some(1_i64))
             .bind(Some(1_i64))
-            .bind(Some(1_i64))
-            .bind(Option::<String>::None)
-            .bind(Option::<String>::None)
             .bind(&low)
             .bind(&high)
             .bind(recursive)
@@ -668,18 +637,10 @@ async fn the_text_route_still_works_beside_the_pinyin_one() {
     assert_eq!(fts_hits(&pool, "\"民解放\"").await, vec![1]);
 }
 
-async fn albums(
-    pool: &SqlitePool,
-    library_id: Option<i64>,
-    source: Option<&str>,
-    order: &str,
-) -> Vec<(String, String)> {
+async fn albums(pool: &SqlitePool, library_id: Option<i64>, order: &str) -> Vec<(String, String)> {
     sqlx::query(sqlx::AssertSqlSafe(library_albums_sql(order)))
         .bind(library_id)
         .bind(library_id)
-        .bind(library_id)
-        .bind(source)
-        .bind(source)
         .fetch_all(pool)
         .await
         .unwrap()
@@ -691,15 +652,11 @@ async fn albums(
 async fn artists(
     pool: &SqlitePool,
     library_id: Option<i64>,
-    source: Option<&str>,
     order: &str,
 ) -> Vec<(String, String, i64, i64)> {
     sqlx::query(sqlx::AssertSqlSafe(library_artists_sql(order)))
         .bind(library_id)
         .bind(library_id)
-        .bind(library_id)
-        .bind(source)
-        .bind(source)
         .fetch_all(pool)
         .await
         .unwrap()
@@ -716,79 +673,26 @@ async fn artists(
 }
 
 #[tokio::test]
-async fn the_album_listing_sorts_both_halves_against_each_other() {
-    let pool = pool().await;
-    seed(&pool).await;
-
-    let by_artist = albums(&pool, None, None, library_album_order_clause(None, None)).await;
-    // "aphex twin" before "bjork": the remote half's normalised key sorts
-    // against the local half's canonical one, which is the whole point.
-    assert_eq!(
-        by_artist,
-        vec![
-            ("remote".into(), "Drukqs".into()),
-            ("local".into(), "Vespertine".into()),
-        ]
-    );
-
-    let by_title_desc = albums(
-        &pool,
-        None,
-        None,
-        library_album_order_clause(Some("title"), Some("desc")),
-    )
-    .await;
-    assert_eq!(
-        by_title_desc.first().map(|row| row.1.as_str()),
-        Some("Vespertine")
-    );
-}
-
-#[tokio::test]
-async fn the_source_filter_returns_one_half_only() {
+async fn a_library_filter_limits_albums_to_the_selected_library() {
     let pool = pool().await;
     seed(&pool).await;
     let order = library_album_order_clause(None, None);
 
     assert_eq!(
-        albums(&pool, None, Some("local"), order).await,
+        albums(&pool, Some(1), order).await,
         vec![("local".to_string(), "Vespertine".to_string())]
     );
-    assert_eq!(
-        albums(&pool, None, Some("remote"), order).await,
-        vec![("remote".to_string(), "Drukqs".to_string())]
-    );
-}
-
-/// The picker chooses among *local* libraries, and a server album belongs
-/// to none of them.
-#[tokio::test]
-async fn a_local_library_filter_excludes_the_remote_half() {
-    let pool = pool().await;
-    seed(&pool).await;
-    let order = library_album_order_clause(None, None);
-
-    assert_eq!(
-        albums(&pool, Some(1), None, order).await,
-        vec![("local".to_string(), "Vespertine".to_string())]
-    );
-    // A library that holds nothing leaves nothing, rather than falling
-    // back to the remote half.
-    assert!(albums(&pool, Some(99), None, order).await.is_empty());
+    assert!(albums(&pool, Some(99), order).await.is_empty());
 }
 
 async fn tracks(
     pool: &SqlitePool,
     library_id: Option<i64>,
-    source: Option<&str>,
     order: &str,
 ) -> Vec<(String, String, Option<i64>)> {
     sqlx::query(sqlx::AssertSqlSafe(library_tracks_sql(order)))
         .bind(library_id)
         .bind(library_id)
-        .bind(library_id)
-        .bind(source)
-        .bind(source)
         .fetch_all(pool)
         .await
         .unwrap()
@@ -798,415 +702,10 @@ async fn tracks(
 }
 
 #[tokio::test]
-async fn the_track_listing_sorts_both_halves_against_each_other() {
-    let pool = pool().await;
-    seed(&pool).await;
-
-    let rows = tracks(&pool, None, None, &library_track_order_clause(None, None)).await;
-    // "aphex twin" before "bjork", from the normalised keys on both sides.
-    assert_eq!(
-        rows.iter().map(|row| row.1.as_str()).collect::<Vec<_>>(),
-        vec!["R1", "R2", "T1"]
-    );
-    // A server track has no rating, and that is not the same as unrated.
-    assert_eq!(rows[0].2, None);
-}
-
-/// A track cached for a playlist is not part of the catalogue, and the
-/// library must not list it — it would appear with no album and no way to
-/// reach it.
-#[tokio::test]
-async fn the_track_listing_shows_only_the_mirrored_catalogue() {
-    let pool = pool().await;
-    seed(&pool).await;
-
-    let titles: Vec<String> = tracks(&pool, None, None, &library_track_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    assert!(!titles.iter().any(|title| title == "Not in the catalogue"));
-}
-
-/// A confirmed link proves the two rows are the same bytes, so the list
-/// must show one of them — the local one, which is the playable half.
-#[tokio::test]
-async fn a_linked_server_track_stops_being_a_second_row() {
-    let pool = pool().await;
-    seed(&pool).await;
-    sqlx::raw_sql(
-        "INSERT INTO remote_track_link
-                 (local_track_id, remote_track_id, method, verified_full_hash,
-                  status, playback_preference, confirmed_at, verified_at)
-             VALUES (1, 't-1', 'exact_full_hash',
-                     '0000000000000000000000000000000000000000000000000000000000000000',
-                     'confirmed', 'local_first', 0, 0)",
-    )
-    .execute(&pool)
-    .await
-    .unwrap();
-
-    let titles: Vec<String> = tracks(&pool, None, None, &library_track_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    assert_eq!(titles, vec!["R2".to_string(), "T1".to_string()]);
-}
-
-/// Two narrowings on that predicate, and dropping either one loses a
-/// track rather than a duplicate.
-#[tokio::test]
-async fn a_link_hides_nothing_it_cannot_prove() {
-    let pool = pool().await;
-    seed(&pool).await;
-    sqlx::raw_sql(
-        "INSERT INTO remote_track_link
-                 (local_track_id, remote_track_id, method, verified_full_hash,
-                  status, playback_preference, confirmed_at, verified_at)
-             VALUES (1, 't-1', 'exact_full_hash',
-                     '0000000000000000000000000000000000000000000000000000000000000000',
-                     'stale', 'local_first', 0, 0)",
-    )
-    .execute(&pool)
-    .await
-    .unwrap();
-    // A stale link is a guess. Hiding on a guess loses the track.
-    let stale: Vec<String> = tracks(&pool, None, None, &library_track_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    assert!(stale.iter().any(|title| title == "R1"), "{stale:?}");
-
-    // Confirmed, but the local file has gone: the local half already
-    // filtered itself out, so hiding the remote half too would remove the
-    // recording from the library altogether — and the server can play it.
-    sqlx::raw_sql("UPDATE remote_track_link SET status = 'confirmed'")
-        .execute(&pool)
-        .await
-        .unwrap();
-    sqlx::raw_sql("UPDATE track SET is_available = 0 WHERE id = 1")
-        .execute(&pool)
-        .await
-        .unwrap();
-    let gone: Vec<String> = tracks(&pool, None, None, &library_track_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    assert_eq!(gone, vec!["R1".to_string(), "R2".to_string()]);
-}
-
-/// Mark a local track as examined — RFC-006's completeness frontier. Every
-/// pairing test needs this, because an unexamined track can never pair.
-async fn examine(pool: &SqlitePool, track_id: i64) {
-    sqlx::query(
-        "INSERT INTO local_full_hash (track_id, full_hash, file_size, file_modified, computed_at)
-             SELECT t.id, ?, t.file_size, t.file_modified, 0 FROM track t WHERE t.id = ?",
-    )
-    .bind("a".repeat(64))
-    .bind(track_id)
-    .execute(pool)
-    .await
-    .unwrap();
-}
-
-async fn link(pool: &SqlitePool, local: i64, remote: &str) {
-    sqlx::query(
-        "INSERT INTO remote_track_link
-                 (local_track_id, remote_track_id, method, verified_full_hash,
-                  status, playback_preference, confirmed_at, verified_at)
-             VALUES (?, ?, 'exact_full_hash', ?, 'confirmed', 'local_first', 0, 0)",
-    )
-    .bind(local)
-    .bind(remote)
-    .bind("0".repeat(64))
-    .execute(pool)
-    .await
-    .unwrap();
-}
-
-/// A local album and a server album whose track sets are in complete
-/// bijection are one release, and the listing shows it once.
-#[tokio::test]
-async fn an_album_pairs_only_on_a_complete_bijection() {
-    let pool = pool().await;
-    seed(&pool).await;
-    // The fixture's local album holds one track; give the server album one
-    // too, so a bijection is possible at all.
-    sqlx::raw_sql("DELETE FROM remote_track WHERE remote_id = 't-2'")
-        .execute(&pool)
-        .await
-        .unwrap();
-    sqlx::raw_sql("UPDATE remote_album SET song_count = 1, mirrored_at = 1")
-        .execute(&pool)
-        .await
-        .unwrap();
-
-    // Linked but not yet examined: still two entries, because "no link" on
-    // an unexamined track cannot be read as "different bytes".
-    link(&pool, 1, "t-1").await;
-    let titles: Vec<String> = albums(&pool, None, None, library_album_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    assert_eq!(titles, vec!["Drukqs".to_string(), "Vespertine".to_string()]);
-
-    examine(&pool, 1).await;
-    let titles: Vec<String> = albums(&pool, None, None, library_album_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    assert_eq!(
-        titles,
-        vec!["Vespertine".to_string()],
-        "one release, one entry"
-    );
-}
-
-/// The case that killed the RFC's first draft: two releases sharing
-/// recordings are not the same release, however unanimous the links.
-#[tokio::test]
-async fn sharing_recordings_is_not_being_the_same_album() {
-    let pool = pool().await;
-    seed(&pool).await;
-    sqlx::raw_sql("UPDATE remote_album SET mirrored_at = 1")
-        .execute(&pool)
-        .await
-        .unwrap();
-    // The server album keeps two tracks; the local one has a single track
-    // linked to one of them. A "unanimity plus links" rule would pair them.
-    link(&pool, 1, "t-1").await;
-    examine(&pool, 1).await;
-
-    let titles: Vec<String> = albums(&pool, None, None, library_album_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    assert_eq!(
-        titles,
-        vec!["Drukqs".to_string(), "Vespertine".to_string()],
-        "an unmatched server track must keep the albums apart"
-    );
-}
-
-/// A bijection over two empty sets holds vacuously. It must not pair.
-#[tokio::test]
-async fn an_album_with_no_tracks_never_pairs() {
-    let pool = pool().await;
-    seed(&pool).await;
-    sqlx::raw_sql("DELETE FROM remote_track")
-        .execute(&pool)
-        .await
-        .unwrap();
-    sqlx::raw_sql("UPDATE remote_album SET song_count = 0, mirrored_at = 1")
-        .execute(&pool)
-        .await
-        .unwrap();
-    sqlx::raw_sql("DELETE FROM track")
-        .execute(&pool)
-        .await
-        .unwrap();
-
-    let sources: Vec<String> = albums(&pool, None, None, library_album_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.0)
-        .collect();
-    assert_eq!(
-        sources,
-        vec!["remote".to_string()],
-        "the empty pair must not collapse"
-    );
-}
-
-/// A server album still being walked is a prefix, not a set, so nothing
-/// pairs against it however complete the links look.
-#[tokio::test]
-async fn an_unwalked_album_never_pairs() {
-    let pool = pool().await;
-    seed(&pool).await;
-    sqlx::raw_sql("DELETE FROM remote_track WHERE remote_id = 't-2'")
-        .execute(&pool)
-        .await
-        .unwrap();
-    link(&pool, 1, "t-1").await;
-    examine(&pool, 1).await;
-    // `mirrored_at` left NULL: the walk has not finished.
-    let titles: Vec<String> = albums(&pool, None, None, library_album_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    assert_eq!(titles.len(), 2, "{titles:?}");
-}
-
-/// Artists pair on a sample, not on a set — but the sample has to be more
-/// than one link, and unanimous.
-#[tokio::test]
-async fn an_artist_pairs_on_two_unanimous_links() {
-    let pool = pool().await;
-    seed(&pool).await;
-    // A second local track by the same artist, so two links are possible.
-    sqlx::raw_sql(
-        "INSERT INTO track (id, library_id, file_path, file_hash, file_size, file_modified,
-                                title, album_id, duration_ms, added_at, is_available,
-                                primary_artist, hlc_wall, hlc_logical,
-                                rating_hlc_wall, rating_hlc_logical)
-             VALUES (2, 1, '/m/2.flac', 'h2', 2, 0, 'T2', 1, 300000, 500, 1, 1, 0, 0, 0, 0)",
-    )
-    .execute(&pool)
-    .await
-    .unwrap();
-    examine(&pool, 1).await;
-    examine(&pool, 2).await;
-
-    link(&pool, 1, "t-1").await;
-    let names: Vec<String> = artists(&pool, None, None, library_artist_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    assert_eq!(names.len(), 2, "one link is a coincidence, not evidence");
-
-    link(&pool, 2, "t-2").await;
-    let names: Vec<String> = artists(&pool, None, None, library_artist_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    assert_eq!(names, vec!["Björk".to_string()], "two unanimous links pair");
-}
-
-/// Unanimity is what disposes of Various Artists, with no `is_compilation`
-/// special case: a compilation's links point at several server artists, so
-/// the disagreeing one ends the question.
-#[tokio::test]
-async fn a_disagreeing_link_keeps_two_artists_apart() {
-    let pool = pool().await;
-    seed(&pool).await;
-    sqlx::raw_sql(
-        "INSERT INTO track (id, library_id, file_path, file_hash, file_size, file_modified,
-                                title, album_id, duration_ms, added_at, is_available,
-                                primary_artist, hlc_wall, hlc_logical,
-                                rating_hlc_wall, rating_hlc_logical)
-             VALUES (2, 1, '/m/2.flac', 'h2', 2, 0, 'T2', 1, 300000, 500, 1, 1, 0, 0, 0, 0)",
-    )
-    .execute(&pool)
-    .await
-    .unwrap();
-    // A third server track credited to somebody else entirely.
-    sqlx::raw_sql(
-        "INSERT INTO remote_artist (remote_id, name, sort_key, mirrored_at)
-             VALUES ('ar-2', 'Someone Else', 'someone else', 1)",
-    )
-    .execute(&pool)
-    .await
-    .unwrap();
-    sqlx::raw_sql(
-        "INSERT INTO remote_track (remote_id, title, artist_id, duration_ms, cached_at,
-                                       in_catalogue)
-             VALUES ('t-9', 'R9', 'ar-2', 0, 1, 1)",
-    )
-    .execute(&pool)
-    .await
-    .unwrap();
-    examine(&pool, 1).await;
-    examine(&pool, 2).await;
-
-    link(&pool, 1, "t-1").await;
-    link(&pool, 2, "t-2").await;
-    // Two unanimous links would pair — but this local artist also owns a
-    // track linked to a different server artist.
-    sqlx::raw_sql(
-        "INSERT INTO track (id, library_id, file_path, file_hash, file_size, file_modified,
-                                title, duration_ms, added_at, is_available,
-                                primary_artist, hlc_wall, hlc_logical,
-                                rating_hlc_wall, rating_hlc_logical)
-             VALUES (3, 1, '/m/3.flac', 'h3', 3, 0, 'T3', 300000, 500, 1, 1, 0, 0, 0, 0)",
-    )
-    .execute(&pool)
-    .await
-    .unwrap();
-    examine(&pool, 3).await;
-    link(&pool, 3, "t-9").await;
-
-    let names: Vec<String> = artists(&pool, None, None, library_artist_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    assert_eq!(
-        names.len(),
-        3,
-        "a disagreeing link ends the question: {names:?}"
-    );
-}
-
-/// An artist credited on a track but never its primary is not paired, and
-/// appears twice.
-///
-/// The mirror holds one artist per server track, so `primary_artist` is
-/// the only comparable local column; a guest credit would otherwise read
-/// as a disagreement about an artist the server never mentioned. A visible
-/// duplicate is the failure this design chooses.
-#[tokio::test]
-async fn a_guest_credit_alone_never_pairs_an_artist() {
-    let pool = pool().await;
-    seed(&pool).await;
-    // A second local artist, credited on both tracks but primary on
-    // neither — exactly what a featuring credit looks like.
-    sqlx::raw_sql("INSERT INTO artist (id, name, canonical_name) VALUES (2, 'Guest', 'guest')")
-        .execute(&pool)
-        .await
-        .unwrap();
-    sqlx::raw_sql(
-        "INSERT INTO track (id, library_id, file_path, file_hash, file_size, file_modified,
-                                title, album_id, duration_ms, added_at, is_available,
-                                primary_artist, hlc_wall, hlc_logical,
-                                rating_hlc_wall, rating_hlc_logical)
-             VALUES (2, 1, '/m/2.flac', 'h2', 2, 0, 'T2', 1, 300000, 500, 1, 1, 0, 0, 0, 0)",
-    )
-    .execute(&pool)
-    .await
-    .unwrap();
-    sqlx::raw_sql(
-        "INSERT INTO track_artist (track_id, artist_id, position)
-             VALUES (1, 2, 1), (2, 1, 0), (2, 2, 1)",
-    )
-    .execute(&pool)
-    .await
-    .unwrap();
-    examine(&pool, 1).await;
-    examine(&pool, 2).await;
-    link(&pool, 1, "t-1").await;
-    link(&pool, 2, "t-2").await;
-
-    let names: Vec<String> = artists(&pool, None, None, library_artist_order_clause(None, None))
-        .await
-        .into_iter()
-        .map(|row| row.1)
-        .collect();
-    // Björk is primary on both linked tracks and pairs; Guest is credited
-    // on both and pairs with nothing, so it stays listed on its own.
-    assert!(names.contains(&"Guest".to_string()), "{names:?}");
-    assert_eq!(
-        names.iter().filter(|name| *name == "Björk").count(),
-        1,
-        "the primary artist still pairs: {names:?}"
-    );
-}
-
-/// Rating is local-only, so the remote half has none. Sorting by it must
-/// not read a missing rating as the worst one.
-#[tokio::test]
 async fn sorting_by_rating_puts_the_unratable_last_either_way() {
     let pool = pool().await;
     seed(&pool).await;
+    seed_second_track(&pool).await;
     sqlx::raw_sql("UPDATE track SET rating = 200 WHERE id = 1")
         .execute(&pool)
         .await
@@ -1216,13 +715,23 @@ async fn sorting_by_rating_puts_the_unratable_last_either_way() {
         let rows = tracks(
             &pool,
             None,
-            None,
             &library_track_order_clause(Some("rating"), Some(direction)),
         )
         .await;
         assert_eq!(rows[0].1, "T1", "{direction}: the rated track leads");
         assert!(rows[1..].iter().all(|row| row.2.is_none()));
     }
+}
+
+async fn seed_second_track(pool: &SqlitePool) {
+    sqlx::raw_sql(
+        "INSERT INTO track (id, library_id, file_path, file_hash, file_size, file_modified,
+                            title, duration_ms, added_at, is_available)
+         VALUES (2, 1, '/m/2.flac', 'h2', 1, 0, 'T2', 999999, 501, 1)",
+    )
+    .execute(pool)
+    .await
+    .unwrap();
 }
 
 /// The sort dropdown and the persisted preference both carry the column
@@ -1233,47 +742,23 @@ async fn sorting_by_rating_puts_the_unratable_last_either_way() {
 async fn sorting_by_duration_uses_the_key_the_dropdown_sends() {
     let pool = pool().await;
     seed(&pool).await;
-    sqlx::raw_sql("UPDATE remote_track SET duration_ms = 999999 WHERE remote_id = 't-1'")
-        .execute(&pool)
-        .await
-        .unwrap();
+    seed_second_track(&pool).await;
 
     let longest = tracks(
         &pool,
         None,
-        None,
         &library_track_order_clause(Some("duration_ms"), Some("desc")),
     )
     .await;
-    assert_eq!(longest.first().map(|row| row.1.as_str()), Some("R1"));
+    assert_eq!(longest.first().map(|row| row.1.as_str()), Some("T2"));
 
     let shortest = tracks(
         &pool,
         None,
-        None,
         &library_track_order_clause(Some("duration_ms"), Some("asc")),
     )
     .await;
-    assert_eq!(shortest.last().map(|row| row.1.as_str()), Some("R1"));
-}
-
-#[tokio::test]
-async fn the_track_filters_behave_like_the_album_ones() {
-    let pool = pool().await;
-    seed(&pool).await;
-    let order = library_track_order_clause(None, None);
-
-    let local = tracks(&pool, None, Some("local"), &order).await;
-    assert_eq!(local.len(), 1);
-    assert_eq!(local[0].0, "local");
-
-    let remote = tracks(&pool, None, Some("remote"), &order).await;
-    assert_eq!(remote.len(), 2);
-    assert!(remote.iter().all(|row| row.0 == "remote"));
-
-    let scoped = tracks(&pool, Some(1), None, &order).await;
-    assert_eq!(scoped.len(), 1);
-    assert_eq!(scoped[0].0, "local");
+    assert_eq!(shortest.last().map(|row| row.1.as_str()), Some("T2"));
 }
 
 #[tokio::test]
@@ -1281,28 +766,19 @@ async fn the_artist_listing_sorts_and_derives_its_counts() {
     let pool = pool().await;
     seed(&pool).await;
 
-    let rows = artists(&pool, None, None, library_artist_order_clause(None, None)).await;
+    let rows = artists(&pool, None, library_artist_order_clause(None, None)).await;
     assert_eq!(
         rows,
-        vec![
-            // Two mirrored tracks and one mirrored album, counted from the
-            // rows the mirror holds rather than from a stored total.
-            ("remote".to_string(), "Aphex Twin".to_string(), 2, 1),
-            ("local".to_string(), "Björk".to_string(), 1, 1),
-        ]
+        vec![("local".to_string(), "Björk".to_string(), 1, 1),]
     );
 
     let by_tracks = artists(
         &pool,
         None,
-        None,
         library_artist_order_clause(Some("tracks_count"), Some("desc")),
     )
     .await;
-    assert_eq!(
-        by_tracks.first().map(|row| row.1.as_str()),
-        Some("Aphex Twin")
-    );
+    assert_eq!(by_tracks.first().map(|row| row.1.as_str()), Some("Björk"));
 }
 
 /// The scanner's canonical forms keep their accents, so an ASCII-only
@@ -1354,16 +830,15 @@ async fn an_accented_initial_sorts_with_its_letter() {
             .unwrap();
     }
 
-    let names: Vec<String> = artists(&pool, None, None, library_artist_order_clause(None, None))
+    let names: Vec<String> = artists(&pool, None, library_artist_order_clause(None, None))
         .await
         .into_iter()
         .map(|row| row.1)
         .collect();
-    assert_eq!(names, ["Aphex Twin", "Björk", "Émilie Simon", "Zazie"]);
+    assert_eq!(names, ["Björk", "Émilie Simon", "Zazie"]);
 
     let titles: Vec<String> = albums(
         &pool,
-        None,
         None,
         library_album_order_clause(Some("title"), Some("asc")),
     )
@@ -1371,27 +846,7 @@ async fn an_accented_initial_sorts_with_its_letter() {
     .into_iter()
     .map(|row| row.1)
     .collect();
-    assert_eq!(titles, ["Drukqs", "Émilie Simon", "Vespertine", "Zazie"]);
-}
-
-#[tokio::test]
-async fn the_artist_filters_behave_like_the_album_ones() {
-    let pool = pool().await;
-    seed(&pool).await;
-    let order = library_artist_order_clause(None, None);
-
-    let local = artists(&pool, None, Some("local"), order).await;
-    assert_eq!(local.len(), 1);
-    assert_eq!(local[0].0, "local");
-
-    let remote = artists(&pool, None, Some("remote"), order).await;
-    assert_eq!(remote.len(), 1);
-    assert_eq!(remote[0].0, "remote");
-
-    // A local library filter drops the remote half here too.
-    let scoped = artists(&pool, Some(1), None, order).await;
-    assert_eq!(scoped.len(), 1);
-    assert_eq!(scoped[0].0, "local");
+    assert_eq!(titles, ["Émilie Simon", "Vespertine", "Zazie"]);
 }
 
 /// "Add this artist to a playlist" inserts exactly what the artist list
@@ -1428,13 +883,7 @@ async fn an_artist_added_to_a_playlist_is_the_set_the_list_counts() {
         sqlx::raw_sql(statement).execute(&pool).await.unwrap();
     }
 
-    let listed = artists(
-        &pool,
-        None,
-        Some("local"),
-        library_artist_order_clause(None, None),
-    )
-    .await;
+    let listed = artists(&pool, None, library_artist_order_clause(None, None)).await;
     let count_for = |name: &str| {
         listed
             .iter()

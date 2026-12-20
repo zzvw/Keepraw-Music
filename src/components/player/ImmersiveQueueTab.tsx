@@ -9,7 +9,7 @@ import { Artwork } from "../common/Artwork";
 import { usePlayerQueue } from "../../hooks/usePlayerQueue";
 import { usePlayer } from "../../hooks/usePlayer";
 import { detachedQueueOf } from "../../lib/playerSources";
-import { RemoteQueueView } from "../layout/RemoteQueueView";
+import { ExternalQueueView } from "../layout/ExternalQueueView";
 import {
   playerJumpToIndex,
   type QueueTrackPayload,
@@ -34,7 +34,7 @@ export function ImmersiveQueueTab() {
   if (detachedSource) {
     return (
       <div className="flex-1 min-h-0 flex flex-col px-6 pb-8">
-        <RemoteQueueView key={detachedSource} source={detachedSource} />
+        <ExternalQueueView key={detachedSource} source={detachedSource} />
       </div>
     );
   }

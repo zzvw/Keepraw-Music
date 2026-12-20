@@ -54,9 +54,6 @@ import { PlaybackAlertToast } from "../common/PlaybackAlertToast";
 import { QueueToast } from "../common/QueueToast";
 import { RatingNoticeToast } from "../common/RatingNoticeToast";
 import { WriteFailedToast } from "../common/WriteFailedToast";
-import { WaveSyncDialog } from "../wavesync/WaveSyncDialog";
-import { WaveSyncNotice } from "../wavesync/WaveSyncNotice";
-import { WaveSyncPanel } from "../wavesync/WaveSyncPanel";
 import { ViewSuspenseFallback } from "../common/ViewSuspenseFallback";
 import { ViewErrorBoundary } from "../common/ViewErrorBoundary";
 import { retryableLazy } from "../../lib/preloadable";
@@ -181,11 +178,7 @@ type HistoryEntry =
   | { id: "recent" }
   | { id: "wrapped"; year?: number | null }
   | { id: "playlist"; playlistId?: number | null }
-  // Remote playlists key on the server's string id (opaque `wfa_`-style),
   // not a local rowid — kept distinct from the local "playlist" entry.
-  | { id: "remote-playlist"; remotePlaylistId?: string | null }
-  | { id: "remote-album"; remoteAlbumId?: string | null }
-  | { id: "remote-artist"; remoteArtistId?: string | null }
   | { id: "album-detail"; albumId?: number | null }
   | { id: "artist-detail"; artistId?: number | null }
   | { id: "genre-detail"; genreId?: number | null }
@@ -244,15 +237,12 @@ function isNavState(value: unknown): value is NavState {
 function entryAfterProfileSwitch(entry: HistoryEntry): HistoryEntry {
   switch (entry.id) {
     case "album-detail":
-    case "remote-album":
       return { id: "library", tab: "albums" };
     case "artist-detail":
-    case "remote-artist":
       return { id: "library", tab: "artists" };
     case "genre-detail":
       return { id: "library", tab: "genres" };
     case "playlist":
-    case "remote-playlist":
       return { id: "library", tab: "playlists" };
     // Its files are the previous profile's, which it refuses to act on.
     case "tag-workshop":
@@ -603,18 +593,6 @@ export function AppLayout() {
     currentEntry.id === "year-detail" ? currentEntry.year : undefined;
   const activePlaylistId =
     currentEntry.id === "playlist" ? (currentEntry.playlistId ?? null) : null;
-  const activeRemotePlaylistId =
-    currentEntry.id === "remote-playlist"
-      ? (currentEntry.remotePlaylistId ?? null)
-      : null;
-  const activeRemoteAlbumId =
-    currentEntry.id === "remote-album"
-      ? (currentEntry.remoteAlbumId ?? null)
-      : null;
-  const activeRemoteArtistId =
-    currentEntry.id === "remote-artist"
-      ? (currentEntry.remoteArtistId ?? null)
-      : null;
   const activeWrappedYear =
     currentEntry.id === "wrapped" ? (currentEntry.year ?? null) : null;
   const activeWorkshop =
@@ -828,27 +806,6 @@ export function AppLayout() {
     [pushEntry],
   );
 
-  const navigateToRemotePlaylist = useCallback(
-    (remotePlaylistId: string) => {
-      pushEntry({ id: "remote-playlist", remotePlaylistId });
-    },
-    [pushEntry],
-  );
-
-  const navigateToRemoteAlbum = useCallback(
-    (remoteAlbumId: string) => {
-      pushEntry({ id: "remote-album", remoteAlbumId });
-    },
-    [pushEntry],
-  );
-
-  const navigateToRemoteArtist = useCallback(
-    (remoteArtistId: string) => {
-      pushEntry({ id: "remote-artist", remoteArtistId });
-    },
-    [pushEntry],
-  );
-
   const navigateToWrapped = useCallback(
     (year: number | null) => {
       pushEntry({ id: "wrapped", year });
@@ -884,10 +841,7 @@ export function AppLayout() {
             activeTab={libraryTab}
             setActiveTab={selectLibraryTab}
             onNavigateToAlbum={navigateToAlbum}
-            onNavigateToRemoteAlbum={navigateToRemoteAlbum}
             onNavigateToArtist={navigateToArtist}
-            onNavigateToRemoteArtist={navigateToRemoteArtist}
-            onNavigateToRemotePlaylist={navigateToRemotePlaylist}
             onNavigateToGenre={navigateToGenre}
             onNavigateToYear={navigateToYear}
             onNavigateToPlaylist={navigateToPlaylist}
@@ -968,37 +922,6 @@ export function AppLayout() {
             playlistId={activePlaylistId}
             onAfterDelete={() => replaceEntry({ id: "home" })}
             onNavigateToAlbum={navigateToAlbum}
-            onNavigateToArtist={navigateToArtist}
-          />
-        );
-      case "remote-playlist":
-        return (
-          <PlaylistView
-            playlistId={null}
-            remotePlaylistId={activeRemotePlaylistId}
-            onAfterDelete={() => replaceEntry({ id: "home" })}
-            onNavigateToAlbum={navigateToAlbum}
-            onNavigateToArtist={navigateToArtist}
-            onNavigateToRemoteAlbum={navigateToRemoteAlbum}
-            onNavigateToRemoteArtist={navigateToRemoteArtist}
-          />
-        );
-      case "remote-album":
-        return (
-          <AlbumDetailView
-            albumId={null}
-            remoteAlbumId={activeRemoteAlbumId}
-            onNavigateToArtist={navigateToArtist}
-            onNavigateToRemoteArtist={navigateToRemoteArtist}
-          />
-        );
-      case "remote-artist":
-        return (
-          <ArtistDetailView
-            artistId={null}
-            remoteArtistId={activeRemoteArtistId}
-            onNavigateToAlbum={navigateToAlbum}
-            onNavigateToRemoteAlbum={navigateToRemoteAlbum}
             onNavigateToArtist={navigateToArtist}
           />
         );
@@ -1107,8 +1030,6 @@ export function AppLayout() {
                 navigateToLibraryTab={navigateToLibraryTab}
                 activePlaylistId={activePlaylistId}
                 navigateToPlaylist={navigateToPlaylist}
-                activeRemotePlaylistId={activeRemotePlaylistId}
-                navigateToRemotePlaylist={navigateToRemotePlaylist}
                 activeAlbumId={activeAlbumId}
                 navigateToAlbum={navigateToAlbum}
                 activeArtistId={activeArtistId}
@@ -1208,7 +1129,6 @@ export function AppLayout() {
                 <FluidSidePanel
                   onNavigateToArtist={navigateToArtist}
                   onNavigateToAlbum={navigateToAlbum}
-                  onNavigateToRemoteArtist={navigateToRemoteArtist}
                 />
               )}
               {!fluidPanel && activeRightPanel === "queue" && <QueuePanel />}
@@ -1216,13 +1136,9 @@ export function AppLayout() {
                 <NowPlayingPanel
                   onNavigateToArtist={navigateToArtist}
                   onNavigateToAlbum={navigateToAlbum}
-                  onNavigateToRemoteArtist={navigateToRemoteArtist}
                 />
               )}
               {!fluidPanel && activeRightPanel === "lyrics" && <LyricsPanel />}
-              {!fluidPanel && activeRightPanel === "wavesync" && (
-                <WaveSyncPanel />
-              )}
             </AnimatePresence>
           </div>
 
@@ -1260,8 +1176,6 @@ export function AppLayout() {
         <QueueToast />
         <RatingNoticeToast />
         <WriteFailedToast />
-        <WaveSyncNotice />
-        <WaveSyncDialog />
         {showOnboarding && (
           <Suspense fallback={null}>
             <OnboardingModal

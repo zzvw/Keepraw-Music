@@ -52,10 +52,9 @@ import {
   type RadioMetadata,
 } from "../lib/tauri/player";
 import { enrichArtistDeezer } from "../lib/tauri/detail";
-import { remoteArtwork } from "../lib/tauri/remoteServer";
 import { setPlayerPosition } from "../hooks/usePlayerPosition";
 import { noteDiscovery } from "../lib/discovery";
-import { isRemoteTrack, isStreamTrack } from "../lib/playerSources";
+import { isStreamTrack } from "../lib/playerSources";
 
 function radioMetadataToTrack(payload: RadioMetadata): Track {
   return {
@@ -109,7 +108,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // so we model "which is open" as a single value rather than three
   // booleans — that guarantees mutual exclusion by construction.
   const [activeRightPanel, setActiveRightPanel] = useState<
-    "queue" | "nowPlaying" | "lyrics" | "wavesync" | null
+    "queue" | "nowPlaying" | "lyrics" | null
   >(null);
   const isQueueOpen = activeRightPanel === "queue";
   const isNowPlayingOpen = activeRightPanel === "nowPlaying";
@@ -212,7 +211,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // Token guarding the async Deezer artwork fetch for the now-playing
   // radio song. Each new ICY title (or a fresh hydration) bumps it so a
   // slow fetch that resolves after the song already changed is dropped.
-  const remoteArtworkTokenRef = useRef(0);
   // The library-refresh listener below is mounted once and has to read
   // the track playing *now*, not the one captured when it subscribed.
   const currentTrackRef = useRef<Track | null>(null);
@@ -306,34 +304,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Same shape for a remote-queue track: its cover lives behind a
-  // Bearer-only endpoint, so the backend caches the cover on disk and answers
-  // with a path — which is what `artwork_path` already means everywhere else,
-  // so `resolveArtwork` needs no special case downstream. Reuses the radio
-  // token so a stale fetch from either source can't win.
-  const fetchRemoteArtworkInto = useCallback((hash: string | null) => {
-    if (!hash) return;
-    const token = ++remoteArtworkTokenRef.current;
-    void (async () => {
-      try {
-        const path = await remoteArtwork(hash);
-        if (!path || token !== remoteArtworkTokenRef.current) return;
-        setCurrentTrack((prev) =>
-          prev && isRemoteTrack(prev)
-            ? {
-                ...prev,
-                artwork_path: path,
-                artwork_path_1x: null,
-                artwork_path_2x: null,
-              }
-            : prev,
-        );
-      } catch (err) {
-        console.error("[PlayerContext] fetch remote artwork failed", err);
-      }
-    })();
-  }, []);
-
   const isPlaying = playbackState === "playing";
 
   // --- initial snapshot (re-runs on profile switch) ---
@@ -391,13 +361,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               // A remote-queue track is not a favouritable station — its
               // URL is an expiring ticket, not a stable stream.
               setDurationMs(radio.duration_ms ?? 0);
-              // Upgrade the placeholder to the real cover: the remote hash
-              // for a remote track, a Deezer lookup for a radio song.
-              // A file brings its own cover, read from it, and an episode its
-              // channel's, already in the cache.
-              if (radio.is_remote) {
-                fetchRemoteArtworkInto(radio.artwork_hash);
-              }
             }
           } catch (err) {
             console.error("[PlayerContext] hydrate radio failed", err);
@@ -440,7 +403,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [activeProfile, fetchRemoteArtworkInto]);
+  }, [activeProfile]);
 
   // --- Tauri event listeners ---
   useEffect(() => {
@@ -549,14 +512,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             // ticket URL, not a stable stream) — leave the station null.
             setDurationMs(e.payload.duration_ms ?? 0);
             setPlayerPosition(0);
-            // A remote track has a real cover behind a Bearer endpoint;
-            // radio only carries the station favicon, so fetch the song's
-            // album cover from Deezer instead. Either swaps in async.
-            // A file brings its own cover, read from it, and an episode its
-            // channel's, already in the cache: no request from here.
-            if (e.payload.is_remote) {
-              fetchRemoteArtworkInto(e.payload.artwork_hash);
-            }
           }),
         );
         unlisten.push(
@@ -649,7 +604,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       unlisten.forEach((u) => u());
     };
-  }, [fetchRemoteArtworkInto]);
+  }, []);
 
   // --- Volume debounce ---
   const setVolume = useCallback((value: number) => {
@@ -983,7 +938,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // a tab opens its panel whatever is up, and the shell's close button
   // closes whichever it is.
   const openRightPanel = useCallback(
-    (panel: "queue" | "nowPlaying" | "lyrics" | "wavesync") =>
+    (panel: "queue" | "nowPlaying" | "lyrics") =>
       setActiveRightPanel(panel),
     [],
   );

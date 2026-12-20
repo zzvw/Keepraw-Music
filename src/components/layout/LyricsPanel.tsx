@@ -80,7 +80,6 @@ export function LyricsPanel({
     error,
     lrcLines,
     isSynced,
-    isRemote,
     isFile,
     activeIndex,
     activeWordIndex,
@@ -128,7 +127,7 @@ export function LyricsPanel({
   // A radio session and a remote-source stream both lack a library row, so
   // the row-scoped actions (edit / import / refetch / clear / the provider
   // picker) apply to neither — they're keyed by track_id / file_hash.
-  const noLibraryRow = isRemote || isFile;
+  const noLibraryRow = isFile;
 
   // The "What's new" panel asks for the editor, on a panel it may have just
   // opened. The editor reads its lyrics once, when it opens, so a request

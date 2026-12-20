@@ -222,48 +222,6 @@ impl AppPaths {
         self.profile_dir(profile_id).join("canvas")
     }
 
-    /// Per-profile cache for the remote server's cover art (RFC-005).
-    /// Unlike [`Self::profile_motion_dir`] and [`Self::profile_canvas_dir`],
-    /// nothing here was chosen by the user: every file is a download that is
-    /// content-addressed and reproducible, so this one *is* evictable — on
-    /// the same terms as [`Self::motion_cache_dir`].
-    pub fn profile_remote_artwork_dir(&self, profile_id: i64) -> PathBuf {
-        self.profile_cache_dir(profile_id).join("remote-artwork")
-    }
-
-    /// Downloaded copies of the bound server's tracks — the managed folder.
-    ///
-    /// Deliberately not a scanned library folder: a download is an offline
-    /// copy of a *remote* track, not a new local one, and letting the scanner
-    /// index it would create a second entry for a song the library already
-    /// knows through the server.
-    ///
-    /// Separate from the stream cache next door because the two have opposite
-    /// lifetimes: the cache is evicted under a budget without asking, and a
-    /// download disappears only when its owner says so.
-    /// Only the remote source uses this, so it does not exist without it.
-    #[cfg(feature = "sync_v2")]
-    pub fn profile_remote_download_dir(&self, profile_id: i64) -> PathBuf {
-        self.profile_dir(profile_id).join("remote-downloads")
-    }
-
-    /// Cached audio for the bound server's tracks. Beside the cover cache
-    /// rather than inside it: these are whole songs, and the settings card
-    /// reports and clears the two separately because their sizes are orders
-    /// of magnitude apart.
-    /// Only the remote source uses this, so it does not exist without it.
-    #[cfg(feature = "sync_v2")]
-    pub fn profile_remote_stream_dir(&self, profile_id: i64) -> PathBuf {
-        self.profile_cache_dir(profile_id).join("remote-stream")
-    }
-
-    /// Episodes downloaded by this profile (RFC-009): the managed folder.
-    ///
-    /// Under the cache root and not in a library folder, so neither the scanner
-    /// nor the watcher sees it. It moves with the caches because the worst a lost
-    /// file costs is fetching the episode again, but nothing evicts it: a download
-    /// goes when its owner says so, up to the quota.
-
     /// Create the directory layout required for a brand-new profile.
     pub fn ensure_profile_dirs(&self, profile_id: i64) -> AppResult<()> {
         std::fs::create_dir_all(self.profile_dir(profile_id))?;
@@ -271,9 +229,6 @@ impl AppPaths {
         std::fs::create_dir_all(self.profile_artwork_dir(profile_id))?;
         std::fs::create_dir_all(self.profile_motion_dir(profile_id))?;
         std::fs::create_dir_all(self.profile_canvas_dir(profile_id))?;
-        // Profiles that predate this directory get it on first write instead;
-        // the cache creates it on demand rather than trusting this to have run.
-        std::fs::create_dir_all(self.profile_remote_artwork_dir(profile_id))?;
         Ok(())
     }
 
@@ -282,4 +237,13 @@ impl AppPaths {
     pub fn profile_rel_dir(profile_id: i64) -> String {
         format!("profiles/{}", profile_id)
     }
+}
+
+pub(crate) fn require_local_track(path: &str) -> crate::error::AppResult<()> {
+    if waveflow_core::network_locator::is_locator(path) {
+        return Err(crate::error::AppError::Other(
+            "This track belongs to a legacy network share, which is no longer supported.".into(),
+        ));
+    }
+    Ok(())
 }

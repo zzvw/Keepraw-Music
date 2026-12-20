@@ -1,4 +1,3 @@
-import { useBlockedTrackIds } from "../../../lib/networkTracks";
 import { type LibraryTrackRow } from "../../../lib/tauri/browse";
 import { type TracksView } from "./libraryTypes";
 import {
@@ -17,7 +16,6 @@ import {
   type ColumnId,
   type ColumnLayout,
 } from "../../../lib/trackColumns";
-import { useRemoteTrackContextMenu } from "../../../hooks/useRemoteTrackContextMenu";
 import { useTrackRatings } from "../../../hooks/useTrackRatings";
 import {
   useCallback,
@@ -34,16 +32,14 @@ import { formatMusicalKey } from "../../../lib/musicalKey";
 import { fitWidth, styleOf } from "../../../lib/measureText";
 import { TrackTableHeader } from "./TrackTableHeader";
 import { toLocalTrack } from "./toLocalTrack";
-import { isPlayClick } from "../../../hooks/useSingleClickPlay";
 import { RowSelectCheckbox } from "../../common/RowSelectCheckbox";
 import { PlayingIndicator } from "../../common/PlayingIndicator";
 import { Artwork } from "../../common/Artwork";
-import { RemoteArtwork } from "../../common/RemoteArtwork";
 import { HiResBadge } from "../../common/HiResBadge";
 import { ArtistLink } from "../../common/ArtistLink";
 import { AlbumLink } from "../../common/AlbumLink";
 import { StarRating } from "../../common/StarRating";
-import { Check, Download, FolderDown, Heart, Pencil, Plus } from "lucide-react";
+import { Heart, Plus } from "lucide-react";
 import { AddToPlaylistPopover } from "./AddToPlaylistPopover";
 import type { Translator } from "../../../lib/translator";
 
@@ -83,21 +79,6 @@ interface TrackTableProps {
    *  because selection speaks in local rowids and a server row has none: it
    *  would otherwise be the only row a click does nothing to. */
   singleClickPlay: boolean;
-  /** A server track opens the remote detail views; the two catalogues are
-   *  never merged, so they are never the same page. */
-  onNavigateToRemoteAlbum: (remoteAlbumId: string) => void;
-  onNavigateToRemoteArtist: (remoteArtistId: string) => void;
-  /** Keep a server track's bytes in the managed folder — offline playback,
-   *  still a remote track. */
-  onDownloadRemote: (remoteTrackId: string) => void;
-  /** Copy a server track into a scanned folder, where it becomes a local
-   *  track of the user's own library. */
-  onImportRemote: (row: LibraryTrackRow) => void;
-  onEditRemoteTags: (remoteTrackId: string) => void;
-  /** Server tracks whose download is in flight, so the button can say so. */
-  downloadingRemote: Set<string>;
-  /** Server tracks already kept offline. */
-  downloadedRemote: Set<string>;
   /** For the date and byte-size columns (#588). */
   locale: string;
   /** Which columns to show, in what order, and how wide (#588). */
@@ -136,13 +117,6 @@ export function TrackTable({
   onToggleSelect,
   onRowSelect,
   singleClickPlay,
-  onNavigateToRemoteAlbum,
-  onNavigateToRemoteArtist,
-  onDownloadRemote,
-  onImportRemote,
-  onEditRemoteTags,
-  downloadingRemote,
-  downloadedRemote,
   locale,
   layout: savedLayout,
   sort,
@@ -152,24 +126,11 @@ export function TrackTable({
   tagValues,
 }: TrackTableProps) {
   "use no memo";
-  const blockedIds = useBlockedTrackIds();
   const unknown = t("library.table.unknown");
   // Right-click on a server row. The local menu speaks `Track` — a rowid, a
   // file, a rating — which a server row has none of, so those rows were handed
   // `null` and the gesture did nothing at all. Offers the same three actions
   // as the hover icons, so both ways in agree.
-  const remoteContextMenu = useRemoteTrackContextMenu({
-    onDownload: onDownloadRemote,
-    onImport: (target) => {
-      // A server row's `id` is the server's identifier — the same string the
-      // menu carries.
-      const row = tracks.find((candidate) => candidate.id === target.remoteId);
-      if (row) onImportRemote(row);
-    },
-    onEditTags: (target) => onEditRemoteTags(target.remoteId),
-    downloading: downloadingRemote,
-    downloaded: downloadedRemote,
-  });
   const [openMenuTrackId, setOpenMenuTrackId] = useState<number | null>(null);
   // Per-track playlist membership snapshot, fetched the first time the
   // user opens the `+` popover for a given track. Entry stays cached for
@@ -415,19 +376,11 @@ export function TrackTable({
         {virtualizer.getVirtualItems().map((virtualRow) => {
           const index = virtualRow.index;
           const track = tracks[index];
-          // A server track has no local rowid, and none of the gestures below
-          // can accept one: it is in no local playlist, its rating lives in a
-          // file that is not here, and the like list keys on `track.id`.
-          const localId = track.source === "remote" ? null : Number(track.id);
-          const local = localId !== null;
-          // The row the user can act on as a local track, for the handlers
-          // that still speak `Track`. Converted once here — the identifiers
-          // are text on the wire, and a cast would leave them text.
-          const asTrack = local ? toLocalTrack(track) : null;
+          const localId = Number(track.id);
+          const asTrack = toLocalTrack(track);
           const isCurrent = localId !== null && localId === currentTrackId;
           const isMenuOpen = localId !== null && openMenuTrackId === localId;
           const isRowSelected = localId !== null && isSelected(localId);
-          const isBlocked = localId !== null && blockedIds.has(localId);
           return (
             // Row can't be a <button> because it contains action buttons
             // (heart, more-options); nested buttons are invalid HTML.
@@ -436,24 +389,7 @@ export function TrackTable({
               key={`${track.source}:${track.id}`}
               tabIndex={0}
               role="button"
-              onClick={(e) => {
-                if (asTrack) {
-                  onRowSelect(asTrack, e);
-                  return;
-                }
-                // A server row has nothing to select — selection is keyed on
-                // local rowids. With single-click play on, every other row
-                // responds and this one would not, which reads as a dead row
-                // rather than as an unselectable one. Modifier clicks stay
-                // inert: they are selection gestures, and there is no
-                // selection here to extend.
-                if (e.detail === 1 && isPlayClick(e, singleClickPlay)) {
-                  onPlayTrack(index);
-                }
-              }}
-              title={
-                isBlocked ? t("library.trackOnUnreachableShare") : undefined
-              }
+              onClick={(e) => onRowSelect(asTrack, e)}
               // With single-click play the first click has already started
               // the track; playing again here would restart it twice more.
               onDoubleClick={() => {
@@ -466,17 +402,7 @@ export function TrackTable({
                 // double-fires playback alongside the button's own
                 // action.
                 if (e.target !== e.currentTarget) return;
-                if (asTrack) {
-                  if (onRowMenuKey(e, asTrack)) return;
-                } else if (
-                  remoteContextMenu.openFromKeyboard(e, {
-                    remoteId: track.id,
-                    title: track.title,
-                    artist: track.artist_name,
-                  })
-                ) {
-                  return;
-                }
+                if (onRowMenuKey(e, asTrack)) return;
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   onPlayTrack(index);
@@ -489,17 +415,7 @@ export function TrackTable({
                 if (e.target !== e.currentTarget) return;
                 if (e.key === " ") e.preventDefault();
               }}
-              onContextMenu={(e) => {
-                if (asTrack) {
-                  onContextMenuRow(e, asTrack);
-                } else {
-                  remoteContextMenu.open(e, {
-                    remoteId: track.id,
-                    title: track.title,
-                    artist: track.artist_name,
-                  });
-                }
-              }}
+              onContextMenu={(e) => onContextMenuRow(e, asTrack)}
               style={{
                 position: "absolute",
                 top: 0,
@@ -524,8 +440,6 @@ export function TrackTable({
               data-track-row
               data-track-last={index === tracks.length - 1 ? "" : undefined}
               className={`group grid gap-4 px-5 items-center select-none transition-colors cursor-pointer border-b border-zinc-100 dark:border-zinc-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 ${
-                isBlocked ? "opacity-40 " : ""
-              }${
                 isRowSelected
                   ? "bg-blue-500/15 ring-1 ring-inset ring-blue-500/40 dark:bg-blue-500/20"
                   : isCurrent
@@ -557,8 +471,7 @@ export function TrackTable({
                   index + 1
                 )}
               </span>
-              {view === "list" &&
-                (local ? (
+              {view === "list" && (
                   <Artwork
                     path={track.artwork_path}
                     size="1x"
@@ -567,13 +480,7 @@ export function TrackTable({
                     alt={track.album_title ?? track.title}
                     rounded="md"
                   />
-                ) : (
-                  <RemoteArtwork
-                    hash={track.artwork_hash}
-                    className="w-10 h-10 rounded-md"
-                    iconSize={18}
-                  />
-                ))}
+              )}
               {/* One cell per chosen column, in the chosen order
                   (#588). The five that used to be hard-coded here keep
                   their exact markup -- the title still carries the
@@ -601,12 +508,6 @@ export function TrackTable({
                       }`}
                     >
                       <span className="truncate">{track.title}</span>
-                      {/* One list, and every row says where it comes from. */}
-                      {!local && (
-                        <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">
-                          {t("library.source.remote")}
-                        </span>
-                      )}
                       <HiResBadge
                         bitDepth={track.bit_depth}
                         sampleRate={track.sample_rate}
@@ -621,16 +522,9 @@ export function TrackTable({
                     <ArtistLink
                       key={id}
                       name={track.artist_name}
-                      artistIds={local ? track.artist_ids : null}
+                      artistIds={track.artist_ids}
                       onNavigate={onNavigateToArtist}
-                      onNavigateRemote={
-                        local || !track.artist_id
-                          ? undefined
-                          : () =>
-                              onNavigateToRemoteArtist(
-                                track.artist_id as string,
-                              )
-                      }
+
                       fallback={unknown}
                       className="text-sm text-zinc-500 truncate"
                       cellId={id}
@@ -642,16 +536,9 @@ export function TrackTable({
                     <AlbumLink
                       key={id}
                       title={track.album_title}
-                      albumId={
-                        local && track.album_id ? Number(track.album_id) : null
-                      }
+                      albumId={track.album_id == null ? null : Number(track.album_id)}
                       onNavigate={onNavigateToAlbum}
-                      onNavigateRemote={
-                        local || !track.album_id
-                          ? undefined
-                          : () =>
-                              onNavigateToRemoteAlbum(track.album_id as string)
-                      }
+
                       fallback={unknown}
                       className="text-sm text-zinc-500 truncate"
                       cellId={id}
@@ -730,81 +617,6 @@ export function TrackTable({
                     library, or correct the metadata the server holds. Plain
                     buttons rather than a menu — there are few enough to show,
                     and a menu would hide every one behind a click. */}
-                {!local && (
-                  // Same guard the rating column carries: without it a
-                  // double-click on one of these buttons bubbles up to the
-                  // row and starts playback behind the dialog that just
-                  // opened.
-                  <div
-                    className="flex items-center gap-0.5"
-                    onDoubleClick={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDownloadRemote(String(track.id));
-                      }}
-                      disabled={
-                        downloadingRemote.has(String(track.id)) ||
-                        downloadedRemote.has(String(track.id))
-                      }
-                      aria-label={
-                        downloadedRemote.has(String(track.id))
-                          ? t("remote.download.kept")
-                          : t("remote.download.keep")
-                      }
-                      title={
-                        downloadedRemote.has(String(track.id))
-                          ? t("remote.download.kept")
-                          : t("remote.download.keep")
-                      }
-                      className={`p-1.5 rounded-full transition-all ${
-                        downloadedRemote.has(String(track.id))
-                          ? "opacity-100 text-emerald-500"
-                          : downloadingRemote.has(String(track.id))
-                            ? "opacity-100 text-zinc-400 animate-pulse"
-                            : "opacity-0 reveal:opacity-100 text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-700"
-                      }`}
-                    >
-                      {downloadedRemote.has(String(track.id)) ? (
-                        <Check size={16} />
-                      ) : (
-                        <Download size={16} />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onImportRemote(track);
-                      }}
-                      aria-label={t("remote.import.action")}
-                      title={t("remote.import.action")}
-                      className="p-1.5 rounded-full transition-all opacity-0 reveal:opacity-100 text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-700"
-                    >
-                      <FolderDown size={16} />
-                    </button>
-                    {/* Corrects what the SERVER holds, beside the track and
-                        surviving its rescans. No file is rewritten, which is
-                        what makes it possible on a track that lives on
-                        somebody else's disk — and why the local Properties
-                        dialog, which is a file inspector, is not what opens
-                        here. */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onEditRemoteTags(String(track.id));
-                      }}
-                      aria-label={t("remote.tags.action")}
-                      title={t("remote.tags.action")}
-                      className="p-1.5 rounded-full transition-all opacity-0 reveal:opacity-100 text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-700"
-                    >
-                      <Pencil size={16} />
-                    </button>
-                  </div>
-                )}
                 {/* A local playlist holds local tracks; the picker cannot
                     accept a server one. */}
                 {localId !== null && (
@@ -889,7 +701,6 @@ export function TrackTable({
           );
         })}
       </div>
-      {remoteContextMenu.render()}
     </div>
   );
 }

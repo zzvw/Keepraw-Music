@@ -12,12 +12,6 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { formatNumberList } from "../../lib/albumCompleteness";
-import {
-  remoteGetAlbum,
-  remotePlayTracks,
-  type RemoteAlbum,
-} from "../../lib/tauri/remoteServer";
-import { RemoteArtwork } from "../common/RemoteArtwork";
 import { Artwork } from "../common/Artwork";
 import { ArtistLink } from "../common/ArtistLink";
 import { EmptyState } from "../common/EmptyState";
@@ -57,108 +51,21 @@ import {
 } from "../../lib/tauri/track";
 import type { Translator } from "../../lib/translator";
 
-/**
- * A server album in the shape the view already speaks.
- *
- * Mapping rather than branching everywhere: the header, the meta line and the
- * track table all read `AlbumDetail`, and a second shape would mean a second
- * version of each. What the server has no answer for is `null` — a label, a
- * release date, genres — which is what those fields already mean locally when
- * enrichment has not run.
- */
-function toAlbumDetail(album: RemoteAlbum): AlbumDetail {
-  return {
-    // Never read: the view checks `remote` before anything that needs a rowid.
-    id: -1,
-    title: album.title,
-    artist_id: null,
-    artist_name: album.artist,
-    year: album.year,
-    track_count: album.tracks.length,
-    total_duration_ms: album.tracks.reduce(
-      (sum, track) => sum + (track.duration_ms ?? 0),
-      0,
-    ),
-    artwork_path: null,
-    artwork_path_1x: null,
-    artwork_path_2x: null,
-    // The album's own cover. Derived from the first track that had one until
-    // now, which is wrong twice: an album with no tracks showed none, and an
-    // album whose cover differs from its first track's showed the track's.
-    artwork_hash: album.artwork_hash,
-    label: null,
-    release_date: null,
-    genres: [],
-    tracks: album.tracks.map((track, index) => ({
-      source: "remote" as const,
-      remote_id: track.id,
-      artwork_hash: track.artwork_hash,
-      // Negative so a leak is obvious rather than colliding with a real rowid.
-      id: -(index + 1),
-      title: track.title ?? "",
-      artist_id: null,
-      artist_name: track.artist,
-      artist_ids: null,
-      duration_ms: track.duration_ms ?? 0,
-      track_number: index + 1,
-      disc_number: 1,
-      artwork_path: null,
-      artwork_path_1x: null,
-      artwork_path_2x: null,
-      file_path: "",
-      bit_depth: null,
-      sample_rate: null,
-      codec: null,
-      year: album.year,
-      bitrate: null,
-      channels: null,
-      musical_key: null,
-      file_size: 0,
-      added_at: 0,
-      rating: null,
-    })),
-  };
-}
-
 interface AlbumDetailViewProps {
   albumId: number | null;
-  /** Set instead of `albumId` when the album is the bound server's. Exactly
-   *  one of the two is ever set: they are two catalogues, not two ids for one
-   *  album. */
-  remoteAlbumId?: string | null;
   onNavigateToArtist: (artistId: number) => void;
-  onNavigateToRemoteArtist?: (remoteArtistId: string) => void;
 }
 
-/**
- * One album's detail, from the device or from the bound server.
- *
- * The server's albums had a view of their own until now, and it was poorer by
- * construction: no ratings, no motion cover, no selection, no context menu —
- * not because a server album cannot have them but because every feature landed
- * on the local side and the twin was never updated. One view stops that: what
- * a server album cannot have is now absent for a stated reason rather than by
- * omission.
- */
 export function AlbumDetailView({
   albumId,
-  remoteAlbumId = null,
   onNavigateToArtist,
-  onNavigateToRemoteArtist,
 }: AlbumDetailViewProps) {
   const { t } = useTranslation();
-  // Which catalogue this album came from. Everything that touches a local
-  // rowid, a file or the local user data is gated on it.
-  const remote = remoteAlbumId != null;
   const { playTracks, currentTrack, toggleShuffle, isShuffled, isPlaying } =
     usePlayer();
   const { enabled: ratingColumn } = useDetailRatingColumn();
 
   const [album, setAlbum] = useState<AlbumDetail | null>(null);
-  // The server's artist identifier, kept beside the mapped album: it is a
-  // string and `AlbumDetail.artist_id` is a rowid, so it has nowhere to go in
-  // the shared shape.
-  const [remoteArtistId, setRemoteArtistId] = useState<string | null>(null);
   /**
    * Which album the loaded one *is*.
    *
@@ -209,12 +116,11 @@ export function AlbumDetailView({
   useTrackUpdated(useCallback(() => setEditRefetch((k) => k + 1), []));
 
   // The identity of what is being asked for, as opposed to what is loaded.
-  const albumKey =
-    remoteAlbumId != null ? `remote:${remoteAlbumId}` : `local:${albumId}`;
+  const albumKey = `local:${albumId}`;
 
   // Load album detail
   useEffect(() => {
-    if (albumId == null && remoteAlbumId == null) {
+    if (albumId == null) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setAlbum(null);
       return;
@@ -225,21 +131,11 @@ export function AlbumDetailView({
       setEnrichedLabel(null);
       setEnrichedDate(null);
       try {
-        if (remoteAlbumId != null) {
-          const fetched = await remoteGetAlbum(remoteAlbumId);
-          if (!cancelled) {
-            setAlbum(toAlbumDetail(fetched));
-            setRemoteArtistId(fetched.artist_id);
-            setLoadedKey(albumKey);
-          }
-        } else {
           const detail = await getAlbumDetail(albumId as number);
           if (!cancelled) {
             setAlbum(detail);
-            setRemoteArtistId(null);
             setLoadedKey(albumKey);
           }
-        }
       } catch (err) {
         console.error("[AlbumDetailView] load failed", err);
         if (!cancelled) setAlbum(null);
@@ -250,7 +146,7 @@ export function AlbumDetailView({
     return () => {
       cancelled = true;
     };
-  }, [albumId, remoteAlbumId, albumKey, coverReloadKey, editRefetch]);
+  }, [albumId, albumKey, coverReloadKey, editRefetch]);
 
   // Load liked IDs
   useEffect(() => {
@@ -263,7 +159,7 @@ export function AlbumDetailView({
   const clearSelection = selection.clear;
   useEffect(() => {
     clearSelection();
-  }, [albumId, remoteAlbumId, clearSelection]);
+  }, [albumId, clearSelection]);
 
   // Ctrl+A: every local track of the album. A server track has no rowid
   // to select. Above the skeleton's early return, as every hook must be.
@@ -310,7 +206,7 @@ export function AlbumDetailView({
   // Either identifier will do. Testing only the local one sent every server
   // album straight to the empty state — the fetch above ran, the mapping ran,
   // and nothing was ever shown.
-  if ((albumId == null && remoteAlbumId == null) || (!album && !isLoading)) {
+  if ((albumId == null) || (!album && !isLoading)) {
     return (
       <EmptyState
         icon={<Music2 size={40} />}
@@ -373,12 +269,6 @@ export function AlbumDetailView({
   // A plain function, not a hook: it lives past the early returns above, and
   // `album` is non-null by here.
   const playFrom = async (index: number) => {
-    if (remote) {
-      const ids = album.tracks.map((track) => track.remote_id ?? "");
-      if (ids.length === 0) return;
-      await remotePlayTracks(ids, index);
-      return;
-    }
     if (playableTracks.length === 0) return;
     await playTracks(playableTracks, index, { type: "library", id: null });
   };
@@ -388,11 +278,6 @@ export function AlbumDetailView({
   };
 
   const handleShufflePlay = async () => {
-    if (remote) {
-      // Shuffle is a local-queue mode; the remote queue has none, so the
-      // button is not offered and this is unreachable.
-      return;
-    }
     if (playableTracks.length === 0) return;
     await playTracks(playableTracks, 0, { type: "library", id: null });
     // Gate the toggle so we never *disable* shuffle when the user
@@ -442,13 +327,7 @@ export function AlbumDetailView({
         {/* Album artwork. A server cover is resolved by hash through the cover
             cache and has no lightbox: the lightbox opens the original file,
             and there is no file here. */}
-        {remote ? (
-          <RemoteArtwork
-            hash={album.artwork_hash ?? null}
-            className="w-44 h-44 rounded-2xl shadow-lg shrink-0"
-            iconSize={64}
-          />
-        ) : album.artwork_path ? (
+        {album.artwork_path ? (
           <button
             type="button"
             onClick={() => setIsLightboxOpen(true)}
@@ -492,12 +371,6 @@ export function AlbumDetailView({
             <button
               type="button"
               onClick={() => {
-                if (remote) {
-                  if (remoteArtistId && onNavigateToRemoteArtist) {
-                    onNavigateToRemoteArtist(remoteArtistId);
-                  }
-                  return;
-                }
                 if (album.artist_id != null)
                   onNavigateToArtist(album.artist_id);
               }}
@@ -574,8 +447,7 @@ export function AlbumDetailView({
               <span>{t("albumDetail.playAll")}</span>
             </button>
             {/* Shuffle is a mode of the local queue; the remote one has none. */}
-            {!remote && (
-              <button
+            <button
                 type="button"
                 onClick={handleShufflePlay}
                 disabled={album.tracks.length === 0}
@@ -584,11 +456,9 @@ export function AlbumDetailView({
                 <Shuffle size={16} />
                 <span>{t("albumDetail.shuffle")}</span>
               </button>
-            )}
             {/* Both covers are written into the local library — there is no
                 local album row here to write one to. */}
-            {!remote && (
-              <>
+            <>
                 <button
                   type="button"
                   onClick={() => setIsCoverPickerOpen(true)}
@@ -615,7 +485,6 @@ export function AlbumDetailView({
                   <span>{t("albumDetail.fetchTags")}</span>
                 </button>
               </>
-            )}
           </div>
         </div>
       </div>
@@ -630,7 +499,7 @@ export function AlbumDetailView({
           discNumbers={discNumbers}
           // A server album's tracks have no file here to rate: the column
           // would be empty from top to bottom, so it is not shown.
-          showRating={ratingColumn && !remote}
+          showRating={ratingColumn}
           currentTrackId={currentTrack?.id ?? null}
           isPlaying={isPlaying}
           likedIds={likedIds}
@@ -669,7 +538,7 @@ export function AlbumDetailView({
         />
       )}
 
-      {!remote && albumId != null && (
+      {albumId != null && (
         <TagFetchModal
           isOpen={isTagFetchOpen}
           onClose={() => setIsTagFetchOpen(false)}
@@ -684,8 +553,7 @@ export function AlbumDetailView({
           server one, but mounting them anyway would hand each a rowid that
           is the negative sentinel. A component that never opens should not
           be holding an invalid identifier in the meantime. */}
-      {!remote && (
-        <>
+      <>
           <CoverPickerModal
             albumId={album.id}
             initialQuery={
@@ -705,7 +573,6 @@ export function AlbumDetailView({
             onSuccess={() => setCoverReloadKey((k) => k + 1)}
           />
         </>
-      )}
 
       {trackContextMenu.render()}
 

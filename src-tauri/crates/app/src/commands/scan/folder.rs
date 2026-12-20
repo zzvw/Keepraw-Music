@@ -184,39 +184,7 @@ async fn scan_folder_run(
     // with it and comes back: the walk reports through it (files found,
     // the directory it is in, no total yet) and watches its stop flag.
     let folder_path_owned = folder_path.clone();
-    // A share is resolved for this database: a scan holding a lease of a
-    // profile left behind finds none of the next profile's shares.
-    let db = crate::netlib::db_of(pool);
-    let (walked, task, network) = tokio::task::spawn_blocking(move || {
-        // A share is listed in its own way, and what it answers replaces the
-        // `fs::metadata` calls and file opens below. Its walk gives a whole
-        // list or none (`netlib::scan`): the sweep at the end of this function
-        // must never run on part of one.
-        if waveflow_core::network_locator::is_locator(&folder_path_owned) {
-            let walked = crate::netlib::scan::walk(
-                &folder_path_owned,
-                &db,
-                |found, dir| {
-                    if let Some(task) = task.as_ref() {
-                        task.progress(found as u64, 0);
-                        task.detail(dir);
-                    }
-                },
-                || task.as_ref().is_some_and(|t| t.is_cancelling()),
-            );
-            return match walked {
-                Ok(Some(listing)) => (
-                    Ok(Some(FolderWalk {
-                        files: listing.files.clone(),
-                        unreadable: Vec::new(),
-                    })),
-                    task,
-                    Some(Arc::new(listing)),
-                ),
-                Ok(None) => (Ok(None), task, None),
-                Err(err) => (Err(format!("network share: {err}")), task, None),
-            };
-        }
+    let (walked, task) = tokio::task::spawn_blocking(move || {
         let walked = collect_scannable_files_with(
             Path::new(&folder_path_owned),
             |found, dir| {
@@ -227,7 +195,7 @@ async fn scan_folder_run(
             },
             || task.as_ref().is_some_and(|t| t.is_cancelling()),
         );
-        (walked, task, None)
+        (walked, task)
     })
     .await
     .map_err(|e| AppError::Other(format!("walk task failed: {e}")))?;
@@ -238,9 +206,6 @@ async fn scan_folder_run(
     // the library and the one at launch only count it.
     let walked = match walked {
         Ok(walked) => walked,
-        Err(reason) if waveflow_core::network_locator::is_locator(&folder_path) => {
-            return Err(AppError::Other(reason));
-        }
         Err(reason) => {
             return Err(folder_unreachable(
                 app_handle,
@@ -250,13 +215,7 @@ async fn scan_folder_run(
             ));
         }
     };
-    let is_network = network.is_some();
-    // A share going away is a stop too: every file left would wait out its
-    // timeout to fail, and like a stop it leaves the sweep out.
-    let cancelled = || {
-        task.as_ref().is_some_and(|t| t.is_cancelling())
-            || network.as_ref().is_some_and(|n| n.source.is_down())
-    };
+    let cancelled = || task.as_ref().is_some_and(|t| t.is_cancelling());
     let walk_ms = t_scan.elapsed().as_millis();
 
     // Stopped while listing: nothing was read and nothing is written. In
@@ -349,13 +308,7 @@ async fn scan_folder_run(
     // older than a feature, a share's rows are not in any release, and each
     // pass would read every file of the folder again. A deep rescan reaches a
     // share's rows if one ever needs it.
-    let rg_backfill = ForcedPass::load(
-        pool,
-        "rg_backfill",
-        folder_id,
-        is_network || rg_missing.is_empty(),
-    )
-    .await;
+    let rg_backfill = ForcedPass::load(pool, "rg_backfill", folder_id, rg_missing.is_empty()).await;
 
     // Custom tags (#588) land in `track_tag` at scan time, and every
     // file of a library that predates the feature still matches on
@@ -376,7 +329,7 @@ async fn scan_folder_run(
     // holding the marker back for it would make every future scan of that
     // folder re-read every file in it, for the life of the install. So it
     // retries a few times, then accepts the folder as read.
-    let tag_backfill = ForcedPass::load(pool, "tag_backfill", folder_id, is_network).await;
+    let tag_backfill = ForcedPass::load(pool, "tag_backfill", folder_id, false).await;
 
     // Several genres per track (#729) are read since a library already
     // holds one per track — the first value, or a "Rock; Jazz" kept whole
@@ -387,25 +340,25 @@ async fn scan_folder_run(
     // is usually transient and its genres would otherwise stay stale for
     // good; but only for a few scans, as the custom-tag pass does, so a
     // permanently unreadable file does not re-read the folder forever.
-    let genre_backfill = ForcedPass::load(pool, "genre_backfill", folder_id, is_network).await;
+    let genre_backfill = ForcedPass::load(pool, "genre_backfill", folder_id, false).await;
 
     // The track and disc totals (album completeness) are read since a
     // library already holds rows without them, and the fast path never
     // reopens an unchanged file: one forced pass per folder fills them,
     // with the genre pass's marker and retry budget.
-    let totals_backfill = ForcedPass::load(pool, "totals_backfill", folder_id, is_network).await;
+    let totals_backfill = ForcedPass::load(pool, "totals_backfill", folder_id, false).await;
 
     // Every artist of a file is read since a library already holds the first
     // one alone, and the fast path never reopens an unchanged file. One forced
     // pass per folder lets the unchanged-file branch relink them, with the
     // same marker and retry budget.
-    let artist_backfill = ForcedPass::load(pool, "artist_backfill", folder_id, is_network).await;
+    let artist_backfill = ForcedPass::load(pool, "artist_backfill", folder_id, false).await;
 
     // A track keeps its own cover since #1100 (`track.artwork_id`, what a
     // file with no album shows), and every file of a library that predates
     // it still matches on mtime and size: one forced pass per folder reads
     // the pictures back, with the same marker and retry budget.
-    let cover_backfill = ForcedPass::load(pool, "cover_backfill", folder_id, is_network).await;
+    let cover_backfill = ForcedPass::load(pool, "cover_backfill", folder_id, false).await;
 
     // Tags in a legacy code page (GBK, Big5, Shift_JIS) are read as such since
     // a library already holds them as `Ò¹Çú`, and the fast path never reopens
@@ -414,7 +367,7 @@ async fn scan_folder_run(
     // reads differently takes the rewrite branch like a changed file. The same
     // marker and retry budget, and not on a share.
     let legacy_text_backfill =
-        ForcedPass::load(pool, "legacy_text_backfill", folder_id, is_network).await;
+        ForcedPass::load(pool, "legacy_text_backfill", folder_id, false).await;
     let mut legacy_text_suspects = if legacy_text_backfill.pending {
         super::legacy_text::suspects(pool, folder_id).await?
     } else {
@@ -423,21 +376,13 @@ async fn scan_folder_run(
 
     let meta_load_ms = t_scan.elapsed().as_millis();
 
-    // A share whose folder lists empty while the library holds tracks from it
-    // is far more likely a volume the server has not mounted than an emptied
-    // collection, and sweeping would hide every one of them.
-    if is_network && audio_files.is_empty() && !existing_meta.is_empty() {
-        return Err(AppError::Other(
-            "network share: the folder is empty, and the library has tracks from it".into(),
-        ));
-    }
-    // The same on a local disk, as far as one can tell. A drive that is not
+    // A drive that is not
     // mounted leaves its mount point behind on Linux, an ordinary empty
     // directory: a folder that was a mount point when it held files and is not
     // one now. Anything else that lists empty is what it looks like: somebody
     // emptied it, and its tracks go below.
     let was_mount_key = format!("scan.root_was_mount.{folder_id}");
-    if !is_network && audio_files.is_empty() && !existing_meta.is_empty() {
+    if audio_files.is_empty() && !existing_meta.is_empty() {
         let was_mount = read_counter(pool, &was_mount_key, folder_id).await == 1;
         if drive_is_away(Path::new(&folder_path), was_mount) {
             return Err(folder_unreachable(
@@ -448,7 +393,7 @@ async fn scan_folder_run(
             ));
         }
     }
-    if !is_network && !audio_files.is_empty() {
+    if !audio_files.is_empty() {
         let is_mount = i64::from(is_mount_point(Path::new(&folder_path)));
         if read_counter(pool, &was_mount_key, folder_id).await != is_mount {
             if let Err(err) = write_counter(pool, &was_mount_key, is_mount).await {
@@ -460,7 +405,7 @@ async fn scan_folder_run(
     let total_files = audio_files.len();
     if let Some(task) = task.as_ref() {
         task.progress(0, total_files as u64);
-        task.detail(crate::netlib::display_path(Path::new(&folder_path)));
+        task.detail(&folder_path);
     }
 
     // Initial tick so the frontend's progress toast can size itself
@@ -522,21 +467,15 @@ async fn scan_folder_run(
         let stored = existing_meta.remove(&path_str);
         if !deep {
             if let Some((stored_mtime, stored_size)) = stored {
-                // A share's listing already said, with no request per file.
-                let current = match network.as_ref() {
-                    Some(listing) => listing
-                        .meta(&path_str)
-                        .map(|meta| (meta.size as i64, meta.modified_ms)),
-                    None => std::fs::metadata(&path).ok().map(|metadata| {
-                        let modified = metadata
-                            .modified()
-                            .ok()
-                            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-                            .map(|d| d.as_millis() as i64)
-                            .unwrap_or(0);
-                        (metadata.len() as i64, modified)
-                    }),
-                };
+                let current = std::fs::metadata(&path).ok().map(|metadata| {
+                    let modified = metadata
+                        .modified()
+                        .ok()
+                        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                        .map(|d| d.as_millis() as i64)
+                        .unwrap_or(0);
+                    (metadata.len() as i64, modified)
+                });
                 if let Some((disk_size, disk_mtime_ms)) = current {
                     let needs_rg_backfill = rg_backfill.pending && rg_missing.contains(&path_str);
                     let needs_legacy_text = legacy_text_suspects.contains_key(&path_str);
@@ -654,7 +593,7 @@ async fn scan_folder_run(
     // the user set. Not on a share, whose rows have nothing to gain from it
     // and whose files cannot be asked whether they are gone. Non-fatal: the
     // files are then new tracks, as they were before this existed.
-    if !is_network && !summary.cancelled {
+    if !summary.cancelled {
         let new_paths: Vec<PathBuf> = to_extract
             .iter()
             .filter(|path| !existing_probe.contains_key(path.to_string_lossy().as_ref()))
@@ -705,14 +644,9 @@ async fn scan_folder_run(
     // checkpoint instead of per row. A batch is cut short when another
     // connection waits for the write lock, so the rest of the app is never
     // kept out for a whole batch (`db::lock_waiters`).
-    let parallelism = if is_network {
-        // The wait is the network's, not the CPU's.
-        crate::netlib::scan::CONCURRENT_EXTRACTIONS
-    } else {
-        std::thread::available_parallelism()
-            .map(|n| n.get().max(2))
-            .unwrap_or(4)
-    };
+    let parallelism = std::thread::available_parallelism()
+        .map(|n| n.get().max(2))
+        .unwrap_or(4);
     const TX_BATCH: usize = 200;
 
     let extraction_stream = futures::stream::iter(to_extract)
@@ -720,13 +654,10 @@ async fn scan_folder_run(
             let artwork_dir = artwork_dir.to_path_buf();
             let timings = Arc::clone(&timings);
             let p = path.clone();
-            let network = network.clone();
             async move {
-                let res = tokio::task::spawn_blocking(move || match network.as_ref() {
-                    Some(listing) => extract_network_file(&p, listing, &artwork_dir, &timings),
-                    None => extract_file(&p, &artwork_dir, &timings),
-                })
-                .await;
+                let res =
+                    tokio::task::spawn_blocking(move || extract_file(&p, &artwork_dir, &timings))
+                        .await;
                 (path, res)
             }
         })
@@ -1034,7 +965,7 @@ async fn scan_folder_run(
                 // without being asked and have no business changing stars.
                 // The same rule as the rewriting branch: a file with no
                 // rating leaves the stored one alone.
-                .bind(extracted.rating.filter(|_| deep && !is_network).map(i64::from))
+                .bind(extracted.rating.filter(|_| deep ).map(i64::from))
                 .bind(existing_track_id)
                 .execute(&mut *tx)
                 .await?;
@@ -1412,7 +1343,7 @@ async fn scan_folder_run(
                 .bind(extracted.bit_depth)
                 .bind(extracted.codec.as_deref())
                 .bind(extracted.musical_key.as_deref())
-                .bind(is_network || (unchanged_file && !deep))
+                .bind(unchanged_file && !deep)
                 .bind(extracted.rating.map(|r| r as i64))
                 .bind(extracted.rating.map(|r| r as i64))
                 .bind(extracted.replay_gain.track_gain_db)
@@ -1739,7 +1670,6 @@ async fn scan_folder_run(
         // A directory the walk could not read says nothing about its files.
         existing_meta
             .keys()
-            .filter(|path| !network.as_ref().is_some_and(|n| n.is_under_refused(path)))
             .filter(|path| !missed(&unreadable, Path::new(path.as_str())))
             .collect()
     };
@@ -1827,30 +1757,13 @@ async fn scan_folder_run(
     // per-file fast path can't see this on its own (issue #366) — see
     // `refresh_folder_covers`. Non-fatal: a scan that indexed every
     // track correctly must not fail because one cover couldn't be read.
-    let mut refreshed_covers = match refresh_folder_covers(pool, artwork_dir, folder_id).await {
+    let refreshed_covers = match refresh_folder_covers(pool, artwork_dir, folder_id).await {
         Ok(n) => n,
         Err(err) => {
             tracing::warn!(?err, "refresh_folder_covers failed (non-fatal)");
             0
         }
     };
-    // A share's albums are the listing's to answer for. Not after a stop: what
-    // is left could be reading from a share that went away.
-    if let Some(listing) = network.as_ref().filter(|_| !summary.cancelled) {
-        match crate::netlib::scan::refresh_covers(
-            pool,
-            listing,
-            artwork_dir,
-            folder_id,
-            deep,
-            &cancelled,
-        )
-        .await
-        {
-            Ok(n) => refreshed_covers += n,
-            Err(err) => tracing::warn!(?err, "network refresh_covers failed (non-fatal)"),
-        }
-    }
     let covers_ms = t_pass.elapsed().as_millis();
 
     // Give listening history back to tracks that were deleted and have

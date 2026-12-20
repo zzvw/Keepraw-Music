@@ -32,7 +32,6 @@ import {
   type CompletedReset,
 } from "./settings/settingsReset";
 import { SETTINGS } from "../../lib/settingsRegistry";
-import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useSortIgnoreArticles } from "../../hooks/useSortIgnoreArticles";
 import { ArrowLeft } from "lucide-react";
@@ -90,21 +89,6 @@ import {
   getAutoMix,
   setAutoMix,
 } from "../../lib/tauri/smartCrossfade";
-import {
-  dlnaGetConfig,
-  dlnaGetStatus,
-  dlnaSetConfig,
-  type DlnaConfig,
-  type DlnaStatus,
-} from "../../lib/tauri/dlna";
-import {
-  mpdGetConfig,
-  mpdGetStatus,
-  mpdSetConfig,
-  type MpdConfig,
-  type MpdStatus,
-} from "../../lib/tauri/mpd";
-import { generatePassword } from "../../lib/password";
 import { listen } from "@tauri-apps/api/event";
 import { useLibrary } from "../../hooks/useLibrary";
 import { useTasks } from "../../hooks/useTasks";
@@ -1082,51 +1066,6 @@ function SettingsViewContent({
     }
   }, [clearProfileIoStatus, flashStatus, profileIoBusy, refreshProfiles, t]);
 
-  // DLNA / UPnP MediaServer. `dlnaConfig` carries the persisted
-  // settings (name, port, enabled flag); `dlnaStatus` is the live
-  // worker-thread snapshot (running, bound URL, last error).
-  const [dlnaConfig, setDlnaConfig] = useState<DlnaConfig>({
-    enabled: SETTINGS["dlna.enabled"].defaultValue,
-    server_name: SETTINGS["dlna.server_name"].defaultValue,
-    port: SETTINGS["dlna.port"].defaultValue,
-  });
-  const [dlnaStatus, setDlnaStatus] = useState<DlnaStatus | null>(null);
-  const [dlnaUrlCopied, setDlnaUrlCopied] = useState(false);
-
-  // MPD protocol server (issue #471). Same config/status split as DLNA:
-  // `mpdConfig` is what the user set, `mpdStatus` is what the worker
-  // actually bound — they differ when the configured port was taken and
-  // the server scanned forward.
-  const [mpdConfig, setMpdConfig] = useState<MpdConfig>({
-    enabled: SETTINGS["mpd.enabled"].defaultValue,
-    port: SETTINGS["mpd.port"].defaultValue,
-    password: "",
-  });
-  const [mpdStatus, setMpdStatus] = useState<MpdStatus | null>(null);
-  const [mpdAddressCopied, setMpdAddressCopied] = useState(false);
-  // False until the initial `mpdGetConfig` settles, so the controls stay
-  // disabled and the user can't edit placeholder defaults before the real
-  // config arrives (a failed load still unlocks them, on the defaults).
-  const [mpdHydrated, setMpdHydrated] = useState(false);
-  // The password field shows its text once asked to, or once a generated
-  // password was put in it: the user has to read it to type it into their
-  // client.
-  const [mpdPasswordVisible, setMpdPasswordVisible] = useState(false);
-  // "Not now" on the suggestion to set a password. Session-only, and
-  // cleared by the next switch-on: the suggestion is made on activation.
-  const [mpdSuggestDismissed, setMpdSuggestDismissed] = useState(false);
-  // A generated password that was saved, so the card can say where it
-  // goes. Cleared by any later edit of the field.
-  const [mpdPasswordGenerated, setMpdPasswordGenerated] = useState(false);
-  // The last save was refused: the card says so instead of leaving the
-  // rolled-back value to speak for itself.
-  const [mpdSaveFailed, setMpdSaveFailed] = useState(false);
-  const mpdPasswordInputRef = useRef<HTMLInputElement>(null);
-  // A generated password is not in `mpdConfig` until the backend took it,
-  // so any other save sent meanwhile would carry the old password and
-  // overwrite it. The card's controls wait for the generation instead.
-  const [mpdGenerating, setMpdGenerating] = useState(false);
-
   useEffect(() => {
     getNotificationsTrackChange()
       .then(setTrackChangeNotif)
@@ -1143,159 +1082,6 @@ function SettingsViewContent({
       setTrackChangeNotif(!next);
     });
   }, [trackChangeNotif]);
-
-  // Last MPD config the backend confirmed — the rollback target when a
-  // `mpdSetConfig` fails, so a failed write doesn't leave the optimistic value
-  // on screen. `mpdTouchedRef` flips once the user issues a set, so a slow
-  // initial hydration response can't clobber an action sent in the meantime.
-  const mpdConfirmedRef = useRef<MpdConfig | null>(null);
-  const mpdTouchedRef = useRef(false);
-  // Serialize MPD saves + gate side effects on the latest revision, so a
-  // toggle and an onBlur firing together can't apply out of order or let a
-  // stale response clobber newer state.
-  const mpdWriteChainRef = useRef<Promise<void>>(Promise.resolve());
-  const mpdWriteSeqRef = useRef(0);
-
-  // DLNA — load persisted config + live status at mount.
-  useEffect(() => {
-    dlnaGetConfig()
-      .then(setDlnaConfig)
-      .catch((err) => console.error("[SettingsView] dlna config", err));
-    dlnaGetStatus()
-      .then(setDlnaStatus)
-      .catch((err) => console.error("[SettingsView] dlna status", err));
-    // Drop a late hydration response if the user already acted on MPD — its
-    // config would be stale relative to the set they just issued.
-    mpdGetConfig()
-      .then((cfg) => {
-        if (mpdTouchedRef.current) return;
-        mpdConfirmedRef.current = cfg;
-        setMpdConfig(cfg);
-      })
-      .catch((err) => console.error("[SettingsView] mpd config", err))
-      // Unlock the controls once the config settles — even on failure, where
-      // the user then edits the defaults.
-      .finally(() => setMpdHydrated(true));
-    mpdGetStatus()
-      .then((st) => {
-        if (mpdTouchedRef.current) return;
-        setMpdStatus(st);
-      })
-      .catch((err) => console.error("[SettingsView] mpd status", err));
-  }, []);
-
-  // Push a config change to the backend and immediately refresh the
-  // status so the UI reflects whether the bind succeeded. Optimistic
-  // — the local state already shows the requested value; the status
-  // refresh just confirms.
-  const persistDlna = useCallback(async (next: DlnaConfig) => {
-    setDlnaConfig(next);
-    try {
-      const status = await dlnaSetConfig(next);
-      setDlnaStatus(status);
-    } catch (err) {
-      console.error("[SettingsView] dlna set", err);
-    }
-  }, []);
-
-  const handleToggleDlna = useCallback(() => {
-    persistDlna({ ...dlnaConfig, enabled: !dlnaConfig.enabled });
-  }, [dlnaConfig, persistDlna]);
-
-  // `optimistic: false` shows `next` only once the backend took it — for a
-  // generated password, which must never be on screen unless it is the one
-  // the server now asks for.
-  const persistMpd = useCallback(
-    async (next: MpdConfig, { optimistic = true } = {}) => {
-      mpdTouchedRef.current = true;
-      const seq = ++mpdWriteSeqRef.current;
-      setMpdSaveFailed(false);
-      if (optimistic) setMpdConfig(next);
-      // Chain each save so concurrent toggle/onBlur writes reach the backend
-      // in order; only the latest revision commits its side effects.
-      const run = mpdWriteChainRef.current.then(async () => {
-        try {
-          const status = await mpdSetConfig(next);
-          // The writes are serialized, so every success — the latest or
-          // not — is what the backend now holds, and what a later failure
-          // has to roll back to.
-          mpdConfirmedRef.current = next;
-          if (seq !== mpdWriteSeqRef.current) return false;
-          if (!optimistic) setMpdConfig(next);
-          setMpdStatus(status);
-          return true;
-        } catch (err) {
-          // The error is the backend's; the config — password included — is
-          // never logged.
-          console.error("[SettingsView] mpd set", err);
-          if (seq !== mpdWriteSeqRef.current) return false;
-          // Restore the last backend-confirmed config so a failed set doesn't
-          // leave the optimistic value displayed as if it took.
-          if (mpdConfirmedRef.current) setMpdConfig(mpdConfirmedRef.current);
-          setMpdSaveFailed(true);
-          return false;
-        }
-      });
-      mpdWriteChainRef.current = run.then(
-        () => undefined,
-        () => undefined,
-      );
-      return run;
-    },
-    [],
-  );
-
-  const handleToggleMpd = useCallback(() => {
-    // Switching on is when the server starts answering the whole network,
-    // so that is when a missing password is pointed out again.
-    if (!mpdConfig.enabled) setMpdSuggestDismissed(false);
-    persistMpd({ ...mpdConfig, enabled: !mpdConfig.enabled });
-  }, [mpdConfig, persistMpd]);
-
-  // Saved first, through the same path as a typed password, and put in the
-  // field only once the backend confirmed it. The suggestion it came from
-  // unmounts with the password set, so focus moves to the field that now
-  // holds it.
-  const handleGenerateMpdPassword = useCallback(async () => {
-    setMpdGenerating(true);
-    let saved: boolean;
-    try {
-      saved = await persistMpd(
-        { ...mpdConfig, password: generatePassword() },
-        { optimistic: false },
-      );
-    } finally {
-      // Rendered now rather than batched: the field is disabled while a
-      // password is generated, and a disabled field takes no focus.
-      flushSync(() => setMpdGenerating(false));
-    }
-    if (!saved) return;
-    setMpdPasswordVisible(true);
-    setMpdPasswordGenerated(true);
-    mpdPasswordInputRef.current?.focus();
-  }, [mpdConfig, persistMpd]);
-
-  const handleMpdCopyAddress = useCallback(() => {
-    if (!mpdStatus?.bound_address) return;
-    navigator.clipboard
-      .writeText(mpdStatus.bound_address)
-      .then(() => {
-        setMpdAddressCopied(true);
-        setTimeout(() => setMpdAddressCopied(false), 1500);
-      })
-      .catch((err) => console.error("[SettingsView] mpd copy", err));
-  }, [mpdStatus]);
-
-  const handleDlnaCopyUrl = useCallback(() => {
-    if (!dlnaStatus?.bound_url) return;
-    navigator.clipboard
-      .writeText(dlnaStatus.bound_url)
-      .then(() => {
-        setDlnaUrlCopied(true);
-        setTimeout(() => setDlnaUrlCopied(false), 1500);
-      })
-      .catch(() => {});
-  }, [dlnaStatus]);
 
   useEffect(() => {
     getLastfmApiKey()
@@ -1962,17 +1748,9 @@ function SettingsViewContent({
               {activeCategory === "integrations" && (
                 <IntegrationsSection
                   activeProfile={activeProfile}
-                  dlnaConfig={dlnaConfig}
-                  dlnaStatus={dlnaStatus}
-                  dlnaUrlCopied={dlnaUrlCopied}
-                  handleDlnaCopyUrl={handleDlnaCopyUrl}
-                  handleGenerateMpdPassword={handleGenerateMpdPassword}
                   handleLastfmLogin={handleLastfmLogin}
                   handleLastfmLogout={handleLastfmLogout}
-                  handleMpdCopyAddress={handleMpdCopyAddress}
                   handleSaveLastfmKey={handleSaveLastfmKey}
-                  handleToggleDlna={handleToggleDlna}
-                  handleToggleMpd={handleToggleMpd}
                   handleToggleOfflineMode={handleToggleOfflineMode}
                   lastfmKey={lastfmKey}
                   lastfmKeyVisible={lastfmKeyVisible}
@@ -1985,21 +1763,7 @@ function SettingsViewContent({
                   lastfmSecretVisible={lastfmSecretVisible}
                   lastfmStatus={lastfmStatus}
                   lastfmUsername={lastfmUsername}
-                  mpdAddressCopied={mpdAddressCopied}
-                  mpdConfig={mpdConfig}
-                  mpdConfirmedRef={mpdConfirmedRef}
-                  mpdGenerating={mpdGenerating}
-                  mpdHydrated={mpdHydrated}
-                  mpdPasswordGenerated={mpdPasswordGenerated}
-                  mpdPasswordInputRef={mpdPasswordInputRef}
-                  mpdPasswordVisible={mpdPasswordVisible}
-                  mpdSaveFailed={mpdSaveFailed}
-                  mpdStatus={mpdStatus}
-                  mpdSuggestDismissed={mpdSuggestDismissed}
                   offlineMode={offlineMode}
-                  persistDlna={persistDlna}
-                  persistMpd={persistMpd}
-                  setDlnaConfig={setDlnaConfig}
                   setLastfmKey={setLastfmKey}
                   setLastfmKeyVisible={setLastfmKeyVisible}
                   setLastfmLoginError={setLastfmLoginError}
@@ -2008,10 +1772,6 @@ function SettingsViewContent({
                   setLastfmSecret={setLastfmSecret}
                   setLastfmSecretVisible={setLastfmSecretVisible}
                   setLastfmUsername={setLastfmUsername}
-                  setMpdConfig={setMpdConfig}
-                  setMpdPasswordGenerated={setMpdPasswordGenerated}
-                  setMpdPasswordVisible={setMpdPasswordVisible}
-                  setMpdSuggestDismissed={setMpdSuggestDismissed}
                   targetGroup={targetGroup}
                 />
               )}

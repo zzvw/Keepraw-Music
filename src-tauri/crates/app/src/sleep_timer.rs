@@ -238,7 +238,6 @@ pub fn track_end_reached(app: &AppHandle) {
     // A guest following a WaveSync host stopped advancing on its own, but
     // the host plays on and the guest would follow it to the next track:
     // the pause goes to the host, as the player bar's pause would.
-    crate::wavesync::forward_if_following(app, crate::wavesync::Control::Pause);
     let engine = pause_after_track_flag(app);
     let changed = {
         let mut timer = timer();

@@ -137,7 +137,7 @@ const BLANKED_IN_AN_ARCHIVE: [Blanked; 4] = [
 /// writers could keep an address out of those bytes, and a profile with no channel left
 /// has no row to blank but may still hold every address it ever had. A share's password
 /// removed earlier leaves none behind, because those writes run with `secure_delete`
-/// (`netlib::store`).
+/// in versions that supported shares.
 ///
 /// `write_archive` is a plain blocking function, so this drives sqlx on a thread
 /// of its own, which works wherever it was called from.
@@ -157,29 +157,32 @@ fn scrub_on_this_thread(db_path: &Path) -> AppResult<ScrubbedCopy> {
         db_path.with_extension(format!("export-{}.tmp", uuid::Uuid::new_v4().simple())),
     );
     std::fs::copy(db_path, copy.path())?;
-    crate::netlib::block_on(async {
-        let mut conn = SqliteConnectOptions::new()
-            .filename(copy.path())
-            .connect()
-            .await
-            .map_err(AppError::from)?;
-        // A throwaway: nothing here has to survive a crash, and a rebuild without a
-        // journal or a sync costs a third of what it does with them (measured on 394 MB).
-        for pragma in ["PRAGMA journal_mode = OFF", "PRAGMA synchronous = OFF"] {
-            sqlx::query(pragma)
-                .execute(&mut conn)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?
+        .block_on(async {
+            let mut conn = SqliteConnectOptions::new()
+                .filename(copy.path())
+                .connect()
                 .await
                 .map_err(AppError::from)?;
-        }
-        let blanked_a_secret = blank_what_does_not_travel(&mut conn).await?;
-        if blanked_a_secret || has_ever_held_a_channel(&mut conn).await? {
-            sqlx::query("VACUUM")
-                .execute(&mut conn)
-                .await
-                .map_err(AppError::from)?;
-        }
-        conn.close().await.map_err(AppError::from)
-    })?;
+            // A throwaway: nothing here has to survive a crash, and a rebuild without a
+            // journal or a sync costs a third of what it does with them (measured on 394 MB).
+            for pragma in ["PRAGMA journal_mode = OFF", "PRAGMA synchronous = OFF"] {
+                sqlx::query(pragma)
+                    .execute(&mut conn)
+                    .await
+                    .map_err(AppError::from)?;
+            }
+            let blanked_a_secret = blank_what_does_not_travel(&mut conn).await?;
+            if blanked_a_secret || has_ever_held_a_channel(&mut conn).await? {
+                sqlx::query("VACUUM")
+                    .execute(&mut conn)
+                    .await
+                    .map_err(AppError::from)?;
+            }
+            conn.close().await.map_err(AppError::from)
+        })?;
     Ok(copy)
 }
 

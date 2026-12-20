@@ -55,7 +55,6 @@ import { pickFolder } from "../../lib/tauri/dialog";
 import type { ImportPlaylistResult } from "../../lib/tauri/playlist";
 import { useProfileStats } from "../../hooks/useProfileStats";
 import {
-  colorForPlaylistId,
   resolvePlaylistColor,
 } from "../../lib/playlistVisuals";
 import { PlaylistIcon } from "../../lib/PlaylistIcon";
@@ -75,10 +74,6 @@ interface SidebarProps {
   navigateToLibraryTab: (tab: LibraryTab) => void;
   activePlaylistId: number | null;
   navigateToPlaylist: (id: number) => void;
-  /** Server id of the open remote playlist, or `null`. Drives the active
-   *  highlight on the remote-source rows. */
-  activeRemotePlaylistId: string | null;
-  navigateToRemotePlaylist: (id: string) => void;
   /** The open album / artist page, or `null`: drives the highlight of
    *  their pinned rows. */
   activeAlbumId: number | null;
@@ -97,8 +92,6 @@ export function Sidebar({
   navigateToLibraryTab,
   activePlaylistId,
   navigateToPlaylist,
-  activeRemotePlaylistId,
-  navigateToRemotePlaylist,
   activeAlbumId,
   navigateToAlbum,
   activeArtistId,
@@ -134,14 +127,7 @@ export function Sidebar({
     useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const stats = useProfileStats();
-  // Off, no row at all: nothing here is reachable by a stray click, and the
-  // warning is what turns it on.
-  // Remote source (RFC-005 sync_v2). Self-hides in stock builds — the
-  // hook probes `remote_get_status`, which is unregistered when the
-  // feature is off, and reports `available: false`.
-  // The sidebar is navigation, not a filtered view: it always shows both
-  // halves, whatever the library tab is currently narrowed to.
-  const libraryPlaylists = useLibraryPlaylists(playlists, "all");
+  const libraryPlaylists = useLibraryPlaylists(playlists);
   // Right-click on a playlist row. The same menu the library's cards
   // open, so the two surfaces cannot drift apart (#737).
   // Read through a ref, not the closure: the delete resolves a round-trip
@@ -164,7 +150,6 @@ export function Sidebar({
         setActiveView("home");
       }
     },
-    onOpenRemote: navigateToRemotePlaylist,
   });
   // Albums, artists and playlists the user pinned, in pinning order.
   const { pins } = useSidebarPins();
@@ -692,38 +677,21 @@ export function Sidebar({
                 key={`${pl.source}:${pl.id}`}
                 collapsed={collapsed}
                 playlist={pl}
-                active={
-                  pl.source === "remote"
-                    ? activeView === "remote-playlist" &&
-                      activeRemotePlaylistId === pl.id
-                    : isPlaylistRowActive(Number(pl.id))
-                }
-                onClick={() =>
-                  pl.source === "remote"
-                    ? navigateToRemotePlaylist(pl.id)
-                    : handleSelectPlaylist(Number(pl.id))
-                }
-                subtext={
-                  pl.pending_creation
-                    ? t("sidebar.myLibrary.playlistSubtextPending", {
-                        count: pl.track_count,
-                      })
-                    : t("sidebar.myLibrary.playlistSubtext", {
-                        count: pl.track_count,
-                      })
-                }
+                active={isPlaylistRowActive(Number(pl.id))}
+                onClick={() => handleSelectPlaylist(Number(pl.id))}
+                subtext={t("sidebar.myLibrary.playlistSubtext", { count: pl.track_count })}
                 onContextMenu={(e) =>
                   playlistMenu.open(e, {
                     id: pl.id,
                     name: pl.name,
-                    isRemote: pl.source === "remote",
+                    isRemote: false,
                   })
                 }
                 onKeyDown={(e) =>
                   void playlistMenu.openFromKeyboard(e, {
                     id: pl.id,
                     name: pl.name,
-                    isRemote: pl.source === "remote",
+                    isRemote: false,
                   })
                 }
               />
@@ -937,12 +905,7 @@ function PlaylistSidebarRow({
   onContextMenu?: (event: React.MouseEvent) => void;
   onKeyDown?: (event: React.KeyboardEvent) => void;
 }) {
-  const remote = playlist.source === "remote";
-  // A server playlist carries no colour of its own; derived from its
-  // identifier, the same way the grid and the remote view do it.
-  const color = remote
-    ? colorForPlaylistId(playlist.id)
-    : resolvePlaylistColor(playlist.color_id);
+  const color = resolvePlaylistColor(playlist.color_id);
   // Custom covers (today: smart playlists with a generated composite;
   // tomorrow: user-uploaded covers) preempt the icon + gradient tile.
   const coverUrl = resolveRemoteImage(playlist.cover_path, null);

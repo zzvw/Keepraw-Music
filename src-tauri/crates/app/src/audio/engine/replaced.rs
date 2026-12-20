@@ -76,7 +76,6 @@ impl Replaced {
     /// Whether a newer load, or a stop, was sent after the load the decoder
     /// is on. `false` for a load that was sent without being counted here:
     /// nothing is known of what followed it.
-    #[cfg_attr(not(feature = "sync_v2"), allow(dead_code))]
     pub(crate) fn since_accepted(&self) -> bool {
         let accepted = self.accepted.load(Ordering::Acquire);
         let sent = self.sent();

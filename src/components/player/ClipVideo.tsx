@@ -18,7 +18,6 @@ import {
   useClipState,
   type ClipFailure,
 } from "../../lib/clipPlayer";
-import { playServerClip } from "../../lib/clipServerSource";
 import { getClipGain, type ClipSource } from "../../lib/tauri/clip";
 
 /** Stop the clip this far before its end when the track's position would
@@ -155,11 +154,6 @@ function sessionElement(session: number, source: ClipSource): HTMLVideoElement {
     unmarkClipPositioned(session, element);
   });
 
-  if (source.kind === "server") {
-    // Its errors are the ticket's business first (`clipServerSource`).
-    playServerClip(session, element, source.remoteTrackId);
-    return element;
-  }
   element.addEventListener("error", () =>
     reportClipProgress(session, { failed: "unplayable" }),
   );

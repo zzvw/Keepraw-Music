@@ -13,9 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import {
-  displayTrackPath,
   isNetworkPath,
-  useNetworkSources,
 } from "../../../lib/networkTracks";
 import { Tooltip } from "../../common/Tooltip";
 import { AddToPlaylistPopover } from "./AddToPlaylistPopover";
@@ -65,7 +63,6 @@ export function FolderList({
   deepRescanFolderId,
   isAnyRescanActive,
 }: FolderListProps) {
-  const networkSources = useNetworkSources();
   const [openMenuFolderId, setOpenMenuFolderId] = useState<number | null>(null);
   // Two-step delete: first click arms the confirm state, second click
   // commits. Auto-clears after 3 s so the button doesn't stay armed
@@ -307,13 +304,13 @@ export function FolderList({
                 title={t("library.folderBrowser.open")}
                 className="block w-full text-start text-sm font-semibold text-zinc-900 dark:text-white truncate hover:underline focus-visible:underline focus-visible:outline-none"
               >
-                {folderLeaf(displayTrackPath(folder.path, networkSources))}
+                {folderLeaf(folder.path)}
               </button>
               <div
                 className="text-[11px] text-zinc-500 truncate"
-                title={displayTrackPath(folder.path, networkSources)}
+                title={folder.path}
               >
-                {displayTrackPath(folder.path, networkSources)}
+                {folder.path}
               </div>
             </div>
             <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
