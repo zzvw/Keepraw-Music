@@ -1,0 +1,709 @@
+import { type LibraryTrackRow } from "../../../lib/tauri/browse";
+import { type TracksView } from "./libraryTypes";
+import {
+  listPlaylistsContainingTrack,
+  type Playlist,
+} from "../../../lib/tauri/playlist";
+import { formatDuration, type Track } from "../../../lib/tauri/track";
+import {
+  MAX_COLUMN_WIDTH,
+  cellText,
+  fitLayoutToWidth,
+  specFor,
+  tagKeyOf,
+  trackMinWidthFor,
+  trackSizeFor,
+  type ColumnId,
+  type ColumnLayout,
+} from "../../../lib/trackColumns";
+import { useTrackRatings } from "../../../hooks/useTrackRatings";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { usePageScroll } from "../../../hooks/usePageScroll";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { formatBytes } from "../../../lib/format";
+import { formatMusicalKey } from "../../../lib/musicalKey";
+import { fitWidth, styleOf } from "../../../lib/measureText";
+import { TrackTableHeader } from "./TrackTableHeader";
+import { toLocalTrack } from "./toLocalTrack";
+import { RowSelectCheckbox } from "../../common/RowSelectCheckbox";
+import { PlayingIndicator } from "../../common/PlayingIndicator";
+import { Artwork } from "../../common/Artwork";
+import { HiResBadge } from "../../common/HiResBadge";
+import { ArtistLink } from "../../common/ArtistLink";
+import { AlbumLink } from "../../common/AlbumLink";
+import { StarRating } from "../../common/StarRating";
+import { Heart, Plus } from "lucide-react";
+import { AddToPlaylistPopover } from "./AddToPlaylistPopover";
+import type { Translator } from "../../../lib/translator";
+
+interface TrackTableProps {
+  tracks: LibraryTrackRow[];
+  isLoading: boolean;
+  view: TracksView;
+  t: Translator;
+  onPlayTrack: (index: number) => void;
+  currentTrackId: number | null;
+  isPlaying: boolean;
+  likedIds: Set<number>;
+  onToggleLike: (trackId: number) => void;
+  playlists: Playlist[];
+  onAddToPlaylist: (
+    playlistId: number,
+    trackId: number,
+  ) => Promise<void> | void;
+  onRemoveFromPlaylist: (
+    playlistId: number,
+    trackId: number,
+  ) => Promise<void> | void;
+  onCreatePlaylist: (trackId: number) => void;
+  onNavigateToAlbum: (albumId: number) => void;
+  onNavigateToArtist: (artistId: number) => void;
+  onContextMenuRow: (event: React.MouseEvent, track: Track) => void;
+  /** Keyboard equivalent (Menu / Shift+F10). Returns `true` when it
+   *  opened the menu, so the row's own key handling can stand down. */
+  onRowMenuKey: (event: React.KeyboardEvent, track: Track) => boolean;
+  isSelected: (id: number) => boolean;
+  /** Something is selected: every row shows its checkbox. */
+  selectionActive: boolean;
+  /** The row checkbox: a Ctrl+click without the modifier. */
+  onToggleSelect: (id: number) => void;
+  onRowSelect: (track: Track, e: React.MouseEvent) => void;
+  /** Whether a plain click plays instead of selecting. The table needs it
+   *  because selection speaks in local rowids and a server row has none: it
+   *  would otherwise be the only row a click does nothing to. */
+  singleClickPlay: boolean;
+  /** For the date and byte-size columns (#588). */
+  locale: string;
+  /** Which columns to show, in what order, and how wide (#588). */
+  layout: ColumnLayout;
+  /** The active sort, so the header can mark the column and its
+   *  direction. `null` in the lists that have no sort of their own. */
+  sort: { orderBy: string; direction: "asc" | "desc" } | null;
+  onSort: (orderBy: string) => void;
+  onPreviewColumn: (id: ColumnId, width: number) => void;
+  onCommitColumn: (id: ColumnId) => void;
+  /** Values of the chosen custom-tag columns, keyed by track id then
+   *  tag key. Empty unless a `tag:` column is shown. */
+  tagValues: Map<string, Record<string, string>>;
+}
+
+export function TrackTable({
+  tracks,
+  isLoading,
+  view,
+  t,
+  onPlayTrack,
+  currentTrackId,
+  isPlaying,
+  likedIds,
+  onToggleLike,
+  playlists,
+  onAddToPlaylist,
+  onRemoveFromPlaylist,
+  onCreatePlaylist,
+  onNavigateToAlbum,
+  onNavigateToArtist,
+  onContextMenuRow,
+  onRowMenuKey,
+  isSelected,
+  selectionActive,
+  onToggleSelect,
+  onRowSelect,
+  singleClickPlay,
+  locale,
+  layout: savedLayout,
+  sort,
+  onSort,
+  onPreviewColumn,
+  onCommitColumn,
+  tagValues,
+}: TrackTableProps) {
+  "use no memo";
+  const unknown = t("library.table.unknown");
+  // Right-click on a server row. The local menu speaks `Track` — a rowid, a
+  // file, a rating — which a server row has none of, so those rows were handed
+  // `null` and the gesture did nothing at all. Offers the same three actions
+  // as the hover icons, so both ways in agree.
+  const [openMenuTrackId, setOpenMenuTrackId] = useState<number | null>(null);
+  // Per-track playlist membership snapshot, fetched the first time the
+  // user opens the `+` popover for a given track. Entry stays cached for
+  // the lifetime of the table so reopening the menu is instant. Optimistic
+  // updates flip the set on toggle.
+  const [trackMembership, setTrackMembership] = useState<
+    Map<number, Set<number>>
+  >(new Map());
+  const { ratingOf, rate } = useTrackRatings(tracks, "LibraryView");
+  const pageScrollRef = usePageScroll();
+  const parentRef = useRef<HTMLDivElement>(null);
+  const [scrollMargin, setScrollMargin] = useState(0);
+  useLayoutEffect(() => {
+    const parent = parentRef.current;
+    const scroller = pageScrollRef?.current;
+    if (!parent || !scroller) return;
+    const recompute = () => {
+      const parentRect = parent.getBoundingClientRect();
+      const scrollerRect = scroller.getBoundingClientRect();
+      setScrollMargin(parentRect.top - scrollerRect.top + scroller.scrollTop);
+    };
+    recompute();
+    const ro = new ResizeObserver(recompute);
+    ro.observe(parent);
+    ro.observe(scroller);
+    return () => ro.disconnect();
+  }, [pageScrollRef, tracks.length]);
+
+  // Virtual scroll — only the visible rows are in the DOM.
+  const ROW_HEIGHT = view === "list" ? 56 : 44;
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const virtualizer = useVirtualizer({
+    count: tracks.length,
+    getScrollElement: () => pageScrollRef?.current ?? null,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 15,
+    scrollMargin,
+  });
+
+  useEffect(() => {
+    if (openMenuTrackId == null) return;
+    const handleMouseDown = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.closest("[data-add-to-playlist-popover]")) return;
+      if (target.closest("[data-add-to-playlist-trigger]")) return;
+      setOpenMenuTrackId(null);
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenMenuTrackId(null);
+    };
+    document.addEventListener("mousedown", handleMouseDown);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleMouseDown);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [openMenuTrackId]);
+
+  // The last track holds the row's actions. A server row puts three
+  // buttons there (keep offline, import, correct tags) at 28px each, so
+  // the 2.5rem it used to be overflowed into the heart beside it — it
+  // already did with two, and a third made it plain.
+  //
+  // Built from the layout since #588, so a `grid-cols-[...]` utility
+  // can no longer be the source of truth. The chrome keeps its fixed
+  // tracks at both ends -- the index, the thumbnail the list view
+  // shows, the heart, the actions -- because none of it carries a value
+  // and none of it sorts.
+  const leadingSpacers = view === "list" ? 2 : 1;
+  // In rem, once, so the grid, its floor and the fitting below all read
+  // the same sizes.
+  const leadingRem = view === "list" ? [3, 2.75] : [3];
+  const trailingRem = [2, 5.5];
+
+  // The fitted layout leaves saved widths and column order intact when
+  // the window or side panel changes the room available to the table.
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [availableWidth, setAvailableWidth] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const container = frameRef.current?.parentElement;
+    if (!container) return;
+    const measure = () => setAvailableWidth(container.clientWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, []);
+  const { layout, narrow } = useMemo(() => {
+    if (availableWidth === null) return { layout: savedLayout, narrow: false };
+    const rem =
+      parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const chromeRem = [...leadingRem, ...trailingRem].reduce(
+      (a, b) => a + b,
+      0,
+    );
+    const fixedWidth = (chromeRem + /* px-5 */ 2.5) * rem + /* border */ 2;
+    const fixedTracks = leadingRem.length + trailingRem.length;
+    const layout = fitLayoutToWidth(
+      savedLayout,
+      availableWidth,
+      fixedWidth,
+      fixedTracks,
+      /* gap-4 */ rem,
+    );
+    return {
+      layout,
+      narrow:
+        fixedWidth + fixedTracks * rem + trackMinWidthFor("title", layout) >
+        availableWidth,
+    };
+    // `view` decides the rem arrays, which are rebuilt every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availableWidth, savedLayout, view]);
+
+  const gridCols = [
+    ...(narrow
+      ? view === "list"
+        ? ["2rem", "1.75rem"]
+        : ["2rem"]
+      : leadingRem.map((n) => `${n}rem`)),
+    ...layout.order.map((id) =>
+      narrow && id === "title" ? "minmax(0, 1fr)" : trackSizeFor(id, layout),
+    ),
+    ...(narrow ? ["1.5rem", "1.75rem"] : trailingRem.map((n) => `${n}rem`)),
+  ].join(" ");
+  const gridSpacing = narrow ? "gap-2 px-2" : "gap-4 px-5";
+
+  // Formatters for the text a column shows, and for measuring it.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const textFor = useCallback(
+    (id: ColumnId, row: LibraryTrackRow) =>
+      cellText(id, row, {
+        duration: formatDuration,
+        bytes: (n) => formatBytes(n, locale),
+        // Milliseconds, not seconds: `track.added_at` is written by
+        // `now_millis()` on the Rust side, and `TrackPropertiesModal`
+        // has always fed it to `Date` unscaled. Multiplying here put
+        // the "Added" column tens of thousands of years out.
+        date: (epochMs) =>
+          new Date(epochMs).toLocaleDateString(locale, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          }),
+        tag: (r, key) => tagValues.get(r.id)?.[key] ?? null,
+        musicalKey: (raw) => formatMusicalKey(raw, t),
+      }),
+    [locale, tagValues, t],
+  );
+
+  /** Double-click on a resize handle: size the column to its content.
+   *
+   *  Measured through a canvas rather than off the DOM, because the
+   *  rows are virtualised -- the ones outside the viewport have no
+   *  computed layout, so a DOM measurement would size the column to
+   *  whatever happens to be on screen. The header label is measured
+   *  too, in its own font: a column fitted to short content otherwise
+   *  shows a truncated title, which reads as the fit having failed. */
+  const fitColumn = useCallback(
+    (id: ColumnId) => {
+      const spec = specFor(id);
+      const tag = tagKeyOf(id);
+      const label = tag !== null ? tag : t(`library.columns.${spec.labelKey}`);
+      // This column's own cell, not simply the first one on screen.
+      // The first is the title of the first row, which is a different
+      // weight when that row is the one playing and a different variant
+      // from any right-aligned column's `tabular-nums` -- so the
+      // measurement would be taken in a font the column never uses.
+      const cell =
+        bodyRef.current?.querySelector(
+          `[data-track-cell="${CSS.escape(id)}"]`,
+        ) ?? null;
+      const header =
+        bodyRef.current
+          ?.closest("[data-track-table]")
+          ?.querySelector(`[data-track-header="${CSS.escape(id)}"]`) ?? null;
+      // A bounded sample, not the whole list. Each value is a canvas
+      // measurement and this runs synchronously on a double-click, so
+      // a fifty-thousand-track library would freeze the window for the
+      // length of it. The widest cell in two thousand rows is the
+      // widest cell for any practical purpose, and `fitWidth` caps the
+      // answer at `MAX_COLUMN_WIDTH` regardless.
+      const FIT_SAMPLE = 2000;
+      const width = fitWidth({
+        values: tracks.slice(0, FIT_SAMPLE).map((row) => textFor(id, row)),
+        headerLabel: label,
+        cell: styleOf(cell),
+        header: styleOf(header),
+        // The cell's own gap, plus room for the sort caret the header
+        // draws beside its label.
+        padding: 28,
+        min: spec.minWidth,
+        max: MAX_COLUMN_WIDTH,
+      });
+      if (width === null) return;
+      // A fit is a complete gesture on its own: preview so the header
+      // shows it at once, commit so it survives.
+      onPreviewColumn(id, width);
+      onCommitColumn(id);
+    },
+    [onCommitColumn, onPreviewColumn, t, tracks, textFor],
+  );
+
+  return (
+    <div
+      ref={frameRef}
+      data-track-table
+      className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-800/40"
+    >
+      {/* Sticky, not fixed. `overflow-hidden` had to go with it: it
+          clips a sticky descendant against its own rounded corners, and
+          the header then stops sticking at all. */}
+      <TrackTableHeader
+        layout={layout}
+        gridCols={gridCols}
+        gridSpacing={gridSpacing}
+        narrow={narrow}
+        sort={sort}
+        onSort={onSort}
+        onPreview={onPreviewColumn}
+        onCommit={onCommitColumn}
+        onFit={fitColumn}
+        leadingSpacers={leadingSpacers}
+        t={t}
+      />
+
+      {/* Virtualized body */}
+      <div
+        data-track-body
+        ref={(node) => {
+          parentRef.current = node;
+          bodyRef.current = node;
+        }}
+        className={isLoading ? "opacity-50" : ""}
+        style={{
+          height: `${virtualizer.getTotalSize()}px`,
+          position: "relative",
+        }}
+      >
+        {virtualizer.getVirtualItems().map((virtualRow) => {
+          const index = virtualRow.index;
+          const track = tracks[index];
+          const localId = Number(track.id);
+          const asTrack = toLocalTrack(track);
+          const isCurrent = localId !== null && localId === currentTrackId;
+          const isMenuOpen = localId !== null && openMenuTrackId === localId;
+          const isRowSelected = localId !== null && isSelected(localId);
+          return (
+            // Row can't be a <button> because it contains action buttons
+            // (heart, more-options); nested buttons are invalid HTML.
+            // Keyboard activation still works via tabIndex + onKeyDown.
+            <div
+              key={`${track.source}:${track.id}`}
+              tabIndex={0}
+              role="button"
+              onClick={(e) => onRowSelect(asTrack, e)}
+              // With single-click play the first click has already started
+              // the track; playing again here would restart it twice more.
+              onDoubleClick={() => {
+                if (!singleClickPlay) onPlayTrack(index);
+              }}
+              onKeyDown={(e) => {
+                // Only play when the row itself is focused. Without
+                // this guard, hitting Enter/Space on a nested button
+                // (like, +, ArtistLink, AlbumLink) bubbles up here and
+                // double-fires playback alongside the button's own
+                // action.
+                if (e.target !== e.currentTarget) return;
+                if (onRowMenuKey(e, asTrack)) return;
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onPlayTrack(index);
+                }
+              }}
+              onKeyUp={(e) => {
+                // Belt-and-suspenders: a few browsers fire spacebar
+                // scroll on keyup for non-button elements even when
+                // keydown was cancelled. Suppress it here too.
+                if (e.target !== e.currentTarget) return;
+                if (e.key === " ") e.preventDefault();
+              }}
+              onContextMenu={(e) => onContextMenuRow(e, asTrack)}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: `${virtualRow.size}px`,
+                transform: `translateY(${virtualRow.start - scrollMargin}px)`,
+                // Hoist the row that owns the open "+" popover above its
+                // sibling rows so the popover isn't painted under (or
+                // click-blocked by) the rows rendered after it in DOM
+                // order. Every row is `position: absolute` without a
+                // z-index, so the popover's own `z-50` can't escape its
+                // row's stacking context — bumping the row itself does.
+                zIndex: isMenuOpen ? 20 : undefined,
+                // Inline, like the header's. Since #588 `gridCols` is a
+                // CSS track list built from the layout, not a Tailwind
+                // class -- interpolating it into `className` produced a
+                // garbage class name and every row silently fell back
+                // to a single-column grid.
+                gridTemplateColumns: gridCols,
+              }}
+              data-track-row
+              data-track-last={index === tracks.length - 1 ? "" : undefined}
+              className={`group grid ${gridSpacing} items-center select-none transition-colors cursor-pointer border-b border-zinc-100 dark:border-zinc-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 ${
+                isRowSelected
+                  ? "bg-blue-500/15 ring-1 ring-inset ring-blue-500/40 dark:bg-blue-500/20"
+                  : isCurrent
+                    ? "bg-emerald-50 dark:bg-emerald-900/20"
+                    : "hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+              }`}
+            >
+              <span
+                className={`text-end text-sm tabular-nums flex items-center justify-end ${
+                  isCurrent ? "text-emerald-500 font-semibold" : "text-zinc-400"
+                }`}
+              >
+                {localId !== null ? (
+                  <RowSelectCheckbox
+                    checked={isRowSelected}
+                    selectionActive={selectionActive}
+                    onToggle={() => onToggleSelect(localId)}
+                    title={track.title}
+                  >
+                    {isCurrent ? (
+                      <PlayingIndicator isPlaying={isPlaying} />
+                    ) : (
+                      index + 1
+                    )}
+                  </RowSelectCheckbox>
+                ) : isCurrent ? (
+                  <PlayingIndicator isPlaying={isPlaying} />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              {view === "list" && (
+                <Artwork
+                  path={track.artwork_path}
+                  path1x={track.artwork_path_1x}
+                  path2x={track.artwork_path_2x}
+                  size="1x"
+                  className={narrow ? "size-7" : "size-10"}
+                  iconSize={18}
+                  alt={track.album_title ?? track.title}
+                  rounded="md"
+                />
+              )}
+              {/* One cell per chosen column, in the chosen order
+                  (#588). The five that used to be hard-coded here keep
+                  their exact markup -- the title still carries the
+                  source badge and the Hi-Res pill, the artist and album
+                  are still links, the rating is still writable -- so
+                  making the set configurable changed what is rendered
+                  and not how any of it behaves. */}
+              {layout.order.map((id) => {
+                const spec = specFor(id);
+                const align =
+                  spec.align === "right"
+                    ? "text-end"
+                    : spec.align === "center"
+                      ? "text-center"
+                      : "";
+                if (id === "title") {
+                  return (
+                    <span
+                      key={id}
+                      data-track-cell={id}
+                      className={`text-sm truncate flex items-center gap-2 ${
+                        isCurrent
+                          ? "text-emerald-600 dark:text-emerald-400 font-semibold"
+                          : "text-zinc-800 dark:text-zinc-200"
+                      }`}
+                    >
+                      <span className="truncate">{track.title}</span>
+                      {!narrow && (
+                        <HiResBadge
+                          bitDepth={track.bit_depth}
+                          sampleRate={track.sample_rate}
+                          codec={track.codec}
+                          variant="inline"
+                        />
+                      )}
+                    </span>
+                  );
+                }
+                if (id === "artist") {
+                  return (
+                    <ArtistLink
+                      key={id}
+                      name={track.artist_name}
+                      artistIds={track.artist_ids}
+                      onNavigate={onNavigateToArtist}
+
+                      fallback={unknown}
+                      className="text-sm text-zinc-500 truncate"
+                      cellId={id}
+                    />
+                  );
+                }
+                if (id === "album") {
+                  return (
+                    <AlbumLink
+                      key={id}
+                      title={track.album_title}
+                      albumId={
+                        track.album_id == null ? null : Number(track.album_id)
+                      }
+                      onNavigate={onNavigateToAlbum}
+
+                      fallback={unknown}
+                      className="text-sm text-zinc-500 truncate"
+                      cellId={id}
+                    />
+                  );
+                }
+                if (id === "rating") {
+                  return (
+                    <div
+                      key={id}
+                      data-track-cell={id}
+                      className="flex items-center"
+                      onDoubleClick={(e) => e.stopPropagation()}
+                    >
+                      {/* Rating writes a POPM frame into the file. A
+                          server track has no file here, so the control
+                          is absent rather than inert -- five hollow
+                          stars that do nothing read as "unrated". */}
+                      {localId !== null && (
+                        <StarRating
+                          value={ratingOf(localId, track.rating)}
+                          size="sm"
+                          onChange={(rating) => rate(localId, rating)}
+                        />
+                      )}
+                    </div>
+                  );
+                }
+                // Everything else is text, and goes through the same
+                // formatter the column measurement uses -- so a column
+                // fitted to its content is fitted to what it shows.
+                const text = textFor(id, track);
+                return (
+                  <span
+                    key={id}
+                    data-track-cell={id}
+                    title={text || undefined}
+                    className={`text-sm truncate text-zinc-400 ${align} ${
+                      spec.align === "right" ? "tabular-nums" : ""
+                    }`}
+                  >
+                    {text}
+                  </span>
+                );
+              })}
+              <div className="flex justify-center">
+                {localId !== null && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleLike(localId);
+                    }}
+                    aria-label={
+                      likedIds.has(localId)
+                        ? t("liked.unlike")
+                        : t("liked.like")
+                    }
+                    className={`p-1 rounded-full transition-colors ${
+                      likedIds.has(localId)
+                        ? "text-pink-500"
+                        : "text-zinc-300 dark:text-zinc-600 hover:text-pink-500"
+                    }`}
+                  >
+                    <Heart
+                      size={14}
+                      className={likedIds.has(localId) ? "fill-current" : ""}
+                    />
+                  </button>
+                )}
+              </div>
+              <div className="relative flex justify-center">
+                {/* A server row gets the gestures that are meaningful on it
+                    instead: keep the bytes for offline playback, copy them
+                    into a scanned folder where they become a track of this
+                    library, or correct the metadata the server holds. Plain
+                    buttons rather than a menu — there are few enough to show,
+                    and a menu would hide every one behind a click. */}
+                {/* A local playlist holds local tracks; the picker cannot
+                    accept a server one. */}
+                {localId !== null && (
+                  <>
+                    <button
+                      type="button"
+                      data-add-to-playlist-trigger
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const opening = !isMenuOpen;
+                        setOpenMenuTrackId(opening ? localId : null);
+                        // Lazy-fetch membership the first time this track's
+                        // popover is opened. Subsequent opens reuse the cached
+                        // set (kept in sync via optimistic updates on toggle).
+                        if (opening && !trackMembership.has(localId)) {
+                          listPlaylistsContainingTrack(localId)
+                            .then((ids) => {
+                              setTrackMembership((prev) => {
+                                const next = new Map(prev);
+                                next.set(localId, new Set(ids));
+                                return next;
+                              });
+                            })
+                            .catch((err) => {
+                              console.error(
+                                "[LibraryView] load membership failed",
+                                err,
+                              );
+                            });
+                        }
+                      }}
+                      aria-label={t("trackActions.addToPlaylist")}
+                      aria-haspopup="menu"
+                      aria-expanded={isMenuOpen}
+                      className={`p-1.5 rounded-full transition-all ${
+                        isMenuOpen
+                          ? "opacity-100 bg-zinc-100 dark:bg-zinc-700 text-zinc-800 dark:text-white"
+                          : "opacity-0 reveal:opacity-100 text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-700"
+                      }`}
+                    >
+                      <Plus size={16} />
+                    </button>
+                    {isMenuOpen && (
+                      <AddToPlaylistPopover
+                        playlists={playlists}
+                        trackId={localId}
+                        memberPlaylistIds={trackMembership.get(localId)}
+                        onPick={(playlistId) => {
+                          const members = trackMembership.get(localId);
+                          const isMember = members?.has(playlistId) ?? false;
+                          // Optimistic membership flip — the underlying mutations
+                          // are idempotent on the backend, so a failed RPC just
+                          // means the visual state will drift until the next
+                          // popover open, which is the worst-case loss for a
+                          // single click.
+                          setTrackMembership((prev) => {
+                            const next = new Map(prev);
+                            const set = new Set(next.get(localId) ?? []);
+                            if (isMember) set.delete(playlistId);
+                            else set.add(playlistId);
+                            next.set(localId, set);
+                            return next;
+                          });
+                          if (isMember) {
+                            void onRemoveFromPlaylist(playlistId, localId);
+                          } else {
+                            void onAddToPlaylist(playlistId, localId);
+                          }
+                          setOpenMenuTrackId(null);
+                        }}
+                        onCreate={() => {
+                          setOpenMenuTrackId(null);
+                          onCreatePlaylist(localId);
+                        }}
+                        t={t}
+                      />
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

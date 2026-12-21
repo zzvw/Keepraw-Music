@@ -1,0 +1,3119 @@
+{
+  "common": {
+    "cancel": "取消",
+    "back": "返回",
+    "save": "保存",
+    "close": "关闭",
+    "confirm": "确认",
+    "open": "打开",
+    "optional": "（可选）",
+    "viewArtwork": "查看封面",
+    "loading": "加载中…",
+    "playing": "正在播放",
+    "paused": "已暂停"
+  },
+  "skinRecovery": {
+    "title": "已恢复 Studio 界面风格",
+    "message": "Keepraw Music 检测到界面风格可能导致问题，已通过安全模式启动并启用 Studio，方便你继续使用应用。",
+    "saveFailed": "保存失败，请重试。"
+  },
+  "rendering": {
+    "banner": {
+      "title": "已切换到软件渲染",
+      "message": "上次启动时界面始终未能显示。Keepraw Music 已关闭硬件加速以恢复启动；界面绘制速度可能较慢。",
+      "action": "查看详情"
+    },
+    "card": {
+      "title": "界面渲染",
+      "retryGpu": "重试 GPU",
+      "restartToApply": "下次启动生效",
+      "retryFailed": "保存失败，请重试。"
+    },
+    "mode": {
+      "gpu": "硬件加速",
+      "software": "软件渲染"
+    },
+    "reason": {
+      "default": "默认设置",
+      "forced": "由 KEEPRAW_RENDERER 指定",
+      "previous-launch-never-painted": "上次启动没有显示任何内容",
+      "remembered": "沿用上次成功启动的设置",
+      "software-did-not-help": "软件渲染也没有改善，已恢复默认设置",
+      "software-unavailable": "此平台不支持软件渲染"
+    }
+  },
+  "onboarding": {
+    "defaultLibraryName": "音乐",
+    "phase": {
+      "setup": "快速上手 · {{current}}/{{total}}",
+      "compose": "打造你的 Keepraw Music · {{current}}/{{total}}"
+    },
+    "actions": {
+      "close": "关闭引导",
+      "later": "稍后",
+      "start": "开始",
+      "folderLater": "稍后选择",
+      "skipAll": "全部跳过",
+      "skip": "跳过",
+      "continue": "继续",
+      "back": "返回"
+    },
+    "welcome": {
+      "title": "欢迎使用 Keepraw Music",
+      "lede": "你的音乐，就在你的电脑上。Keepraw Music 播放你已经拥有的文件：无需订阅，未经你的同意，任何内容都不会离开你的电脑。",
+      "language": "语言",
+      "languageFallback": "暂不支持你的系统语言，请选择一种适合你的语言。",
+      "name": "你的名字或昵称",
+      "nameHint": "此个人资料的名称，会显示在首页上。",
+      "namePlaceholder": "你的名字",
+      "nameRequired": "请为此个人资料输入名称。"
+    },
+    "photo": {
+      "title": "为此个人资料添加照片",
+      "lede": "可选：它会在侧边栏和个人资料菜单中取代首字母。之后可以在“设置 → 常规”中更换或移除。"
+    },
+    "folder": {
+      "title": "你的音乐在哪里？",
+      "lede": "选择存放专辑的文件夹。Keepraw Music 会立即在后台读取，你可以继续完成引导。",
+      "pick": "选择文件夹",
+      "drop": "或将文件夹或文件拖放到窗口上",
+      "hint": "拖入的文件会被复制到“音乐”文件夹中的 Keepraw Music 文件夹。之后还可以添加其他文件夹。"
+    },
+    "scan": {
+      "preparing": "正在准备你的音乐库…",
+      "running": "正在读取你的音乐 · {{current}} / {{total}}",
+      "done": "音乐库已就绪 · +{{formatted}}",
+      "stopped": "扫描已停止 · +{{formatted}}",
+      "failed": "扫描已中断"
+    },
+    "look": {
+      "title": "外观设置",
+      "lede": "界面风格改变整个界面，主题改变它的配色。所有更改即时生效，之后也可以在“设置 → 外观”中找到。",
+      "skin": "界面风格",
+      "theme": "主题",
+      "windows": "窗口"
+    },
+    "listening": {
+      "title": "聆听方式",
+      "lede": "决定曲目之间如何衔接、听起来如何。每张卡片点一下即可开启，并可在“设置 → 音频”中进一步微调。",
+      "crossfade": {
+        "title": "交叉淡化",
+        "benefit": "每首曲目会在 {{seconds}} 秒内与下一首交叉淡化，衔接时没有静音间隔。"
+      },
+      "replaygain": {
+        "title": "音量均衡",
+        "benefit": "ReplayGain 会把所有曲目调整到相同响度，不用再频繁调节音量。"
+      }
+    },
+    "lyrics": {
+      "title": "你的歌词",
+      "lede": "Keepraw Music 会在线查找同步歌词，也可以让你自己编写。选择保存位置，并添加更多来源。",
+      "destination": "保存位置"
+    },
+    "done": {
+      "title": "你的 Keepraw Music 已准备就绪",
+      "lede": "音乐库已就位。祝你聆听愉快！",
+      "ledeEmpty": "随时都能添加音乐：在首页、音乐库中添加，或把文件夹拖到窗口上。",
+      "ledeFailed": "扫描中断了。请从音乐库重新开始扫描：你的设置已保存。",
+      "ledeScanning": "扫描仍在后台进行：已找到的曲目现在就可以播放。",
+      "firstSteps": "首页上的“新手入门”会带你了解 Keepraw Music 的更多功能。",
+      "nothingYet": "暂无曲目：扫描尚未找到任何曲目。",
+      "library": "前往音乐库",
+      "play": "开始播放",
+      "finish": "完成",
+      "tourTitle": "要逛一圈播放栏吗？",
+      "tourBody": "花一分钟，逐个图标认识歌词、队列、迷你播放器等功能。",
+      "tourStart": "开始导览",
+      "tourLater": "稍后",
+      "settingsTitle": "还有更多等你发现",
+      "settingsBody": "均衡器、独占输出、快捷键、备份……去“设置”里看看吧。",
+      "settingsOpen": "打开设置"
+    }
+  },
+  "sidebar": {
+    "nav": {
+      "home": "首页"
+    },
+    "sections": {
+      "open": "打开",
+      "library": "音乐库",
+      "playlists": "播放列表"
+    },
+    "open": {
+      "file": "文件",
+      "folder": "文件夹"
+    },
+    "library": {
+      "tracksCount_zero": "0 首曲目",
+      "tracksCount_one": "{{count}} 首曲目",
+      "tracksCount_other": "{{count}} 首曲目",
+      "createLibraryAria": "新建音乐库",
+      "none": "暂无音乐库",
+      "popover": {
+        "label": "选择音乐库",
+        "header": "音乐库",
+        "countLine": "{{tracks}} · {{albums}}",
+        "tracks_zero": "0 首曲目",
+        "tracks_one": "{{count}} 首曲目",
+        "tracks_other": "{{count}} 首曲目",
+        "albums_zero": "0 张专辑",
+        "albums_one": "{{count}} 张专辑",
+        "albums_other": "{{count}} 张专辑",
+        "see": "查看",
+        "new": "新建"
+      },
+      "nav": {
+        "tracks": "曲目",
+        "albums": "专辑",
+        "artists": "艺人",
+        "genres": "流派",
+        "explorer": "资源管理器"
+      }
+    },
+    "playlists": {
+      "createPlaylistAria": "创建新播放列表",
+      "liked": "已喜欢的曲目",
+      "recent": "最近播放",
+      "emptySubtext_zero": "0 首曲目",
+      "emptySubtext_one": "{{count}} 首曲目",
+      "emptySubtext_other": "{{count}} 首曲目",
+      "createSmartAria": "创建智能播放列表",
+      "importAria": "导入播放列表"
+    },
+    "myMusic": {
+      "title": "我的音乐",
+      "addFolderAria": "导入文件夹",
+      "tracks": "曲目",
+      "albums": "专辑",
+      "artists": "艺人",
+      "genres": "流派",
+      "years": "年份",
+      "folders": "文件夹",
+      "playWithoutImportingAria": "不导入直接播放"
+    },
+    "playlistSection": {
+      "title": "播放列表"
+    },
+    "myLibrary": {
+      "playlistSubtext_zero": "0 首曲目",
+      "playlistSubtext_one": "{{count}} 首曲目",
+      "playlistSubtext_other": "{{count}} 首曲目",
+      "playlistSubtextPending_zero": "0 首曲目 · 尚未发送",
+      "playlistSubtextPending_one": "{{count}} 首曲目 · 尚未发送",
+      "playlistSubtextPending_other": "{{count}} 首曲目 · 尚未发送"
+    },
+    "pins": {
+      "title": "已固定",
+      "pin": "固定到侧边栏",
+      "unpin": "取消固定",
+      "album": "专辑",
+      "artist": "艺人"
+    }
+  },
+  "topbar": {
+    "search": {
+      "placeholder": "搜索曲目、艺人、专辑…",
+      "results_zero": "没有结果",
+      "results_one": "{{count}} 个结果",
+      "results_other": "{{count}} 个结果",
+      "empty": "没有匹配的搜索结果",
+      "recent": {
+        "title": "最近搜索",
+        "clear": "清除",
+        "remove": "从最近搜索中移除“{{query}}”"
+      },
+      "filters": {
+        "toggle": "高级筛选",
+        "title": "筛选",
+        "close": "关闭",
+        "reset": "重置",
+        "hiRes": "Hi-Res",
+        "likedOnly": "仅显示已喜欢",
+        "year": "年份（从 → 到）",
+        "durationMin": "时长（分钟）（从 → 到）",
+        "format": "格式",
+        "genres": "流派"
+      },
+      "artists": "艺人",
+      "albums": "专辑",
+      "titles": "曲目"
+    },
+    "theme": {
+      "enableLight": "启用浅色模式",
+      "enableDark": "启用深色模式"
+    },
+    "profile": {
+      "user": "用户",
+      "changeProfile": "切换个人资料",
+      "settings": "设置",
+      "about": "关于",
+      "quit": "退出应用程序"
+    },
+    "showSidebar": "显示侧边栏",
+    "hideSidebar": "隐藏侧边栏",
+    "collapseSidebar": "收起侧边栏"
+  },
+  "home": {
+    "greeting": {
+      "morning": "早上好",
+      "afternoon": "下午好",
+      "evening": "晚上好",
+      "night": "晚安"
+    },
+    "banner": {
+      "badge": "准备好聆听了",
+      "subtitle": "发现你最爱的音乐，探索全新声音。",
+      "openFile": "打开文件",
+      "openFolder": "打开文件夹",
+      "importFiles": "导入文件",
+      "importFolder": "导入文件夹",
+      "browseLibrary": "浏览我的音乐库"
+    },
+    "stats": {
+      "library": "音乐库",
+      "liked": "已喜欢的曲目",
+      "recent": "最近播放",
+      "playlists": "播放列表"
+    },
+    "recentlyPlayed": {
+      "title": "最近播放",
+      "emptyTitle": "尚未收听任何歌曲",
+      "emptyDescription": "播放一首曲目后它会出现在这里。随着你不断探索，收听记录会逐渐累积。"
+    },
+    "recentlyAdded": {
+      "title": "最近添加"
+    },
+    "dailyMix": {
+      "title": "为你推荐",
+      "regenerate": "重新生成",
+      "regenerating": "生成中…",
+      "emptyTitle": "暂无 Daily Mix",
+      "emptyDescription": "先听几首歌，再点击“重新生成”，创建你的个性化精选。",
+      "label": "Daily Mix",
+      "trackCount_one": "{{count}} 首",
+      "trackCount_other": "{{count}} 首"
+    },
+    "onRepeat": {
+      "label": "On Repeat"
+    },
+    "artistMix": {
+      "label": "艺人精选",
+      "name": "{{name}} 精选",
+      "description": "{{name}} 及相似艺人"
+    },
+    "genreMix": {
+      "label": "流派精选",
+      "name": "{{name}} 精选",
+      "description": "音乐库中的 {{name}} 精选"
+    },
+    "decadeMix": {
+      "label": "年代精选",
+      "name": "{{decade}} 年代",
+      "description": "你的 {{decade}} 年代音乐"
+    },
+    "seeAll": "查看全部",
+    "fluid": {
+      "resumeKicker": "从上次停下的地方继续",
+      "resume": "继续",
+      "pause": "暂停",
+      "play": "播放",
+      "openAlbum": "打开专辑",
+      "upNext": "接下来",
+      "recentStrip": "最近播放",
+      "remaining": "剩余 {{time}}",
+      "radio": "电台",
+      "moodStart": "播放电台",
+      "tempo": "速度",
+      "featuredKicker": "你总是回到这张专辑",
+      "featuredCta": "再听一次",
+      "yourMixes": "你的专属精选",
+      "leadKicker": "最新添加",
+      "liked_zero": "已喜欢 0 首",
+      "liked_one": "已喜欢 {{count}} 首",
+      "liked_other": "已喜欢 {{count}} 首",
+      "plays_zero": "播放 0 次",
+      "plays_one": "播放 {{count}} 次",
+      "plays_other": "播放 {{count}} 次"
+    }
+  },
+  "library": {
+    "header": {
+      "addFolder": "添加文件夹",
+      "subtext": {
+        "tracks_zero": "0 首曲目",
+        "tracks_one": "{{count}} 首曲目",
+        "tracks_other": "{{count}} 首曲目",
+        "albums_zero": "0 张专辑",
+        "albums_one": "{{count}} 张专辑",
+        "albums_other": "{{count}} 张专辑",
+        "artists_zero": "0 位艺人",
+        "artists_one": "{{count}} 位艺人",
+        "artists_other": "{{count}} 位艺人",
+        "genres_zero": "0 种流派",
+        "genres_one": "{{count}} 种流派",
+        "genres_other": "{{count}} 种流派",
+        "years_zero": "0 个年份",
+        "years_one": "{{count}} 个年份",
+        "years_other": "{{count}} 个年份",
+        "folders_zero": "0 个文件夹",
+        "folders_one": "{{count}} 个文件夹",
+        "folders_other": "{{count}} 个文件夹",
+        "playlists_zero": "0 个播放列表",
+        "playlists_one": "{{count}} 个播放列表",
+        "playlists_other": "{{count}} 个播放列表",
+        "quality_zero": "没有无损文件",
+        "quality_one": "{{count}} 个无损文件",
+        "quality_other": "{{count}} 个无损文件"
+      }
+    },
+    "tabs": {
+      "tracks": "曲目",
+      "albums": "专辑",
+      "artists": "艺人",
+      "genres": "流派",
+      "years": "年份",
+      "folders": "文件夹",
+      "playlists": "播放列表"
+    },
+    "empty": {
+      "tracks": {
+        "title": "音乐库为空",
+        "description": "导入音频文件或文件夹，以丰富你的音乐库。"
+      },
+      "albums": {
+        "title": "未找到任何专辑",
+        "description": "导入音频文件以自动生成专辑。"
+      },
+      "artists": {
+        "title": "未找到艺人",
+        "description": "请先导入音频文件。"
+      },
+      "genres": {
+        "title": "未找到任何流派",
+        "description": "导入音频文件，探索不同音乐流派。"
+      },
+      "years": {
+        "title": "未找到年份",
+        "description": "歌曲会按标签中的年份分组显示在这里。"
+      },
+      "folders": {
+        "title": "未导入任何文件夹",
+        "description": "从操作栏导入一个文件夹，以便在此处浏览。"
+      },
+      "sourceFiltered": {
+        "description": "该来源没有内容。请在上方切换来源，或前往设置将服务器曲库复制到本地。"
+      }
+    },
+    "actions": {
+      "importFiles": "导入文件",
+      "importFolder": "导入文件夹",
+      "share": "分享（即将推出）",
+      "rescan": "重新扫描音乐库",
+      "rescanning": "正在重新扫描音乐库…",
+      "changeArtwork": "更换封面（即将推出）",
+      "edit": "编辑音乐库",
+      "delete": "删除音乐库",
+      "deleteConfirm": "再次点击以确认",
+      "importing": "正在导入…",
+      "deepRescan": "深度重新扫描（重新读取每个文件，较慢）",
+      "deepRescanning": "正在深度重新扫描…"
+    },
+    "changeCover": "更换封面",
+    "searchDeezer": "搜索 Deezer",
+    "localFile": "本地文件",
+    "fetchMissingCovers": "获取所有缺失的封面",
+    "fetchMissingCoversSubtitle": "在 Deezer 上为每张没有封面的专辑查找封面",
+    "fetchingCovers": "正在获取封面…（{{current}} / {{total}}）",
+    "fetchCoversResult_one": "已获取 {{count}} 张封面",
+    "fetchCoversResult_other": "已获取 {{count}} 张封面",
+    "fetchCoversFailed": "获取封面失败",
+    "table": {
+      "number": "#",
+      "title": "标题",
+      "artist": "艺人",
+      "album": "专辑",
+      "duration": "时长",
+      "unknown": "—"
+    },
+    "rating": "评分",
+    "noRating": "无评分",
+    "viewToggle": {
+      "label": "显示模式",
+      "list": "列表",
+      "compact": "紧凑型"
+    },
+    "albumGrid": {
+      "trackCount_zero": "0 首曲目",
+      "trackCount_one": "{{count}} 首曲目",
+      "trackCount_other": "{{count}} 首曲目"
+    },
+    "artistList": {
+      "trackCount_zero": "0 首曲目",
+      "trackCount_one": "{{count}} 首曲目",
+      "trackCount_other": "{{count}} 首曲目",
+      "albumCount_zero": "0 张专辑",
+      "albumCount_one": "{{count}} 张专辑",
+      "albumCount_other": "{{count}} 张专辑"
+    },
+    "genreList": {
+      "trackCount_zero": "0 首曲目",
+      "trackCount_one": "{{count}} 首曲目",
+      "trackCount_other": "{{count}} 首曲目"
+    },
+    "yearList": {
+      "unknown": "未知年份",
+      "decade": "{{decade}} 年代"
+    },
+    "folderList": {
+      "trackCount_zero": "0 首曲目",
+      "trackCount_one": "{{count}} 首曲目",
+      "trackCount_other": "{{count}} 首曲目",
+      "lastScanned": "上次扫描：{{date}}",
+      "neverScanned": "从未扫描",
+      "watched": "受监控",
+      "watchOn": "自动监控更改",
+      "watchOff": "停止监控",
+      "deepRescan": "深度重新扫描（重新读取所有文件，速度较慢）",
+      "remove": "从音乐库中移除文件夹",
+      "removeConfirm": "再次点击确认",
+      "removeConfirmWithPlays_one": "再次点击以确认。{{count}} 条播放记录将被保留，并在下次扫描时重新关联。",
+      "removeConfirmWithPlays_other": "再次点击以确认。{{count}} 条播放记录将被保留，并在下次扫描时重新关联。"
+    },
+    "folderBrowser": {
+      "open": "浏览此文件夹",
+      "breadcrumb": "文件夹路径",
+      "roots": "所有文件夹",
+      "up": "上级文件夹",
+      "density": "显示密度",
+      "densityGrid": "网格",
+      "actions": "文件夹操作",
+      "play": "播放文件夹",
+      "queue": "添加到队列",
+      "playNext": "接下来播放",
+      "newPlaylist": "新建播放列表",
+      "batchTag": "批量编辑标签",
+      "densityList": "列表"
+    },
+    "skeletonAriaLabel": "正在加载{{name}}…",
+    "playlistsGrid": {
+      "emptyTitle": "暂无播放列表",
+      "emptyHint": "你创建的播放列表会以网格形式显示在这里。",
+      "meta_zero": "0 首 · {{duration}}",
+      "meta_one": "{{count}} 首 · {{duration}}",
+      "meta_other": "{{count}} 首 · {{duration}}"
+    },
+    "source": {
+      "label": "来源",
+      "all": "全部",
+      "local": "本机",
+      "remote": "服务器"
+    },
+    "open": "打开 {{name}}",
+    "columns": {
+      "choose": "列",
+      "shown": "已显示",
+      "available": "可添加",
+      "fromYourFiles": "来自你的文件",
+      "resetWidths": "重置列宽",
+      "resize": "调整“{{column}}”列宽",
+      "title": "标题",
+      "artist": "艺人",
+      "album": "专辑",
+      "year": "年份",
+      "trackNumber": "音轨号",
+      "discNumber": "碟片号",
+      "duration": "时长",
+      "rating": "评分",
+      "bitrate": "比特率",
+      "sampleRate": "采样率",
+      "bitDepth": "位深",
+      "channels": "声道",
+      "codec": "编解码器",
+      "musicalKey": "调性",
+      "fileSize": "大小",
+      "addedAt": "添加时间",
+      "filePath": "路径",
+      "moveUp": "上移“{{column}}”列",
+      "moveDown": "下移“{{column}}”列"
+    },
+    "trackOnUnreachableShare": "无法访问网络共享，且此曲目不在缓存中",
+    "alphabetIndex": "字母索引"
+  },
+  "liked": {
+    "badge": "收藏",
+    "title": "已喜欢的曲目",
+    "count_zero": "0 首曲目",
+    "count_one": "{{count}} 首曲目",
+    "count_other": "{{count}} 首曲目",
+    "emptyTitle": "没有已喜欢的曲目",
+    "emptyDescription": "你喜欢的歌曲将显示在这里。浏览你的音乐库，把喜欢的曲目加入“已喜欢”。",
+    "playAll": "全部播放",
+    "unlike": "取消喜欢",
+    "like": "加入已喜欢"
+  },
+  "history": {
+    "badge": "历史",
+    "title": "收听历史",
+    "today": "今天",
+    "yesterday": "昨天",
+    "timeline": "时间线",
+    "loadingMore": "加载中…",
+    "endReached": "已到达历史记录起点",
+    "emptyTitle": "暂无收听记录",
+    "emptyDescription": "播放一首曲目——计入后将立即出现在此。",
+    "shownCount_one": "显示 {{count}} 次收听",
+    "shownCount_other": "显示 {{count}} 次收听",
+    "plays_one": "{{count}} 次播放",
+    "plays_other": "{{count}} 次播放",
+    "range": {
+      "all": "全部",
+      "7d": "7 天",
+      "30d": "30 天",
+      "90d": "90 天",
+      "1y": "1 年"
+    }
+  },
+  "recent": {
+    "badge": "历史",
+    "title": "最近播放",
+    "count_zero": "0 首曲目",
+    "count_one": "{{count}} 首曲目",
+    "count_other": "{{count}} 首曲目",
+    "emptyTitle": "没有最近播放的曲目",
+    "emptyDescription": "你收听过的曲目会自动显示在这里。"
+  },
+  "about": {
+    "title": "关于",
+    "hero": {
+      "subtitle": "跨平台高清音乐播放器",
+      "source": "在 GitHub 查看源码",
+      "attribution": "Keepraw Music 基于 WaveFlow（© InstaZDLL，GPL-3.0-only）修改。上游源码："
+    },
+    "sections": {
+      "frameworkDesktop": "桌面框架",
+      "frontend": "前端",
+      "backend": "后端（Rust）",
+      "audio": "音频",
+      "shortcuts": "键盘快捷键",
+      "credits": "鸣谢"
+    },
+    "shortcuts": {
+      "playPause": "播放/暂停",
+      "previousTrack": "上一首",
+      "nextTrack": "下一首",
+      "volume": "音量",
+      "mute": "静音",
+      "keys": {
+        "space": "空格"
+      }
+    },
+    "credits": {
+      "text": "满怀热情地设计与开发。基于开源技术构建。",
+      "icons": "图标由 Lucide、Phosphor、Mynaui 和 Iconify 提供。"
+    }
+  },
+  "player": {
+    "noTrack": "没有曲目",
+    "inactive": "未激活",
+    "controls": {
+      "play": "播放",
+      "pause": "暂停",
+      "previous": "上一首",
+      "next": "下一首",
+      "shuffleOff": "随机播放已关闭",
+      "shuffleTracks": "随机播放曲目",
+      "shuffleAlbums": "随机播放专辑",
+      "repeatOff": "关闭循环",
+      "repeatAll": "列表循环",
+      "repeatOne": "单曲循环"
+    },
+    "volume": {
+      "label": "音量",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "adjust": "调节音量（{{value}}%）"
+    },
+    "speed": {
+      "label": "播放速度（{{value}}）",
+      "title": "播放速度",
+      "slider": "速度滑块",
+      "custom": "自定义速度",
+      "keepPitch": "保持音高",
+      "transpose": "移调",
+      "transposeDown": "降低半音",
+      "transposeUp": "升高半音",
+      "transposeReset": "恢复原始音高",
+      "transposeNotForEpisodes": "不适用于单集"
+    },
+    "seek": "跳转",
+    "alert": {
+      "error": {
+        "device-lost": "音频设备已断开",
+        "track-failed": "无法播放此曲目",
+        "stream-failed": "无法打开此流",
+        "decoder-crashed": "音频引擎已重启",
+        "decoder-stopped": "多次出错后音频引擎已停止",
+        "offline": "离线模式已开启",
+        "unknown": "播放失败",
+        "files-failed": "无法播放这些文件",
+        "picker-failed": "无法打开文件选择器",
+        "network-source-lost": "与网络共享的连接已断开"
+      },
+      "notice": {
+        "exclusive-refused": "此设备不接受独占模式：以共享模式播放",
+        "exclusive-refused-busy": "另一个应用正以独占模式使用此设备：以共享模式播放",
+        "exclusive-refused-not-allowed": "Windows 不允许此设备使用独占模式：以共享模式播放",
+        "exclusive-refused-format": "此设备没有可在独占模式下使用的格式：以共享模式播放",
+        "dop-refused": "此 DAC 不接受原生 DSD：转换为 PCM",
+        "paused-device-lost": "设备已断开：播放已暂停",
+        "unknown": "音频输出已改变"
+      },
+      "dismiss": "关闭"
+    }
+  },
+  "queue": {
+    "awaitingFileMetadata": "正在等待元数据…",
+    "title": "播放队列",
+    "inactive": "已停用",
+    "count_zero": "0 首曲目",
+    "count_one": "{{count}} 首",
+    "count_other": "{{count}} 首",
+    "emptyTitle": "播放队列为空",
+    "emptyDescription": "从音乐库播放一首曲目，即可填充播放队列。",
+    "nowPlaying": "正在播放",
+    "upNext_zero": "接下来",
+    "upNext_one": "接下来 · {{count}} 首",
+    "upNext_other": "接下来 · {{count}} 首",
+    "radio": {
+      "label": "电台",
+      "basedOn": "基于“{{title}}”"
+    },
+    "saveAsPlaylist": "保存为播放列表",
+    "defaultPlaylistName": "{{date}} 的播放队列"
+  },
+  "deviceMenu": {
+    "activeLabel": "当前输出设备",
+    "loading": "正在搜索设备…",
+    "empty": "没有可用的输出设备",
+    "systemDefault": "系统默认",
+    "pinnedUnavailable": "已固定，不可用",
+    "pinned": "已固定",
+    "reopen": "重新打开此设备",
+    "capabilities": {
+      "probing": "正在读取设备能力…",
+      "unavailable": "无法获取设备能力",
+      "details": "设备详情",
+      "summary": "{{bits}} 位 · {{rate}} kHz",
+      "channels": "声道：{{value}}",
+      "minPeriod": "最小周期：{{value}} 帧",
+      "formats": "格式",
+      "rates": "采样率",
+      "caveat": "驱动声称支持什么，和它在独占模式下实际接受什么，是两个不同的问题。",
+      "source": {
+        "wasapiExclusive": "已在独占模式下针对驱动进行测试。",
+        "alsaHardware": "ALSA 硬件参数，不经任何转换层。",
+        "coreAudio": "设备向系统申报的信息。",
+        "unavailable": "设备被占用或不存在：无法读取任何信息。"
+      },
+      "tier": {
+        "cd": "CD 音质",
+        "hiRes": "Hi-Res",
+        "studio": "Studio",
+        "ultra": "Ultra Hi-Res"
+      }
+    }
+  },
+  "profiles": {
+    "select": {
+      "title": "谁在听？",
+      "subtitle": "选择你的个人资料，查看你的音乐库和播放列表",
+      "add": "添加",
+      "edit": "编辑",
+      "active": "当前个人资料",
+      "switchTo": "切换"
+    },
+    "create": {
+      "title": "新个人资料",
+      "subtitle": "创建个人资料，个性化你的体验",
+      "nameLabel": "个人资料名称",
+      "namePlaceholder": "输入名称…",
+      "colorLabel": "个人资料颜色",
+      "colorAria": "颜色{{color}}",
+      "submit": "创建个人资料"
+    },
+    "manage": {
+      "toggle": "管理",
+      "done": "完成",
+      "title": "管理个人资料",
+      "subtitle": "选择要删除的个人资料。无法从此处删除当前使用的个人资料。",
+      "activeLocked": "当前个人资料",
+      "deleteHint": "点击删除",
+      "deleteAria": "删除个人资料 {{name}}"
+    },
+    "delete": {
+      "title": "删除 {{name}}？",
+      "subtitle": "此个人资料将被永久删除。",
+      "warning": "此个人资料的所有音乐库、播放列表和收听记录都会丢失。此操作无法撤销。",
+      "submit": "删除个人资料",
+      "submitting": "正在删除…"
+    },
+    "picture": {
+      "title": "个人资料照片",
+      "subtitle": "来自电脑的一张图片，裁剪为正方形。凡是显示该个人资料的地方，都会用它取代首字母。",
+      "choose": "选择照片",
+      "change": "更换照片",
+      "remove": "移除",
+      "pickerTitle": "选择个人资料照片",
+      "formats": "PNG、JPEG、WebP 或 GIF，最大 20 MB。只保留裁剪后的副本。",
+      "errors": {
+        "tooLarge": "图片太大：最大 20 MB，最多 5000 万像素。",
+        "unsupported": "此文件不是 PNG、JPEG、WebP 或 GIF 图片。",
+        "unreadable": "此图片已损坏或不完整，无法读取。",
+        "failed": "无法保存照片。",
+        "removeFailed": "无法移除照片。"
+      }
+    }
+  },
+  "libraryModal": {
+    "title": "新建音乐库",
+    "editTitle": "编辑音乐库",
+    "previewDefault": "新建音乐库",
+    "previewSubtitle": "0 首曲目 · 音乐库",
+    "nameLabel": "音乐库名称",
+    "namePlaceholder": "例如：摇滚、爵士、古典…",
+    "descriptionLabel": "描述",
+    "descriptionPlaceholder": "简要介绍…",
+    "submit": "新建音乐库",
+    "submitEdit": "保存"
+  },
+  "playlistDuration": {
+    "zero": "0 分钟",
+    "minutes_one": "{{count}} 分钟",
+    "minutes_other": "{{count}} 分钟",
+    "hours_one": "{{count}} 小时",
+    "hours_other": "{{count}} 小时",
+    "hoursMinutes": "{{hours}} 小时 {{minutes}} 分钟"
+  },
+  "playlistModal": {
+    "colorModeLabel": "顶部颜色",
+    "colorAuto": "取自封面",
+    "colorManual": "选择颜色",
+    "addCover": "添加封面",
+    "coverUploadError": "播放列表已创建，但封面未能保存。请重试，或不设封面直接完成。",
+    "coverSaveError": "封面未能保存。请换一张图片。",
+    "retryCover": "重新保存封面",
+    "finishWithoutCover": "不设封面并完成",
+    "createError": "无法创建播放列表。请重试。",
+    "editError": "无法保存播放列表。请重试。",
+    "title": "新建播放列表",
+    "editTitle": "编辑播放列表",
+    "previewDefault": "新建播放列表",
+    "previewSubtitle": "0 首曲目 · 播放列表",
+    "previewSubtitleCount_other": "{{count}} 首曲目 · 播放列表",
+    "previewSubtitleUncounted": "播放列表",
+    "nameLabel": "名称",
+    "namePlaceholder": "例如：Chill Vibes、Workout Mix…",
+    "descriptionLabel": "描述",
+    "descriptionPlaceholder": "简要介绍…",
+    "colorLabel": "颜色",
+    "colorAria": "颜色{{color}}",
+    "iconLabel": "图标",
+    "iconAria": "{{icon}} 图标",
+    "submit": "创建",
+    "editSubmit": "保存",
+    "coverChoose": "选择照片",
+    "coverMenu": "封面选项",
+    "coverChange": "更换照片",
+    "coverRemove": "移除照片",
+    "coverAutoHint": "自动封面——随内容自动更新",
+    "coverManualHint": "自定义图片",
+    "alsoOnServer": "同时在 {{server}} 上创建",
+    "alsoOnServerFallback": "远程服务器"
+  },
+  "playlistView": {
+    "badge": "播放列表",
+    "trackCount_zero": "0 首曲目",
+    "trackCount_one": "{{count}} 首曲目",
+    "trackCount_other": "{{count}} 首曲目",
+    "actions": {
+      "play": "播放",
+      "shuffle": "随机播放",
+      "edit": "编辑播放列表",
+      "exportM3u": "导出为 M3U",
+      "delete": "删除播放列表",
+      "deleteConfirm": "再次点击以确认",
+      "share": "分享",
+      "reorder": "重新排序",
+      "removeFromPlaylist": "从播放列表中移除",
+      "keepAsPlaylist": "保存为播放列表"
+    },
+    "export": {
+      "dialogTitle": "将播放列表导出为 M3U 格式"
+    },
+    "emptyTitle": "该播放列表为空",
+    "emptyDescription": "通过每行中的“+”按钮，从你的音乐库中添加曲目。",
+    "noneTitle": "未选择任何播放列表",
+    "noneDescription": "在侧边栏中选择一个播放列表，即可在此处查看。",
+    "notFoundTitle": "找不到播放列表",
+    "notFoundDescription": "该播放列表在当前个人资料中已不存在。",
+    "smartLabel": "Daily Mix",
+    "smartLabelCustom": "智能播放列表",
+    "placeholder": {
+      "missing": "不在你的音乐库中",
+      "remove": "从播放列表中移除",
+      "count_one": "缺少 {{count}} 首",
+      "count_other": "缺少 {{count}} 首"
+    }
+  },
+  "trackActions": {
+    "addToPlaylist": "添加到播放列表",
+    "noPlaylists": "没有播放列表。请在下方创建一个。",
+    "createPlaylist": "新建播放列表",
+    "playNext": "接下来播放",
+    "addToQueue": "添加到队列",
+    "like": "加入已喜欢",
+    "unlike": "从已喜欢中移除",
+    "removeFromPlaylist": "从该播放列表中移除",
+    "goToAlbum": "前往专辑",
+    "goToArtist": "前往艺人",
+    "showInExplorer": "在资源管理器中显示",
+    "copyPath": "复制文件路径",
+    "properties": "属性",
+    "startRadio": "播放电台",
+    "rating": "评分",
+    "ratingNone": "无评分",
+    "batchEdit": "编辑 {{count}} 首曲目的标签…",
+    "addToPlaylistNamed": "添加到“{{name}}”",
+    "removeFromPlaylistNamed": "从“{{name}}”中移除",
+    "moods": "心情",
+    "moodAddTo": "添加到",
+    "moodRemoveFrom": "移出",
+    "replaceFile": "替换文件…"
+  },
+  "batchTagEdit": {
+    "title": "批量编辑标签",
+    "subtitle": "已选择 {{count}} 首",
+    "help": "勾选要应用到所有所选曲目的字段。未勾选的字段会保留每首曲目原有的值。",
+    "submit": "应用（{{count}} 个字段）",
+    "fields": {
+      "artist": "艺人",
+      "album": "专辑",
+      "year": "年份",
+      "genre": "流派",
+      "albumArtist": "专辑艺人",
+      "composer": "作曲"
+    },
+    "placeholders": {
+      "artist": "如 Daft Punk, Justice",
+      "album": "专辑名称",
+      "year": "如 2026",
+      "genre": "如 Electronic; Ambient",
+      "albumArtist": "如 Daft Punk",
+      "composer": "如 Maurice Ravel"
+    },
+    "result": {
+      "updated": "已更新 {{count}} 首",
+      "failed": "{{count}} 项失败："
+    }
+  },
+  "trackProperties": {
+    "title": "曲目属性",
+    "sections": {
+      "metadata": "元数据",
+      "audio": "音频",
+      "file": "文件",
+      "credits": "制作人员"
+    },
+    "year": "年份",
+    "duration": "时长",
+    "codec": "编解码器",
+    "bitDepth": "位深",
+    "sampleRate": "采样率",
+    "channels": "声道",
+    "bitrate": "比特率",
+    "key": "调性",
+    "fileSize": "大小",
+    "addedAt": "添加于",
+    "filePath": "路径",
+    "showInExplorer": "在资源管理器中显示",
+    "mono": "单声道",
+    "stereo": "立体声",
+    "edit": "编辑",
+    "save": "保存",
+    "saving": "保存中…",
+    "saveFailed": "保存失败：{{reason}}",
+    "fileChanged": "打开此窗口后，文件已被其他程序修改。请在保存前重新加载其值，以免覆盖这些更改。",
+    "reloadFromFile": "从文件重新加载",
+    "stampUnavailable": "无法读取磁盘上的文件：它可能已被移动、删除或无法访问。在文件可读之前，保存将保持禁用。",
+    "fields": {
+      "title": "标题",
+      "artist": "艺人",
+      "album": "专辑",
+      "trackNumber": "音轨号",
+      "discNumber": "碟片号",
+      "genre": "流派",
+      "genrePlaceholder": "流行; 摇滚; 爵士…",
+      "albumArtist": "专辑艺人",
+      "composer": "作曲"
+    },
+    "changeCover": "更换封面",
+    "suggestions": {
+      "library": "音乐库中",
+      "presets": "常用流派"
+    },
+    "bandwidth": "高频",
+    "bandwidthFull": "全频带",
+    "bandwidthCutoff": "截止于 {{khz}} kHz",
+    "bandwidthFake": "截止于 {{khz}} kHz — 可能由有损文件转换而来",
+    "creditRoles": {
+      "composer": "作曲",
+      "lyricist": "作词",
+      "writer": "词曲",
+      "arranger": "编曲",
+      "orchestrator": "配器",
+      "conductor": "指挥",
+      "producer": "制作人",
+      "mix": "混音",
+      "engineer": "录音师",
+      "remixer": "重混",
+      "vocal": "演唱",
+      "instrument": "乐器",
+      "performer": "演奏"
+    }
+  },
+  "selection": {
+    "toolbarLabel": "选择操作",
+    "count_zero": "未选择",
+    "count_one": "已选 {{count}} 项",
+    "count_other": "已选 {{count}} 项",
+    "play": "播放",
+    "addToQueue": "加入队列",
+    "playNext": "接下来播放",
+    "addToPlaylist": "添加到播放列表",
+    "removeFromPlaylist": "从播放列表中移除",
+    "clear": "取消选择",
+    "selectRow": "选择“{{title}}”"
+  },
+  "albumDetail": {
+    "badge": "专辑",
+    "playAll": "全部播放",
+    "shuffle": "随机播放",
+    "trackCount_zero": "0 首曲目",
+    "trackCount_one": "{{count}} 首曲目",
+    "trackCount_other": "{{count}} 首曲目",
+    "discHeader": "碟片 {{number}}",
+    "releaseDate": "发行日期",
+    "emptyTitle": "找不到该专辑",
+    "emptyDescription": "此专辑已不在当前的个人资料中。",
+    "emptyTracksTitle": "没有曲目",
+    "emptyTracksDescription": "该专辑中没有可用的曲目。",
+    "fetchTags": "获取标签",
+    "missingTracks": "缺少的曲目：{{list}}",
+    "missingDiscTracks": "碟片 {{disc}} — 缺少的曲目：{{list}}",
+    "missingDiscs": "缺少的碟片：{{list}}"
+  },
+  "artistDetail": {
+    "badge": "艺人",
+    "playAll": "全部播放",
+    "shuffle": "随机播放",
+    "discography": "作品目录",
+    "allTracks": "所有曲目",
+    "trackCount_zero": "0 首曲目",
+    "trackCount_one": "{{count}} 首曲目",
+    "trackCount_other": "{{count}} 首曲目",
+    "albumCount_zero": "0 张专辑",
+    "albumCount_one": "{{count}} 张专辑",
+    "albumCount_other": "{{count}} 张专辑",
+    "albumTrackCount_zero": "0 首曲目",
+    "albumTrackCount_one": "{{count}} 首曲目",
+    "albumTrackCount_other": "{{count}} 首曲目",
+    "emptyTitle": "未找到该艺人",
+    "emptyDescription": "该艺人已不在当前的个人资料中。",
+    "bio": {
+      "title": "个人简介",
+      "show": "显示",
+      "hide": "隐藏"
+    },
+    "editMetadata": "编辑信息",
+    "facts": {
+      "title": "简介",
+      "activeRange": "{{begin}}–{{end}}",
+      "activeSince": "{{begin}} 年至今"
+    }
+  },
+  "artistImagePicker": {
+    "title": "更改艺人图片",
+    "editAria": "更改艺人照片",
+    "removeAction": "移除图片",
+    "fansCount_other": "{{display}} 位粉丝",
+    "fansCount_one": "{{display}} 位粉丝"
+  },
+  "artistBackdropPicker": {
+    "title": "更改艺人横幅",
+    "fileHint": "宽幅图片效果最好：它会被裁剪成横幅。",
+    "removeAction": "恢复自动横幅"
+  },
+  "genreDetail": {
+    "badge": "流派",
+    "playAll": "全部播放",
+    "shuffle": "随机播放",
+    "trackCount_zero": "0 首",
+    "trackCount_one": "{{count}} 首",
+    "trackCount_other": "{{count}} 首",
+    "emptyTitle": "未找到流派",
+    "emptyDescription": "此流派在当前个人资料中已不存在。",
+    "emptyTracksTitle": "无曲目",
+    "emptyTracksDescription": "此流派没有可用曲目。"
+  },
+  "yearDetail": {
+    "badge": "年份",
+    "emptyTitle": "未找到年份",
+    "emptyDescription": "当前资料中已没有该年份的歌曲。",
+    "emptyTracksTitle": "没有歌曲",
+    "emptyTracksDescription": "没有可用的歌曲标注为该年份。"
+  },
+  "genreImagePicker": {
+    "title": "更改流派图片",
+    "subtitle": "选择一个本地图片文件（JPG、PNG 或 WEBP）作为该流派的图片。",
+    "editAria": "更改流派图片",
+    "pickFile": "选择图片文件",
+    "removeAction": "移除图片"
+  },
+  "nowPlaying": {
+    "title": "正在播放",
+    "empty": "没有正在播放的曲目",
+    "aboutArtist": "关于艺人",
+    "readMore": "阅读更多",
+    "readLess": "收起",
+    "noBio": "暂无艺人简介。请在设置中尝试其他简介来源。",
+    "nextInQueue": "队列中的下一首",
+    "openQueue": "打开队列",
+    "lyrics": {
+      "title": "歌词",
+      "comingSoon": "即将推出"
+    },
+    "startRadio": "播放电台",
+    "share": {
+      "open": "分享",
+      "save": "保存为 PNG",
+      "copy": "复制图片",
+      "eyebrow": "正在播放",
+      "footer": "来自 {{app}}"
+    },
+    "restOfAlbum": "专辑后续曲目",
+    "moreTracks_one": "+{{count}} 首",
+    "moreTracks_other": "+{{count}} 首",
+    "fluid": {
+      "details": "详情",
+      "fromAlbum": "正在播放专辑",
+      "artist": "艺人",
+      "openLyrics": "查看歌词"
+    }
+  },
+  "playerBar": {
+    "lyrics": "歌词",
+    "nowPlaying": "显示正在播放",
+    "queue": "队列",
+    "miniPlayer": "迷你播放器（始终置顶）",
+    "previous": "上一首",
+    "next": "下一首",
+    "devices": "输出设备",
+    "moreActions": "更多操作",
+    "abLoop": "A-B 循环",
+    "openFullscreen": "沉浸式视图",
+    "eqPreset": "均衡器",
+    "eq": {
+      "bypass": "启用均衡器"
+    },
+    "toggleNowPlayingPanel": "显示/隐藏正在播放",
+    "pipeline": {
+      "title": "从文件到你的耳朵",
+      "openHint": "查看音频处理链详情",
+      "bitPerfect": "位完美",
+      "loading": "加载中…",
+      "bits": "{{value}} 位",
+      "kind": {
+        "lossless": "无损",
+        "lossy": "有损",
+        "dsd": "DSD",
+        "fakeLossless": "疑似假无损"
+      },
+      "channels": {
+        "mono": "单声道",
+        "stereo": "立体声",
+        "other": "{{value}} 声道"
+      },
+      "file": {
+        "title": "你的文件",
+        "lossless": "录下的一切都在：没有为了节省空间而删掉任何内容。",
+        "lossy": "经过压缩以节省空间：去掉了耳朵几乎察觉不到的细节。",
+        "dsd": "SACD 的格式：声音由一条极快的 1 位信号流来描述。",
+        "fakeLossless": "分析发现高频像 MP3 一样被截断：这个文件很可能由有损文件转换而来，并不比原文件包含更多内容。"
+      },
+      "stage": {
+        "none": {
+          "title": "无处理",
+          "body": "Keepraw Music 按文件原样送出声音。"
+        },
+        "dop": {
+          "title": "原生 DSD",
+          "body": "DSD 原样送出，由你的解码器自行解码。"
+        },
+        "dsdToPcm": {
+          "title": "DSD 已转换",
+          "body": "你的输出设备无法直接接收 DSD：Keepraw Music 将其转换为设备能读取的格式，听不出损失。"
+        },
+        "resample": {
+          "title": "采样率已适配",
+          "body": "你的文件是 {{source}}，输出设备以 {{output}} 运行：Keepraw Music 在两者之间转换，听不出损失。"
+        },
+        "downmix": {
+          "title": "声道已合并",
+          "body": "你的文件是 {{source}}，输出设备是 {{output}}：Keepraw Music 混合各声道，不会遗漏任何声音。"
+        },
+        "eq": {
+          "title": "均衡器",
+          "body": "低音、中音和高音按你的设置调整。"
+        },
+        "replayGain": {
+          "title": "音量均衡（ReplayGain）",
+          "body": "调整音量，让每首歌听起来一样响。"
+        },
+        "normalize": {
+          "title": "响度标准化",
+          "body": "调低过响的歌曲，保持音量一致。"
+        },
+        "mono": {
+          "title": "单声道",
+          "body": "左右声道混合为一路信号：立体声效果消失。"
+        },
+        "balance": {
+          "title": "平衡",
+          "bodyLeft": "声音偏向左侧。",
+          "bodyRight": "声音偏向右侧。"
+        },
+        "width": {
+          "title": "立体声宽度",
+          "bodyNarrower": "左右声道靠拢：声场变窄。",
+          "bodyWider": "左右声道拉开：声场变宽。"
+        },
+        "volume": {
+          "title": "音量",
+          "body": "Keepraw Music 在送出前将声音降至 {{value}}%。"
+        },
+        "speed": {
+          "title": "速度",
+          "body": "歌曲以原速的 {{value}}× 播放。"
+        },
+        "pitch": {
+          "title": "音高",
+          "bodyUp": "播放音高高于原曲。",
+          "bodyDown": "播放音高低于原曲。",
+          "figures": "移调 {{value}}"
+        }
+      },
+      "impact": {
+        "none": "不改变声音",
+        "inaudible": "听不出损失",
+        "level": "只改变音量",
+        "changes": "改变声音"
+      },
+      "verdict": {
+        "bitPerfect": "声音以与文件完全一致的形式传送到输出设备。",
+        "shared": "Keepraw Music 没有做任何修改，但系统仍会将声音与其他应用的声音混合。"
+      },
+      "output": {
+        "title": "输出",
+        "shared": "共享模式：系统将 Keepraw Music 与电脑上的其他声音混合。适合日常使用。",
+        "exclusive": "独占模式：Keepraw Music 独占输出，不混入其他任何声音。",
+        "dop": "独占模式：Keepraw Music 独占输出，并将 DSD 原样送出。",
+        "exclusiveRefused": "输出设备拒绝了独占模式：Keepraw Music 以共享模式播放。"
+      }
+    },
+    "outputMode": {
+      "exclusive": "独占",
+      "dop": "原生 DSD",
+      "exclusiveRefused": "独占被拒绝"
+    },
+    "quality": {
+      "converted": "已适配输出",
+      "details": "详情"
+    }
+  },
+  "miniPlayer": {
+    "idle": "未播放任何曲目",
+    "maximize": "恢复主窗口",
+    "like": "喜欢",
+    "pin": "始终置顶",
+    "close": "关闭迷你播放器",
+    "upNext": {
+      "toggle": "播放队列",
+      "title": "接下来 · {{count}}",
+      "empty": "队列中没有其他内容"
+    },
+    "lyrics": {
+      "empty": "此曲目没有歌词"
+    },
+    "dragHandle": "拖动以移动 · 双击恢复大小和位置",
+    "pinWayland": "始终置顶：在 Wayland 下无效。请在 设置 → 外观 → 窗口 中开启“通过 XWayland 运行”。"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "还原"
+  },
+  "sleepTimer": {
+    "title": "睡眠定时器",
+    "endOfTrack": "当前曲目结束时",
+    "endOfTrackBadge": "曲终",
+    "cancel": "取消",
+    "start": "确定",
+    "customPlaceholder": "分钟",
+    "customAriaLabel": "自定义时长（分钟）",
+    "minutes_one": "{{count}} 分钟",
+    "minutes_other": "{{count}} 分钟"
+  },
+  "lyrics": {
+    "title": "歌词",
+    "loading": "正在搜索歌词…",
+    "noTrack": "没有正在播放的曲目",
+    "notFound": "未找到此曲目的歌词。你可以导入 .lrc 文件。",
+    "fetchError": "无法读取歌词。",
+    "importTitle": "导入 .lrc 文件",
+    "actions": {
+      "import": "导入 .lrc 文件",
+      "refetch": "重新搜索",
+      "clear": "清除歌词",
+      "fullscreen": "全屏",
+      "edit": "编辑歌词",
+      "cycleLocalization": "切换附加行",
+      "backToPlayback": "回到播放位置"
+    },
+    "localization": {
+      "off": "不显示附加行",
+      "romanization": "正在显示罗马字转写",
+      "translation": "正在显示翻译"
+    },
+    "source": {
+      "embedded": "歌词已嵌入文件中",
+      "lrc_file": "已导入的 .lrc 文件",
+      "api": "在线源",
+      "manual": "手动输入"
+    },
+    "format": {
+      "lrc": "同步歌词",
+      "enhanced_lrc": "逐词同步歌词",
+      "ttml": "TTML 逐词",
+      "plain": "非同步歌词"
+    },
+    "toast": {
+      "tagWriteSkipped": "TTML 仅保留在数据库中（未写入音频标签）"
+    },
+    "share": {
+      "open": "分享片段",
+      "title": "分享歌词片段",
+      "hint": "最多选择 {{max}} 行。",
+      "counter": "{{selected}} / {{max}}",
+      "empty": "选择一行即可预览卡片。",
+      "previewAlt": "卡片预览",
+      "linesLabel": "歌词行",
+      "eyebrow": "歌词"
+    }
+  },
+  "duplicates": {
+    "title": "检测到重复文件",
+    "summary": "{{groups}} 组 · {{duplicates}} 个重复文件待移除",
+    "scanning": "扫描中…",
+    "empty": "没有重复文件",
+    "emptyHint": "你的音乐库没有重复文件。",
+    "rescan": "重新扫描",
+    "trashOthers_zero": "没有可移动的文件",
+    "trashOthers_one": "将 {{count}} 个重复文件移到回收站",
+    "trashOthers_other": "将 {{count}} 个重复文件移到回收站",
+    "keepAria": "保留 {{title}}",
+    "confirmTitle": "将这些文件移到回收站？",
+    "confirmBody": "这些副本将移到系统回收站，仍可从那里恢复。每组中保留的副本不会移动。",
+    "confirmAction": "移到回收站",
+    "trashed": "已移到回收站：{{count}}",
+    "notTrashed": "未移动：{{count}}",
+    "reasonPlaying": "正在播放",
+    "reasonRowKept": "已移到回收站，但在下次扫描前仍会列出（{{message}}）",
+    "reasonKeptCopyGone": "保留的副本已不存在或不再相同，因此这一份不会移动",
+    "reasonMissing": "文件不在原处（已删除，或位于未连接的驱动器上）；下次扫描会更新音乐库"
+  },
+  "dragDrop": {
+    "play": {
+      "title": "立即播放",
+      "hint": "不添加到音乐库"
+    },
+    "import": {
+      "title": "添加到音乐库",
+      "hint": "复制到“音乐”文件夹中的 Keepraw Music 文件夹"
+    }
+  },
+  "abLoop": {
+    "setA": "A-B 循环：在当前位置设置 A 点",
+    "setB": "A-B 循环：设置 B 点（A = {{a}}）",
+    "armed": "A-B 循环已启用：{{a}} → {{b}}（点击清除）"
+  },
+  "smartPlaylistEditor": {
+    "createTitle": "新建智能播放列表",
+    "editTitle": "编辑智能播放列表",
+    "create": "新建",
+    "nameRequired": "名称为必填项",
+    "fields": {
+      "name": "名称",
+      "description": "描述",
+      "title": "标题包含",
+      "artist": "艺人包含",
+      "album": "专辑包含",
+      "year": "年份",
+      "bpm": "BPM",
+      "durationMin": "时长（分钟）",
+      "hiRes": "仅 Hi-Res",
+      "liked": "仅已喜欢的曲目",
+      "formats": "格式",
+      "genres": "流派",
+      "sort": "排序方式",
+      "limit": "曲目上限",
+      "minRating": "最低评分"
+    },
+    "placeholders": {
+      "name": "我的 2024 最爱",
+      "description": "选填",
+      "noLimit": "无上限"
+    },
+    "sections": {
+      "match": "匹配",
+      "ranges": "范围",
+      "attributes": "属性",
+      "output": "排序与限制"
+    },
+    "sortOptions": {
+      "addedDesc": "最近添加",
+      "addedAsc": "最早添加",
+      "yearDesc": "年份（降序）",
+      "yearAsc": "年份（升序）",
+      "titleAsc": "标题（A → Z）",
+      "artistAsc": "艺人（A → Z）",
+      "random": "随机"
+    },
+    "tree": {
+      "sectionTitle": "规则",
+      "sectionHint": "用“与”/“或”/“非”组合条件。点击“与”或“或”来切换分组逻辑符。",
+      "and": "与",
+      "or": "或",
+      "not": "非",
+      "toggleOpHint": "与 ↔ 或",
+      "matchAllEmpty": "（全部音乐库）",
+      "matchNoneEmpty": "（无曲目）",
+      "childCount_zero": "空",
+      "childCount_one": "{{count}} 个条件",
+      "childCount_other": "{{count}} 个条件",
+      "notHint": "排除与子节点匹配的所有内容",
+      "deleteNode": "删除",
+      "addCondition": "条件",
+      "addGroupAnd": "“与”分组",
+      "addGroupOr": "“或”分组",
+      "addNot": "非",
+      "contains": "包含…",
+      "pickGenre": "选择流派…",
+      "pathPlaceholder": "文件夹或路径…",
+      "bits": "{{value}} 位",
+      "pickTag": "选择标签…",
+      "days_one": "天",
+      "days_other": "天"
+    },
+    "predicates": {
+      "titleContains": "标题包含",
+      "artistContains": "艺人包含",
+      "albumContains": "专辑包含",
+      "genreIs": "流派 =",
+      "yearMin": "年份 ≥",
+      "yearMax": "年份 ≤",
+      "bpmMin": "BPM ≥",
+      "bpmMax": "BPM ≤",
+      "durationMinMs": "时长（毫秒）≥",
+      "durationMaxMs": "时长（毫秒）≤",
+      "format": "格式 =",
+      "hiRes": "Hi-Res",
+      "liked": "已喜欢",
+      "ratingMin": "评分 ≥",
+      "pathContains": "路径包含",
+      "discNumberIs": "碟片 =",
+      "addedInLastDays": "添加于最近",
+      "sampleRateMin": "采样率 ≥",
+      "bitDepthMin": "位深 ≥",
+      "playCountMin": "播放次数 ≥",
+      "playCountMax": "播放次数 ≤",
+      "playedInLastDays": "播放于最近",
+      "tagPresent": "含有标签",
+      "tagContains": "标签包含",
+      "fakeLossless": "疑似假无损"
+    },
+    "counting": "正在统计…",
+    "matchCountLimited": "符合 {{total}} 首，保留 {{kept}} 首",
+    "templates": {
+      "label": "模板",
+      "placeholder": "从模板开始…",
+      "recentlyAdded": "最近添加",
+      "neverPlayed": "从未播放",
+      "favourites": "已喜欢",
+      "forgotten": "久未收听",
+      "hiRes": "Hi-Res",
+      "upTempo": "快节奏"
+    },
+    "predicateGroups": {
+      "text": "文本",
+      "library": "音乐库",
+      "audio": "音频",
+      "history": "播放",
+      "tags": "标签"
+    },
+    "matchCount_one": "匹配 {{count}} 首",
+    "matchCount_other": "匹配 {{count}} 首"
+  },
+  "lyricsEditor": {
+    "title": "歌词编辑器",
+    "exportToFile": "保存到文件…",
+    "exportToFileHint": "以所选格式（.ttml、.lrc 或 .txt）将歌词导出到任意位置，不改动音频文件",
+    "exportedToFile": "已导出到 {{path}}",
+    "destinationLabel": "歌词默认保存位置",
+    "destination": {
+      "tag": {
+        "label": "嵌入标签",
+        "hint": "写入音频文件的 USLT/©lyr，其他播放器也能读取。"
+      },
+      "sidecar": {
+        "label": "外挂歌词文件",
+        "hint": "在音频文件同目录下生成 .lrc / .txt / .ttml 文件。文件标签不受影响。"
+      },
+      "db_only": {
+        "label": "仅 Keepraw Music 数据库",
+        "hint": "仅保留在 Keepraw Music 数据库中。不会触碰任何文件或标签。"
+      }
+    },
+    "stepsLabel": "编辑器步骤",
+    "steps": {
+      "edit": "编辑",
+      "sync": "同步",
+      "preview": "预览"
+    },
+    "undo": "撤销 (Ctrl+Z)",
+    "redo": "重做 (Ctrl+Shift+Z)",
+    "otherTrackPlaying": "正在播放的不是你正在编辑歌词的曲目：同步和预览会跟随播放器。",
+    "formatLabel": "格式",
+    "format": {
+      "ttml": "TTML",
+      "enhanced_lrc": "增强 LRC",
+      "lrc": "LRC",
+      "plain": "纯文本"
+    },
+    "lrcTranslations": "译文另起一行（沿用原行时间戳）",
+    "discard": {
+      "question": "不保存更改就关闭吗？",
+      "keep": "继续编辑",
+      "confirm": "不保存并关闭"
+    },
+    "unsynced": {
+      "line": "{{format}}：第 {{line}} 行尚未设置时间戳",
+      "word": "{{format}}：第 {{line}} 行的第 {{word}} 个词尚未设置时间戳",
+      "show": "前往"
+    },
+    "transport": {
+      "back": "后退 2 秒",
+      "forward": "前进 2 秒",
+      "speed": "播放速度"
+    },
+    "edit": {
+      "lines": "行 · {{n}}",
+      "viewLabel": "行视图",
+      "view": {
+        "lines": "行",
+        "text": "文本"
+      },
+      "meta": {
+        "title": "标题",
+        "artist": "艺人",
+        "album": "专辑",
+        "language": "语言",
+        "languagePlaceholder": "zh, en, ja…"
+      },
+      "singers": "演唱者",
+      "singersHint": "只有一个声部。对唱请添加演唱者。",
+      "singerName": "演唱者名称",
+      "singerKind": "独唱或合唱",
+      "kind": {
+        "person": "独唱",
+        "group": "合唱"
+      },
+      "removeSinger": "移除此演唱者",
+      "addSinger": "添加演唱者",
+      "textPlaceholder": "在此粘贴歌词，每行一句。\n空行会被忽略。",
+      "useText": "使用这些行",
+      "useTextKeepsTiming": "未改动的行会保留同步。",
+      "addLine": "添加一行",
+      "details": "行详情",
+      "linePlaceholder": "行文本",
+      "lineLabel": "第 {{n}} 行",
+      "badge": {
+        "background": "和声",
+        "translation": "译",
+        "romanization": "罗马字"
+      },
+      "mergeNext": "与下一行合并",
+      "removeLine": "删除此行",
+      "singer": "演唱者",
+      "lead": "主唱",
+      "part": "段落",
+      "partPlaceholder": "主歌、副歌…",
+      "background": "和声",
+      "backgroundPlaceholder": "（叠在这一行上演唱）",
+      "translation": "翻译",
+      "translationLang": "语言",
+      "romanization": "罗马字转写"
+    },
+    "sync": {
+      "modeLabel": "同步",
+      "mode": {
+        "line": "逐行",
+        "word": "逐词"
+      },
+      "reaction": "反应补偿",
+      "reactionHint": "每次按键都提前这么多，以抵消从听到到按下之间的延迟。",
+      "shift": "全部平移",
+      "shiftHint": "平移文档中的所有时间，适用于整体偏早或偏晚的文件。",
+      "shiftEarlier": "全部提前 {{ms}} 毫秒",
+      "shiftLater": "全部推迟 {{ms}} 毫秒",
+      "progressLines": "已同步的行：{{done}} / {{total}}",
+      "progressWords": "已同步的词：{{done}} / {{total}}",
+      "keyNames": {
+        "space": "空格",
+        "enter": "回车"
+      },
+      "keys": {
+        "space": {
+          "line": "下一行的开始",
+          "word": "下一个词的开始"
+        },
+        "enter": {
+          "line": "刚唱完的行结束",
+          "word": "刚唱完的词结束"
+        },
+        "backspace": "撤销上一次按键",
+        "play": "播放 / 暂停",
+        "seek": "后退 / 前进 2 秒",
+        "line": "选择一行"
+      },
+      "empty": "还没有歌词。请在编辑步骤中输入或粘贴。",
+      "emptyLine": "空行",
+      "notTimed": "尚未同步",
+      "nudgeEarlier": "提前 {{ms}} 毫秒",
+      "nudgeLater": "推迟 {{ms}} 毫秒",
+      "playFromHere": "从这里播放"
+    },
+    "preview": {
+      "hiddenLines": "尚未同步的行（此处隐藏）：{{n}}",
+      "writing": "正在准备预览…",
+      "nothingSynced": "在同步步骤中同步几行，即可在这里看到它们滚动。"
+    }
+  },
+  "sort": {
+    "title": "标题",
+    "artist": "艺人",
+    "album": "专辑",
+    "duration": "时长",
+    "year": "年份",
+    "addedAt": "最近添加",
+    "rating": "评分",
+    "name": "名称",
+    "albumsCount": "专辑数量",
+    "tracksCount": "曲目数量",
+    "ascending": "升序",
+    "descending": "降序",
+    "filename": "文件名",
+    "customOrder": "自定义顺序",
+    "recentlyAdded": "最近添加",
+    "menuTitle": "排序方式",
+    "updatedAt": "最近更新"
+  },
+  "settings": {
+    "title": "设置",
+    "sections": {
+      "general": "常规",
+      "library": "音乐库",
+      "playback": "播放",
+      "appearance": "外观",
+      "storage": "存储与数据",
+      "data": "数据",
+      "diagnostics": "诊断",
+      "shortcuts": "键盘快捷键"
+    },
+    "integrations": {
+      "notifications": {
+        "title": "曲目变更通知",
+        "subtitle": "每首曲目开始时显示系统通知（标题 + 艺人）。默认关闭。"
+      }
+    },
+    "crossfade": {
+      "title": "交叉淡化",
+      "subtitle": "歌曲之间无缝过渡"
+    },
+    "normalize": {
+      "title": "标准化音量",
+      "subtitle": "降低音量过大曲目的音量，以保持整体音量一致"
+    },
+    "replayGain": {
+      "title": "应用 ReplayGain",
+      "subtitle": "使用文件自带的 ReplayGain 或分析所得的值，统一各曲目的听感音量",
+      "preamp": {
+        "title": "前置增益",
+        "subtitle": "叠加到每首曲目的增益上——ReplayGain 的基准比大多数系统更低"
+      },
+      "fallback": {
+        "title": "默认增益",
+        "subtitle": "用于没有 ReplayGain 且从未分析过的曲目"
+      },
+      "preventClipping": {
+        "title": "防止削波",
+        "subtitle": "将增益限制在曲目峰值留出的余量之内"
+      },
+      "mode": {
+        "title": "应用的增益",
+        "auto": "自动",
+        "track": "按单曲",
+        "album": "按专辑",
+        "autoHint": "整张专辑连续播放时用专辑增益，其余情况用单曲增益",
+        "trackHint": "让每首曲目与其他所有曲目响度一致",
+        "albumHint": "每张专辑一个增益，保留专辑内部的音量落差"
+      },
+      "decibels": "{{value}} dB"
+    },
+    "generatorAlbumMode": {
+      "title": "按整张专辑生成播放内容",
+      "subtitle": "心情电台和 Daily Mix 会挑选专辑并按顺序播放，而不是零散的单曲"
+    },
+    "exclusive": {
+      "title": "独占输出",
+      "subtitle": "让本应用独占设备，而不是与系统混音器共享。设备拒绝时回退到共享模式。",
+      "fallback": "设备不接受独占模式，正在回退到共享模式。",
+      "fallbackBusy": "另一个应用已在以独占模式使用此设备。请关闭它，然后重新播放。",
+      "fallbackNotAllowed": "Windows 禁止此设备使用独占模式。请在其高级属性（声音设置）中开启“允许应用程序独占控制该设备”。",
+      "fallbackFormat": "设备没有可在独占模式下使用的格式。已返回共享模式。",
+      "hardwareVolume": "系统音量不再生效：设备以其自身的硬件音量播放。如果声音太小，请在系统混音器中调高该音量。"
+    },
+    "matchSourceRate": {
+      "title": "跟随每首曲目的采样率",
+      "subtitle": "在独占输出下，按每首曲目的采样率重新打开设备：设备接受时避免重采样，每次采样率改变都会有一次中断"
+    },
+    "mono": {
+      "title": "单声道",
+      "subtitle": "将左右声道混合为单一信号"
+    },
+    "pauseOnDeviceLoss": {
+      "title": "输出设备断开时暂停",
+      "subtitle": "音频输出消失时暂停播放，而不是切换到其他设备"
+    },
+    "keepAwake": {
+      "title": "播放时阻止睡眠",
+      "subtitle": "播放音乐时电脑不会自动进入睡眠。合上盖子或手动选择睡眠仍然有效。"
+    },
+    "language": {
+      "title": "语言",
+      "subtitle": "界面语言"
+    },
+    "autoStart": {
+      "title": "开机启动",
+      "subtitle": "系统启动时自动启动 Keepraw Music"
+    },
+    "scanOnStart": {
+      "title": "启动时扫描",
+      "subtitle": "启动时自动重新扫描音乐库"
+    },
+    "sortIgnoreArticles": {
+      "title": "排序时忽略冠词",
+      "subtitle": "在艺人和专辑中，将“The Beatles”归入 B，将“Les Rita Mitsouko”归入 R。"
+    },
+    "singleClickPlay": {
+      "title": "单击播放",
+      "subtitle": "点击一首曲目开始播放（否则请双击）"
+    },
+    "showSleepTimer": {
+      "title": "将睡眠定时器固定到播放栏",
+      "subtitle": "关闭后仍可从“…”菜单访问定时器"
+    },
+    "showAbLoop": {
+      "title": "将 A-B 循环固定到播放栏",
+      "subtitle": "关闭后仍可从“…”菜单访问 A-B 循环"
+    },
+    "duplicates": {
+      "title": "检测重复文件",
+      "subtitle": "在音乐库中查找字节相同的文件（blake3 哈希相同）",
+      "action": "搜索"
+    },
+    "rescan": {
+      "title": "重新扫描音乐库",
+      "subtitle": "重新扫描所有文件夹并导入新文件",
+      "action": "重新扫描"
+    },
+    "artistImages": {
+      "title": "艺人图片",
+      "subtitle": "从 Deezer 下载艺人图片",
+      "action": "获取",
+      "progress": "已处理 {{current}}/{{total}}"
+    },
+    "localArtistImages": {
+      "title": "本地艺人图片",
+      "subtitle": "在音乐文件所在目录查找 artist.jpg（或以艺人名称命名的 .jpg）文件，并将其用作艺人头像。",
+      "action": "扫描",
+      "done": "已为 {{considered}} 位艺人中的 {{linked}} 位关联本地图片"
+    },
+    "dataFolder": {
+      "title": "数据文件夹",
+      "subtitle": "打开包含数据库和封面图片的文件夹",
+      "action": "打开"
+    },
+    "openDataFolder": "打开数据文件夹",
+    "regenerateThumbnails": "重新生成缩略图",
+    "regenerateThumbnailsSubtitle": "为所有封面补全缺失的 1x/2x 版本",
+    "regenerateThumbnailsAction": "重新生成",
+    "regenerateThumbnailsDone_one": "已重新生成 {{count}} 张缩略图",
+    "regenerateThumbnailsDone_other": "已重新生成 {{count}} 张缩略图",
+    "pruneAlbumCovers": "清理未使用的 Deezer 专辑封面",
+    "pruneAlbumCoversSubtitle": "删除已有自己封面的专辑所缓存的 Deezer 封面（从未显示）",
+    "pruneAlbumCoversAction": "清理",
+    "pruneAlbumCoversDone_one": "已删除 {{count}} 个文件 · 释放 {{mb}} MB",
+    "pruneAlbumCoversDone_other": "已删除 {{count}} 个文件 · 释放 {{mb}} MB",
+    "pruneAlbumCoversFailed": "封面清理失败",
+    "reset": {
+      "title": "重置应用程序",
+      "subtitle": "删除所有数据并恢复出厂设置",
+      "action": "重置",
+      "confirm": {
+        "title": "重置整个应用？",
+        "warning": "此操作将删除每个个人资料、音乐库、播放列表、评分、收听历史和缓存的封面。应用将重启并进入初始设置。此操作无法撤销。",
+        "typeToConfirm": "输入 RESET 以确认",
+        "error": "重置失败。请关闭任何占用 Keepraw Music 文件的外部程序（已打开的音乐播放器、数据文件夹中的文件资源管理器），然后重试。",
+        "cancel": "取消",
+        "confirmButton": "重置并重启"
+      }
+    },
+    "diagnostics": {
+      "title": "应用程序日志",
+      "subtitle": "要报告错误，请打开日志文件夹或复制最近的日志并粘贴到问题反馈中。",
+      "timesNote": "日志中的时间为本地时间，并标注与 UTC 的时差。每个文件对应一个 UTC 日。",
+      "openFolder": "打开文件夹",
+      "copyLogs": "复制日志",
+      "copied": "已复制",
+      "copyFailed": "无法复制日志"
+    },
+    "syncStatus": {
+      "title": "同步状态",
+      "loading": "正在检查…",
+      "subtitleEmpty": "没有可比较的实体",
+      "subtitleAllInSync": "已全部同步",
+      "subtitleOutOfSync": "{{total}} 项中有 {{outOfSync}} 项未同步",
+      "refresh": "刷新",
+      "resyncNow": "立即重新同步",
+      "inSync": "已同步",
+      "outOfSync": "存在差异",
+      "error": "错误：{{message}}",
+      "reasonGeneric": "已跳过（{{reason}}）",
+      "reason": {
+        "offline": "离线模式已启用",
+        "sync_mode_local": "个人资料处于本地模式",
+        "not_configured": "服务器未配置",
+        "profile_canonical_id_missing": "等待首次同步"
+      },
+      "backfillAlreadyRunning": "已有同步在运行",
+      "backfillSkipped": "已跳过同步（{{reason}}）",
+      "backfillSummary": "{{pushed}} 已发送 · {{pulled}} 已接收 · {{lww}} 已合并 · {{failed}} 失败",
+      "col": {
+        "entity": "实体",
+        "state": "状态",
+        "missingLocally": "本地缺失",
+        "missingRemotely": "远程缺失",
+        "divergent": "不一致"
+      },
+      "backfillError": "失败：{{message}}",
+      "autoToggleTitle": "自动同步",
+      "autoToggleSubtitle": "在启动时和切换至混合模式时运行一次同步",
+      "cadenceTitle": "后台同步频率",
+      "cadenceSubtitle": "自动同步之间的间隔",
+      "cadence": {
+        "every15Min": "每 15 分钟",
+        "every30Min": "每 30 分钟",
+        "every1Hour": "每小时",
+        "every6Hours": "每 6 小时",
+        "every12Hours": "每 12 小时",
+        "every24Hours": "每天一次"
+      },
+      "lastSyncNever": "尚未同步",
+      "lastSyncJustNow": "刚刚",
+      "lastSyncMinutesAgo": "{{count}} 分钟前",
+      "lastSyncHoursAgo": "{{count}} 小时前",
+      "lastSyncDaysAgo": "{{count}} 天前",
+      "drilldown": {
+        "loading": "正在加载详细信息…",
+        "error": "错误：{{message}}",
+        "empty": "无详细信息",
+        "missingLocally": "本地缺失",
+        "missingRemotely": "远程缺失",
+        "divergent": "不一致",
+        "moreNotShown": "另有 {{count}} 项未显示"
+      }
+    },
+    "gapless": {
+      "title": "无缝播放",
+      "subtitle": "在连续曲目之间不留微小静音（适合现场和概念专辑）"
+    },
+    "equalizer": {
+      "title": "均衡器",
+      "subtitle": "六个峰值滤波频段，±12 dB。拖动圆点调整曲线。",
+      "presets": "预设",
+      "reset": "重置",
+      "preset": {
+        "custom": "自定义",
+        "flat": "平直",
+        "acoustic": "原声",
+        "bass_booster": "低音增强",
+        "bass_reducer": "低音减弱",
+        "classical": "古典",
+        "dance": "舞曲",
+        "deep": "深沉",
+        "electronic": "电子",
+        "hip_hop": "嘻哈",
+        "jazz": "爵士",
+        "latin": "拉丁",
+        "loudness": "响度",
+        "lounge": "休闲",
+        "piano": "钢琴",
+        "pop": "流行",
+        "rnb": "R&B",
+        "rock": "摇滚",
+        "small_speakers": "小型扬声器",
+        "spoken_word": "语音",
+        "treble_booster": "高音增强"
+      }
+    },
+    "uiZoom": {
+      "title": "界面缩放",
+      "subtitle": "缩放整个界面（Ctrl+= / Ctrl+- / Ctrl+0 同样生效）",
+      "decreaseAria": "缩小",
+      "increaseAria": "放大",
+      "resetAria": "重置缩放为 100%"
+    },
+    "categoryNavLabel": "设置分类",
+    "appearance": {
+      "theme": {
+        "title": "主题",
+        "subtitle": "选择一种风格——切换主题会立即改变整个应用的配色。"
+      },
+      "mode": {
+        "light": "浅色",
+        "dark": "深色"
+      },
+      "themes": {
+        "default": "祖母绿浅色",
+        "defaultDark": "祖母绿",
+        "oled": "OLED",
+        "midnight": "午夜",
+        "sunset": "日落",
+        "lavender": "薰衣草",
+        "crimson": "深红",
+        "ocean": "海洋",
+        "neon": "霓虹",
+        "midnightLight": "午夜浅色",
+        "sunsetLight": "日落浅色",
+        "lavenderLight": "薰衣草浅色",
+        "crimsonLight": "深红浅色",
+        "oceanLight": "海洋浅色"
+      },
+      "skin": {
+        "title": "界面风格",
+        "subtitle": "改变密度、表面材质、字体与动效，不仅是颜色。"
+      },
+      "skins": {
+        "studio": {
+          "label": "Studio",
+          "description": "紧凑的界面、柔和的阴影、简洁的无衬线字体。"
+        },
+        "fluid": {
+          "label": "Fluid",
+          "description": "宽松布局、紧凑的工具栏，并以正在播放的封面色点缀。"
+        }
+      },
+      "accent": {
+        "title": "强调色",
+        "subtitle": "按钮、滑块和选中项的颜色。它叠加在所选主题之上，主题的背景和模式保持不变。",
+        "mode": {
+          "theme": "跟随主题",
+          "custom": "自定义",
+          "cover": "封面"
+        },
+        "other": "其他颜色",
+        "coverNote": "强调色取自当前曲目封面的主色。没有封面或封面没有色彩时，保留主题的强调色。",
+        "colors": {
+          "red": "红色",
+          "orange": "橙色",
+          "amber": "琥珀色",
+          "lime": "青柠色",
+          "green": "绿色",
+          "teal": "蓝绿色",
+          "sky": "天蓝色",
+          "blue": "蓝色",
+          "violet": "紫罗兰色",
+          "pink": "粉色"
+        }
+      }
+    },
+    "shortcuts": {
+      "subtitle": "点击一个快捷键，然后按下你想要的组合键。按 Backspace 清除，按 Esc 取消。",
+      "captureHint": "按一个键…",
+      "reset": "全部重置",
+      "unbind": "解绑",
+      "unbound": "无",
+      "actions": {
+        "togglePlayback": "播放/暂停",
+        "next": "下一首",
+        "previous": "上一首",
+        "volumeUp": "增大音量",
+        "volumeDown": "减小音量",
+        "toggleMute": "静音/取消静音",
+        "toggleShuffle": "随机播放",
+        "cycleRepeat": "切换循环模式",
+        "toggleQueue": "显示/隐藏队列",
+        "toggleNowPlaying": "显示/隐藏正在播放",
+        "toggleLyrics": "显示/隐藏歌词",
+        "toggleLike": "喜欢/取消喜欢",
+        "focusSearch": "跳转到搜索",
+        "toggleFullscreen": "全屏",
+        "openFiles": "不导入直接播放文件",
+        "openFolder": "不导入直接播放文件夹"
+      }
+    },
+    "profileIo": {
+      "title": "个人资料备份",
+      "subtitle": "将完整个人资料（播放列表、已喜欢的曲目、统计、EQ、快捷键）导出或导入为单个 .keepraw 文件。",
+      "export": {
+        "action": "导出",
+        "dialogTitle": "导出 Keepraw Music 个人资料",
+        "done": "个人资料导出成功。",
+        "busy": "正在导出… 音乐库较大时可能需要几分钟。",
+        "failed": "导出失败。详情请查看日志。"
+      },
+      "import": {
+        "action": "导入",
+        "dialogTitle": "导入 Keepraw Music 个人资料",
+        "done": "个人资料已导入为“{{name}}”。请从个人资料菜单切换到它。",
+        "busy": "正在导入… 音乐库较大时可能需要几分钟。",
+        "failed": "导入失败。文件可能已损坏或不兼容。"
+      },
+      "preview": {
+        "title": "导入“{{name}}”？",
+        "titleUnknown": "导入个人资料",
+        "origin": "于 {{date}} 使用 Keepraw Music {{version}} 导出。",
+        "loading": "正在读取归档…",
+        "unreadable": "无法读取此文件：它已损坏，或不是 Keepraw Music 个人资料归档。",
+        "failed": "无法读取归档。详情请查看日志。",
+        "newer": "此归档来自更新版本的 Keepraw Music。请更新 Keepraw Music 后再导入。",
+        "differentBuild": "此归档来自另一个版本的 Keepraw Music，其数据库与当前版本不同，无法导入。",
+        "unsupported": "已不再支持此归档的格式。",
+        "schema": "数据库版本：{{archive}}（本应用：{{local}}）。",
+        "schemaUnknown": "数据库版本未知（本应用：{{local}}）。",
+        "asNewProfile": "将作为新的个人资料导入：现有个人资料保持不变。",
+        "cancel": "取消",
+        "import": "导入",
+        "rows": {
+          "tracks": "曲目",
+          "playlists": "播放列表",
+          "smartPlaylists": "智能播放列表",
+          "likedTracks": "喜欢的曲目",
+          "plays": "播放次数",
+          "libraryFolders": "音乐库文件夹",
+          "settings": "设置",
+          "covers": "自定义封面",
+          "coverCache": "缓存的封面",
+          "size": "大小"
+        }
+      }
+    },
+    "smartCrossfade": {
+      "title": "智能交叉淡化",
+      "subtitle": "自动跳过同一专辑内两首曲目间的淡化（适合概念专辑和现场录音）"
+    },
+    "playerBarLayout": {
+      "title": "播放栏布局",
+      "subtitle": "选择播放栏中显示哪些按钮，以及点击封面后的行为。预览会实时更新。",
+      "preview": "预览",
+      "previewEmpty": "无按钮——播放栏只显示封面和播放控件。",
+      "buttons": {
+        "abLoop": "A-B 循环",
+        "sleepTimer": "睡眠定时器",
+        "eqPreset": "均衡器（预设）",
+        "lyrics": "歌词",
+        "queue": "队列",
+        "device": "音频输出",
+        "miniPlayer": "迷你播放器",
+        "immersive": "沉浸式视图",
+        "audioQualityFooter": "音质信息条"
+      },
+      "coverAction": {
+        "title": "点击封面时",
+        "immersive": {
+          "label": "打开沉浸式视图",
+          "description": "默认——打开全屏的正在播放界面，封面会放大显示。"
+        },
+        "nowPlaying": {
+          "label": "显示正在播放面板",
+          "description": "显示或隐藏右侧带封面和歌词的面板。"
+        },
+        "none": {
+          "label": "不执行任何操作",
+          "description": "完全禁用点击——适合误触较多的用户。"
+        }
+      }
+    },
+    "hiResBadge": {
+      "title": "Hi-Res / DSD / Lossless 标识",
+      "subtitle": "在符合条件的曲目旁以及播放栏的艺人名称下方显示“Hi-Res 24-bit”、“DSD128”或“Lossless”（无损，CD 音质）标识。默认开启。"
+    },
+    "serverAccount": {
+      "title": "Keepraw Music 服务器账户",
+      "subtitle": "将此个人资料关联到你的 keepraw-music-server 实例，以启用多设备同步和浏览器播放。",
+      "signedIn": "已登录",
+      "urlLabel": "服务器 URL",
+      "urlPlaceholder": "https://github.com/zzvw/Keepraw-Music",
+      "urlSave": "保存",
+      "tokenLabel": "JWT 令牌",
+      "tokenHint": "在浏览器中登录服务器，复制 Better Auth 颁发的 JWT，然后粘贴到此处。",
+      "tokenPlaceholder": "粘贴 JWT（点分隔的三段）",
+      "tokenSave": "保存",
+      "openLogin": "打开登录页面",
+      "signOut": "退出登录",
+      "webUrlLabel": "Keepraw Music Web URL",
+      "webUrlPlaceholder": "https://github.com/zzvw/Keepraw-Music",
+      "signInWithBrowser": "通过浏览器登录",
+      "signInWithBrowserHint": "在浏览器中打开 Keepraw Music Web 并登录，应用会通过本地握手自动获取 JWT。",
+      "loginInProgress": "等待浏览器…",
+      "modeLabel": "同步模式",
+      "modes": {
+        "hybrid": {
+          "label": "混合（默认）",
+          "description": "你的更改保留在本地，同时也会排队等待发送到服务器。"
+        },
+        "local": {
+          "label": "仅本地",
+          "description": "即使已登录，也不会向服务器发送任何更改。适用于希望保持隐私的个人资料。"
+        }
+      }
+    },
+    "fullscreenLyricsCentering": {
+      "title": "全屏中将同步歌词居中",
+      "subtitle": "在全屏视图中将带时间戳的歌词居中对齐，与纯文本视图保持一致。"
+    },
+    "lyricsEstimateWords": {
+      "title": "估算的逐词卡拉OK",
+      "subtitle": "在按行同步的歌词上，根据估算的时长逐词高亮。仅用于显示：不会保存任何内容。"
+    },
+    "lyricsHeldNotes": {
+      "title": "长音动画",
+      "subtitle": "在沉浸式视图中，拖长演唱的词会在演唱时逐字亮起。"
+    },
+    "lyricsExpressiveMotion": {
+      "title": "富有表现力的歌词动效",
+      "subtitle": "每一行各自滑到新位置（正在演唱的行下方的行稍晚一些），每个词在演唱时微微上浮。在部分电脑上，尤其是 macOS 和 Linux，可能会卡顿或让歌词行抖动。"
+    },
+    "lyricsHighlightColor": {
+      "title": "正在演唱的歌词行颜色",
+      "subtitle": "用于全屏歌词和迷你播放器。未选择时为白色；悬浮歌词窗口保留其自己的颜色。",
+      "colors": {
+        "default": "白色（默认）",
+        "rose": "玫瑰粉",
+        "peach": "蜜桃色",
+        "vanilla": "香草色",
+        "mint": "薄荷绿",
+        "aqua": "水蓝色",
+        "sky": "天蓝色",
+        "lavender": "薰衣草紫",
+        "lilac": "丁香紫",
+        "rainbow": "彩虹（每行一种颜色）"
+      }
+    },
+    "lyricsDestination": {
+      "title": "已保存歌词的位置",
+      "subtitle": "歌词在磁盘上的保存位置：你输入的歌词和 Keepraw Music 获取的歌词都适用。每次编辑时仍可在编辑器底部另行选择。"
+    },
+    "dsdPrecision": {
+      "title": "DSD 精度",
+      "subtitle": "DSD → PCM 转换滤波器的锐度。仅影响 DSD 文件（.dsf / .dff）；抽头越多，过渡带越锐利，但 CPU 开销更高。",
+      "standard": "标准",
+      "high": "高",
+      "max": "最高",
+      "tapsValue": "抽头数：{{value}}"
+    },
+    "immersiveView": {
+      "title": "沉浸式视图",
+      "mergedLyrics": {
+        "title": "歌词侧栏",
+        "subtitle": "在封面旁显示歌词，便于一边阅读一边切歌。窗口较窄时回退为单列。"
+      },
+      "hideEmptyLyrics": {
+        "title": "无歌词时隐藏歌词栏",
+        "subtitle": "曲目没有歌词时关闭歌词栏，让正在播放的画面占满整个宽度。仅在开启歌词侧栏时生效。"
+      },
+      "nativeFullscreen": {
+        "title": "原生全屏",
+        "subtitle": "打开时占满整个屏幕，关闭时恢复窗口。关闭后保留窗口内浮层（多显示器时有用）。"
+      },
+      "theaterMode": {
+        "title": "影院模式",
+        "subtitle": "把沉浸式视图变成远处也能看清的显示画面：更大、全屏，封面旁显示曲目列表。几秒无操作后控件和指针会隐藏，播放音乐时屏幕保持常亮。"
+      }
+    },
+    "scrollTitles": {
+      "title": "滚动显示长标题",
+      "subtitle": "过长的标题滚动显示而非截断（播放栏 + 沉浸式视图）。"
+    },
+    "artistHero": {
+      "title": "艺人横幅",
+      "subtitle": "在艺人页面标题后显示宽幅背景图（TheAudioDB 艺人背景图，没有时使用模糊照片）。"
+    },
+    "detailRatingColumn": {
+      "title": "专辑和歌单中的评分列",
+      "subtitle": "在专辑或歌单的曲目列表中，于艺人与时长之间显示星级，无需右键菜单即可为曲目评分。"
+    },
+    "windowBounds": {
+      "title": "窗口位置",
+      "subtitle": "清除已保存的窗口大小和位置。下次启动时将使用默认值。",
+      "reset": "重置",
+      "done": "已重置",
+      "error": "重置失败，请重试。"
+    },
+    "miniPlayerBounds": {
+      "title": "迷你播放器位置",
+      "subtitle": "将迷你播放器恢复为原始大小，并放回屏幕右下角。立即生效；双击其拖动条效果相同。"
+    },
+    "windowChrome": {
+      "title": "窗口边框",
+      "subtitle": "选择由桌面系统还是 Keepraw Music 绘制窗口顶部的标题栏。",
+      "options": {
+        "system": {
+          "label": "系统",
+          "hint": "你的桌面为所有应用绘制的边框。"
+        },
+        "adwaita": {
+          "label": "GNOME",
+          "hint": "桌面的边框，采用新版 GNOME 应用的样式和 Keepraw Music 的配色。"
+        },
+        "app": {
+          "label": "Keepraw Music",
+          "hint": "由 Keepraw Music 绘制，窗口按钮位于应用自己的标题栏中。"
+        }
+      },
+      "needsXwayland": "在此 Wayland 会话中，合成器始终会绘制窗口边框，Keepraw Music 无法用自己的标题栏取代它。请启用 XWayland 以使用此选项。"
+    },
+    "dsdDop": {
+      "title": "原生 DSD（DoP）",
+      "subtitle": "通过 DoP（DSD over PCM）将 DSD 流原样发送到 DAC，而不转换为 PCM——位完美原生解码。需要独占输出（Windows 上的 WASAPI，Linux 上的硬件 ALSA，macOS 上的 CoreAudio hog mode）和支持 DoP 的 DAC；否则回退到 DSD → PCM。"
+    },
+    "remoteTranscode": {
+      "title": "转码远程音源",
+      "subtitle": "请求服务器在发送前重新编码曲目。节省流量，但会损失音质。",
+      "off": "原始",
+      "offHint": "使用服务器上的原始文件，不损失音质。",
+      "opus": "Opus",
+      "opusHint": "同等体积下音质最佳，现代编解码器。",
+      "mp3": "MP3",
+      "mp3Hint": "同等音质下体积更大，兼容性最好。",
+      "bitrateLabel": "比特率",
+      "kbps": "{{rate}} kbps",
+      "activeNotice": "远程曲目会被重新编码，因此播放音质低于原始文件。本地文件永远不会被转码。",
+      "unsupported": "该服务器在构建时未包含 FFmpeg，无法转码。远程曲目始终以原始格式送达。"
+    },
+    "contrast": {
+      "title": "对比度",
+      "subtitle": "一次性提升整个界面的对比度：次要文字更清晰，背景不再模糊，键盘焦点一目了然。",
+      "modes": {
+        "auto": {
+          "label": "自动",
+          "description": "跟随系统的对比度设置。"
+        },
+        "normal": {
+          "label": "普通",
+          "description": "默认的、层次更细腻的配色。"
+        },
+        "high": {
+          "label": "高",
+          "description": "无论主题与界面风格如何，都加强对比度。"
+        }
+      }
+    },
+    "effects": {
+      "title": "视觉效果",
+      "subtitle": "模糊、玻璃、光晕和氛围动画。精简后每个表面都以平面绘制，在没有图形加速的电脑上界面依然流畅。",
+      "modes": {
+        "auto": {
+          "label": "自动",
+          "full": "此电脑当前使用完整效果；采用软件渲染时会自动精简。",
+          "reduced": "此电脑采用软件渲染，已自动精简效果。"
+        },
+        "full": {
+          "label": "完整",
+          "description": "即使没有 GPU，也启用当前界面风格的全部效果。"
+        },
+        "reduced": {
+          "label": "精简",
+          "description": "无模糊、玻璃、光晕或氛围动画；布局和颜色保持不变。"
+        }
+      }
+    },
+    "cacheLocation": {
+      "title": "缓存位置",
+      "subtitle": "缓存的封面。这些都可以重新获取，移动不会丢失任何内容。数据库和你手动选择的文件仍留在原处。",
+      "pickTitle": "选择缓存文件夹",
+      "choose": "移动…",
+      "reset": "恢复默认",
+      "size": "已用 {{size}}",
+      "copying": "正在复制…原文件要到下次启动才会删除。",
+      "fellBack": "设定的位置无法访问（{{path}}），本次运行改用默认位置。你的选择已保留。",
+      "restartNeeded": "复制完成。重启后使用新位置。",
+      "restartNow": "重启"
+    },
+    "organization": {
+      "search": "搜索设置…",
+      "clear": "清除搜索",
+      "noResults": "未找到设置，请尝试其他关键词。",
+      "searchResults": "搜索结果",
+      "categories": {
+        "general": "常规",
+        "library": "音乐库",
+        "playback": "音频",
+        "appearance": "外观",
+        "media": "歌词",
+        "shortcuts": "键盘快捷键",
+        "data": "存储与备份",
+        "diagnostics": "维护"
+      },
+      "descriptions": {
+        "general": "设置语言、启动方式和播放行为。",
+        "library": "设置扫描、音乐分析、封面、艺人简介和电台。",
+        "playback": "设置音频输出、曲目过渡、音量和均衡器。",
+        "appearance": "设置界面风格、主题、可读性和窗口。",
+        "media": "设置歌词来源、显示方式和桌面歌词。",
+        "shortcuts": "选择日常操作的键盘快捷键。",
+        "data": "管理已保存的个人资料、文件夹和媒体缓存。",
+        "diagnostics": "更新、故障排查和重置应用。"
+      },
+      "groups": {
+        "profile": "个人资料",
+        "language": "语言",
+        "startup": "启动与通知",
+        "scanning": "导入与扫描",
+        "transitions": "曲目过渡",
+        "listening": "播放行为",
+        "volume": "音量",
+        "equalizer": "均衡器",
+        "output": "音频输出",
+        "theme": "主题与颜色",
+        "player": "播放栏",
+        "immersive": "沉浸式视图",
+        "pages": "音乐库页面",
+        "artwork": "封面与艺人图片",
+        "biographies": "艺人简介",
+        "lyrics": "歌词搜索",
+        "connectivity": "网络连接",
+        "services": "已连接的服务",
+        "remote": "远程服务器",
+        "network": "网络共享",
+        "keyboard": "键盘快捷键",
+        "backups": "个人资料备份",
+        "storage": "文件夹与缓存",
+        "cleanup": "图片维护",
+        "diagnostics": "诊断",
+        "reset": "重置应用",
+        "desktopLyrics": "桌面歌词",
+        "stereo": "立体声声像",
+        "outputAdvanced": "高级输出",
+        "skin": "界面风格",
+        "display": "可读性",
+        "window": "窗口",
+        "lyricsDisplay": "歌词显示",
+        "diskUsage": "磁盘空间",
+        "globalShortcuts": "全局快捷键",
+        "understanding": "了解音频"
+      },
+      "navHints": {
+        "general": "语言、启动、播放",
+        "appearance": "风格、主题、窗口",
+        "playback": "输出、音量、均衡器",
+        "media": "来源、显示、桌面",
+        "library": "扫描、分析、封面",
+        "shortcuts": "键盘与媒体键",
+        "data": "备份、文件夹、缓存",
+        "diagnostics": "更新、日志、重置"
+      },
+      "groupHints": {
+        "profile": "它在应用中的样子",
+        "language": "立即生效，无需重启",
+        "startup": "Keepraw Music 打开和关闭时的行为",
+        "listening": "曲目如何开始播放以及接下来播放什么",
+        "skin": "界面的布局与质感",
+        "theme": "界面颜色与强调色",
+        "display": "对比度、视觉效果与界面大小",
+        "player": "底部栏的按钮与标识",
+        "window": "窗口的大小、位置与边框",
+        "immersive": "全屏封面，搭配歌词",
+        "pages": "艺人页、统计页和主页显示的内容",
+        "output": "声音如何到达设备",
+        "transitions": "两首曲目之间：无缝或交叉淡化",
+        "volume": "让每首曲目的音量保持一致",
+        "equalizer": "调整频率响应曲线",
+        "stereo": "立体声声像的平衡与宽度",
+        "outputAdvanced": "采样率与单声道",
+        "lyrics": "来源、翻译与保存位置",
+        "lyricsDisplay": "卡拉OK、居中与当前演唱行的颜色",
+        "desktopLyrics": "在窗口上方显示一行歌词",
+        "scanning": "查找新文件和重复项",
+        "artwork": "缺失的专辑封面和艺人照片",
+        "biographies": "艺人介绍文字的来源",
+        "connectivity": "切断所有互联网访问",
+        "services": "Last.fm、ListenBrainz 和 Discord",
+        "remote": "你的 Keepraw Music 服务器及其音乐库",
+        "network": "本地网络中的 DLNA 和 MPD",
+        "keyboard": "常用操作的快捷键",
+        "backups": "导出、导入和备份你的个人资料",
+        "storage": "Keepraw Music 存放数据和缓存的位置",
+        "cleanup": "已缓存的缩略图和封面",
+        "diagnostics": "日志与图形渲染",
+        "reset": "将应用恢复到全新状态",
+        "diskUsage": "Keepraw Music 在这台电脑上保存的内容",
+        "globalShortcuts": "在任何应用中",
+        "understanding": "几句话讲清声音的术语"
+      }
+    },
+    "desktopLyrics": {
+      "subtitle": "悬浮在其他应用之上、显示正在演唱歌词的窗口。",
+      "waylandNote": "在 Wayland 下，窗口既不会置顶于其他应用之上，也不会停在你放置的位置。如需这样，请在 设置 → 外观 → 窗口 中开启“通过 XWayland 运行”。",
+      "previewSung": "跟随歌曲的",
+      "previewUnsung": "歌词",
+      "fontSize": "文字大小",
+      "background": "背景",
+      "textColor": "文字颜色",
+      "highlightColor": "已唱部分颜色",
+      "outline": "描边",
+      "outlineNone": "无",
+      "showTranslation": "显示翻译",
+      "reset": "重置外观",
+      "showNextLine": "显示下一行",
+      "showProgress": "显示进度条",
+      "hideOnPause": "暂停时隐藏"
+    },
+    "testTone": {
+      "title": "测试输出",
+      "subtitle": "以输出的实际格式，依次在左声道、右声道和双声道播放提示音。正在播放的曲目会先暂停，按播放即可从原位置继续。",
+      "play": "播放测试音",
+      "playing": "正在播放…",
+      "left": "左",
+      "right": "右",
+      "both": "双声道",
+      "center": "中置",
+      "lfe": "低音炮",
+      "backLeft": "左后",
+      "backRight": "右后",
+      "backCenter": "后中置",
+      "sideLeft": "左侧",
+      "sideRight": "右侧",
+      "mono": "单声道",
+      "stereo": "立体声",
+      "channels": "{{count}} 声道",
+      "exclusive": "独占",
+      "shared": "共享",
+      "sharedNote": "在共享模式下，系统混音器随后会把此格式转换为设备自身的格式。",
+      "monoNote": "单声道输出已开启：每个提示音都会从两侧同时发出。",
+      "surroundNote": "环绕声输出：每个扬声器依次发出提示音，低音炮使用低频音。",
+      "swapped": "左侧提示音从右边发出？说明声道接反了：请检查插头或系统的扬声器设置。",
+      "interrupted": "测试已中断。",
+      "failed": "无法播放测试音：{{message}}",
+      "format": {
+        "f32": "32 位浮点",
+        "s32": "32 位",
+        "s24": "24 位",
+        "s24In32": "24 位（32 位容器）",
+        "s16": "16 位",
+        "dop": "DoP",
+        "unknown": "未知格式"
+      }
+    },
+    "xwayland": {
+      "title": "通过 XWayland 运行",
+      "subtitle": "在 Wayland 下，合成器会忽略“始终置顶”，并自行决定窗口位置。通过 XWayland 运行后，迷你播放器和桌面歌词会保持置顶并停在你放置的位置；使用分数缩放时文字可能略不清晰。",
+      "nextStart": "将在下次启动 Keepraw Music 时生效。",
+      "active": "已启用：Keepraw Music 正通过 XWayland 运行。",
+      "setByUser": "由你环境中的 GDK_BACKEND 变量决定。"
+    },
+    "modified": {
+      "count_one": "已修改 {{count}} 项",
+      "count_other": "已修改 {{count}} 项",
+      "reset": "重置",
+      "resetAria": "重置已修改的设置：{{category}}",
+      "dialog": {
+        "title": "重置“{{category}}”？",
+        "body_one": "以下设置将恢复为默认值：",
+        "body_other": "以下 {{count}} 项设置将恢复为默认值：",
+        "untouched": "账户、音乐库文件夹、扩展和备份不受影响。",
+        "cancel": "取消",
+        "confirm": "重置",
+        "failed_one": "有 {{count}} 项设置无法重置。",
+        "failed_other": "有 {{count}} 项设置无法重置。"
+      }
+    },
+    "autoplay": {
+      "title": "自动播放",
+      "subtitle": "队列在未开启循环时播完后，从你的音乐库添加相关曲目并继续播放"
+    },
+    "stereoImage": {
+      "balance": {
+        "title": "声道平衡",
+        "subtitle": "降低另一侧声道；偏向的一侧绝不会被放大",
+        "center": "居中",
+        "left": "左 {{value}}%",
+        "right": "右 {{value}}%",
+        "reset": "将平衡居中"
+      },
+      "width": {
+        "title": "立体声宽度",
+        "subtitle": "从单声道 (0%) 到加宽 (200%)；100% 保持原样",
+        "mono": "单声道",
+        "value": "{{value}}%",
+        "reset": "将宽度重置为 100%"
+      }
+    },
+    "outputMode": {
+      "title": "输出模式",
+      "subtitle": "与系统共享设备，或让 Keepraw Music 独占。",
+      "shared": {
+        "label": "共享输出",
+        "hint": "声音与其他应用的声音一起经过系统混音器。适合日常使用。"
+      }
+    },
+    "diskUsage": {
+      "total": "Keepraw Music 在这台电脑上占用 {{size}}。",
+      "measuring": "正在测量…",
+      "refresh": "重新测量",
+      "failed": "无法测量磁盘空间。",
+      "rebuildableTitle": "可自动重建",
+      "rebuildableHint": "清空不会丢失任何内容：这些文件会在需要时重新获取。",
+      "keptTitle": "你的数据",
+      "keptHint": "这里的内容都不会自动重建：每一项都在各自的设置中管理。",
+      "empty": "清空",
+      "confirmEmpty": "确认",
+      "emptyLabel": "清空：{{item}}",
+      "items": {
+        "artwork": {
+          "label": "音乐库封面",
+          "description": "此个人资料的专辑封面及其缩略图。未使用的封面可在“{{section}}”中移除。"
+        },
+        "metadataArtwork": {
+          "label": "已下载的图片",
+          "description": "从网上获取的艺人照片和封面，所有个人资料共用。"
+        },
+        "remoteArtwork": {
+          "label": "服务器封面",
+          "description": "来自你的服务器的缩略图，需要时会重新下载。"
+        },
+        "remoteStream": {
+          "label": "已缓存的服务器曲目",
+          "description": "播放后保留，下次播放时会重新下载。"
+        },
+        "remoteDownloads": {
+          "label": "离线的服务器曲目",
+          "description": "你选择离线保留的曲目。可从曲目或专辑中移除。"
+        },
+        "databases": {
+          "label": "数据库",
+          "description": "所有个人资料的音乐库、播放列表、历史和设置。"
+        },
+        "databaseSnapshots": {
+          "label": "升级前的副本",
+          "description": "每次数据库升级前创建，只保留最近的几份。"
+        },
+        "logs": {
+          "label": "日志",
+          "description": "最近几天的诊断日志。"
+        }
+      },
+      "confirmEmptyLabel": "确认清空：{{item}}",
+      "emptyFailed": "未能清空：可能有文件仍在使用。请稍后再试。",
+      "atLeast": "至少 {{size}}",
+      "incomplete": "有文件夹无法完整读取：实际大小更大。"
+    },
+    "globalShortcuts": {
+      "subtitle": "即使 Keepraw Music 在后台，也能在任何应用中控制播放。在你设置之前，任何快捷键都不会生效。",
+      "captureHelp": "将 Ctrl、Alt 或 Windows / Cmd 键与另一个键组合，或单独使用 F13 至 F24。如果按下组合键后没有反应，说明它已被其他应用占用。",
+      "clearAll": "全部清除",
+      "backend": {
+        "portal": "在 Wayland 下，桌面会在自己的窗口中确认每次更改，并可能分配不同的组合键：它所选的组合键显示在操作下方。",
+        "unavailable": "此 Wayland 会话中不可用：桌面未提供全局快捷键门户。键盘上的媒体键仍可使用。"
+      },
+      "states": {
+        "taken": "已被其他应用占用。",
+        "refused": "系统拒绝了此组合键（已保留或已被占用）。",
+        "dismissed": "未在桌面窗口中确认。",
+        "unavailable": "此会话中不可用。",
+        "invalid": {
+          "empty": "请在修饰键之外再按一个键。",
+          "unsupportedKey": "此键不能用作全局快捷键。",
+          "needsModifier": "请加上 Ctrl、Alt 或 Windows / Cmd 键：只有 F13 至 F24 可以单独使用。"
+        }
+      },
+      "rejected": "{{combo}} 未保存：{{reason}}",
+      "assigned": "由桌面分配：{{trigger}}",
+      "waitingForDesktop": "请在桌面上确认…",
+      "registering": "正在注册…"
+    },
+    "onboardingReplay": {
+      "title": "功能导览",
+      "subtitle": "重新查看首次启动时的入门步骤和推荐设置。",
+      "action": "重新开始"
+    },
+    "playerTourReplay": {
+      "title": "播放栏导览",
+      "subtitle": "重新了解播放栏上每个图标的用途。",
+      "action": "开始"
+    },
+    "networkLibrary": {
+      "title": "网络共享（WebDAV、SMB）",
+      "subtitle": "直接读取共享，无需系统挂载。Keepraw Music 只读取：共享上的文件绝不会被修改。",
+      "add": "添加共享",
+      "addConfirm": "添加并扫描",
+      "cancel": "取消",
+      "test": "测试连接",
+      "save": "保存",
+      "kind": "共享类型",
+      "kinds": {
+        "webdav": "WebDAV",
+        "smb": "SMB"
+      },
+      "name": "名称（可选）",
+      "address": "地址",
+      "addressHint": {
+        "webdav": "https://nas.local/dav",
+        "smb": "nas.local 或 192.168.1.10"
+      },
+      "folder": "共享上的文件夹（可选）",
+      "username": "用户名",
+      "password": "密码",
+      "passwordNotice": "密码与 Keepraw Music 的其他凭据一样以明文保存在个人资料的数据库中，绝不会进入个人资料导出或备份。建议使用只读账户。",
+      "plainHttpWarning": "我同意不加密发送此密码和我的音乐：使用 http:// 时，此网络上的任何人都能读取它们。",
+      "plainHttpBadge": "未加密的连接（http://）",
+      "passwordMissing": "请重新输入密码：导入个人资料或恢复备份时不会恢复密码。",
+      "changePassword": "更改密码",
+      "remove": "移除",
+      "removeConfirm": "移除此共享及其曲目？",
+      "state": {
+        "online": "已连接",
+        "unknown": "尚未检查",
+        "unreachable": "无法访问",
+        "auth_failed": "访问被拒绝"
+      },
+      "failure": {
+        "offline": "离线模式已开启。",
+        "unreachable": "此地址没有响应。",
+        "handshake": "此服务器在协商期间关闭了连接。Keepraw Music 支持 SMB 2 及更新版本；仅支持 SMB 1 的服务器会出现这种情况。",
+        "tls": "此服务器的证书被拒绝。Keepraw Music 始终验证证书：需要有效的证书，或在可信网络上使用 http://。",
+        "auth": "用户名或密码被拒绝。",
+        "session-refused": "服务器在验证密码前拒绝了会话。此账户可能没有访问权限，或服务器要求的加密方式不受当前连接支持。",
+        "not-found": "此共享或文件夹不存在。",
+        "protocol": "此服务器未按共享协议响应。",
+        "plain-http": "使用 http:// 地址前，请在下方确认同意。"
+      },
+      "testOk_one": "已连接：此文件夹中有 {{count}} 项。",
+      "testOk_other": "已连接：此文件夹中有 {{count}} 项。",
+      "cacheLimit": "上限（GB）",
+      "cacheClear": "清空缓存",
+      "share": "共享名称",
+      "cacheUsed_one": "本地缓存：{{size}}，{{count}} 首曲目",
+      "cacheUsed_other": "本地缓存：{{size}}，{{count}} 首曲目"
+    },
+    "understandingAudio": {
+      "sampleRate": {
+        "term": "采样率",
+        "body": "每秒测量声音的次数。CD 音质的 44.1 kHz 已经覆盖人耳能听到的全部；96 或 192 kHz 主要用于录音室。"
+      },
+      "bitDepth": {
+        "term": "位深度",
+        "body": "每次测量的精细程度。CD 音质的 16 位足以欣赏；24 位为录音和混音留出更多余量。"
+      },
+      "lossless": {
+        "term": "无损与有损",
+        "body": "无损文件（FLAC、WAV、ALAC…）保留完整录音。有损文件（MP3、AAC、Opus…）去掉耳朵几乎察觉不到的部分，体积小得多；码率足够时，差别很少能听出来。"
+      },
+      "resampling": {
+        "term": "重采样",
+        "body": "当输出设备的采样率与文件不同时，Keepraw Music 会进行转换。做得好就听不出来。"
+      },
+      "replayGain": {
+        "term": "ReplayGain",
+        "body": "每首歌响度的测量值，从文件中读取或由 Keepraw Music 计算。开启后，不必在歌曲之间反复调音量，声音的其他方面也不会改变。"
+      },
+      "exclusive": {
+        "term": "独占模式",
+        "body": "通常系统会混合所有应用的声音。在独占模式下，Keepraw Music 独占输出：系统不再改动声音，但其他应用的声音不会从该输出播放。"
+      },
+      "stripShown": "播放器下方的音质信息条会把这些术语用在当前歌曲上：将鼠标悬停其上，即可查看 Keepraw Music 做了什么。",
+      "stripHidden": "音质信息条会把这些术语用在当前歌曲上。在播放器下方显示它，再将鼠标悬停其上，即可查看 Keepraw Music 做了什么。",
+      "showStrip": "显示音质信息条"
+    },
+    "similar": {
+      "label": "自定义相似艺人",
+      "placeholder": "从你的音乐库搜索艺人…",
+      "remove": "移除 {{name}}",
+      "help": "从你的音乐库选择艺人。留空＝在线列表。",
+      "limitReached": "已达上限（{{max}} 位艺人）。"
+    },
+    "split": {
+      "label": "拆分此艺人",
+      "help": "该名称看起来是用逗号连接的多个艺人。拆分它可将曲目关联到各个艺人（会复用已有条目）。",
+      "action": "拆分为各个艺人"
+    }
+  },
+  "immersive": {
+    "togglePanel": "显示/隐藏面板",
+    "panelTabs": "面板标签",
+    "theater": "影院模式",
+    "tracklist": {
+      "tab": "曲目列表",
+      "position": "第 {{current}} 首，共 {{total}} 首"
+    }
+  },
+  "tasks": {
+    "barLabel": "正在进行的任务",
+    "cancel": "停止{{task}}",
+    "stopping": "正在停止…",
+    "collapse": "收起",
+    "more_one": "另有 {{count}} 项",
+    "more_other": "另有 {{count}} 项",
+    "kinds": {
+      "library_scan": "扫描音乐库",
+      "catalogue_mirror": "复制曲库",
+      "reconcile": "比对",
+      "upload": "上传",
+      "thumbnails": "缩略图",
+      "drop_import": "复制到音乐库",
+      "cache_move": "正在移动缓存",
+      "release_radar": "Release Radar",
+      "tag_workshop": "标签工坊",
+      "reconcile_bulk": "通过服务器关联复制",
+      "server_push": "向服务器发送更改",
+      "server_copy": "正在从服务器复制下一首曲目"
+    }
+  },
+  "smartRuleSummary": {
+    "everything": "整个音乐库",
+    "nothing": "没有曲目",
+    "and": " 且 ",
+    "or": " 或 ",
+    "not": "{{inner}} 除外",
+    "limit": "最多 {{value}} 首",
+    "sort": {
+      "addedDesc": "最近添加优先",
+      "addedAsc": "最早添加优先",
+      "yearDesc": "最新发行优先",
+      "yearAsc": "最早发行优先",
+      "titleAsc": "按标题",
+      "artistAsc": "按艺人",
+      "random": "随机"
+    },
+    "predicates": {
+      "titleContains": "标题包含“{{value}}”",
+      "artistContains": "艺人包含“{{value}}”",
+      "albumContains": "专辑包含“{{value}}”",
+      "pathContains": "路径包含“{{value}}”",
+      "genreIs": "流派 {{value}}",
+      "yearMin": "年份 ≥ {{value}}",
+      "yearMax": "年份 ≤ {{value}}",
+      "discNumberIs": "碟片 {{value}}",
+      "liked": "已喜欢",
+      "ratingMin": "评分 ≥ {{value}}",
+      "format": "{{value}} 格式",
+      "hiRes": "Hi-Res",
+      "sampleRateMin": "≥ {{value}} kHz",
+      "bitDepthMin": "≥ {{value}} 位",
+      "bpmMin": "BPM ≥ {{value}}",
+      "bpmMax": "BPM ≤ {{value}}",
+      "durationMinMs": "时长 ≥ {{value}}",
+      "durationMaxMs": "时长 ≤ {{value}}",
+      "neverPlayed": "从未播放",
+      "tagPresent": "含有 {{key}} 标签",
+      "tagContains": "{{key}} 标签包含“{{value}}”",
+      "playCountMin_one": "播放至少 {{count}} 次",
+      "playCountMin_other": "播放至少 {{count}} 次",
+      "playCountMax_one": "播放至多 {{count}} 次",
+      "playCountMax_other": "播放至多 {{count}} 次",
+      "playedInLastDays_one": "最近 {{count}} 天内播放",
+      "playedInLastDays_other": "最近 {{count}} 天内播放",
+      "addedInLastDays_one": "最近 {{count}} 天内添加",
+      "addedInLastDays_other": "最近 {{count}} 天内添加",
+      "fakeLossless": "疑似假无损"
+    }
+  },
+  "queueToast": {
+    "playNext_one": "{{count}} 首曲目将接着播放",
+    "playNext_other": "{{count}} 首曲目将接着播放",
+    "added_one": "已将 {{count}} 首曲目加入播放队列",
+    "added_other": "已将 {{count}} 首曲目加入播放队列"
+  },
+  "ratingNotice": {
+    "notInFile": "评分仅保存在 Keepraw Music 中：无法写入文件。"
+  },
+  "writeFailed": {
+    "like": "未能更新“已喜欢”。请稍后再试。",
+    "playlist": "未能将曲目添加到播放列表。请稍后再试。"
+  },
+  "moodCuration": {
+    "open": "编辑心情",
+    "title": "编辑心情",
+    "subtitle": "手动添加到某个心情或从中移出的曲目。要更改某首曲目，请右键单击它并选择“心情”。",
+    "added": "手动添加",
+    "removed": "手动移出",
+    "empty": "此心情没有手动更改。",
+    "undo": "撤销",
+    "undoTrack": "撤销对 {{title}} 的更改"
+  },
+  "keyNames": {
+    "major": "{{note}}大调",
+    "minor": "{{note}}小调",
+    "majorNotes": "C,降D,D,降E,E,F,升F,G,降A,A,降B,B",
+    "minorNotes": "C,升C,D,降E,E,F,升F,G,升G,A,降B,B"
+  },
+  "replaceFile": {
+    "title": "替换文件",
+    "pickTitle": "选择更好的副本",
+    "checking": "正在检查文件…",
+    "current": "当前文件",
+    "replacement": "新文件",
+    "target": "将保存为",
+    "keeps": "该曲目的播放记录、喜欢状态及其所属播放列表都会保留。当前文件将移到系统回收站。",
+    "confirm": "替换",
+    "replacing": "正在替换…",
+    "done": "已替换。旧文件在回收站中。",
+    "keptAside": "已替换，但旧文件无法移到回收站，保存在 {{path}}。",
+    "bits": "{{value}} 位",
+    "refusals": {
+      "playing": "该曲目正在播放，请先停止。",
+      "sameFile": "这就是该曲目自己的文件。",
+      "notAudio": "此文件不是播放器能读取的音频。",
+      "durationMismatch": "时长不同（{{current}} 对 {{replacement}}）：可能是另一个录音或版本。",
+      "targetTaken": "已有另一个文件名为 {{path}}。"
+    },
+    "adopts": "此文件已作为单独的曲目在音乐库中。该条目及其简短的历史记录将被删除，由这首曲目接管其文件。"
+  },
+  "openToPlay": {
+    "files": "播放文件…",
+    "folder": "播放文件夹…",
+    "filesTitle": "选择要播放的文件",
+    "folderTitle": "选择要播放的文件夹",
+    "filterName": "音频文件"
+  },
+  "importNotice": {
+    "dropped": {
+      "title": "已添加到音乐库",
+      "titleNothing": "没有可添加的新内容",
+      "copied": "已复制文件：{{n}}",
+      "alreadyCopied": "之前已复制：{{n}}",
+      "inLibrary": "已在音乐库中，已跳过：{{n}}",
+      "refused": "因包含音乐库文件夹而被拒绝的文件夹：{{n}}",
+      "errors": "复制失败：{{n}}",
+      "truncated": "已达上限：请分几次拖放其余文件。",
+      "cancelled": "复制已停止；已复制的内容已添加。"
+    },
+    "overlap": {
+      "title": "文件夹已包含在内",
+      "same": "此文件夹已在音乐库中：{{folder}}",
+      "inside": "此文件夹已在音乐库中，位于 {{folder}} 内。",
+      "contains": "此文件夹包含已在音乐库中的 {{folder}}。请改为添加它的其他子文件夹。"
+    },
+    "unreachable": {
+      "title": "无法访问音乐库文件夹",
+      "body": "该文件夹不存在或无法读取，可能是磁盘未连接。其中的曲目仍保留在音乐库中，没有任何更改。"
+    }
+  },
+  "playlistImport": {
+    "title": "导入播放列表",
+    "help": "你已有的曲目会被添加。其余曲目以灰色保留原位，等它们进入你的音乐库时自动补上。",
+    "fromFile": "从文件导入",
+    "fromFileHint": "M3U、CSV 或 JSON",
+    "fileDialogTitle": "导入播放列表文件",
+    "working": "正在导入…",
+    "result": {
+      "imported_zero": "未添加任何曲目",
+      "imported_one": "已添加 {{count}} 首曲目",
+      "imported_other": "已添加 {{count}} 首曲目",
+      "placeholders_one": "{{count}} 首曲目等待中",
+      "placeholders_other": "{{count}} 首曲目等待中",
+      "duplicates_one": "已跳过 {{count}} 个重复项",
+      "duplicates_other": "已跳过 {{count}} 个重复项"
+    },
+    "errors": {
+      "unsupported": "此文件不是 Keepraw Music 能读取的播放列表（M3U、CSV 或 JSON）。",
+      "unreadable": "无法读取该文件。",
+      "noTitleColumn": "CSV 没有标题列。第一行须列出列名，至少包含标题。",
+      "empty": "播放列表中没有任何条目。"
+    }
+  },
+  "viewError": {
+    "title": "无法显示此页面",
+    "description": "发生错误，页面未能加载。应用的其他部分仍可正常使用。",
+    "retry": "重试"
+  },
+  "tagWorkshop": {
+    "title": "标签工坊",
+    "eyebrow": "标签",
+    "emptyHint": "从菜单中把选中的曲目、专辑或文件夹在工坊中打开。",
+    "openFromMenu": "在标签工坊中编辑",
+    "summary_one": "{{count}} 个文件 · {{changed}} 个有改动",
+    "summary_other": "{{count}} 个文件 · {{changed}} 个有改动",
+    "selectedCount_one": "已选 {{count}} 个",
+    "selectedCount_other": "已选 {{count}} 个",
+    "stop": "停止（{{current}}/{{total}}）",
+    "discard": "放弃改动",
+    "preview_one": "预览 {{count}} 个文件",
+    "preview_other": "预览 {{count}} 个文件",
+    "tools": {
+      "fill": "填充一列",
+      "replace": "查找和替换",
+      "case": "大小写",
+      "number": "曲目编号",
+      "match": "MusicBrainz"
+    },
+    "groups": {
+      "tags": "标签",
+      "numbers": "编号",
+      "ids": "MusicBrainz ID"
+    },
+    "appliesToSelection_one": "应用于选中的 {{count}} 个文件。",
+    "appliesToSelection_other": "应用于选中的 {{count}} 个文件。",
+    "appliesToAll_one": "应用于全部 {{count}} 个文件。勾选行可缩小范围。",
+    "appliesToAll_other": "应用于全部 {{count}} 个文件。勾选行可缩小范围。",
+    "noFiles": "这里没有可编辑的文件。",
+    "selectAll": "全选",
+    "file": "文件",
+    "field": "字段",
+    "allTextFields": "所有文本字段",
+    "fields": {
+      "title": "标题",
+      "artist": "艺人",
+      "album": "专辑",
+      "album_artist": "专辑艺人",
+      "year": "年份",
+      "track_number": "曲目",
+      "track_total": "曲目数",
+      "disc_number": "碟片",
+      "disc_total": "碟片数",
+      "genre": "流派",
+      "composer": "作曲",
+      "mb_release_id": "发行 ID",
+      "mb_release_group_id": "发行组 ID",
+      "mb_recording_id": "录音 ID",
+      "mb_release_track_id": "发行曲目 ID",
+      "mb_artist_id": "艺人 ID",
+      "mb_album_artist_id": "专辑艺人 ID"
+    },
+    "defaultLabel_one": "编辑了 {{count}} 个文件",
+    "defaultLabel_other": "编辑了 {{count}} 个文件",
+    "fillPlaceholder": "值（留空则清除字段）",
+    "fillApply": "填充",
+    "find": "查找",
+    "replaceWith": "替换为",
+    "replaceApply": "替换",
+    "regex": "正则表达式",
+    "caseSensitive": "区分大小写",
+    "badRegex": "表达式无效：{{error}}",
+    "caseMode": "大小写",
+    "cases": {
+      "title": "每个单词首字母大写",
+      "sentence": "句首大写",
+      "upper": "全部大写",
+      "lower": "全部小写"
+    },
+    "caseApply": "应用",
+    "numberFrom": "起始编号",
+    "numberPerDisc": "每张碟片重新编号",
+    "numberTotals": "填写曲目数",
+    "numberApply": "按表格顺序编号",
+    "releasePlaceholder": "MusicBrainz 发行链接或 ID（可选）",
+    "matchSearch": "查找发行",
+    "matchHint": "未提供链接时，优先使用文件标签中指定的发行版本；标签未指定时，再使用搜索结果中最匹配的版本。只有采用建议后，表格才会更新；预览前不会写入文件。",
+    "matchNone": "MusicBrainz 上没有与这些文件匹配的发行。",
+    "releaseTracks_one": "{{count}} 首曲目",
+    "releaseTracks_other": "{{count}} 首曲目",
+    "verdicts": {
+      "confident": "确定匹配 · {{score}} %",
+      "doubtful": "待核对 · {{score}} %",
+      "no_match": "无匹配"
+    },
+    "matchPaired_one": "{{count}} 个文件中有 {{paired}} 个与曲目对应",
+    "matchPaired_other": "{{count}} 个文件中有 {{paired}} 个与曲目对应",
+    "matchFromTags": "由文件标签指定的发行版本",
+    "matchUse": "在表格中使用这些标签",
+    "reportWritten_one": "已写入 {{count}} 个文件",
+    "reportWritten_other": "已写入 {{count}} 个文件",
+    "reportUnchanged_one": "{{count}} 个已是最新",
+    "reportUnchanged_other": "{{count}} 个已是最新",
+    "reportCovers_one": "添加了 {{count}} 个封面",
+    "reportCovers_other": "添加了 {{count}} 个封面",
+    "reportCancelled": "未完成即停止",
+    "problems": {
+      "changed_since": "在预览或批次之后被修改，保持原样",
+      "missing": "找不到文件",
+      "interrupted": "写入未经确认，保持原样",
+      "invalid": "有值无法写入",
+      "database_stale": "文件已更新，但音乐库尚未更新：下次扫描该文件夹时会重新读取"
+    },
+    "moreProblems_one": "另有 {{count}} 个",
+    "moreProblems_other": "另有 {{count}} 个",
+    "batches": "已写入的批次",
+    "batchesHint": "每个批次都保存了它写入的每个字段的旧值。撤销时，旧值会写回此后未被修改的每个文件；其他文件会被列出并保持原样。",
+    "undoRestored_one": "已恢复 {{count}} 个文件",
+    "undoRestored_other": "已恢复 {{count}} 个文件",
+    "noBatches": "尚未从工坊写入任何内容。",
+    "batchFiles_one": "{{count}} 个文件",
+    "batchFiles_other": "{{count}} 个文件",
+    "batchUndone_one": "已恢复 {{count}} 个",
+    "batchUndone_other": "已恢复 {{count}} 个",
+    "batchFailed_one": "拒绝 {{count}} 个",
+    "batchFailed_other": "拒绝 {{count}} 个",
+    "batchIsUndone": "已撤销",
+    "undoConfirm": "再次点击以撤销",
+    "undo": "撤销此批次",
+    "previewTitle": "写入前的改动",
+    "previewNothing": "这些编辑不会改变文件中的任何内容。",
+    "previewSummary_one": "{{count}} 个文件，{{fields}} 个字段待写入",
+    "previewSummary_other": "{{count}} 个文件，{{fields}} 个字段待写入",
+    "previewBlocked_one": "{{count}} 个文件含有无法写入的值：请先在表格中修正。",
+    "previewBlocked_other": "{{count}} 个文件含有无法写入的值：请先在表格中修正。",
+    "invalid": {
+      "not_a_number": "{{field}}：不是数字",
+      "out_of_range": "{{field}}：超出范围",
+      "not_an_identifier": "{{field}}：不是 MusicBrainz ID"
+    },
+    "empty": "（空）",
+    "becomes": "→",
+    "removed": "（已删除）",
+    "batchLabel": "名称",
+    "coverFill": "为没有封面的专辑添加 Cover Art Archive 封面",
+    "write_one": "写入 {{count}} 个文件",
+    "write_other": "写入 {{count}} 个文件",
+    "otherProfile": "此工坊是在另一个个人资料中打开的。请从当前个人资料重新打开。",
+    "truncated": "只打开了 {{total}} 个文件中的前 {{shown}} 个：请缩小选择范围以编辑其余文件。"
+  },
+  "firstSteps": {
+    "kicker": "新手入门",
+    "title": "Keepraw Music 能做什么",
+    "progress": "已探索：{{done}} / {{total}}",
+    "hide": "隐藏新手入门",
+    "done": "（已完成）",
+    "items": {
+      "immersive": {
+        "title": "沉浸式视图",
+        "hint": "大幅封面，歌词就在旁边。"
+      },
+      "miniPlayer": {
+        "title": "迷你播放器",
+        "hint": "始终置顶的小窗口。"
+      },
+      "desktopLyrics": {
+        "title": "桌面歌词",
+        "hint": "歌词悬浮在你的窗口之上。"
+      },
+      "smartPlaylist": {
+        "title": "智能播放列表",
+        "hint": "设定几条规则，它就会自动填充。"
+      },
+      "tagWorkshop": {
+        "title": "标签工坊",
+        "hint": "一次性修正整张专辑的标签。"
+      }
+    }
+  },
+  "tips": {
+    "dismiss": "关闭提示",
+    "tagWorkshop": {
+      "title": "更进一步：标签工坊",
+      "body": "查找替换、编号、MusicBrainz 匹配和撤销，可作用于整个选区。",
+      "action": "在标签工坊中打开所选内容"
+    }
+  },
+  "playerTour": {
+    "label": "播放栏导览",
+    "counter": "{{current}} / {{total}}",
+    "next": "下一步",
+    "finish": "完成",
+    "skip": "跳过",
+    "items": {
+      "cover": {
+        "title": "封面",
+        "body": "点击后会根据你的设置，打开沉浸式视图或详情面板。"
+      },
+      "like": {
+        "title": "喜欢",
+        "body": "将正在播放的曲目加入已喜欢的曲目。"
+      },
+      "abLoop": {
+        "title": "A-B 循环",
+        "body": "在两个点之间重复播放曲目中的一段。"
+      },
+      "sleepTimer": {
+        "title": "睡眠定时器",
+        "body": "在设定时间后或当前曲目结束时停止播放。"
+      },
+      "eqPreset": {
+        "title": "均衡器",
+        "body": "一键切换均衡器预设。"
+      },
+      "lyrics": {
+        "title": "歌词",
+        "body": "显示正在播放曲目的同步歌词。"
+      },
+      "queue": {
+        "title": "队列",
+        "body": "接下来要播放的内容：可重新排序、添加或清空。"
+      },
+      "device": {
+        "title": "音频输出",
+        "body": "选择用来播放的声卡、耳机或 DAC。"
+      },
+      "more": {
+        "title": "更多操作",
+        "body": "播放速度、桌面歌词、睡眠定时器及其他快捷设置。"
+      },
+      "volume": {
+        "title": "音量",
+        "body": "调节音量；点击图标即可静音。"
+      },
+      "miniPlayer": {
+        "title": "迷你播放器",
+        "body": "在你做其他事情时始终置顶的小窗口。"
+      },
+      "immersive": {
+        "title": "沉浸式视图",
+        "body": "大幅封面配上歌词，全屏呈现。"
+      }
+    }
+  },
+  "errors": {
+    "offline_server_sign_in": "离线模式已开启，请关闭后再登录服务器。",
+    "offline_server": "离线模式已开启，请关闭后再连接服务器。",
+    "unsupported_image": "此图片不是 JPEG、PNG 或 WebP 格式。",
+    "image_file_empty": "此图片文件为空。",
+    "file_too_large": "文件过大（最大 {{max}}）。",
+    "network_track_not_cached": "此曲目位于网络共享上，尚未缓存到这台电脑。",
+    "generated_playlist_cover": "此播放列表由 Keepraw Music 生成，使用其自带的封面。",
+    "reconciliation_bulk_running": "关联之间的复制已在进行中。",
+    "reconciliation_profile_changed": "另一个配置文件已激活：未复制任何内容。",
+    "reconciliation_binding_changed": "已登录另一个服务器账户：复制已停止，已复制的内容保持不变。",
+    "reconciliation_link_profile_changed": "另一个配置文件已激活：未更改任何内容。",
+    "remote_account_changed": "其间已登录另一个服务器账户：操作已停止。"
+  }
+}

@@ -1,0 +1,262 @@
+//! Composite cover generator for smart playlists.
+//!
+//! Given up to N artist images (already cached locally as JPEG by
+//! [`crate::metadata_artwork`]), produce a 640×640 cover that slices each
+//! image into a vertical strip, centre-crops each strip to fill the canvas,
+//! and applies a subtle bottom gradient so the React-rendered "Daily Mix N"
+//! label stays readable on top.
+//!
+//! Output is written into the same `metadata_artwork/<hash>.jpg` shared cache
+//! so a regenerated cover dedupes against an unchanged input set — no
+//! orphaned files between runs unless the cluster's top artists actually
+//! change.
+
+use std::path::{Path, PathBuf};
+
+use fast_image_resize::images::Image as FirImage;
+use fast_image_resize::{PixelType, ResizeOptions, Resizer};
+use image::{ImageBuffer, ImageFormat, Rgb, RgbImage};
+
+use crate::artwork::metadata as metadata_artwork;
+use crate::error::{CoreError, CoreResult};
+
+/// Final canvas side in pixels. Spotify uses 640×640 for playlist covers and
+/// it's a comfortable retina size — anything larger inflates JPEG bytes
+/// without buying noticeable quality at the sidebar / carousel scale where
+/// the cover is consumed.
+const CANVAS_PX: u32 = 640;
+
+/// JPEG quality for the encoded cover. 85 is the standard "visually
+/// lossless for photographic content" setpoint and keeps each cover under
+/// ~80 KB.
+const JPEG_QUALITY: u8 = 85;
+
+/// Hard cap on the number of strips we composite. More than 3 starts to look
+/// like a contact sheet rather than a curated mix.
+const MAX_STRIPS: usize = 3;
+
+/// Maximum tiles in the 2×2 grid layout. Anything beyond is ignored so the
+/// callers can pass their full ordered list without manual truncation.
+const MAX_GRID_TILES: usize = 4;
+
+/// Build a composite cover from the supplied image paths and write it to the
+/// shared `metadata_artwork` cache. Returns the blake3 hash of the encoded
+/// JPEG, ready to store in `playlist.cover_hash`.
+///
+/// Layout is picked from the input count so callers don't have to choose:
+/// - 1 image → fills the whole canvas
+/// - 2 images → vertical halves
+/// - 3 images → 3 vertical strips (the Daily Mix look)
+/// - 4+ images → 2×2 grid (Spotify-style auto-playlist cover)
+///
+/// Images that fail to decode are skipped silently; the function only errors
+/// if the *final* JPEG can't be produced (zero usable inputs, encoder error,
+/// disk write).
+pub fn build_composite_cover(image_paths: &[PathBuf], metadata_dir: &Path) -> CoreResult<String> {
+    let take = MAX_GRID_TILES.max(MAX_STRIPS);
+    // Dedupe by path so a Daily Mix whose top 3 artists share a picture
+    // (or whose fallback album arts all point at the same release)
+    // collapses to a single full-canvas tile instead of a contact-sheet
+    // of identical thumbnails. Mirrors the hash-level dedup that
+    // `playlist_cover::top_track_artwork_paths` already applies for
+    // user playlists — paths here are hash-keyed too (metadata_artwork
+    // cache + per-profile artwork dir), so path equality is hash equality.
+    let mut seen: std::collections::HashSet<&PathBuf> =
+        std::collections::HashSet::with_capacity(image_paths.len());
+    let tiles: Vec<RgbImage> = image_paths
+        .iter()
+        .filter(|p| seen.insert(*p))
+        .take(take)
+        .filter_map(|p| match image::open(p) {
+            Ok(img) => Some(img.to_rgb8()),
+            Err(err) => {
+                tracing::warn!(path = %p.display(), ?err, "smart cover: skip undecodable input");
+                None
+            }
+        })
+        .collect();
+
+    if tiles.is_empty() {
+        return Err(CoreError::Audio(
+            "smart cover: no decodable input images".into(),
+        ));
+    }
+    compose_and_store(&tiles, metadata_dir)
+}
+
+/// A cover made of one image the user picked, already decoded: filled
+/// into the canvas and stored like [`build_composite_cover`]'s single-tile
+/// layout. The upload decodes the file's bytes in memory and hands them
+/// here, so nothing is written anywhere but the cache: the upload does not
+/// depend on the system temp directory, which a broken `TMP` makes
+/// unwritable (#1173), and the codec comes from the bytes rather than from
+/// a file name.
+pub fn build_single_cover(image: &RgbImage, metadata_dir: &Path) -> CoreResult<String> {
+    compose_and_store(std::slice::from_ref(image), metadata_dir)
+}
+
+/// Lay `tiles` out (2×2 from four, strips below that), encode the canvas
+/// as JPEG and store it in the shared cache under its blake3 hash. The
+/// write failing — a cache folder the user cannot write to, say — is
+/// named as such, so the log does not read like a decoding problem.
+fn compose_and_store(tiles: &[RgbImage], metadata_dir: &Path) -> CoreResult<String> {
+    let canvas = if tiles.len() >= 4 {
+        composite_grid_2x2(&tiles[..4])?
+    } else {
+        composite_strips(tiles)?
+    };
+    let bytes = encode_jpeg(&canvas)?;
+    let hash = blake3::hash(&bytes).to_hex().to_string();
+    let out = metadata_artwork::path_for_hash(metadata_dir, &hash);
+    crate::atomic_write::store_content_addressed(&out, &bytes).map_err(|e| {
+        CoreError::Other(format!(
+            "cover write to the artwork cache ({}): {e}",
+            metadata_dir.display()
+        ))
+    })?;
+    Ok(hash)
+}
+
+/// Backwards-compatible shim — Daily Mix specifically prefers strips for 1-3
+/// inputs (matches Spotify's Daily Mix visual). New callers should use
+/// [`build_composite_cover`] which auto-picks the layout.
+pub fn build_daily_mix_cover(image_paths: &[PathBuf], metadata_dir: &Path) -> CoreResult<String> {
+    build_composite_cover(image_paths, metadata_dir)
+}
+
+/// Slice the canvas into N equal vertical strips, centre-crop each source
+/// image to fill its strip, and paint into the output buffer. Errors when
+/// `strips` is empty so callers never silently render an all-black square
+/// — the public entry point pre-checks too, but defending here keeps the
+/// helper safe for future callers.
+fn composite_strips(strips: &[RgbImage]) -> CoreResult<RgbImage> {
+    if strips.is_empty() {
+        return Err(CoreError::Audio(
+            "smart cover: composite_strips requires at least one strip".into(),
+        ));
+    }
+    let n = strips.len() as u32;
+    let strip_w = CANVAS_PX / n;
+    // Account for integer-division remainder by widening the last strip to
+    // cover the full canvas — otherwise a 640/3 layout leaves a 1 px black
+    // sliver on the right edge.
+    let mut canvas = ImageBuffer::from_pixel(CANVAS_PX, CANVAS_PX, Rgb([18, 18, 18]));
+    for (i, src) in strips.iter().enumerate() {
+        let dst_x0 = (i as u32) * strip_w;
+        let dst_w = if i + 1 == strips.len() {
+            CANVAS_PX - dst_x0
+        } else {
+            strip_w
+        };
+        let resized = cover_fit(src, dst_w, CANVAS_PX)?;
+        for y in 0..CANVAS_PX {
+            for x in 0..dst_w {
+                let p = *resized.get_pixel(x, y);
+                canvas.put_pixel(dst_x0 + x, y, p);
+            }
+        }
+    }
+    apply_bottom_gradient(&mut canvas);
+    Ok(canvas)
+}
+
+/// 2×2 grid composite — top-left, top-right, bottom-left, bottom-right —
+/// at exactly 4 input tiles. Each cell is a centre-cropped square so album
+/// covers (which are nearly always square anyway) drop in without
+/// distortion. Used for user-playlist auto-covers à la Spotify; the smart
+/// playlist family takes the strips path for 1-3 inputs.
+fn composite_grid_2x2(tiles: &[RgbImage]) -> CoreResult<RgbImage> {
+    if tiles.len() < 4 {
+        return Err(CoreError::Audio(
+            "smart cover: composite_grid_2x2 requires 4 tiles".into(),
+        ));
+    }
+    let cell = CANVAS_PX / 2;
+    let mut canvas = ImageBuffer::from_pixel(CANVAS_PX, CANVAS_PX, Rgb([18, 18, 18]));
+    // Quadrant order matches reading order (TL, TR, BL, BR) so the strip
+    // sequence reflects the playlist's first-4-tracks ordering.
+    let positions = [(0, 0), (cell, 0), (0, cell), (cell, cell)];
+    for (i, (dx, dy)) in positions.iter().enumerate() {
+        let resized = cover_fit(&tiles[i], cell, cell)?;
+        for y in 0..cell {
+            for x in 0..cell {
+                let p = *resized.get_pixel(x, y);
+                canvas.put_pixel(dx + x, dy + y, p);
+            }
+        }
+    }
+    apply_bottom_gradient(&mut canvas);
+    Ok(canvas)
+}
+
+/// Centre-crop `src` to the `dst_w × dst_h` aspect ratio, then SIMD-resize
+/// to that exact size. Mirrors CSS `object-fit: cover`.
+fn cover_fit(src: &RgbImage, dst_w: u32, dst_h: u32) -> CoreResult<RgbImage> {
+    let (sw, sh) = (src.width(), src.height());
+    if sw == 0 || sh == 0 {
+        return Err(CoreError::Audio("smart cover: empty source image".into()));
+    }
+    let src_ratio = sw as f32 / sh as f32;
+    let dst_ratio = dst_w as f32 / dst_h as f32;
+    // Pick the largest centred sub-rect that matches dst's aspect ratio.
+    let (crop_w, crop_h) = if src_ratio > dst_ratio {
+        // Source is wider than target — crop the sides.
+        ((sh as f32 * dst_ratio) as u32, sh)
+    } else {
+        // Source is taller (or equal) — crop the top/bottom.
+        (sw, (sw as f32 / dst_ratio) as u32)
+    };
+    let crop_w = crop_w.max(1).min(sw);
+    let crop_h = crop_h.max(1).min(sh);
+    let crop_x = (sw - crop_w) / 2;
+    let crop_y = (sh - crop_h) / 2;
+    let cropped = image::imageops::crop_imm(src, crop_x, crop_y, crop_w, crop_h).to_image();
+
+    // SIMD resize via fast_image_resize. The v6 API takes plain `u32`s
+    // directly (NonZeroU32 was needed by the v3 surface this code was
+    // ported from); the earlier NonZeroU32 dance has been dropped.
+    let src_fir = FirImage::from_vec_u8(crop_w, crop_h, cropped.into_raw(), PixelType::U8x3)
+        .map_err(|e| CoreError::Audio(format!("smart cover: fir from src: {e}")))?;
+    let mut dst_fir = FirImage::new(dst_w, dst_h, PixelType::U8x3);
+    let mut resizer = Resizer::new();
+    resizer
+        .resize(&src_fir, &mut dst_fir, &ResizeOptions::default())
+        .map_err(|e| CoreError::Audio(format!("smart cover: resize: {e}")))?;
+    let resized = ImageBuffer::<Rgb<u8>, _>::from_raw(dst_w, dst_h, dst_fir.into_vec())
+        .ok_or_else(|| CoreError::Audio("smart cover: rebuild ImageBuffer".into()))?;
+    Ok(resized)
+}
+
+/// Darken the bottom 40 % of the canvas with a smooth ease-out gradient so
+/// the playlist title rendered on top by the frontend stays legible. The
+/// curve is squared (`t²`) so the top of the gradient blends in instead of
+/// showing a hard line.
+fn apply_bottom_gradient(canvas: &mut RgbImage) {
+    let h = canvas.height() as f32;
+    let start = h * 0.6;
+    for y in (start as u32)..canvas.height() {
+        let t = ((y as f32 - start) / (h - start)).clamp(0.0, 1.0);
+        let alpha = (t * t * 0.55).min(0.55);
+        let one_minus = 1.0 - alpha;
+        for x in 0..canvas.width() {
+            let p = canvas.get_pixel_mut(x, y);
+            p[0] = (p[0] as f32 * one_minus) as u8;
+            p[1] = (p[1] as f32 * one_minus) as u8;
+            p[2] = (p[2] as f32 * one_minus) as u8;
+        }
+    }
+}
+
+fn encode_jpeg(canvas: &RgbImage) -> CoreResult<Vec<u8>> {
+    let mut buf: Vec<u8> = Vec::with_capacity(96 * 1024);
+    let mut cursor = std::io::Cursor::new(&mut buf);
+    let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut cursor, JPEG_QUALITY);
+    canvas
+        .write_with_encoder(encoder)
+        .map_err(|e| CoreError::Audio(format!("smart cover encode: {e}")))?;
+    let _ = ImageFormat::Jpeg; // assert symbol use
+    Ok(buf)
+}
+
+#[cfg(test)]
+mod tests;

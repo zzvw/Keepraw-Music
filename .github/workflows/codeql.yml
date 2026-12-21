@@ -1,0 +1,147 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "34 7 * * 4"
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v3.0.2
+        id: filter
+        with:
+          filters: |
+            rust:
+              - 'src-tauri/**'
+              - '**/*.rs'
+              - '**/Cargo.toml'
+              - '**/Cargo.lock'
+
+  analyze-js:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      security-events: write
+      packages: read
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+          config: |
+            paths-ignore:
+              - 'dist/**'
+              - 'node_modules/**'
+              - 'src-tauri/target/**'
+              - 'src-tauri/**'
+              - 'bun.lock'
+              - '**/*.config.ts'
+              - '**/*.config.js'
+              - '**/*.config.mjs'
+              - '**/*.config.cjs'
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  analyze-rust:
+    name: Analyze (rust)
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.rust == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      security-events: write
+      packages: read
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # stable
+        with:
+          toolchain: 1.100.0
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+
+      # Pre-fetch the full dep graph so CodeQL's internal `cargo metadata`
+      # invocations resolve every transitive crate without hitting the
+      # registry mid-extraction. The Rust extractor is preview-only and
+      # rejects build-mode=manual, so this is the main lever we have to
+      # push call-target resolution above the 50 % threshold.
+      - name: cargo fetch
+        run: cargo fetch --manifest-path src-tauri/Cargo.toml --locked
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: rust
+          build-mode: none
+          queries: security-extended
+          config: |
+            paths-ignore:
+              # Vendored crates patched out of tree (see each one's
+              # PATCHES.md under src-tauri/vendor/). We don't
+              # review third-party upstream through CodeQL, and Rust
+              # unsafe blocks raise large amounts of false positives.
+              - 'src-tauri/vendor/**'
+              - 'src-tauri/target/**'
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:rust"
+
+  analyze-rust-skip:
+    name: Analyze (rust)
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.rust != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - name: Create empty SARIF
+        run: |
+          cat > empty.sarif <<'EOF'
+          {
+            "version": "2.1.0",
+            "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+            "runs": [
+              {
+                "tool": { "driver": { "name": "CodeQL", "rules": [] } },
+                "results": []
+              }
+            ]
+          }
+          EOF
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: empty.sarif
+          category: "/language:rust"

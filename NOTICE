@@ -1,0 +1,11 @@
+Keepraw Music 基于 WaveFlow（© InstaZDLL，GPL-3.0-only，https://github.com/InstaZDLL/WaveFlow）修改。
+Copyright (C) 2026 Keepraw
+修改部分以 GPL-3.0-only 许可，完整许可证见 LICENSE，第三方声明见 THIRD_PARTY_NOTICES.md。
+
+主要改造：
+1. 保留本地曲库、标签、封面、播放、队列、歌单、歌词和系统媒体控制，删除非核心后台与联网功能。
+2. 合并为一个 WebView，限制播放进度通知频率和封面尺寸，减少歌词渲染和空闲期工作。
+3. 使用统一系统字体栈；语言缩减为简体中文和英语，仅保留 Studio 和 Fluid，减少模糊与持续动画并尊重系统减少动态效果设置。
+4. Windows 使用沉浸式标题栏，保留窗口拖动、系统菜单和边角缩放。
+
+移除：频谱、WASM 插件及插件商店、联网元数据和补图、Deezer 下载、在线歌词和相似艺人、在线歌单导入、网络电台、播客、scrobble、Discord RPC、手机连接和 WaveSync、DLNA、MPD、WebDAV、SMB、媒体回环 HTTP 服务、动图缓存与 Canvas、音频分析与 AutoMix、本地统计和年度回顾、首页推荐、自动更新与定时备份，以及启动画面、迷你播放器、桌面歌词窗口和关闭到托盘。

@@ -1,0 +1,617 @@
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { X, PanelBottom, PanelRight, Mic2, Tv } from "lucide-react";
+import { useModalA11y } from "../../hooks/useModalA11y";
+import { usePlayer } from "../../hooks/usePlayer";
+import { useTrackLyrics } from "../../hooks/useTrackLyrics";
+import {
+  IMMERSIVE_PREF_KEYS,
+  IMMERSIVE_PREFS_EVENT,
+  useImmersivePrefs,
+} from "../../hooks/useImmersivePrefs";
+import { setProfileSetting } from "../../lib/tauri/profile";
+import { playerHoldDisplay } from "../../lib/tauri/player";
+import { isStreamTrack } from "../../lib/playerSources";
+import { PrecomputedBlur } from "../common/PrecomputedBlur";
+import { resolveArtwork } from "../../lib/tauri/artwork";
+import { ImmersiveNowPlaying } from "./ImmersiveNowPlaying";
+import { ImmersiveSidePanel, type ImmersiveTab } from "./ImmersiveSidePanel";
+import { ImmersiveLyricsColumn } from "./ImmersiveLyricsColumn";
+import { ImmersiveShareButton } from "./ImmersiveShareButton";
+import { shareableLyricLines } from "../../lib/lyricsCard";
+
+/** Below this width the dual-column layout collapses to a single column
+ *  with a now-playing ⇄ panel toggle — two columns only make sense at
+ *  desktop widths. */
+const NARROW_BREAKPOINT = 900;
+/** The same floor for a portrait window, where the panel stacks below
+ *  now-playing and does not need the width beside it. Measured: at 600 px
+ *  the cover, the title, the transport and the tabs still fit without
+ *  overlap or overflow. */
+const PORTRAIT_NARROW_BREAKPOINT = 600;
+/** Stacking also needs height: now-playing gets 55 % of it, and its fixed
+ *  part (metadata, transport, gaps, padding) takes about 26.5rem. Below
+ *  this, a window taller than wide (600 × 601) would leave the cover no
+ *  room and push the transport out of a column that does not scroll; at
+ *  1000 px the cover still keeps about 8rem. */
+const STACKED_MIN_HEIGHT = 1000;
+
+/**
+ * Theater mode lays the view out as if the window were this wide and
+ * scales it up to the real width (`zoom`), so a 1080p TV shows it half as
+ * large again — readable from the sofa — and a wider one up to twice. A
+ * window narrower than this keeps the normal scale.
+ */
+const THEATER_BASE_WIDTH = 1280;
+const THEATER_MAX_ZOOM = 2;
+/** Without a pointer move or a key for this long, the theater view hides
+ *  its controls and the pointer. */
+const THEATER_IDLE_MS = 3000;
+/** What wakes the theater view's controls. */
+const THEATER_WAKE_EVENTS = [
+  "pointermove",
+  "pointerdown",
+  "keydown",
+  "wheel",
+] as const;
+
+interface ImmersiveViewProps {
+  /** Which entry point opened the view — only used to pick the first
+   *  column in the narrow single-column fallback. */
+  initialTab: "nowPlaying" | "lyrics";
+  /** Theater mode for this visit, whatever the setting says. */
+  startsInTheater?: boolean;
+  onClose: () => void;
+  onNavigateToArtist: (artistId: number) => void;
+  onNavigateToAlbum: (albumId: number) => void;
+  isLiked: boolean;
+  onToggleLike: () => void;
+}
+
+/**
+ * Immersive view (issue #328) — the now-playing cover/transport and the
+ * synced lyrics merged into one fullscreen view so the user can switch
+ * tracks while reading lyrics, with no empty side space on wide
+ * displays. Replaces the old mutually-exclusive `FullscreenNowPlaying` /
+ * `FullscreenLyrics` overlays.
+ *
+ * Two genuinely distinct interfaces, chosen by `immersive.merged_lyrics`
+ * (forced to the classic one on narrow windows where two columns don't
+ * fit):
+ *  - **merged** (pref ON + wide window): now-playing on the left + a
+ *    tabbed control panel ([`ImmersiveSidePanel`] — Lyrics / Queue) on
+ *    the right — below it on a portrait window (#1077); a `PanelRight`
+ *    (`PanelBottom`) button hides/shows the panel.
+ *  - **classic** (pref OFF or narrow window): now-playing fullscreen with
+ *    a Mic2 button flipping to a lyrics-only fullscreen — the pre-#328
+ *    behaviour, deliberately left intact (no panel, no queue).
+ *
+ * Native fullscreen (`immersive.use_native_fullscreen`, default OFF)
+ * drives the OS window into real fullscreen on open and restores the
+ * prior window state on close.
+ *
+ * Theater mode (`immersive.theater_mode`, the Tv button) is the same view
+ * set up as a display across the room: always the two columns, the
+ * Tracklist tab beside the cover, scaled up to the window, in native
+ * fullscreen, the controls and the pointer hidden after a few idle
+ * seconds, and the display kept on while the music plays. Escape closes the view; exiting OS
+ * fullscreen another way (F11) is deliberately decoupled — it leaves the
+ * view as a windowed overlay rather than dismissing it.
+ */
+export function ImmersiveView({
+  initialTab,
+  startsInTheater,
+  onClose,
+  onNavigateToArtist,
+  onNavigateToAlbum,
+  isLiked,
+  onToggleLike,
+}: ImmersiveViewProps) {
+  const { t } = useTranslation();
+  const { currentTrack } = usePlayer();
+  const {
+    mergedLyrics,
+    useNativeFullscreen,
+    hideEmptyLyrics,
+    theaterMode,
+    loaded: prefsLoaded,
+  } = useImmersivePrefs();
+  // The view's own toggle answers at once; the stored pref catches up.
+  const [theaterOverride, setTheaterOverride] = useState<boolean | null>(
+    startsInTheater ? true : null,
+  );
+  const theater = theaterOverride ?? theaterMode;
+  const lyrics = useTrackLyrics();
+
+  // Escape close + focus trap. Only mounted while open → pass `true`.
+  const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
+
+  // Track the viewport size so the dual layout collapses on narrow
+  // windows and stacks on portrait ones. `window.innerWidth` is fine — the
+  // view is always full-window so there's no inner container to measure.
+  const [viewport, setViewport] = useState(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }));
+  useEffect(() => {
+    const onResize = () =>
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  const viewportWidth = viewport.width;
+  const theaterZoom = theater
+    ? Math.min(
+        THEATER_MAX_ZOOM,
+        Math.max(1, viewportWidth / THEATER_BASE_WIDTH),
+      )
+    : 1;
+  // A window taller than wide (a monitor turned to portrait, #1077) has the
+  // height to spare and not the width: the panel goes below now-playing,
+  // across the whole width, instead of beside it in a strip of 40 %. Only
+  // when there is height enough for it — measured in layout pixels, since
+  // theater mode's zoom shrinks the height the foreground is laid out in.
+  const portrait =
+    viewport.height > viewportWidth &&
+    viewport.height / theaterZoom >= STACKED_MIN_HEIGHT;
+  // Stacked, the layout needs far less width than two columns: a 1080 px
+  // portrait screen at 125 % or 150 % Windows scaling is only 864 or 720
+  // CSS px wide, and would otherwise fall back to the classic view.
+  const narrow =
+    viewportWidth < (portrait ? PORTRAIT_NARROW_BREAKPOINT : NARROW_BREAKPOINT);
+
+  // Two genuinely distinct interfaces, chosen by the merged pref (and
+  // forced to the classic one on narrow windows where two columns don't
+  // fit):
+  //  - `dual` → NEW merged view: now-playing + a tabbed control panel
+  //    (Lyrics / Queue) on the right, toggled with a PanelRight button.
+  //  - else  → CLASSIC view: now-playing fullscreen with a Mic2 button
+  //    that flips to a lyrics-only fullscreen (the pre-#328 behaviour,
+  //    unchanged — no panel, no queue).
+  // Theater mode always has the two columns: the tracklist beside the
+  // cover is what it is for.
+  const dual = (mergedLyrics || theater) && !narrow;
+  // Where the panel docks in the dual layout: beside now-playing, or below
+  // it on a portrait window. Theater mode follows the same rule — a TV
+  // turned on its side wants its tracklist below the cover too.
+  const panelBelow = dual && portrait;
+
+  // Static source for the blurred backdrop: a pre-resized variant or
+  // nothing. Never a library track's `artwork_path`, which can be the
+  // animated file the cover picker accepts — see the background comment
+  // below (#615). A stream (radio, remote queue) has no variants and no
+  // cover picker: its `artwork_path` is a cover fetched for the song or
+  // the station's logo, both still images, and without it a radio played
+  // on plain black while the mini-player took its colours (#763).
+  const streamBackdrop = isStreamTrack(currentTrack)
+    ? (currentTrack?.artwork_path ?? null)
+    : null;
+  const staticBackdrop =
+    currentTrack?.artwork_path_2x ??
+    currentTrack?.artwork_path_1x ??
+    streamBackdrop;
+
+  // Dual: which tab the control panel shows + whether it's open.
+  const [activeTab, setActiveTab] = useState<ImmersiveTab>("lyrics");
+  const [panelOpen, setPanelOpen] = useState(true);
+  // Classic: which of the two fullscreens is visible. Opening via the
+  // lyrics button lands on lyrics.
+  const [classicSide, setClassicSide] = useState<"nowPlaying" | "lyrics">(
+    initialTab === "lyrics" ? "lyrics" : "nowPlaying",
+  );
+
+  // A track with no lyrics can close the lyrics column on its own
+  // (#794, opt-in). Only a finished lookup decides: while the next one
+  // runs, the column keeps the previous verdict, so two tracks without
+  // lyrics in a row do not flash it open in between. A failed lookup is
+  // not "no lyrics" — the column carries its retry.
+  const lyricsAreEmpty =
+    (lyrics.payload == null || lyrics.payload.content.trim() === "") &&
+    lyrics.error == null;
+  const [settledEmpty, setSettledEmpty] = useState(false);
+  if (!lyrics.isFetching && settledEmpty !== lyricsAreEmpty) {
+    setSettledEmpty(lyricsAreEmpty);
+  }
+  // Reopening the column by hand wins until the song changes. A radio
+  // station keeps one id from song to song, so the title and artist are
+  // part of what "this song" means.
+  const songKey = currentTrack
+    ? `${currentTrack.id}:${currentTrack.artist_name ?? ""}:${currentTrack.title}`
+    : null;
+  const [shownAnywayFor, setShownAnywayFor] = useState<string | null>(null);
+  // Forgotten as soon as the song changes, so coming back to it later
+  // starts from the setting again.
+  const [lastSongKey, setLastSongKey] = useState(songKey);
+  if (lastSongKey !== songKey) {
+    setLastSongKey(songKey);
+    setShownAnywayFor(null);
+  }
+  const autoHidden =
+    hideEmptyLyrics &&
+    settledEmpty &&
+    activeTab === "lyrics" &&
+    shownAnywayFor !== songKey;
+  const panelShown = panelOpen && !autoHidden;
+  const togglePanel = () => {
+    // Hidden for want of lyrics, whatever the user's own toggle says: one
+    // press shows it, not two.
+    if (autoHidden) {
+      setShownAnywayFor(songKey);
+      setPanelOpen(true);
+      return;
+    }
+    setPanelOpen((v) => !v);
+  };
+  const toggleClassicLyrics = () =>
+    setClassicSide((s) => (s === "lyrics" ? "nowPlaying" : "lyrics"));
+
+  // ── Theater mode ─────────────────────────────────────────────────
+  // Writes go one after the other, so two quick toggles cannot store the
+  // first value last; only the latest one's failure undoes the toggle.
+  const theaterWritesRef = useRef<Promise<void>>(Promise.resolve());
+  const theaterWriteSeqRef = useRef(0);
+  const toggleTheater = () => {
+    const next = !theater;
+    const seq = ++theaterWriteSeqRef.current;
+    setTheaterOverride(next);
+    const write = theaterWritesRef.current.then(async () => {
+      await setProfileSetting(
+        IMMERSIVE_PREF_KEYS.theaterMode,
+        next ? "true" : "false",
+        "bool",
+      );
+      window.dispatchEvent(new CustomEvent(IMMERSIVE_PREFS_EVENT));
+    });
+    theaterWritesRef.current = write.catch(() => undefined);
+    write.catch((err) => {
+      console.error("[ImmersiveView] save theater mode failed", err);
+      // Back to what is stored, which the failed write did not change.
+      if (seq === theaterWriteSeqRef.current) setTheaterOverride(null);
+    });
+  };
+
+  // Entering theater mode opens the panel on the tracklist — unless the
+  // view was opened for its lyrics and is only starting in theater mode.
+  const [theaterShown, setTheaterShown] = useState(false);
+  if (theater !== theaterShown) {
+    setTheaterShown(theater);
+    if (theater) {
+      setPanelOpen(true);
+      if (theaterOverride !== null || initialTab !== "lyrics") {
+        setActiveTab("tracklist");
+      }
+    }
+  }
+
+  // Idle: no pointer move and no key for a few seconds hides the controls
+  // and the pointer (CSS on `data-idle`); any of them brings them back.
+  // Focus goes back to the view itself, so the key that wakes it reaches
+  // the shortcuts — Space, the arrows, what a remote sends — rather than
+  // pressing an unseen button or jumping to a focused tracklist row. Not
+  // from a dialog or a menu opened over the view:
+  // that one is being read, and keeps its focus.
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    if (!theater) return;
+    let timer = 0;
+    const arm = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        setIdle(true);
+        const view = dialogRef.current;
+        const focused = document.activeElement;
+        if (
+          view &&
+          focused instanceof HTMLElement &&
+          focused !== view &&
+          view.contains(focused) &&
+          focused.closest('[role="dialog"], [role="menu"]') === view
+        ) {
+          view.focus({ preventScroll: true });
+        }
+      }, THEATER_IDLE_MS);
+    };
+    const wake = () => {
+      setIdle(false);
+      arm();
+    };
+    arm();
+    for (const type of THEATER_WAKE_EVENTS) {
+      window.addEventListener(type, wake, { capture: true, passive: true });
+    }
+    return () => {
+      window.clearTimeout(timer);
+      for (const type of THEATER_WAKE_EVENTS) {
+        window.removeEventListener(type, wake, { capture: true });
+      }
+    };
+  }, [theater, dialogRef]);
+  const chromeHidden = theater && idle;
+
+  // The display stays on while the music plays, for as long as theater
+  // mode lasts (`power.rs`); given back when it ends or the view closes.
+  // The backend lets it lapse on its own while the window is minimized or
+  // hidden to the tray, where the view stays mounted but shows nobody —
+  // the page is still "visible" to itself there.
+  useEffect(() => {
+    if (!theater) return;
+    playerHoldDisplay(true).catch((err) =>
+      console.error("[ImmersiveView] hold display failed", err),
+    );
+    return () => {
+      playerHoldDisplay(false).catch((err) =>
+        console.error("[ImmersiveView] release display failed", err),
+      );
+    };
+  }, [theater]);
+
+  // ── Native fullscreen (reversible) ───────────────────────────────
+  // The floating top-right buttons, which the side panel measures.
+  const buttonBarRef = useRef<HTMLDivElement>(null);
+
+  // Enter on mount, restore the prior window state on unmount. Refs so
+  // the cleanup restores exactly what we changed even if mount/unmount
+  // race a very fast open→close.
+  //
+  // Theater mode asks for it too, whatever the pref: turning it off leaves
+  // fullscreen again, unless the pref wants it for the whole view.
+  const wantNativeFullscreen = useNativeFullscreen || theater;
+  const enteredFullscreenRef = useRef(false);
+  const priorMaximizedRef = useRef(false);
+  useEffect(() => {
+    // Wait for the real pref before touching the OS window — acting on
+    // the optimistic default would flash a user who disabled native
+    // fullscreen into fullscreen for one tick.
+    if (!prefsLoaded || !wantNativeFullscreen) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { getCurrentWindow } = await import("@tauri-apps/api/window");
+        const win = getCurrentWindow();
+        const alreadyFullscreen = await win.isFullscreen();
+        if (alreadyFullscreen || cancelled) return;
+        priorMaximizedRef.current = await win.isMaximized();
+        if (cancelled) return;
+        await win.setFullscreen(true);
+        // The cleanup may have fired while `setFullscreen(true)` was in
+        // flight (fast open→close). It skips restoration because
+        // `enteredFullscreenRef` was still false, so undo here and don't
+        // claim ownership — otherwise the window stays fullscreen after
+        // unmount.
+        if (cancelled) {
+          await win.setFullscreen(false);
+          if (priorMaximizedRef.current) await win.maximize();
+          return;
+        }
+        enteredFullscreenRef.current = true;
+      } catch (err) {
+        console.error("[ImmersiveView] enter fullscreen failed", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (!enteredFullscreenRef.current) return;
+      enteredFullscreenRef.current = false;
+      const wasMaximized = priorMaximizedRef.current;
+      (async () => {
+        try {
+          const { getCurrentWindow } = await import("@tauri-apps/api/window");
+          const win = getCurrentWindow();
+          await win.setFullscreen(false);
+          // Leaving fullscreen drops back to a normal window; restore the
+          // maximized state if that's where the user was.
+          if (wasMaximized) await win.maximize();
+        } catch (err) {
+          console.error("[ImmersiveView] exit fullscreen failed", err);
+        }
+      })();
+    };
+  }, [prefsLoaded, wantNativeFullscreen]);
+
+  const showNowPlaying = dual || classicSide === "nowPlaying";
+
+  return (
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("playerBar.openFullscreen")}
+      // Marker so skins exclude the immersive view from their modal /
+      // surface chrome overrides — it's a full-screen takeover with its
+      // own always-dark styling and must look identical across skins
+      // (without this, Liquid repaints it as a light glass modal).
+      data-immersive="true"
+      // `dark` establishes an always-dark context so the shared player
+      // controls (PlaybackControls / VolumeControl / ProgressBar) render
+      // their dark-theme variants (hover / track) over the dark backdrop,
+      // even when the app theme is light.
+      className="dark fixed inset-0 z-100 bg-zinc-950 outline-none!"
+      // Theater mode, and whether its controls are hidden for want of
+      // input (`app.css`).
+      data-theater={theater || undefined}
+      data-idle={chromeHidden || undefined}
+      // Where focus goes when theater mode turns idle; never outlined (the
+      // global ring is unlayered, hence the important).
+      tabIndex={-1}
+    >
+      {/* Blur a static thumbnail once, with a gradient when none is available. */}
+      <div className={`absolute inset-0 overflow-hidden animate-fade-in`}>
+        {staticBackdrop ? (
+          <PrecomputedBlur
+            key={staticBackdrop}
+            src={resolveArtwork(
+              {
+                full: streamBackdrop,
+                x1: currentTrack?.artwork_path_1x ?? null,
+                x2: currentTrack?.artwork_path_2x ?? null,
+              },
+              "2x",
+            )}
+            blur={64}
+            scale={1.5}
+          />
+        ) : (
+          <div className="w-full h-full bg-linear-to-br from-zinc-800 to-zinc-950" />
+        )}
+        <div className="absolute inset-0 bg-black/65" />
+      </div>
+
+      <div
+        className={`relative h-full flex flex-col text-white animate-fade-in`}
+        style={theaterZoom !== 1 ? { zoom: theaterZoom } : undefined}
+      >
+        {/* Shared top bar — panel toggle + share + close. Absolute so
+            the columns own the full height underneath. The side panel
+            measures it to know how much of its own top line is free.
+
+            Its padding is click-through: only the buttons take the
+            pointer. The bar sits above the columns (`z-10`), so its
+            transparent 32px left padding and 24px above and below the
+            buttons swallowed clicks meant for what is underneath — the
+            end of the side panel's tabs when they fit with little to
+            spare (#752 review), and a strip of the lyrics or queue. */}
+        <div
+          ref={buttonBarRef}
+          data-theater-chrome
+          className="absolute top-0 end-0 z-10 flex items-center justify-end gap-3 px-8 py-6 pointer-events-none *:pointer-events-auto"
+        >
+          {currentTrack &&
+            (dual ? (
+              <button
+                type="button"
+                onClick={togglePanel}
+                aria-label={t("immersive.togglePanel")}
+                aria-pressed={panelShown}
+                title={t("immersive.togglePanel")}
+                className={`p-2.5 rounded-full transition-colors ${
+                  panelShown
+                    ? "bg-white/25 text-white"
+                    : "bg-white/10 hover:bg-white/20 text-white/80"
+                }`}
+              >
+                {panelBelow ? (
+                  <PanelBottom size={22} />
+                ) : (
+                  <PanelRight className="rtl:-scale-x-100" size={22} />
+                )}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={toggleClassicLyrics}
+                aria-label={t("playerBar.lyrics")}
+                aria-pressed={classicSide === "lyrics"}
+                title={t("playerBar.lyrics")}
+                className={`p-2.5 rounded-full transition-colors ${
+                  classicSide === "lyrics"
+                    ? "bg-white/25 text-white"
+                    : "bg-white/10 hover:bg-white/20 text-white/80"
+                }`}
+              >
+                <Mic2 size={22} />
+              </button>
+            ))}
+          {currentTrack && (
+            <ImmersiveShareButton
+              track={currentTrack}
+              // Empty while a fetch runs: the previous track's lyrics
+              // linger until the new ones land.
+              lyricLines={lyrics.isFetching ? [] : shareableLyricLines(lyrics)}
+              activeLyricIndex={lyrics.activeIndex}
+            />
+          )}
+          <button
+            type="button"
+            onClick={toggleTheater}
+            aria-label={t("immersive.theater")}
+            aria-pressed={theater}
+            title={t("immersive.theater")}
+            className={`p-2.5 rounded-full transition-colors ${
+              theater
+                ? "bg-white/25 text-white"
+                : "bg-white/10 hover:bg-white/20 text-white/80"
+            }`}
+          >
+            <Tv size={22} />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("common.close")}
+            className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+          >
+            <X size={22} />
+          </button>
+        </div>
+
+        {/* Columns — or rows, with the panel below on a portrait window. */}
+        <div className={`flex-1 flex min-h-0${panelBelow ? " flex-col" : ""}`}>
+          {showNowPlaying && (
+            <div
+              // Stacked, the column is a size container: the cover is
+              // capped by the column's height, not the window's.
+              className={`min-w-0 min-h-0 flex-1 transition-all duration-300${
+                panelBelow ? " [container-type:size]" : ""
+              }`}
+            >
+              <ImmersiveNowPlaying
+                stacked={panelBelow}
+                onClose={onClose}
+                onNavigateToArtist={onNavigateToArtist}
+                onNavigateToAlbum={onNavigateToAlbum}
+                isLiked={isLiked}
+                onToggleLike={onToggleLike}
+              />
+            </div>
+          )}
+          {/* NEW merged view → tabbed control panel on the right, or
+              below on a portrait window. Below, the floating buttons sit
+              over now-playing, not over the panel, so the panel does not
+              measure them: its tabs have the whole line. */}
+          {dual && panelShown && currentTrack && (
+            <div
+              className={
+                panelBelow
+                  ? "min-h-0 h-[45%] shrink-0 border-t border-white/10"
+                  : "min-w-0 w-2/5 border-s border-white/10"
+              }
+            >
+              <ImmersiveSidePanel
+                track={currentTrack}
+                lyrics={lyrics}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+                buttonBarRef={panelBelow ? undefined : buttonBarRef}
+              />
+            </div>
+          )}
+          {/* CLASSIC view → lyrics-only fullscreen (pre-#328 behaviour). */}
+          {!dual && classicSide === "lyrics" && currentTrack && (
+            <div className="min-w-0 flex-1">
+              <ImmersiveLyricsColumn
+                track={currentTrack}
+                payload={lyrics.payload}
+                lrcLines={lyrics.lrcLines}
+                isSynced={lyrics.isSynced}
+                activeIndex={lyrics.activeIndex}
+                activeWordIndex={lyrics.activeWordIndex}
+                activeBackgroundWordIndex={lyrics.activeBackgroundWordIndex}
+                overlapIndex={lyrics.overlapIndex}
+                overlapWordIndex={lyrics.overlapWordIndex}
+                overlapBackgroundWordIndex={lyrics.overlapBackgroundWordIndex}
+                activeInterlude={lyrics.activeInterlude}
+                isFetching={lyrics.isFetching}
+                error={lyrics.error}
+                staticText={lyrics.staticText}
+                onSeek={lyrics.seekToLine}
+                onImport={() => void lyrics.importLyrics()}
+                onRefetch={() => void lyrics.refetch()}
+                onCoverClick={toggleClassicLyrics}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

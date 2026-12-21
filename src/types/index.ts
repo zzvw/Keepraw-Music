@@ -1,0 +1,72 @@
+import type { ReactNode } from "react";
+
+export type ViewId =
+  | "home"
+  | "library"
+  | "playlist"
+  | "settings"
+  | "about"
+  | "liked"
+  | "recent"
+  | "album-detail"
+  | "artist-detail"
+  | "genre-detail"
+  | "year-detail"
+  // entry (see AppLayout `HistoryEntry`).
+  // The native Release Radar: recent releases of the library's artists.
+  // The tag workshop: many files' tags edited at once. Its source is on
+  // the history entry (see AppLayout `HistoryEntry`).
+  | "tag-workshop"
+  // A playlist that lives on the bound remote server (RFC-005 sync_v2).
+  // The concrete playlist id is carried on the history entry, like the
+  // local "playlist" view. Only reachable in a `sync_v2` build.
+  | "remote-playlist"
+  // A remote album detail view (RFC-005 sync_v2).
+  | "remote-album"
+  // A remote artist detail view (RFC-005 sync_v2).
+  | "remote-artist";
+
+export type LibraryTab =
+  | "tracks"
+  | "albums"
+  | "artists"
+  | "genres"
+  | "years"
+  | "playlists"
+  | "folders";
+
+export interface NavItemProps {
+  icon?: ReactNode;
+  customIcon?: ReactNode;
+  label: string;
+  subtext?: string;
+  active?: boolean;
+  onClick?: () => void;
+  /** Icon only, for the sidebar's narrow mode: the label stays in the
+   *  accessibility tree and shows as the tooltip. */
+  collapsed?: boolean;
+}
+
+/** The sidebar's three widths, cycled by the top bar's button: full
+ *  (256 px), icons only (80 px), hidden. */
+export type SidebarMode = "full" | "icons" | "hidden";
+
+export interface TabProps {
+  icon: ReactNode;
+  label: string;
+  active?: boolean;
+  onClick?: () => void;
+}
+
+export interface IconButtonProps {
+  icon: ReactNode;
+  className?: string;
+  onClick?: () => void;
+}
+
+export interface MenuActionItemProps {
+  icon: ReactNode;
+  label: string;
+  danger?: boolean;
+  onClick?: () => void;
+}

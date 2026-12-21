@@ -1,0 +1,176 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Cancel in-progress runs for the same PR or branch when a new commit lands.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Runs on every pull request, outside the paths filter below, because
+  # that filter only lets `ci.yml` wake the Rust job. A pull request that
+  # touches `release.yml` alone — exactly the one that forgets a site
+  # when bumping the pin — would otherwise be checked by nothing.
+  #
+  # Kept as its own job rather than folded into the Rust matrix for the
+  # same reason it isn't in the filter: this is a text comparison that
+  # costs a checkout and a second, and the Rust job costs thirteen
+  # minutes (#535). Widening the filter would have spent those minutes
+  # on every workflow tweak.
+  toolchain-pin:
+    name: Toolchain pin
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          # The script this job runs comes from the pull request. Leave
+          # no token behind in `.git/config` for it to find.
+          persist-credentials: false
+      # The self-test first: if the parsing is broken, the check below
+      # reports "consistent" for reasons that have nothing to do with
+      # the workflows. It caught two real splitter bugs during review.
+      - run: python3 scripts/check-toolchain-pin.py --self-test
+      - run: python3 scripts/check-toolchain-pin.py
+
+  # Its own job rather than a step of the one above for the same reason
+  # that one is not folded into the Rust matrix: a separate check is a
+  # separate line in the pull request, and when this one goes red the
+  # name alone says what broke. Both are a second of Python either way.
+  #
+  # Outside the paths filter as well, though the lockfile is inside it:
+  # the guard has to run when the script that implements it changes,
+  # and `scripts/**` is not a Rust path.
+  windows-core-pair:
+    name: Windows crate pair
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          # The script this job runs comes from the pull request. Leave
+          # no token behind in `.git/config` for it to find.
+          persist-credentials: false
+      # The runner's own `python3`, like the job above, rather than a
+      # `setup-python` step: the script needs 3.11 for `tomllib` and
+      # `ubuntu-latest` ships 3.12, so the action would pin a version
+      # that is already there, in exchange for a step and one more
+      # third-party SHA to keep bumped. The script checks the version
+      # itself and says so, which also covers running it by hand.
+      #
+      # The self-test first, for the reason the job above gives: a graph
+      # walk that silently finds no edges reports a clean lockfile it
+      # never examined, and that is worse than no check at all.
+      - run: python3 scripts/check-windows-core-pair.py --self-test
+      - run: python3 scripts/check-windows-core-pair.py
+
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - id: filter
+        # Detect whether the current change touches anything that can affect
+        # the Rust build. Locale-only / docs-only PRs skip the Rust matrix
+        # entirely to save Actions minutes (the windows matrix slot is 2× per
+        # minute). The workflow file itself is part of the filter so CI tweaks
+        # still re-run the job. So are the three configuration files at the
+        # repository root: they decide which compiler runs and what the
+        # formatter and clippy accept, so a pull request that changes only
+        # one of them is exactly the pull request the Rust job has to see.
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            rust:
+              - 'src-tauri/**'
+              - 'rust-toolchain.toml'
+              - 'rustfmt.toml'
+              - 'clippy.toml'
+              - '.github/workflows/ci.yml'
+
+  rust:
+    name: Rust (Windows)
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # stable
+        with:
+          toolchain: 1.100.0
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+
+      - name: cargo fmt
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
+
+      - name: cargo check
+        run: cargo check --manifest-path src-tauri/Cargo.toml --workspace --all-targets
+
+      - name: cargo test (exclude the Tauri app on the headless runner)
+        run: cargo test --manifest-path src-tauri/Cargo.toml --workspace --exclude keepraw-music
+
+      - name: cargo test (keepraw-music-core, sqlite backend)
+        # `sqlite` is NOT a default feature of keepraw-music-core, so the
+        # module tree behind it — including the scanner passes that talk
+        # to SQLite and their tests — only compiles when something in the
+        # build graph turns it on. The Linux `--workspace` run gets that
+        # for free via feature unification with the app crate, but the
+        # Windows run excludes exactly that crate, so those tests would
+        # silently not exist there. Ask for the feature explicitly rather
+        # than relying on unification, on both runners.
+        run: >
+          cargo test
+          --manifest-path src-tauri/Cargo.toml
+          -p keepraw-music-core
+          --features sqlite
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        # The version `packageManager` in package.json names, the one
+        # the maintainers run. `latest` asked the GitHub API for
+        # `oven-sh/bun`'s tags on every run, and a 504 there failed the
+        # job with nothing wrong in the code.
+        with:
+          bun-version-file: package.json
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+
+      - name: bun install
+        run: bun install --frozen-lockfile
+
+      - name: ESLint
+        run: bun run lint
+
+      - name: TypeScript
+        run: bun run typecheck
+
+      - name: Vite production build
+        run: bun run build

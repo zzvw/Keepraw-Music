@@ -1,0 +1,363 @@
+//! The `setup` hook: everything that has to exist before the first
+//! command is dispatched, in the order it has to come up.
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use tauri::{Listener, Manager};
+
+use crate::audio::{self, AudioEngine};
+use crate::error::AppError;
+use crate::state::AppState;
+#[cfg(target_os = "windows")]
+use crate::taskbar_buttons;
+use crate::watcher::WatcherManager;
+use crate::{
+    backup_prompt, commands, global_shortcuts, launch_args, logging, media_controls, render_mode,
+    skin_recovery, tasks,
+};
+
+use super::window::restore_bounds_and_reveal;
+
+/// The body of the `setup` hook [`crate::run`] registers.
+pub(crate) fn setup(
+    app: &mut tauri::App,
+    global_shortcut_backend: global_shortcuts::Backend,
+) -> Result<(), Box<dyn std::error::Error>> {
+    // Everything below can fail, and a failure here stops the
+    // launch before the frontend can report a paint. This takes
+    // the renderer marker down on any of those paths — including
+    // the ones added after this line (#595).
+    let setup_guard = render_mode::SetupGuard::new();
+    let skin_setup_guard = skin_recovery::SetupGuard::new();
+    let init_handle = app.handle().clone();
+    let engine_handle = app.handle().clone();
+    // Block on the async init — this runs once at startup before any
+    // command can be dispatched, so blocking here is acceptable.
+    let state =
+        match tauri::async_runtime::block_on(async move { AppState::init(&init_handle).await }) {
+            Ok(state) => state,
+            Err(err) => {
+                // The database from a newer build is normally
+                // caught by the pre-flight in `run`, which is
+                // where it gets explained. Reaching it here
+                // means the pre-flight couldn't read what
+                // startup then could — a lock it lost, a file
+                // that needed recovery — so all that's left is
+                // to stop. Not a dialog: from inside the event
+                // loop that is the deadlock (#529), and a
+                // frozen splash is worse than a short one.
+                // Everything else keeps propagating into Tauri's
+                // "Failed to setup app" panic, which is the
+                // right shape for a bug.
+                //
+                // A database with no pre-migration copy lands
+                // here the same way: the pre-flight settles the
+                // two it opens, and anything left needs a
+                // question this hook cannot ask.
+                if matches!(
+                    err,
+                    AppError::SchemaFromTheFuture { .. }
+                        | AppError::SchemaWrittenElsewhere { .. }
+                        | AppError::PreMigrationBackupDeclined { .. }
+                ) {
+                    tracing::error!(%err, "fatal startup error, exiting");
+                    // Stopping on purpose is not a launch that
+                    // failed to paint (#595).
+                    render_mode::disarm_for_deliberate_exit();
+                    skin_recovery::graceful_exit();
+                    // `exit` runs no destructors, so the line
+                    // above would die in the writer's buffer.
+                    // Here it is the only account there is —
+                    // this path shows the user nothing.
+                    logging::flush();
+                    std::process::exit(1);
+                }
+                // The marker comes down through `setup_guard`,
+                // like every other failure in this closure.
+                return Err(Box::new(err));
+            }
+        };
+
+    // Before the first listing: the collation reads it on every
+    // comparison.
+    tauri::async_runtime::block_on(commands::preferences::load_sort_ignore_articles(
+        &state.app_db,
+    ));
+    // Before the first listing too: a run stopped while a profile picture
+    // was being set or removed left its row naming another file.
+    if let Err(err) = tauri::async_runtime::block_on(commands::profile_avatar::reconcile_avatars(
+        &state.app_db,
+        &state.paths,
+    )) {
+        tracing::warn!(%err, "profile pictures: could not be checked against their rows");
+    }
+
+    // Artwork reaches the webview through `convertFileSrc`, which
+    // the asset protocol gates on the static scope in
+    // `tauri.conf.json` — `$APPDATA` and `$APPLOCALDATA` only. A
+    // cache root on another drive (#619) matches none of those
+    // patterns, and the failure is silent: no error, no console
+    // message, just covers that never appear. Widen it before
+    // the frontend exists, and on every start, because the grant
+    // lives in the process rather than on disk.
+    commands::storage::grant_asset_scope(app.handle(), &state.paths);
+
+    // One registry every long operation reports into (#601), so
+    // the status bar can answer "why is this machine busy"
+    // without each task inventing its own surface. Managed
+    // before `state` so a task started during the rest of setup
+    // already has somewhere to announce itself.
+    app.manage(tasks::TaskRegistry::new(app.handle().clone()));
+
+    app.manage(state);
+
+    // From here on a database that cannot be copied before it
+    // migrates is asked about through the dialog plugin. Not
+    // earlier: `setup` runs on the event loop, which drains
+    // nothing until it returns, so the plugin's dialog asked from
+    // `AppState::init` would wait on it forever.
+    backup_prompt::install_running(app.handle().clone());
+
+    // Audio engine lives alongside AppState. `new` spawns the cpal
+    // output thread (silence callback) and the decoder thread, both
+    // receiving a clone of the AppHandle so they can emit Tauri
+    // events (player:position, player:state, player:track-ended,
+    // player:error) directly.
+    //
+    // Pull the persisted output-device name (if any) from the
+    // active profile so the user lands on whatever output they
+    // last picked instead of the OS default. Empty string in
+    // the row means "follow the OS default" — see
+    // `player_set_output_device`.
+    let (persisted_device, persisted_exclusive_output) = tauri::async_runtime::block_on(async {
+        let state = app.state::<AppState>();
+        let Ok(pool) = state.require_profile_pool().await else {
+            return (None, false);
+        };
+        let device: Option<String> = sqlx::query_scalar(
+            "SELECT value FROM profile_setting WHERE key = 'audio.output_device'",
+        )
+        .fetch_optional(&*pool)
+        .await
+        .ok()
+        .flatten()
+        .filter(|s: &String| !s.is_empty());
+        // Two keys because the setting outgrew its name: it
+        // was `audio.wasapi_exclusive` while exclusive output
+        // existed only on Windows. Reading both carries a
+        // Windows user's opt-in across the rename, and the
+        // current name wins when both rows exist — the legacy
+        // one is then whatever they had before the last toggle.
+        let exclusive: bool = sqlx::query_scalar::<_, String>(
+            "SELECT value FROM profile_setting
+                          WHERE key IN ('audio.exclusive_output', 'audio.wasapi_exclusive')
+                          ORDER BY key = 'audio.exclusive_output' DESC
+                          LIMIT 1",
+        )
+        .fetch_optional(&*pool)
+        .await
+        .ok()
+        .flatten()
+        .map(|s| s == "1" || s == "true")
+        .unwrap_or(false);
+        // Pause on device loss (#617) is restored below with
+        // every other audio setting, by
+        // `restore_profile_audio_settings`; only the two the
+        // engine's constructor needs are read here.
+        (device, exclusive)
+    });
+    let engine: Arc<AudioEngine> =
+        AudioEngine::new_with_device(engine_handle, persisted_device, persisted_exclusive_output);
+    // The profile's audio settings — volume, normalize,
+    // ReplayGain, the EQ curve, speed, the crossfades, pause on
+    // device loss. Restored here rather than left to the frontend's
+    // first `player_get_state`: every getter reads
+    // these atomics, and a view that asked first was answered
+    // with the boot default instead of the profile's own
+    // choice (#698). The same call runs on a profile switch.
+    tauri::async_runtime::block_on(async {
+        let state = app.state::<AppState>();
+        if let Ok(pool) = state.require_profile_pool().await {
+            commands::player::restore_profile_audio_settings(
+                &pool,
+                &engine,
+                commands::player::VolumeRestore::Activate,
+            )
+            .await;
+        }
+    });
+    app.manage(engine);
+
+    // Follow the system's default output while nothing is pinned
+    // (#627). Spawned after the engine is in state so the first
+    // notification finds it; one that arrives earlier is a
+    // no-op, the open that follows reads the default anyway.
+    audio::default_device::spawn(app.handle().clone());
+
+    // Filesystem watcher manager. Holds one notify watcher per
+    // `library_folder.is_watched=1` row in the active profile;
+    // the boot-time hydration walks the DB and arms each one
+    // so users don't need to re-toggle after a restart.
+    let watcher_handle = app.handle().clone();
+    let watcher = Arc::new(WatcherManager::new(watcher_handle));
+    let watcher_for_init = watcher.clone();
+    let restore_handle = app.handle().clone();
+    tauri::async_runtime::spawn(async move {
+        let state = restore_handle.state::<AppState>();
+        if let Ok(pool) = state.require_profile_pool().await {
+            if let Err(err) = watcher_for_init.restore_from_db(&pool).await {
+                tracing::warn!(%err, "watcher boot restore failed");
+            }
+        }
+    });
+    app.manage(watcher);
+
+    // Scan-on-start. Honours `profile_setting['library.scan_on_start']`
+    // (default OFF — opt in so power users with terabyte libraries
+    // don't pay the I/O at every launch). The rescan walks every
+    // `library_folder` row of the active profile and runs the
+    // same `scan_folder_inner` path the manual "Rescan" button
+    // uses, so the `scan:progress` toast surfaces automatically.
+    // Fire-and-forget — failures log but never block startup.
+    let scan_handle = app.handle().clone();
+    tauri::async_runtime::spawn(async move {
+        let state = scan_handle.state::<AppState>();
+        let Ok((pool, profile_id)) = state.require_profile_snapshot().await else {
+            return;
+        };
+        // A rule's relative window ("added in the last 30 days") moves
+        // with the calendar and with nothing else: once a launch, the
+        // custom smart playlists catch up with it, detached. On each way
+        // out below, and after a scan-on-start rather than beside it:
+        // spawned here, it would look for a scan in flight before this
+        // one had set its flag, and run alongside it.
+        let refresh_window =
+            || commands::smart_playlists::refresh_custom_in_background(&pool, Some(&scan_handle));
+        let enabled: bool = sqlx::query_scalar::<_, String>(
+            "SELECT value FROM profile_setting WHERE key = 'library.scan_on_start'",
+        )
+        .fetch_optional(&*pool)
+        .await
+        .ok()
+        .flatten()
+        .map(|v| v == "true" || v == "1")
+        .unwrap_or(false);
+        if !enabled {
+            refresh_window();
+            return;
+        }
+        let artwork_dir = state.paths.profile_artwork_dir(profile_id);
+        let folder_ids: Vec<i64> =
+            match sqlx::query_scalar("SELECT id FROM library_folder ORDER BY id")
+                .fetch_all(&*pool)
+                .await
+            {
+                Ok(rows) => rows,
+                Err(err) => {
+                    tracing::warn!(%err, "scan-on-start: list folders failed");
+                    refresh_window();
+                    return;
+                }
+            };
+        for folder_id in folder_ids {
+            if let Err(err) = commands::scan::scan_folder_inner(
+                &pool,
+                &artwork_dir,
+                folder_id,
+                Some(&scan_handle),
+                false,
+            )
+            .await
+            {
+                tracing::warn!(folder_id, %err, "scan-on-start: folder scan failed");
+            }
+        }
+        refresh_window();
+    });
+
+    // OS media controls (SMTC / MPRIS / MediaRemote) via
+    // souvlaki. Needs the main window to exist for HWND on
+    // Windows; on Linux/macOS the platform integration owns
+    // its own connection. Failure is non-fatal — playback
+    // keeps working without the OS overlay.
+    if let Some(controls) = media_controls::init(app.handle().clone()) {
+        app.manage(controls);
+    }
+
+    // Previous / play-pause / next under the taskbar thumbnail.
+    // Subclasses the main window, so it has to run on the thread
+    // that created it — `setup` does. Non-fatal as well.
+    #[cfg(target_os = "windows")]
+    if let Some(buttons) = taskbar_buttons::init(app) {
+        app.manage(buttons);
+    }
+
+    #[cfg(windows)]
+    if let Err(err) = super::tray::init(app.handle()) {
+        tracing::warn!(%err, "could not initialize notification-area controls");
+    }
+
+    // System-wide shortcuts, none bound until the user sets one.
+    // Registers from a task: the native backend runs each
+    // registration on this thread, free once `setup` returns.
+    global_shortcuts::init(app.handle(), global_shortcut_backend);
+
+    // The command is registered before setup; this event is a fallback.
+    app.listen("app://ready", move |_event| {
+        commands::ready::signal("event", Default::default());
+    });
+
+    super::resume_point::start_periodic_saves(app.handle());
+
+    let reveal_handle = app.handle().clone();
+    tauri::async_runtime::spawn(async move {
+        // `notify_one` stores a permit even when it fires before
+        // we reach this await, so a signal that arrives during the
+        // heavy first-launch init is never lost.
+        tokio::select! {
+            _ = commands::ready::wait() => {}
+            _ = tokio::time::sleep(Duration::from_secs(15)) => {
+                // Left exactly as it was: it is what keeps a launch
+                // merely slow instead of stuck. The elapsed time is
+                // logged so this line can be read against the
+                // frontend's own measurement (#626).
+                tracing::warn!(
+                    since_launch_ms = commands::ready::since_launch_ms(),
+                    "main window handoff: no ready signal in 15s, force-revealing main window; the renderer marker stays armed, so the next launch falls back to software rendering (#595)"
+                );
+            }
+        }
+        // Retry until a reveal actually succeeds. Bounded (10 ×
+        // 250 ms) so a permanently missing main window logs an
+        // error instead of spinning forever; each attempt re-runs
+        // the full reveal (show main + close splash).
+        for attempt in 0..10 {
+            if restore_bounds_and_reveal(reveal_handle.clone()).await {
+                return;
+            }
+            tracing::warn!(
+                attempt,
+                "main window handoff: reveal attempt failed, retrying"
+            );
+            tokio::time::sleep(Duration::from_millis(250)).await;
+        }
+        tracing::error!(
+            "main window handoff: exhausted 10 reveal attempts, main window remains hidden"
+        );
+    });
+
+    // The files this launch was opened with, or the playback it was
+    // handed, if any.
+    launch_args::open_when_ready(
+        app.handle(),
+        std::env::args_os(),
+        std::env::current_dir().ok().as_deref(),
+    );
+
+    // Setup reached its end, so the marker stays armed until
+    // something actually paints — which is what it is for.
+    setup_guard.succeeded();
+    skin_setup_guard.succeeded();
+    Ok(())
+}

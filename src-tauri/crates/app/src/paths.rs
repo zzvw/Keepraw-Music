@@ -1,0 +1,208 @@
+use std::path::PathBuf;
+
+use tauri::{AppHandle, Manager};
+
+use crate::error::{AppError, AppResult};
+
+/// File name of a profile's picture, in its directory and in its archive.
+pub const PROFILE_AVATAR_FILE: &str = "avatar.png";
+
+/// Resolved filesystem paths for the application.
+///
+/// Layout (on Windows example, equivalent on macOS/Linux via Tauri's data dir):
+///
+/// ```text
+/// <app_data>/keepraw-music/                 <- `root`
+/// ├── app.db                    (global registry + app settings)
+/// ├── avatars/                  (created, never written: see `profile_avatar`)
+/// └── profiles/
+///     └── <profile_id>/
+///         ├── data.db           (per-profile database)
+///         ├── avatar.png        (the profile's picture, when it has one)
+///         └── remote-downloads/ (offline copies the user asked for)
+///
+/// <cache_root>/                        <- `root` unless the user moved it
+/// ├── metadata_artwork/         (shared remote artwork cache, hash-addressed)
+/// └── profiles/
+///     └── <profile_id>/
+///         ├── artwork/          (per-profile artwork cache)
+///         ├── remote-artwork/   (per-profile remote cover cache)
+///         ├── remote-stream/    (per-profile remote audio cache)
+///         └── podcast-downloads/ (episodes downloaded, fetched again if lost)
+/// ```
+///
+/// # Why two roots (issue #619)
+///
+/// Artwork landed on the system drive whatever drive Keepraw Music itself was
+/// installed on, and a `C:` that is critically low on space takes the
+/// whole machine down with it. So the growing, *rebuildable* part of the
+/// tree can be pointed somewhere else.
+///
+/// The split is not "big things move". It is **evictable moves, chosen
+/// stays**: every directory under `cache_root` is content-addressed,
+/// LRU-evicted or, for podcast episodes, kept under a quota and fetched
+/// again from their host, so the worst case of a failed or missing move
+/// is a re-fetch. The databases and the offline downloads are things the user would have to
+/// recreate by hand, so moving them would be a migration rather than a
+/// setting, and they stay put.
+#[derive(Debug, Clone)]
+pub struct AppPaths {
+    pub root: PathBuf,
+    /// Where the rebuildable caches live. Equal to [`Self::root`] unless
+    /// the user moved them (issue #619).
+    pub cache_root: PathBuf,
+    pub app_db: PathBuf,
+    /// Created at startup since the first schema and never written: a
+    /// profile's picture lives in its own directory
+    /// ([`Self::profile_avatar`]). Kept so an install that has it is not
+    /// left with a folder nothing accounts for.
+    pub avatars_dir: PathBuf,
+    pub metadata_artwork_dir: PathBuf,
+    pub profiles_dir: PathBuf,
+}
+
+impl AppPaths {
+    /// Resolve all paths from a Tauri [`AppHandle`].
+    ///
+    /// Does **not** create any directories on disk. Call [`Self::ensure_dirs`]
+    /// after construction to materialize the layout.
+    ///
+    /// Caches resolve under the same root; [`Self::with_cache_root`]
+    /// moves them afterwards, once `app.db` has been opened and the
+    /// stored choice read.
+    pub fn from_handle(handle: &AppHandle) -> AppResult<Self> {
+        let data_dir = handle
+            .path()
+            .app_data_dir()
+            .map_err(|_| AppError::MissingAppDataDir)?;
+
+        Ok(Self::from_root(data_dir.join("keepraw-music")))
+    }
+
+    /// Same layout, resolved from the app-data root alone.
+    ///
+    /// Creates nothing on disk, same as [`Self::from_handle`].
+    pub fn from_root(root: PathBuf) -> Self {
+        Self {
+            app_db: root.join("app.db"),
+            avatars_dir: root.join("avatars"),
+            metadata_artwork_dir: root.join("metadata_artwork"),
+            profiles_dir: root.join("profiles"),
+            cache_root: root.clone(),
+            root,
+        }
+    }
+
+    /// Same layout with the caches rooted somewhere else (issue #619).
+    ///
+    /// Only the evictable directories move — see the type-level docs for
+    /// why. Passing the default root back in is a no-op, which is what
+    /// the "put it back" path in Settings does.
+    #[must_use]
+    pub fn with_cache_root(mut self, cache_root: PathBuf) -> Self {
+        self.metadata_artwork_dir = cache_root.join("metadata_artwork");
+        self.cache_root = cache_root;
+        self
+    }
+
+    /// Every directory that moves with [`Self::cache_root`], paired with
+    /// its path relative to that root.
+    ///
+    /// The app-wide ones only. Per-profile caches are enumerated by
+    /// [`Self::profile_cache_dir`], because there is no list of profile
+    /// ids at this level.
+    ///
+    /// Used by the move: copying and verifying walk the same list the
+    /// layout is built from, so a directory added to one is impossible
+    /// to forget in the other.
+    pub fn shared_cache_dirs(&self) -> [(&'static str, &PathBuf); 1] {
+        [("metadata_artwork", &self.metadata_artwork_dir)]
+    }
+
+    /// The app-data root for a bundle identifier, without a running app.
+    ///
+    /// Mirrors what Tauri's own resolver does — `app_data_dir()` is
+    /// `dirs::data_dir()/<identifier>` (see `tauri::path::PathResolver`)
+    /// — plus the `keepraw-music/` subdirectory [`Self::from_handle`] appends.
+    /// The identifier is read from the generated context at the call
+    /// site rather than hardcoded, so `tauri.conf.json` stays the single
+    /// source of truth.
+    pub fn root_for_identifier(identifier: &str) -> AppResult<PathBuf> {
+        dirs::data_dir()
+            .ok_or(AppError::MissingAppDataDir)
+            .map(|dir| dir.join(identifier).join("keepraw-music"))
+    }
+
+    /// Create every directory that the application expects to exist.
+    ///
+    pub fn ensure_dirs(&self) -> AppResult<()> {
+        std::fs::create_dir_all(&self.root)?;
+        std::fs::create_dir_all(&self.cache_root)?;
+        std::fs::create_dir_all(&self.avatars_dir)?;
+        std::fs::create_dir_all(&self.metadata_artwork_dir)?;
+        std::fs::create_dir_all(&self.profiles_dir)?;
+        Ok(())
+    }
+
+    /// Directory of a given profile (e.g. `<root>/profiles/42`).
+    pub fn profile_dir(&self, profile_id: i64) -> PathBuf {
+        self.profiles_dir.join(profile_id.to_string())
+    }
+
+    /// Per-profile database file (`<profile_dir>/data.db`).
+    pub fn profile_db(&self, profile_id: i64) -> PathBuf {
+        self.profile_dir(profile_id).join("data.db")
+    }
+
+    /// The profile's picture (`<profile_dir>/avatar.png`), a square PNG
+    /// made from the file the user picked
+    /// ([`keepraw_music_core::artwork::avatar`]). Under the profile's own
+    /// directory rather than the shared `avatars/` one: it is deleted with
+    /// the profile, travels in its archive, and the asset protocol already
+    /// serves `profiles/**`. One name per profile, so `profile.avatar_hash`
+    /// is what tells a new picture from the last one.
+    pub fn profile_avatar(&self, profile_id: i64) -> PathBuf {
+        self.profile_dir(profile_id).join(PROFILE_AVATAR_FILE)
+    }
+
+    /// Directory holding a profile's *caches* (e.g.
+    /// `<cache_root>/profiles/42`).
+    ///
+    /// Identical to [`Self::profile_dir`] until the user moves the
+    /// caches; the two diverge from that point on, which is why every
+    /// evictable per-profile directory below is built from this one and
+    /// every kept one from `profile_dir`.
+    pub fn profile_cache_dir(&self, profile_id: i64) -> PathBuf {
+        self.cache_root
+            .join("profiles")
+            .join(profile_id.to_string())
+    }
+
+    /// Per-profile artwork cache directory.
+    pub fn profile_artwork_dir(&self, profile_id: i64) -> PathBuf {
+        self.profile_cache_dir(profile_id).join("artwork")
+    }
+
+    /// Create the directory layout required for a brand-new profile.
+    pub fn ensure_profile_dirs(&self, profile_id: i64) -> AppResult<()> {
+        std::fs::create_dir_all(self.profile_dir(profile_id))?;
+        std::fs::create_dir_all(self.profile_cache_dir(profile_id))?;
+        std::fs::create_dir_all(self.profile_artwork_dir(profile_id))?;
+        Ok(())
+    }
+
+    /// Relative `data_dir` value stored in the `profile` table, so the layout
+    /// stays portable if the app data root moves.
+    pub fn profile_rel_dir(profile_id: i64) -> String {
+        format!("profiles/{}", profile_id)
+    }
+}
+
+pub(crate) fn require_local_track(path: &str) -> crate::error::AppResult<()> {
+    if keepraw_music_core::network_locator::is_locator(path) {
+        return Err(crate::error::AppError::Other(
+            "This track belongs to a legacy network share, which is no longer supported.".into(),
+        ));
+    }
+    Ok(())
+}

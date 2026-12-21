@@ -1,0 +1,280 @@
+[package]
+name = "keepraw-music"
+version = "1.0.0"
+description = "Local music player for desktop — real-time audio engine, your files stay on your machine."
+authors = ["Keepraw <49091395+keepraw@users.noreply.github.com>"]
+edition = "2021"
+license = "GPL-3.0-only"
+repository = "https://github.com/zzvw/Keepraw-Music"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "keepraw_music_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# Workspace-local: the business-logic crate. `sqlite` enables the
+# `sqlx::FromRow` derives on every domain type so the desktop command
+# handlers can still use them as `query_as` targets.
+keepraw-music-core = { path = "../core", features = ["sqlite", "playback"] }
+
+tauri = { version = "2", features = ["protocol-asset", "image-png", "tray-icon"] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+# The dialog plugin's own backend, taken as a direct dependency for the
+# one dialog that cannot go through the plugin: a fatal error inside the
+# Tauri `setup` hook (issue #526). `setup` runs from inside the event
+# loop, so a dialog that dispatches through `run_on_main_thread` — which
+# is what the plugin does — lands in a queue nobody drains until we
+# return, and we never return. `blocking_show` documents itself as
+# unsafe from the main thread for that reason. rfd is called directly,
+# on a thread of its own.
+#
+rfd = { version = "0.18", default-features = false, features = ["common-controls-v6"] }
+# Single-instance lock: a second `keepraw-music` invocation surrenders to the
+# first, which surfaces and focuses its main window. Prevents two audio
+# engines fighting over the same SQLite file and cpal device.
+tauri-plugin-single-instance = "2"
+# Cross-platform autostart wiring. Backed by:
+#  - Windows: HKCU\Software\Microsoft\Windows\CurrentVersion\Run
+#  - macOS:   LaunchAgent plist under ~/Library/LaunchAgents
+#  - Linux:   ~/.config/autostart/<bin>.desktop (XDG spec)
+# Persisted state lives entirely in the OS so the toggle survives an
+# uninstall/reinstall the same way Spotify's "Open on startup" does.
+tauri-plugin-autostart = "2"
+# Cross-platform native toast notifications. Bridged to Windows Action
+# Center (toastify), macOS NSUserNotification, and libnotify on Linux.
+# Off by default and gated on `app_setting['notifications.track_change']`.
+tauri-plugin-notification = "2"
+# System-wide shortcuts (`global_shortcuts`): RegisterHotKey on Windows,
+# Carbon hot keys on macOS (no accessibility permission needed), an X11
+# key grab on Linux. Wayland has no global grab; that session goes
+# through the XDG GlobalShortcuts portal instead, over the zbus below.
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+# `futures::stream::StreamExt::buffered` for the scanner's parallel
+# extract_file pipeline (CPU-bound hash + tag read run on the blocking
+# pool, capped at the host's parallelism count).
+futures = { version = "0.3", default-features = false, features = ["std"] }
+
+# Database
+sqlx = { version = "0.9", features = [
+    "runtime-tokio",
+    "sqlite",
+    "migrate",
+    "macros",
+    "chrono",
+] }
+# The C API underneath sqlx's SQLite driver, the same crate and version sqlx
+# links: a profile pool's connections get their own busy handler, which
+# reports a wait for the write lock (`db::lock_waiters`). No feature of its
+# own; sqlx's choose the build.
+libsqlite3-sys = { version = "0.40", default-features = false }
+
+# Errors and logging
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# Persistent rolling log file so AppImage / packaged users (no terminal
+# attached) can still hand a log to the maintainer when reporting bugs.
+tracing-appender = "0.2"
+dirs = "7"
+
+# Time handling
+chrono = { version = "0.4", features = ["serde"] }
+
+# Library scanning
+walkdir = "3"
+lofty = "0.25"
+# Standalone ID3v2 parser used to read the metadata blob embedded in
+# the DSF container's footer. Lofty doesn't accept a raw byte buffer
+# (it wants a full file), so the simpler `id3` crate is the cleanest
+# fit for the DSD scan path. Not used for anything else.
+id3 = "1"
+blake3 = "1"
+
+# Audio playback: symphonia decodes, cpal outputs, rubato resamples (in
+# `keepraw_music_core::playback`),
+# rtrb is the SPSC ring between decoder thread and audio callback,
+# crossbeam-channel carries AudioCmd from tokio commands to the decoder.
+symphonia = { version = "0.6", default-features = false, features = [
+    "mp3",
+    "flac",
+    "wav",
+    # Same crate as `wav` — `symphonia-format-riff`, already in the graph —
+    # under a different sub-feature. AIFF is Apple's container for the PCM
+    # that `wav` already decodes, so this adds a format, not a dependency.
+    "aiff",
+    "vorbis",
+    "ogg",
+    "aac",
+    "alac",
+    "isomp4",
+    "pcm",
+    # Symphonia 0.6 split metadata behind feature flags; `all-meta` keeps
+    # ID3/APE/Vorbis tag detection during probe scoring (the scanner uses
+    # lofty for the actual tag read, so this is purely for probe accuracy).
+    "all-meta",
+] }
+cpal = "0.18"
+rtrb = "0.4"
+crossbeam-channel = "0.5"
+
+
+# Regex for stripping HTML from Last.fm bio summaries
+regex = "1"
+
+# Filesystem watcher for auto-detecting new audio files in watched
+# library folders without a manual rescan.
+notify = "9"
+
+# Thumbnail pipeline (Piste E): decode source covers via `image`, then
+# resize with SIMD acceleration via `fast_image_resize`. Output is
+# re-encoded to JPEG via `image` so the asset protocol scope can stay
+# extension-locked.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp", "gif", "tiff"] }
+fast_image_resize = "6"
+# Static SVG → raster pipeline for smart-playlist brand covers (On Repeat
+# today, future families). default-features disabled because we don't
+# rasterise text or embedded raster — the SVGs are pure shapes/gradients,
+# which trims ~2 MB of font + image-codec deps from the bundle.
+resvg = { version = "0.51", default-features = false }
+usvg = { version = "0.51", default-features = false }
+tiny-skia = "0.12"
+anyhow = "1"
+
+# Last.fm signed API methods (auth.getMobileSession, track.scrobble,
+# track.updateNowPlaying) need an md5 of the param block + secret.
+hex = "0.4"
+base64 = "0.23"
+sha2 = "0.11"
+
+# Build proper file:// URIs for cover art paths handed to MPRIS / SMTC.
+# `url` is already in our transitive tree via reqwest.
+url = "2"
+
+quick-xml = { version = "0.42", features = ["serialize"] }
+uuid = { version = "1", features = ["v4", "v5"] }
+
+# Profile export / import: bundle the per-profile `data.db` + the
+# user's manual artwork into a single `.keepraw` (zip) file. We pick
+# zip 8.x for its `deflate` feature with a pure-Rust backend (no
+# native libz dep), keeping the cross-compile story clean. (The earlier
+# "zip 4.x" mention here drifted from the actual major after the bump
+# during Phase 1.a — kept the comment in sync with the dependency line.)
+zip = { version = "9", default-features = false, features = ["deflate", "time"] }
+
+# Duplicate copies go to the system's trash rather than off the library
+# alone (#878): the Recycle Bin, the freedesktop trash, NSFileManager.
+# Its `windows` and `objc2` are the versions Tauri already pulls in.
+# `chrono` only serves the crate's listing API, which nothing here uses;
+# apartment-threaded COM is the default it ships with (see `trash.rs`).
+# Since 5.3 the freedesktop trash is a feature of its own: without it,
+# `default-features = false` leaves Linux with no backend and the crate
+# does not build there. The `portal` feature stays off: inside Flatpak
+# `trash.rs` talks to the trash portal itself.
+trash = { version = "5.3", default-features = false, features = [
+  "coinit_apartmentthreaded",
+  "freedesktop",
+] }
+# Whether a copy and the copy kept for it are one file reached by two
+# paths (a mapped drive and its UNC path, a bind mount), which
+# `canonicalize` cannot tell: by volume and file index / device and inode.
+# Already in the tree through `walkdir`.
+same-file = "1"
+
+[dev-dependencies]
+# Sandboxed scratch directories for unit tests that touch the filesystem
+# (artwork extraction, folder cover fallback, etc.). Auto-cleaned on
+# Drop so a panicked test doesn't leak fixtures across the temp dir.
+tempfile = "3"
+# Writes a lyrics sidecar in a legacy encoding for the decoding test.
+encoding_rs = "0.8.42"
+# Builds the error the global-shortcut plugin flattens to text, so the
+# test that tells "taken" apart pins the wording. Already in the tree
+# under that plugin; the version is its own.
+global-hotkey = "0.8"
+# Hands a `log` record to the subscriber the way symphonia's lines reach
+# it, for the test of the log filter. Both already in the tree under
+# tracing-subscriber; the versions are its own.
+log = "0.4"
+tracing-log = "0.2"
+# Paused time for podcast tests.
+tokio = { version = "1", features = ["test-util"] }
+
+# Windows-only: opt-in bit-perfect playback via WASAPI Exclusive Mode.
+# `wasapi` is a thin safe wrapper over the Win32 audio COM API — it
+# pulls a slice of `windows-rs` features (Win32_Media_Audio,
+# Win32_System_Com, Win32_System_Threading, etc.) but **not** the full
+# Windows crate. Adds ~5-10 MB to the NSIS / MSI Windows binary; the
+# Linux + macOS bundles are untouched (the dep is target-gated).
+#
+# `windows` is included explicitly so we can call `CoInitializeEx` /
+# event-handle APIs from the exclusive-mode output thread without
+# going through `wasapi`'s less ergonomic wrappers.
+[target.'cfg(target_os = "windows")'.dependencies]
+souvlaki = "0.9"
+# cpal 0.17 raised its WASAPI render thread to time-critical on its own;
+# 0.18 does it only under `realtime` (MMCSS, falling back to
+# time-critical), and leaves the shared output at normal priority
+# without it. Windows only: on Linux the feature does nothing without
+# D-Bus, and macOS's render thread is CoreAudio's.
+cpal = { version = "0.18", features = ["realtime"] }
+wasapi = "0.28"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_System_Com",
+    # `IMMDeviceEnumerator` + `IMMNotificationClient`, so an unpinned
+    # output can follow the system's default endpoint (#627). Already in
+    # the graph via `wasapi`; named here because we call it directly.
+    "Win32_Media_Audio",
+    "Win32_System_Threading",
+    # `SetThreadExecutionState`: keep the machine awake while playing
+    # (`power.rs`).
+    "Win32_System_Power",
+    "Win32_Storage_FileSystem",
+    # Playback buttons under the taskbar thumbnail (`taskbar_buttons.rs`):
+    # ITaskbarList3 + window subclassing, the icons, the taskbar theme.
+    "Win32_UI_Shell",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Registry",
+    # Shuffle and repeat on the SMTC session souvlaki drives
+    # (`media_controls/smtc.rs`). souvlaki already turns all three on at
+    # this same version, so no crate is added.
+    "Foundation",
+    "Media",
+    "Win32_System_WinRT",
+] }
+# The COM plumbing `windows` is itself built on, at the very version it
+# uses. Needed because `#[implement]` — which builds the
+# `IMMNotificationClient` sink of #627 — expands to `::windows_core::`
+# paths, so the crate has to be nameable from our own root. Taking it
+# through `windows::core` is not an option: the macro writes the path.
+# Pinning the same 0.62 keeps one copy in the graph; a mismatched one
+# would compile into a *different* `IUnknownImpl` and the sink would no
+# longer satisfy the interface. Already in the lockfile as a dependency
+# of `windows` itself, so this adds a name, not a crate. Dependabot is held
+# back from both names above patch level for the same reason
+# (`.github/dependabot.yml`): moving either line on its own is never valid,
+# so the pair is bumped by hand when windows-rs realigns them.
+windows-core = "0.62"
+# `ICoreWebView2_19::SetMemoryUsageTargetLevel`, so a minimized or hidden
+# window's WebView2 gives memory back (`webview_memory.rs`). The very
+# version wry already pulls in through Tauri, so this adds a name, not a
+# crate; it moves with Tauri, never on its own.
+webview2-com = "0.39"

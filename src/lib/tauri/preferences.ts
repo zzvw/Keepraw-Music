@@ -1,0 +1,128 @@
+import { invoke } from "./invoke";
+
+import { announceSettingWrite } from "../settingWrites";
+
+export function rememberMainNavigation(route: object): Promise<void> {
+  return invoke<void>("remember_main_navigation", { route });
+}
+
+export function getAutoStart(): Promise<boolean> {
+  return invoke<boolean>("get_auto_start");
+}
+
+export function setAutoStart(enabled: boolean): Promise<void> {
+  return announceSettingWrite(invoke<void>("set_auto_start", { enabled }));
+}
+
+/** UI zoom level. Backend stores it in `app_setting` clamped to
+ *  [0.5, 2.0]; the frontend mirrors the same bounds on the Settings
+ *  slider and the keyboard-shortcut step, so all writes go through
+ *  the same validated path. */
+export const UI_ZOOM_MIN = 0.5;
+export const UI_ZOOM_MAX = 2.0;
+export const UI_ZOOM_STEP = 0.1;
+
+export function getUiZoom(): Promise<number> {
+  return invoke<number>("get_ui_zoom");
+}
+
+export function setUiZoom(zoom: number): Promise<void> {
+  return announceSettingWrite(invoke<void>("set_ui_zoom", { zoom }));
+}
+
+/**
+ * Who draws the frame around the window (issue #696).
+ *
+ * `chrome` is the stored choice; `draw` is what this platform resolved it
+ * into, which is the only part the interface acts on — `"none"` (the
+ * desktop's frame is there), `"titlebar"` (no frame, draw one) or
+ * `"overlay"` (macOS: the frame is transparent over our content, so leave
+ * the traffic lights room). `adwaita` is the desktop's frame restyled as
+ * a libadwaita header bar, so it draws `"none"` too. `options` lists the
+ * choices this platform and launch offer — `adwaita` only where GTK draws
+ * the frame, its Wayland backend — and `supported` is false where there
+ * is nothing to choose, which today means Windows.
+ */
+export type WindowChrome = "system" | "adwaita" | "app";
+
+export interface WindowChromeState {
+  chrome: WindowChrome;
+  draw: "none" | "titlebar" | "overlay";
+  supported: boolean;
+  options: WindowChrome[];
+  /** `app` is missing from `options` because this Wayland compositor
+   *  draws the frame itself; XWayland (next start) brings it back. */
+  app_needs_xwayland: boolean;
+}
+
+export function getWindowChrome(): Promise<WindowChromeState> {
+  return invoke<WindowChromeState>("get_window_chrome");
+}
+
+export function openCaptionSystemMenu(): Promise<void> {
+  return invoke<void>("open_caption_system_menu");
+}
+
+/** Persists AND applies, in one call: the backend owns both halves so a
+ *  stored choice and the window on screen cannot disagree. */
+export function setWindowChrome(
+  chrome: WindowChrome,
+): Promise<WindowChromeState> {
+  return announceSettingWrite(
+    invoke<WindowChromeState>("set_window_chrome", { chrome }),
+  );
+}
+
+/** The colour the `adwaita` frame takes: the page's background as
+ *  `#rrggbb` (the backend reads dark or light from it). Not a setting --
+ *  it follows the theme and the skin -- so no write is announced. */
+export function setWindowFrameColors(background: string): Promise<void> {
+  return invoke<void>("set_window_frame_colors", { background });
+}
+
+/** Broadcast after a successful write so the layout (which draws the bar)
+ *  and the Settings card re-read together, the way the zoom pair below
+ *  does. */
+export const WINDOW_CHROME_EVENT = "keepraw:window-chrome";
+
+/** Window-level event the keyboard shortcut handler dispatches every
+ *  time it nudges the zoom, so the Settings card stays in sync
+ *  without us having to plumb a context through. */
+export const UI_ZOOM_CHANGED_EVENT = "keepraw:ui-zoom-changed";
+
+/** Main window bounds in logical pixels. */
+export interface MainWindowBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export function getMainWindowBounds(): Promise<MainWindowBounds | null> {
+  return invoke<MainWindowBounds | null>("get_main_window_bounds");
+}
+
+export function setMainWindowBounds(bounds: MainWindowBounds): Promise<void> {
+  return invoke<void>("set_main_window_bounds", { bounds });
+}
+
+/**
+ * Forget the persisted main-window size + position so the next launch
+ * opens at the manifest default. Backs the Settings → Appearance
+ * "Reset window position" action.
+ */
+export function clearMainWindowBounds(): Promise<void> {
+  return invoke<void>("clear_main_window_bounds");
+}
+
+/** Whether artist and album listings set a leading article aside ("The
+ *  Beatles" under B). App-wide; the backend's `NAME` collation reads it. */
+export function getSortIgnoreArticles(): Promise<boolean> {
+  return invoke<boolean>("get_sort_ignore_articles");
+}
+
+export function setSortIgnoreArticles(enabled: boolean): Promise<void> {
+  return announceSettingWrite(
+    invoke<void>("set_sort_ignore_articles", { enabled }),
+  );
+}

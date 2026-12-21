@@ -1,0 +1,2890 @@
+/* ============================================================
+   Fluid — the 2.0 interface, and its default material
+   ============================================================
+   Two things live here, and the selector says which:
+
+   `:root[data-layout="fluid"]` keys every rule — this file is the
+   STRUCTURE of the 2.0 interface (the Home as a canvas, the sidebar as
+   a rail of tiles, the top bar as a control rail, one tabbed right
+   panel, the progress as the player bar's edge, the page heroes, the
+   immersive view), shared by every skin whose preset says
+   `layout: "fluid"` (`src/lib/skins.ts`). The views branch on the
+   same field, never on a skin id.
+
+   The token values declared at the top are the Fluid skin's own
+   material — cinematic, dark, music first: a near-black, slightly warm
+   foundation; one accent, the theme's (so the custom and cover accent
+   modes of #895 drive it); the playing record's own light spread
+   behind the Home canvas; DM Sans Variable throughout, with Playfair's
+   italic in exactly one place — the greeting. The recurring mark is a
+   short flowing curve: under section titles, as the player's progress,
+   across the mood spectrum. Depth comes from tone and spacing, never
+   from borders: the chrome is a set of surfaces one step apart,
+   hairlines only where an edge must be read.
+
+   Another skin on this layout (Liquid, `liquid.css`, imported after
+   this file) redeclares the `--fe-*` tokens on its own `data-skin`
+   and adds its material — glass, light — over the same structure.
+   That is why no rule below hard-codes a tone: surfaces are
+   `--fe-surface*`, tones over them `--fe-tone-*`, the light caught by
+   a top edge `--fe-edge*`. The literals that remain are white over
+   artwork or over the always-dark immersive view, where no ground
+   changes under them.
+
+   Three layers of rules:
+     1. the tokens and the body;
+     2. chrome by landmark (`aside`, `header`, `footer`, `main`) and by
+        the `data-*` marks the views carry;
+     3. the `fe-*` classes the Fluid Home, the mood spectrum, the side
+        panel and the player's wave progress mount — and the structure
+        of the shapes another preset can ask for through its `fluid`
+        field (the tuner, the horizon), so a skin paints them without
+        owning them.
+
+   Fluid itself is dark-only, like Lounge and Pulse: `app.css` lists it
+   in the extended `dark` variant, the scrollbar rules and the
+   high-contrast dark block. Liquid follows the theme. */
+
+:root[data-layout="fluid"] {
+  --fe-bg: #0b0b0e;
+  --fe-surface: #121216;
+  --fe-surface-2: #17171d;
+  --fe-ink: #f3f1ec;
+  --fe-ink-2: #b5b2aa;
+  --fe-ink-3: #8e8b83;
+  --fe-hairline: rgb(255 255 255 / 0.07);
+  --fe-hairline-strong: rgb(255 255 255 / 0.12);
+
+  /* Tones over a surface — rest, hover, active, strong — and the light
+     a top edge catches. White here; a skin on a light ground turns the
+     tones to black and keeps the edges white. */
+  --fe-tone-1: rgb(255 255 255 / 0.04);
+  --fe-tone-2: rgb(255 255 255 / 0.06);
+  --fe-tone-3: rgb(255 255 255 / 0.08);
+  --fe-tone-4: rgb(255 255 255 / 0.1);
+  --fe-edge: rgb(255 255 255 / 0.04);
+  --fe-edge-strong: rgb(255 255 255 / 0.06);
+  /* The page's own tone, opaque, for what scrolls under a sticky
+     header; and the page as a triplet for the scrims that fade into it. */
+  --fe-surface-0: #0d0d11;
+  --fe-bg-rgb: 11 11 14;
+
+  /* The theme's accent (or the picked colour, or the cover's — the
+     accent mode decides upstream). 400 reads on the dark ground and
+     takes dark ink when filled. */
+  --fe-accent: var(--accent-400);
+  --fe-accent-ink: #0b0b0e;
+
+  /* The cover's light. Written on the Home root by `useCoverGlow`;
+     these defaults are the brand's green so the page is lit before
+     the first sample lands. */
+  --fe-glow: #1f5a48;
+  --fe-glow-deep: #0f2b22;
+
+  --fe-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-layout="fluid"],
+:root[data-layout="fluid"] body {
+  color: var(--fe-ink);
+  background-color: var(--fe-bg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The ambient wrapper and the centre column paint 50 % slabs over the
+   body; the atmosphere must run through them. */
+:root[data-layout="fluid"] [class*="bg-app-ambient"],
+:root[data-layout="fluid"] div:has(> header):has(> main) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Two soft pools of the cover's colour behind the content column,
+   kept static as the page scrolls. */
+:root[data-layout="fluid"] body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 42% 38% at 72% 8%,
+      color-mix(in srgb, var(--fe-glow) 40%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 36% 30% at 18% 92%,
+      color-mix(in srgb, var(--fe-glow-deep) 70%, transparent),
+      transparent 72%
+    );
+}
+/* Everything the app draws sits above the atmosphere. */
+:root[data-layout="fluid"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Typographic roles (shared by Home, spectrum, player) ──── */
+:root[data-layout="fluid"] .fe-display {
+  font-weight: 560;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+:root[data-layout="fluid"] .fe-title {
+  font-weight: 540;
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+}
+:root[data-layout="fluid"] .fe-editorial {
+  font-family: var(--font-sans);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+:root[data-layout="fluid"] .fe-label {
+  font-size: 0.75rem;
+  font-weight: 540;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fe-ink-3);
+}
+:root[data-layout="fluid"] .fe-mono {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+:root[data-layout="fluid"] .fe-ink {
+  color: var(--fe-ink);
+}
+:root[data-layout="fluid"] .fe-ink-2 {
+  color: var(--fe-ink-2);
+}
+:root[data-layout="fluid"] .fe-ink-3 {
+  color: var(--fe-ink-3);
+}
+:root[data-layout="fluid"] .fe-accent {
+  color: var(--fe-accent);
+}
+
+/* ── Interactive baseline ──────────────────────────────────── */
+:root[data-layout="fluid"] .fe-press:active {
+  transform: scale(0.985);
+}
+:root[data-layout="fluid"] .fe-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3rem;
+  padding-block: 0;
+  padding-inline: 1rem 1.25rem;
+  border-radius: 9999px;
+  background-color: var(--fe-accent);
+  color: var(--fe-accent-ink);
+  font-weight: 560;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  box-shadow: 0 18px 40px -18px
+    color-mix(in srgb, var(--fe-accent) 70%, transparent);
+  transition:
+    transform 320ms var(--fe-ease),
+    filter 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-cta:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+:root[data-layout="fluid"] .fe-cta:active {
+  transform: translateY(0) scale(0.985);
+}
+:root[data-layout="fluid"] .fe-cta__icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background-color: rgb(0 0 0 / 0.14);
+}
+:root[data-layout="fluid"] .fe-link {
+  position: relative;
+  color: var(--fe-ink-2);
+  font-weight: 500;
+  transition: color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms var(--fe-ease);
+}
+/* The underline draws in from where the words start. */
+:root[dir="rtl"][data-layout="fluid"] .fe-link::after {
+  transform-origin: right;
+}
+:root[data-layout="fluid"] .fe-link:hover {
+  color: var(--fe-ink);
+}
+:root[data-layout="fluid"] .fe-link:hover::after {
+  transform: scaleX(1);
+}
+:root[data-layout="fluid"] .fe-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
+  color: var(--fe-ink-3);
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-icon-btn:hover {
+  color: var(--fe-ink);
+  background-color: var(--fe-tone-2);
+}
+:root[data-layout="fluid"] .fe-icon-btn[aria-pressed="true"] {
+  color: var(--fe-accent);
+}
+
+/* ── Artwork tiles ─────────────────────────────────────────── */
+:root[data-layout="fluid"] .fe-tile {
+  position: relative;
+  border-radius: 0.875rem;
+  overflow: hidden;
+  background-color: var(--fe-surface-2);
+  box-shadow:
+    0 1px 0 var(--fe-edge) inset,
+    0 10px 30px -18px rgb(0 0 0 / 0.9);
+  transition:
+    transform 420ms var(--fe-ease),
+    box-shadow 420ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-tile-hover:hover .fe-tile,
+:root[data-layout="fluid"]
+  .fe-tile-hover:focus-visible:not(:where([data-pointer-focus]))
+  .fe-tile {
+  transform: translateY(-3px);
+  box-shadow:
+    0 1px 0 var(--fe-edge-strong) inset,
+    0 26px 44px -22px color-mix(in srgb, var(--fe-glow) 60%, rgb(0 0 0 / 0.8));
+}
+:root[data-layout="fluid"] .fe-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+:root[data-layout="fluid"] .fe-hero-cover {
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 0 var(--fe-edge-strong) inset,
+    0 50px 90px -40px color-mix(in srgb, var(--fe-glow) 85%, transparent),
+    0 30px 60px -30px rgb(0 0 0 / 0.9);
+}
+
+/* ── Entry motion: a staggered rise, once, GPU-only ────────── */
+:root[data-layout="fluid"] .fe-rise {
+  animation: fe-rise 640ms var(--fe-ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes fe-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes fe-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Suggestion of the day ─────────────────────────────────── */
+/* The cover's light under the cover's end of the band: the same
+   blurred copy as the canvas aura (`PrecomputedBlur`, which holds the
+   blur, the darkening and the zoom: blurred once, not once per frame),
+   faded out where the text column begins. */
+:root[data-layout="fluid"] .fe-suggest__aura {
+  position: absolute;
+  inset-block: -4rem;
+  inset-inline: -4rem auto;
+  width: 42%;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.2;
+  mask-image: linear-gradient(to right, #000 30%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to right, #000 30%, transparent 92%);
+  animation: fe-fade-in 900ms var(--fe-ease) both;
+}
+/* The cover is on the right in a right-to-left language: the fade runs
+   the other way. */
+:root[dir="rtl"][data-layout="fluid"] .fe-suggest__aura {
+  mask-image: linear-gradient(to left, #000 30%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to left, #000 30%, transparent 92%);
+}
+
+/* ── Listening Canvas grid ─────────────────────────────────── */
+/* Plain CSS rather than stacked Tailwind variants: the three-column
+   tier starts at 1700 px, between `xl` and `2xl`. Two tiers: text over
+   queue beside the artwork from 1024 px; text · queue · artwork in one
+   row from 1700 px. */
+:root[data-layout="fluid"] .fe-canvas {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 2rem;
+  align-items: start;
+}
+/* The cover's light: a blurred, masked copy of the artwork under the
+   canvas, favouring the text column. The copy is `PrecomputedBlur`, a
+   bitmap blurred once; only its fade-in animates. A CSS filter here cost
+   the whole frame without a GPU: the Home drew one every 620 ms under
+   WebKitGTK's software renderer. */
+:root[data-layout="fluid"] .fe-canvas__aura {
+  position: absolute;
+  inset-block: -7rem -4rem;
+  inset-inline: -10rem 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.2;
+  background: radial-gradient(
+    ellipse 50% 60% at 55% 45%,
+    color-mix(in srgb, var(--fe-glow) 70%, transparent),
+    transparent 70%
+  );
+  mask-image: radial-gradient(
+    ellipse 62% 70% at 52% 40%,
+    #000 20%,
+    transparent 70%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 62% 70% at 52% 40%,
+    #000 20%,
+    transparent 70%
+  );
+  animation: fe-fade-in 900ms var(--fe-ease) both;
+}
+:root[data-layout="fluid"] .fe-canvas__resume {
+  margin-top: 1.75rem;
+}
+:root[data-layout="fluid"] .fe-canvas__queue {
+  margin-top: 2rem;
+}
+:root[data-layout="fluid"] .fe-canvas__art {
+  margin-top: 2.5rem;
+  justify-self: start;
+}
+@container (min-width: 43rem) {
+  :root[data-layout="fluid"] .fe-canvas {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  :root[data-layout="fluid"] .fe-canvas__text,
+  :root[data-layout="fluid"] .fe-canvas__queue {
+    grid-column: 1;
+  }
+  /* Keep queue durations clear of the artwork strip's overhang. */
+  :root[data-layout="fluid"] .fe-canvas__queue {
+    padding-inline-end: 2rem;
+  }
+  :root[data-layout="fluid"] .fe-canvas__art {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+    justify-self: end;
+  }
+  :root[data-layout="fluid"] .fe-canvas__strip {
+    inset-inline-start: -2.5rem;
+  }
+}
+@container (min-width: 82rem) {
+  :root[data-layout="fluid"] .fe-canvas {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3.4fr) auto;
+    column-gap: 3.5rem;
+  }
+  :root[data-layout="fluid"] .fe-canvas__text {
+    grid-column: 1;
+  }
+  :root[data-layout="fluid"] .fe-canvas__resume {
+    margin-top: 2.5rem;
+  }
+  :root[data-layout="fluid"] .fe-canvas__queue {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0;
+    align-self: end;
+    padding-bottom: 0.25rem;
+    /* Here the gap equals the strip's overhang, so the strip starts
+       on the queue's edge: three rems keep the durations clear. */
+    padding-inline-end: 3rem;
+  }
+  :root[data-layout="fluid"] .fe-canvas__art {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  :root[data-layout="fluid"] .fe-canvas__strip {
+    inset-inline-start: -3.5rem;
+  }
+}
+
+/* ── Mood spectrum ─────────────────────────────────────────── */
+:root[data-layout="fluid"] .fe-spectrum {
+  position: relative;
+  display: flex;
+  height: 10.5rem;
+  border-radius: 1.125rem;
+  overflow: hidden;
+  /* The band is always dark — its own gradient under a dark scrim — so
+     its ground and its ink are literals, not the skin's tokens, which a
+     light-ground skin turns dark. */
+  background-color: #121216;
+  isolation: isolate;
+}
+/* One continuous tempo gradient behind the five segments. Muted on
+   purpose: the hue says "which mood", the artwork says everything
+   else on this page. The one place a colour is not the accent. */
+:root[data-layout="fluid"] .fe-spectrum__band {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #3a3e78 0%,
+    #335f87 22%,
+    #3f8a7c 46%,
+    #a35a7a 70%,
+    #c0653f 100%
+  );
+  opacity: 0.55;
+}
+:root[data-layout="fluid"] .fe-spectrum__band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(11 11 14 / 0.1),
+    rgb(11 11 14 / 0.72)
+  );
+}
+/* A segment is a wrapper (the flex item that widens) holding the radio
+   button, which fills it, and — when selected — the start button beside
+   it. Two controls, two siblings. */
+:root[data-layout="fluid"] .fe-spectrum__seg {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  transition:
+    flex-grow 460ms var(--fe-ease),
+    background-color 300ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-spectrum__seg + .fe-spectrum__seg {
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.08);
+}
+:root[data-layout="fluid"] .fe-spectrum__seg:hover {
+  background-color: var(--fe-tone-1);
+}
+:root[data-layout="fluid"] .fe-spectrum__seg[data-checked="true"] {
+  flex-grow: 2.6;
+  background-color: var(--fe-tone-2);
+}
+:root[data-layout="fluid"] .fe-spectrum__radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem 1.125rem 1rem;
+  text-align: start;
+  color: #f3f1ec;
+}
+:root[data-layout="fluid"]
+  .fe-spectrum__radio:focus-visible:not(:where([data-pointer-focus])) {
+  outline: 2px solid var(--fe-accent);
+  outline-offset: -3px;
+}
+:root[data-layout="fluid"] .fe-spectrum__radio:disabled {
+  color: rgb(255 255 255 / 0.55);
+  cursor: not-allowed;
+}
+:root[data-layout="fluid"] .fe-spectrum__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+  padding-block: 0;
+  padding-inline: 0.625rem 0.875rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #fff;
+  transition: background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-spectrum__wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.75rem;
+  height: 3.75rem;
+  overflow: hidden;
+  opacity: 0.55;
+  transition: opacity 300ms var(--fe-ease);
+}
+:root[data-layout="fluid"]
+  .fe-spectrum__seg[data-checked="true"]
+  .fe-spectrum__wave {
+  opacity: 1;
+}
+:root[data-layout="fluid"] .fe-spectrum__wave svg {
+  width: 200%;
+  height: 100%;
+}
+:root[data-layout="fluid"] .fe-spectrum__detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 420ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-spectrum__detail > div {
+  overflow: hidden;
+}
+:root[data-layout="fluid"]
+  .fe-spectrum__seg[data-checked="true"]
+  .fe-spectrum__detail {
+  grid-template-rows: 1fr;
+}
+:root[data-layout="fluid"] .fe-spectrum__ruler {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0.25rem 0;
+}
+
+/* ── Wave progress (player) ────────────────────────────────── */
+:root[data-layout="fluid"] .fe-progress {
+  position: relative;
+  height: 1.25rem;
+  cursor: pointer;
+}
+:root[data-layout="fluid"] .fe-progress svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+:root[data-layout="fluid"] .fe-progress__thumb {
+  opacity: 0;
+  transition: opacity 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-progress:hover .fe-progress__thumb,
+:root[data-layout="fluid"]
+  .fe-progress:focus-visible:not(:where([data-pointer-focus]))
+  .fe-progress__thumb {
+  opacity: 1;
+}
+:root[data-layout="fluid"]
+  .fe-progress:focus-visible:not(:where([data-pointer-focus])) {
+  outline: 2px solid var(--fe-accent);
+  outline-offset: -2px;
+  border-radius: 0.25rem;
+}
+
+/* ── Horizon progress (player): a line of light ────────────── */
+/* `ProgressBar`'s `horizon` variant, for a preset whose
+   `fluid.progress` asks for it (Lounge): the edge's place and slider, a
+   straight line instead of the wave, and under the played part a
+   light that spills down into the bar. Everything moves by transform
+   from one factor (`--fe-progress`, 0–1), so a position tick only
+   recomposites. The spill sits under the bar's content: the footer is
+   its stacking context, the spill at `z-index: -1` inside it. */
+:root[data-layout="fluid"] footer:has(.fe-horizon) {
+  position: relative;
+  isolation: isolate;
+}
+/* The horizon is Lounge's progress bar: physical, like every timeline
+   (`ProgressBar` sets `dir="ltr"`), so its `left` and its origin stay. */
+:root[data-layout="fluid"] .fe-horizon__track {
+  position: relative;
+  display: block;
+}
+:root[data-layout="fluid"] .fe-horizon__line,
+:root[data-layout="fluid"] .fe-horizon__fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  pointer-events: none;
+}
+:root[data-layout="fluid"] .fe-horizon__line {
+  height: 1px;
+  background-color: var(--fe-hairline-strong);
+}
+:root[data-layout="fluid"] .fe-horizon__fill {
+  height: 2px;
+  margin-top: -0.5px;
+  border-radius: 1px;
+  background-color: var(--fe-accent);
+  transform-origin: left center;
+  transform: scaleX(var(--fe-progress, 0));
+}
+:root[data-layout="fluid"] .fe-horizon__spill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: -1;
+  height: 5.5rem;
+  pointer-events: none;
+  transform-origin: left top;
+  transform: scaleX(var(--fe-progress, 0));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--fe-accent) 14%, transparent),
+    transparent
+  );
+}
+/* The 4 Hz ticks glide rather than step; a drag follows the hand. */
+:root[data-layout="fluid"] .fe-horizon__fill,
+:root[data-layout="fluid"] .fe-horizon__spill,
+:root[data-layout="fluid"] .fe-horizon__head {
+  transition: transform 250ms linear;
+}
+:root[data-layout="fluid"]
+  .fe-horizon__track[data-seeking]
+  :is(.fe-horizon__fill, .fe-horizon__spill, .fe-horizon__head) {
+  transition: none;
+}
+/* The head travels by its own width: clipped to the track (with room
+   for the thumb at either end), so it never adds scrollable overflow. */
+:root[data-layout="fluid"] .fe-horizon__rail {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: clip;
+  overflow-clip-margin: 0.5rem;
+}
+:root[data-layout="fluid"] .fe-horizon__head {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--fe-progress, 0) * 100%));
+}
+:root[data-layout="fluid"] .fe-horizon__thumb {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: -0.3125rem 0 0 -0.3125rem;
+  border-radius: 9999px;
+  background-color: var(--fe-ink);
+  opacity: 0;
+  transition: opacity 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-horizon__track:hover .fe-horizon__thumb,
+:root[data-layout="fluid"]
+  .fe-horizon__track:focus-visible:not(:where([data-pointer-focus]))
+  .fe-horizon__thumb,
+:root[data-layout="fluid"] .fe-horizon__track[data-seeking] .fe-horizon__thumb {
+  opacity: 1;
+}
+:root[data-layout="fluid"]
+  .fe-horizon__track:focus-visible:not(:where([data-pointer-focus])) {
+  outline: 2px solid var(--fe-accent);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+/* ── Mood tuner: a receiver's dial ─────────────────────────── */
+/* `MoodTuner`, for a preset whose `fluid.moodRadio` is `tuner`
+   (Lounge). The dial: graduations along its top, the five moods as
+   stations in five equal columns under them, a needle on the chosen
+   one; the readout beside it from the two-column tier, under it below.
+   The needle and the stations share the dial's 1 rem inset, so the
+   needle lands on a station's centre. The skin paints the glass. */
+:root[data-layout="fluid"] .fe-tuner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "dial" "ruler" "readout";
+  column-gap: 1.25rem;
+}
+@container (min-width: 43rem) {
+  :root[data-layout="fluid"] .fe-tuner {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    grid-template-areas: "dial readout" "ruler readout";
+  }
+}
+:root[data-layout="fluid"] .fe-tuner__dial {
+  grid-area: dial;
+  position: relative;
+  height: 8.5rem;
+  border-radius: 1.125rem;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--fe-surface);
+  box-shadow:
+    inset 0 1px 0 var(--fe-edge);
+}
+/* Forty minor graduations, and a major one over each station. */
+:root[data-layout="fluid"] .fe-tuner__scale {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  top: 0.875rem;
+  height: 1.125rem;
+  pointer-events: none;
+  background:
+    linear-gradient(
+        90deg,
+        transparent calc(50% - 0.5px),
+        var(--fe-ink-3) calc(50% - 0.5px) calc(50% + 0.5px),
+        transparent calc(50% + 0.5px)
+      )
+      0 0 / 20% 100% repeat-x,
+    linear-gradient(90deg, var(--fe-hairline-strong) 0 1px, transparent 1px) 0
+      0 / 2.5% 0.5rem repeat-x;
+}
+:root[data-layout="fluid"] .fe-tuner__needle {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  top: 0.5rem;
+  bottom: 2.875rem;
+  z-index: 1;
+  pointer-events: none;
+  transform: translateX(calc(var(--fe-tuner-pos, 0.5) * 100%));
+  transition:
+    transform 620ms var(--fe-ease),
+    opacity 300ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-tuner__needle:not([data-tuned]) {
+  opacity: 0;
+}
+:root[data-layout="fluid"] .fe-tuner__needle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  border-radius: 1px;
+  background-color: var(--fe-accent);
+}
+:root[data-layout="fluid"] .fe-tuner__stations {
+  position: absolute;
+  inset: 0 1rem;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+:root[data-layout="fluid"] .fe-tuner__station {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0.375rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--fe-ink-3);
+  transition: color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-tuner__station:hover:not(:disabled) {
+  color: var(--fe-ink-2);
+}
+:root[data-layout="fluid"] .fe-tuner__station[data-checked="true"] {
+  color: var(--fe-ink);
+}
+:root[data-layout="fluid"] .fe-tuner__station:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+:root[data-layout="fluid"]
+  .fe-tuner__station:focus-visible:not(:where([data-pointer-focus])) {
+  outline: 2px solid var(--fe-accent);
+  outline-offset: -3px;
+}
+:root[data-layout="fluid"] .fe-tuner__ruler {
+  grid-area: ruler;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 1rem 0;
+}
+:root[data-layout="fluid"] .fe-tuner__readout {
+  grid-area: readout;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 8.5rem;
+  margin-top: 1rem;
+  padding: 1rem 1.125rem;
+  border-radius: 1.125rem;
+  overflow: hidden;
+  background-color: var(--fe-surface);
+  box-shadow:
+    inset 0 1px 0 var(--fe-edge);
+}
+@container (min-width: 43rem) {
+  :root[data-layout="fluid"] .fe-tuner__readout {
+    margin-top: 0;
+    align-self: start;
+    height: 8.5rem;
+  }
+}
+:root[data-layout="fluid"] .fe-tuner__wave {
+  position: absolute;
+  top: 1rem;
+  inset-inline-end: 1.125rem;
+  width: 5.5rem;
+  height: 1.25rem;
+  color: var(--fe-accent);
+}
+:root[data-layout="fluid"] .fe-tuner__title {
+  margin-top: 0.25rem;
+  font-size: 1.25rem;
+  color: var(--fe-ink);
+}
+:root[data-layout="fluid"] .fe-tuner__sub {
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--fe-ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+:root[data-layout="fluid"] .fe-tuner__foot {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: auto;
+}
+:root[data-layout="fluid"] .fe-tuner__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+  padding-block: 0;
+  padding-inline: 0.625rem 0.875rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--fe-accent-ink);
+  background-color: var(--fe-accent);
+  transition: filter 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-tuner__cta:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+:root[data-layout="fluid"] .fe-tuner__cta:disabled {
+  opacity: 0.6;
+}
+:root[data-layout="fluid"]
+  .fe-tuner__cta:focus-visible:not(:where([data-pointer-focus])) {
+  outline: 2px solid var(--fe-accent);
+  outline-offset: 2px;
+}
+:root[data-layout="fluid"] .fe-tuner__count {
+  font-size: 0.75rem;
+  color: var(--fe-ink-3);
+}
+
+/* ============================================================
+   Chrome — sidebar, header, footer, main
+   ============================================================ */
+
+/* ── Sidebar: a navigation rail ────────────────────────────── */
+/* Not a box: a tone that falls off a little towards the foot, a
+   hairline for its edge, and blocks told apart by rhythm rather than
+   rules. The view marks them — brand, profile, primary nav, sections,
+   rows — with `data-sidebar-*`, so nothing here reads a utility class.
+   Four levels, in order: the product (the wordmark), the person (the
+   profile panel), the places (the navigation), the person's own music
+   (the pinned pair as tiles, then the playlists as rows). */
+:root[data-layout="fluid"] .skin-sidebar-shell {
+  background-color: transparent !important;
+  border-inline-end: 0;
+  box-shadow: none;
+}
+:root[data-layout="fluid"] .skin-sidebar-shell > aside {
+  margin: 0 !important;
+  width: 17rem !important;
+  height: 100% !important;
+  color: var(--fe-ink-2);
+  background-color: var(--fe-surface) !important;
+  background-image: linear-gradient(
+    180deg,
+    var(--fe-surface) 0%,
+    color-mix(in srgb, var(--fe-surface) 55%, var(--fe-bg)) 100%
+  ) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: 1px 0 0 var(--fe-hairline) !important;
+}
+:root[data-layout="fluid"] .skin-sidebar-shell[data-collapsed] > aside {
+  width: 5rem !important;
+}
+:root[data-layout="fluid"] .skin-sidebar-shell > aside > div:first-child {
+  padding: 1.5rem 1.25rem 0.5rem !important;
+}
+:root[data-layout="fluid"]
+  .skin-sidebar-shell[data-collapsed]
+  > aside
+  > div:first-child {
+  padding: 1.25rem 0.75rem 0.5rem !important;
+}
+
+/* A — the product: the wordmark, settled; the mark in the accent. */
+:root[data-layout="fluid"] [data-sidebar-brand] {
+  margin-bottom: 1.25rem !important;
+  font-size: 1.0625rem;
+  font-weight: 540;
+  letter-spacing: -0.022em;
+  color: var(--fe-ink);
+}
+:root[data-layout="fluid"] [data-sidebar-brand] svg {
+  color: var(--fe-accent);
+}
+
+/* B — the person: a small panel, the avatar a step larger, the
+   library's size under the name. */
+:root[data-layout="fluid"] [data-sidebar-profile] {
+  border: 0 !important;
+  border-radius: 0.875rem !important;
+  padding: 0.625rem 0.75rem !important;
+  color: var(--fe-ink) !important;
+  background-color: var(--fe-tone-1) !important;
+  box-shadow: inset 0 1px 0 var(--fe-edge);
+  transition: background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-sidebar-profile]:hover {
+  background-color: var(--fe-tone-2) !important;
+}
+:root[data-layout="fluid"] [data-sidebar-profile] > div > div:first-child {
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.8125rem;
+}
+:root[data-layout="fluid"] [data-sidebar-profile] span[class*="text-sm"] {
+  font-size: 0.9375rem;
+  font-weight: 540;
+  letter-spacing: -0.01em;
+}
+:root[data-layout="fluid"] [data-sidebar-profile-sub] {
+  color: var(--fe-ink-3) !important;
+  font-size: 0.6875rem !important;
+  letter-spacing: 0.02em;
+}
+:root[data-layout="fluid"]
+  .skin-sidebar-shell[data-collapsed]
+  [data-sidebar-profile] {
+  padding: 0.5rem !important;
+}
+
+/* C — the places: rows of one height, the open one on a tone with
+   the accent's edge and its icon lit. */
+:root[data-layout="fluid"] [data-sidebar-nav] {
+  /* The profile panel's gutter at the start; at the end, the gutter
+     plus the width the scrolling area keeps for its scrollbar, so the
+     tiles end where the pinned playlists' tiles do. A breath above,
+     off the profile panel. */
+  padding-block: 1.25rem 0.5rem !important;
+  padding-inline: 1.25rem 1.875rem !important;
+}
+:root[data-layout="fluid"]
+  .skin-sidebar-shell[data-collapsed]
+  [data-sidebar-nav] {
+  padding: 0.75rem 0.75rem 0.5rem !important;
+}
+:root[data-layout="fluid"] [data-nav-item] {
+  position: relative;
+  height: 2.5rem;
+  padding: 0 0.75rem !important;
+  border-radius: 0.75rem !important;
+  color: var(--fe-ink-2) !important;
+  background-color: transparent !important;
+  font-size: 0.875rem;
+  font-weight: 480;
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-nav-item] > span:first-child {
+  color: var(--fe-ink-3);
+  transition: color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-nav-item]:hover {
+  color: var(--fe-ink) !important;
+  background-color: var(--fe-tone-1) !important;
+}
+:root[data-layout="fluid"] [data-nav-item]:hover > span:first-child {
+  color: var(--fe-ink);
+}
+:root[data-layout="fluid"] [data-nav-item][data-active] {
+  color: var(--fe-ink) !important;
+  background-color: var(--fe-tone-2) !important;
+  font-weight: 540;
+}
+:root[data-layout="fluid"] [data-nav-item][data-active] > span:first-child {
+  color: var(--fe-accent);
+}
+/* The signature mark: the accent's edge on the open row, with the
+   faintest glow — the same mark the Home's section titles carry. */
+:root[data-layout="fluid"] [data-nav-item][data-active]::before,
+:root[data-layout="fluid"] [data-sidebar-row="playlist"][data-active]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.625rem;
+  bottom: 0.625rem;
+  width: 2px;
+  border-radius: 2px;
+  background-color: var(--fe-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--fe-accent) 70%, transparent);
+}
+
+/* The pinned group (Home, Web Radio, Release Radar, Extensions…) as
+   tiles two to a row, in the pinned playlists' drawing: the icon over
+   the name on a tone, the open one ringed in the accent. The rows in
+   the scrolling sections keep their shape. */
+:root[data-layout="fluid"] [data-sidebar-nav] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+:root[data-layout="fluid"] [data-sidebar-nav] > * {
+  margin: 0 !important;
+}
+:root[data-layout="fluid"] [data-sidebar-nav] [data-nav-item] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  height: auto;
+  min-width: 0;
+  padding: 0.75rem !important;
+  border-radius: 0.875rem !important;
+  background-color: var(--fe-tone-1) !important;
+  box-shadow: inset 0 1px 0 var(--fe-edge);
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease),
+    box-shadow 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-sidebar-nav] [data-nav-item] > * {
+  margin: 0 !important;
+}
+:root[data-layout="fluid"]
+  [data-sidebar-nav]
+  [data-nav-item]
+  > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.625rem;
+  background-color: var(--fe-tone-2);
+}
+:root[data-layout="fluid"] [data-sidebar-nav] [data-nav-item] > div {
+  max-width: 100%;
+}
+:root[data-layout="fluid"] [data-sidebar-nav] [data-nav-item] > div > span {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 540;
+}
+:root[data-layout="fluid"] [data-sidebar-nav] [data-nav-item]:hover {
+  background-color: var(--fe-tone-2) !important;
+}
+:root[data-layout="fluid"] [data-sidebar-nav] [data-nav-item][data-active] {
+  background-color: var(--fe-tone-3) !important;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--fe-accent) 45%, transparent);
+}
+:root[data-layout="fluid"]
+  [data-sidebar-nav]
+  [data-nav-item][data-active]::before {
+  display: none;
+}
+:root[data-layout="fluid"]
+  .skin-sidebar-shell[data-collapsed]
+  [data-sidebar-nav] {
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
+}
+:root[data-layout="fluid"]
+  .skin-sidebar-shell[data-collapsed]
+  [data-sidebar-nav]
+  [data-nav-item] {
+  align-items: center;
+  padding: 0.5rem !important;
+}
+
+/* Sections: a breath between them, the title in the label voice. */
+:root[data-layout="fluid"] [data-sidebar-scroll] {
+  padding: 0.25rem 1.25rem 1.5rem !important;
+}
+:root[data-layout="fluid"]
+  .skin-sidebar-shell[data-collapsed]
+  [data-sidebar-scroll] {
+  padding: 0.25rem 0.75rem 1.5rem !important;
+}
+:root[data-layout="fluid"] [data-sidebar-scroll] > * + * {
+  margin-top: 1.75rem !important;
+}
+:root[data-layout="fluid"] [data-sidebar-section-title] {
+  margin: 0 0 0.625rem !important;
+  padding: 0 0.75rem !important;
+  font-size: 0.6875rem !important;
+  font-weight: 540 !important;
+  letter-spacing: 0.12em !important;
+  color: var(--fe-ink-3) !important;
+}
+:root[data-layout="fluid"] [data-sidebar-section-title] button {
+  color: var(--fe-ink-3);
+  transition: color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-sidebar-section-title] button:hover {
+  color: var(--fe-ink) !important;
+}
+:root[data-layout="fluid"] .skin-sidebar-shell > aside [role="separator"] {
+  background-color: var(--fe-hairline) !important;
+}
+
+/* D — the person's own music. The pinned pair (liked, recently
+   played) as two tiles side by side; the playlists as rows with a
+   larger cover, parted by space, the open one marked like a nav row. */
+:root[data-layout="fluid"] [data-sidebar-playlists] {
+  display: grid;
+  /* `minmax(0, …)`: a tile's label must not widen its column. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+:root[data-layout="fluid"] [data-sidebar-row="pinned"] > div:last-child {
+  width: 100%;
+  min-width: 0;
+}
+:root[data-layout="fluid"]
+  .skin-sidebar-shell[data-collapsed]
+  [data-sidebar-playlists] {
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
+}
+:root[data-layout="fluid"] [data-sidebar-playlists] > * {
+  margin: 0 !important;
+}
+:root[data-layout="fluid"] [data-sidebar-row="pinned"] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem !important;
+  border-radius: 0.875rem !important;
+  background-color: var(--fe-tone-1) !important;
+  box-shadow: inset 0 1px 0 var(--fe-edge);
+  transition:
+    background-color 180ms var(--fe-ease),
+    box-shadow 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-sidebar-row="pinned"] > * {
+  margin: 0 !important;
+}
+:root[data-layout="fluid"] [data-sidebar-row="pinned"]:hover {
+  background-color: var(--fe-tone-2) !important;
+}
+:root[data-layout="fluid"] [data-sidebar-row="pinned"][data-active] {
+  background-color: var(--fe-tone-3) !important;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--fe-accent) 45%, transparent);
+}
+:root[data-layout="fluid"] [data-sidebar-row="pinned"] > div:first-child > div {
+  border-radius: 0.625rem;
+}
+:root[data-layout="fluid"] [data-sidebar-row="pinned"] [class*="bg-pink"],
+:root[data-layout="fluid"] [data-sidebar-row="pinned"] [class*="bg-blue"] {
+  background-color: var(--fe-tone-2) !important;
+}
+:root[data-layout="fluid"] [data-sidebar-row="pinned"] [class*="text-blue"] {
+  color: var(--fe-ink-2) !important;
+}
+:root[data-layout="fluid"]
+  .skin-sidebar-shell[data-collapsed]
+  [data-sidebar-row="pinned"] {
+  align-items: center;
+  padding: 0.5rem !important;
+}
+:root[data-layout="fluid"] [data-sidebar-row="playlist"] {
+  position: relative;
+  grid-column: 1 / -1;
+  padding: 0.375rem 0.625rem !important;
+  border-radius: 0.75rem !important;
+  background-color: transparent !important;
+  transition: background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-sidebar-row="playlist"]:hover {
+  background-color: var(--fe-tone-1) !important;
+}
+:root[data-layout="fluid"] [data-sidebar-row="playlist"][data-active] {
+  background-color: var(--fe-tone-2) !important;
+}
+:root[data-layout="fluid"]
+  [data-sidebar-row="playlist"]
+  > div:first-child
+  > :is(img, div) {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.625rem;
+}
+:root[data-layout="fluid"] [data-sidebar-row] div[class*="text-sm"] {
+  color: var(--fe-ink-2) !important;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-sidebar-row]:hover div[class*="text-sm"],
+:root[data-layout="fluid"]
+  [data-sidebar-row][data-active]
+  div[class*="text-sm"] {
+  color: var(--fe-ink) !important;
+}
+:root[data-layout="fluid"] [data-sidebar-row="pinned"] div[class*="text-sm"] {
+  font-weight: 540;
+}
+:root[data-layout="fluid"] [data-sidebar-row] div[class*="text-[11px]"] {
+  color: var(--fe-ink-3) !important;
+  font-size: 0.6875rem;
+}
+
+/* ── Header: a control rail, not a bar ─────────────────────── */
+/* Transparent, no line under it: a thin layer of controls over the
+   page. Three zones the view marks with `data-topbar-*`: the three
+   navigation squares as one quiet cluster on the left; the search in
+   the middle, shorter and finer, its focus the one place the accent
+   and the cover's light appear up here; the theme switch and the
+   profile as one cluster on the right, so nothing sits alone in a
+   corner. */
+:root[data-layout="fluid"] header[class*="sticky"] {
+  height: 3.5rem !important;
+  padding: 0 1.5rem !important;
+  gap: 1.5rem;
+  color: var(--fe-ink);
+  background-color: transparent !important;
+  background-image: none !important;
+  border-bottom: 0 !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Left: squares, no discs, no borders. */
+:root[data-layout="fluid"] [data-topbar-left] {
+  gap: 0.125rem;
+}
+:root[data-layout="fluid"] [data-topbar-left] > * {
+  margin: 0 !important;
+}
+:root[data-layout="fluid"] [data-topbar-left] button {
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0.625rem !important;
+  background-color: transparent !important;
+  color: var(--fe-ink-3) !important;
+  box-shadow: none !important;
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-topbar-left] button:hover:not(:disabled) {
+  color: var(--fe-ink) !important;
+  background-color: var(--fe-tone-2) !important;
+}
+:root[data-layout="fluid"] [data-topbar-left] button:disabled {
+  opacity: 0.35;
+}
+
+/* Centre: the search. Shorter than the column it sits in, a tone with
+   a hairline; on focus the hairline takes the accent, a soft ring
+   spreads from it and the cover's light pools underneath. */
+:root[data-layout="fluid"] [data-topbar-search] {
+  max-width: 26rem !important;
+  margin: 0 auto !important;
+}
+/* Wide enough, the search sits on the bar's own middle rather than on
+   the middle of what the two clusters leave, which drifted left as the
+   right cluster is the wider one. */
+/* On the header's own width, not the window's: with the sidebar and
+   the panel open the column can be half the window, and a field
+   centred on it would cover the right cluster. Below the threshold it
+   stays in flow between the clusters. */
+:root[data-layout="fluid"] header[class*="sticky"] {
+  container-type: inline-size;
+}
+@container (min-width: 56rem) {
+  :root[data-layout="fluid"] [data-topbar-search] {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 26rem;
+    transform: translate(-50%, -50%);
+    margin: 0 !important;
+  }
+}
+:root[data-layout="fluid"] [data-topbar-search-field] {
+  height: 2.25rem;
+  padding-block: 0 !important;
+  padding-inline: 0.875rem 0.375rem !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  background-color: var(--fe-tone-1) !important;
+  color: var(--fe-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--fe-hairline) !important;
+  transition:
+    background-color 180ms var(--fe-ease),
+    box-shadow 240ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-topbar-search-field]:hover {
+  background-color: var(--fe-tone-2) !important;
+}
+:root[data-layout="fluid"] [data-topbar-search-field]:focus-within {
+  background-color: var(--fe-tone-2) !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fe-accent) 60%, transparent) !important;
+}
+:root[data-layout="fluid"] [data-topbar-search-field] > svg:first-child {
+  width: 1rem;
+  height: 1rem;
+  margin-inline-end: 0.625rem !important;
+  color: var(--fe-ink-3);
+}
+:root[data-layout="fluid"] [data-topbar-search-field] input {
+  font-size: 0.875rem;
+  color: var(--fe-ink) !important;
+  background-color: transparent !important;
+}
+:root[data-layout="fluid"] [data-topbar-search-field] input::placeholder {
+  color: var(--fe-ink-3) !important;
+}
+:root[data-layout="fluid"] [data-topbar-search-field] > button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-inline-start: 0.25rem !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  color: var(--fe-ink-3) !important;
+  background-color: transparent !important;
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-topbar-search-field] > button:hover,
+:root[data-layout="fluid"]
+  [data-topbar-search-field]
+  > button[class*="bg-emerald-500/15"] {
+  color: var(--fe-ink) !important;
+  background-color: var(--fe-tone-3) !important;
+}
+:root[data-layout="fluid"]
+  [data-topbar-search-field]
+  > button[class*="bg-emerald-500/15"] {
+  color: var(--fe-accent) !important;
+}
+
+/* Right: one cluster on a tone — the theme switch and the profile. */
+:root[data-layout="fluid"] [data-topbar-right] {
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background-color: var(--fe-tone-1);
+  box-shadow: inset 0 1px 0 var(--fe-edge);
+}
+:root[data-layout="fluid"] [data-topbar-right] > * {
+  margin: 0 !important;
+}
+:root[data-layout="fluid"] [data-topbar-theme] {
+  width: 2.75rem !important;
+  height: 1.625rem !important;
+  margin: 0 0.25rem !important;
+  border: 0 !important;
+  background-color: var(--fe-tone-3) !important;
+}
+:root[data-layout="fluid"] [data-topbar-theme] > div {
+  top: 0.1875rem !important;
+  inset-inline-start: 0.1875rem !important;
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  background-color: var(--fe-ink) !important;
+  color: var(--fe-bg) !important;
+}
+/* Tailwind v4 moves the knob with the `translate` property, not with
+   `transform`: override the same property, or the knob travels twice
+   and lands outside the track. */
+:root[data-layout="fluid"] [data-topbar-theme] > div[class*="translate-x-6"] {
+  translate: 1.125rem 0 !important;
+}
+:root[dir="rtl"][data-layout="fluid"]
+  [data-topbar-theme]
+  > div[class*="translate-x-6"] {
+  translate: -1.125rem 0 !important;
+}
+:root[data-layout="fluid"] [data-topbar-theme] > div svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+:root[data-layout="fluid"] [data-topbar-profile] {
+  height: 2.125rem;
+  gap: 0.5rem;
+  padding-block: 0 !important;
+  padding-inline: 0.25rem 0.75rem !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  background-color: transparent !important;
+  color: var(--fe-ink-2) !important;
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-topbar-profile] > * {
+  margin: 0 !important;
+}
+:root[data-layout="fluid"] [data-topbar-profile]:hover,
+:root[data-layout="fluid"] [data-topbar-profile][aria-expanded="true"] {
+  color: var(--fe-ink) !important;
+  background-color: var(--fe-tone-2) !important;
+}
+:root[data-layout="fluid"] [data-topbar-profile] > div:first-child {
+  width: 1.625rem;
+  height: 1.625rem;
+  font-size: 0.6875rem;
+}
+:root[data-layout="fluid"] [data-topbar-profile] > span {
+  font-size: 0.875rem;
+  font-weight: 520;
+  letter-spacing: -0.01em;
+}
+:root[data-layout="fluid"] [data-topbar-profile] > svg {
+  color: var(--fe-ink-3);
+}
+
+/* The bar's popovers (results, filters, the profile menu) and the audio
+   pipeline over the player bar: the panel tone, no border, rows on a
+   tone when hovered. */
+:root[data-layout="fluid"] [data-topbar-popover],
+:root[data-layout="fluid"] [data-audio-pipeline] {
+  border-color: transparent !important;
+  border-radius: 0.875rem !important;
+  background-color: var(--fe-surface-2) !important;
+  color: var(--fe-ink-2);
+  box-shadow:
+    inset 0 1px 0 var(--fe-edge-strong) !important;
+}
+:root[data-layout="fluid"]
+  [data-topbar-popover]
+  :is([class*="hover:bg-zinc-50"], [class*="hover:bg-zinc-100"]):hover {
+  background-color: var(--fe-tone-1) !important;
+}
+
+/* Footer: no border; a faint top gradient in the cover's colour says
+   "this surface belongs to what is playing". The wave at its top edge
+   is `ProgressBar`'s `edge` variant. */
+:root[data-layout="fluid"] footer {
+  color: var(--fe-ink-2);
+  background-color: var(--fe-surface) !important;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--fe-glow) 28%, transparent),
+    transparent 55%
+  ) !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
+}
+:root[data-layout="fluid"] footer > div[class*="h-24"] {
+  height: 4.25rem !important;
+}
+:root[data-layout="fluid"] footer img {
+  border-radius: 0.625rem;
+}
+:root[data-layout="fluid"] footer :where(button) {
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease),
+    transform 320ms var(--fe-ease);
+}
+/* A control that is on (shuffle, repeat, an open panel, the A-B loop)
+   writes its state as `text-emerald-500/600`: it wears the skin's
+   accent, tuned for its ground, at rest and under the pointer, which is
+   still on it right after the click. A skin's resting ink and hover
+   colour on the footer's buttons are `!important`, so this is too, and
+   more specific: without it, Liquid's ink painted every state away and
+   the hover colour of Pulse and Editorial hid the click that had just
+   changed it. Matched on the whole class token (`~=`), so a `hover:`
+   variant on a button that is off does not count. A button that also
+   carries an accent ground (`bg-emerald-*`: the EQ and device triggers
+   when open, the active EQ preset) is left out: Liquid and Pulse fill
+   it with the accent and write it in the accent's ink, which the accent
+   here would turn into accent on accent. */
+:root[data-layout="fluid"]
+  footer
+  button:is([class~="text-emerald-500"], [class~="text-emerald-600"]):not(
+    [class*="bg-emerald-"]
+  ) {
+  color: var(--fe-accent) !important;
+}
+
+/* The audio pipeline's stage cards: one tone up from the sheet, no
+   outline; the figures in the third ink, under the sentence that
+   explains them. The strip under the bar names the file in body ink,
+   unless the word is a warning (a probable fake lossless). */
+:root[data-layout="fluid"] [data-pipeline-card] {
+  border-color: transparent !important;
+  border-radius: 0.75rem !important;
+  background-color: var(--fe-tone-1) !important;
+}
+:root[data-layout="fluid"] [data-pipeline-figures],
+:root[data-layout="fluid"] footer [data-quality-figures] {
+  color: var(--fe-ink-3) !important;
+}
+:root[data-layout="fluid"] footer [data-quality-word]:not([data-quality-warn]) {
+  color: var(--fe-ink) !important;
+}
+
+/* Main: the editorial gutters; the Home brings its own container. */
+:root[data-layout="fluid"] main {
+  padding: 0.75rem 2rem 2rem !important;
+}
+@media (min-width: 1280px) {
+  :root[data-layout="fluid"] main {
+    padding: 0.75rem 3rem 2rem !important;
+  }
+}
+@media (min-width: 1536px) {
+  :root[data-layout="fluid"] main {
+    padding: 0.75rem 3.5rem 2rem !important;
+  }
+}
+
+/* Headings everywhere: DM Sans, settled weight, tight tracking. */
+:root[data-layout="fluid"] main h1,
+:root[data-layout="fluid"] main h2,
+:root[data-layout="fluid"] main h3 {
+  font-family: var(--font-sans) !important;
+  letter-spacing: -0.022em;
+}
+:root[data-layout="fluid"] main h1 {
+  font-weight: 560 !important;
+  letter-spacing: -0.03em;
+}
+/* Titles with a coloured underline (sections, the Settings h1): the
+   underline becomes the flow line. */
+:root[data-layout="fluid"] main :is(h1, h2)[class*="border-b-4"] {
+  position: relative;
+  border: 0 !important;
+  padding-bottom: 0.875rem !important;
+  font-weight: 540 !important;
+}
+:root[data-layout="fluid"] main :is(h1, h2)[class*="border-b-4"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 2.5rem;
+  height: 0.625rem;
+  background-color: var(--fe-accent);
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+}
+
+/* The Settings title draws its accent as a short bar under the h1
+   (`div.w-8.h-1.bg-emerald-500`): the same flow line. */
+:root[data-layout="fluid"]
+  main
+  h1
+  + div[class*="bg-emerald-500"][class*="h-1"] {
+  width: 2.5rem !important;
+  height: 0.625rem !important;
+  border-radius: 0 !important;
+  background-color: var(--fe-accent) !important;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+}
+
+/* Cards and panels: depth through tone. Bordered, rounded containers
+   lose their outline and sit one step above the page; the artwork hit
+   targets and the track table keep their own treatment. */
+:root[data-layout="fluid"]
+  main
+  :where(
+    [class*="rounded-xl"],
+    [class*="rounded-2xl"],
+    [class*="rounded-3xl"]
+  ):where([class*="border"]):where(
+    :not(
+      button,
+      a,
+      input,
+      select,
+      textarea,
+      [data-artwork-hit-target],
+      [data-track-table],
+      [role="switch"],
+      [role="radio"]
+    )
+  ) {
+  border-color: transparent !important;
+  background-color: var(--fe-surface) !important;
+  background-image: none !important;
+  box-shadow: inset 0 1px 0 var(--fe-edge) !important;
+}
+/* Settings groups are the one bordered container that is not a card:
+   a `details` with a summary; the same tone works. */
+:root[data-layout="fluid"] main details.settings-group {
+  border-color: transparent !important;
+  background-color: var(--fe-surface) !important;
+}
+/* Inputs keep an edge: a field needs one. */
+:root[data-layout="fluid"] :where(input, textarea, select):not(header input) {
+  background-color: var(--fe-surface-2) !important;
+  border-color: var(--fe-hairline-strong) !important;
+  color: var(--fe-ink) !important;
+}
+:root[data-layout="fluid"]
+  :where(input, textarea, select):not(header input):focus-visible {
+  border-color: var(--fe-accent) !important;
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--fe-accent);
+}
+/* Dialogs and popovers: one step above the page, no outline. */
+:root[data-layout="fluid"] [role="dialog"]:not([data-immersive]),
+:root[data-layout="fluid"] [role="menu"],
+:root[data-layout="fluid"] [role="listbox"] {
+  background-color: var(--fe-surface-2) !important;
+  border-color: transparent !important;
+  box-shadow:
+    inset 0 1px 0 var(--fe-edge-strong) !important;
+}
+/* Track table: tone-separated header, hover from `--track-row-hover`. */
+:root[data-layout="fluid"] [data-track-table] {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+:root[data-layout="fluid"] [data-track-table] [data-track-header] {
+  background-color: var(--fe-surface) !important;
+  color: var(--fe-ink-3);
+}
+
+/* ============================================================
+   Page heroes — library, album, artist, playlist, genre, year,
+   liked, history. Each view marks its header `data-page-hero`;
+   the rules below recompose it the way the Home's canvas reads:
+   kicker, display title, one quiet meta line, a pill CTA. The
+   markup is untouched, so the other skins keep their header.
+   ============================================================ */
+
+/* The coloured icon box (a note, a heart, a clock) goes: the kicker
+   and the title carry the page. Covers and photos stay. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  div[class*="rounded-2xl"]:has(> svg):not(:has(img)) {
+  display: none;
+}
+/* Kicker */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  [class*="tracking-widest"][class*="uppercase"] {
+  font-size: 0.75rem !important;
+  font-weight: 540 !important;
+  letter-spacing: 0.12em !important;
+  color: var(--fe-ink-3) !important;
+  margin-bottom: 0.625rem !important;
+}
+/* Title: the display face, balanced over two lines at most. */
+:root[data-layout="fluid"] main [data-page-hero] h1 {
+  font-size: clamp(2.25rem, 3vw, 3.5rem) !important;
+  font-weight: 560 !important;
+  letter-spacing: -0.035em !important;
+  line-height: 0.98 !important;
+  text-wrap: balance;
+  color: var(--fe-ink) !important;
+  margin-bottom: 0.875rem !important;
+}
+/* Meta lines: secondary ink, the counts in tertiary. */
+:root[data-layout="fluid"] main [data-page-hero] :is(div, p)[class*="text-sm"] {
+  color: var(--fe-ink-2);
+  font-size: 0.9375rem;
+}
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  :is(div, p)[class*="text-sm"][class*="text-zinc-500"] {
+  color: var(--fe-ink-3);
+}
+/* The artist under an album title: ink, the accent only on hover. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  button[class*="text-emerald-600"] {
+  color: var(--fe-ink) !important;
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-decoration: none !important;
+  transition: color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  button[class*="text-emerald-600"]:hover {
+  color: var(--fe-accent) !important;
+}
+/* Genre chips: a hairline, no fill. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  span[class*="rounded-full"][class*="bg-zinc-100"] {
+  background-color: transparent !important;
+  box-shadow: inset 0 0 0 1px var(--fe-hairline-strong);
+  color: var(--fe-ink-2) !important;
+}
+/* The cover: the Home's hero treatment. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  :is([class*="w-44"], [class*="w-48"], [class*="w-40"])[class*="rounded"] {
+  border-radius: 1.25rem !important;
+  box-shadow:
+    0 1px 0 var(--fe-edge-strong) inset,
+    0 30px 60px -28px rgb(0 0 0 / 0.95) !important;
+}
+/* The primary action: the pill CTA. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  button:where(
+    [class*="bg-emerald-500"],
+    [class*="bg-pink-500"],
+    [class*="rounded-full"][class*="text-white"]:not([class*="w-10"]):not(
+        [class*="absolute"]
+      )
+  ) {
+  height: 3rem;
+  padding-block: 0 !important;
+  padding-inline: 1.25rem 1.5rem !important;
+  border-radius: 9999px !important;
+  background-color: var(--fe-accent) !important;
+  color: var(--fe-accent-ink) !important;
+  font-size: 0.9375rem !important;
+  font-weight: 560 !important;
+  letter-spacing: -0.01em;
+  box-shadow: 0 18px 40px -18px
+    color-mix(in srgb, var(--fe-accent) 70%, transparent) !important;
+  transition:
+    transform 320ms var(--fe-ease),
+    filter 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  button:where(
+    [class*="bg-emerald-500"],
+    [class*="bg-pink-500"],
+    [class*="rounded-full"][class*="text-white"]:not([class*="w-10"]):not(
+        [class*="absolute"]
+      )
+  ):hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+/* Secondary actions with a label: a ghost pill. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  button[class*="border"][class*="px-"] {
+  height: 3rem;
+  padding: 0 1.25rem !important;
+  border-color: transparent !important;
+  border-radius: 9999px !important;
+  background-color: var(--fe-tone-2) !important;
+  color: var(--fe-ink-2) !important;
+  font-size: 0.9375rem !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  button[class*="border"][class*="px-"]:hover:not(:disabled) {
+  background-color: var(--fe-tone-4) !important;
+  color: var(--fe-ink) !important;
+}
+/* Icon groups (shuffle, edit, export…): no box, quiet icons. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  div[class*="p-1"][class*="rounded-xl"][class*="border"] {
+  border-color: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 0.25rem;
+}
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  div[class*="p-1"][class*="rounded-xl"][class*="border"]
+  button {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  color: var(--fe-ink-3) !important;
+  background-color: transparent !important;
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"]
+  main
+  [data-page-hero]
+  div[class*="p-1"][class*="rounded-xl"][class*="border"]
+  button:hover:not(:disabled) {
+  color: var(--fe-ink) !important;
+  background-color: var(--fe-tone-2) !important;
+}
+
+/* The playlist backdrop: the view paints a sheet of its accent from
+   the top; here it becomes a pool of light in the hero's corner, the
+   way the Home's canvas carries the cover's colour. */
+:root[data-layout="fluid"] main [class*="--playlist-header"] {
+  background: radial-gradient(
+    ellipse 58% 62% at 16% 0%,
+    color-mix(in srgb, var(--playlist-accent, var(--fe-glow)) 34%, transparent),
+    transparent 70%
+  ) !important;
+}
+
+/* ── The artist hero with a photo: a banner, not a header ─────────
+   The view breaks out of `main` with margins sized for the classic
+   `p-8`; this skin's gutters are 0.75 rem above and 2 / 3 / 3.5 rem at
+   the sides, so the same margins cut the top off (the backdrop button
+   with it) and stopped short of the edges. Here the banner takes the
+   column's full width from the top bar down, stands tall enough for
+   the photo to be seen, and keeps its name and actions at the foot,
+   where the scrim is. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero][class*="group/hero"][class*="-mx-8"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 22rem;
+  margin: -0.75rem -2rem 0 !important;
+  padding: 3.5rem 2rem 2rem !important;
+}
+@media (min-width: 1280px) {
+  :root[data-layout="fluid"]
+    main
+    [data-page-hero][class*="group/hero"][class*="-mx-8"] {
+    min-height: 25rem;
+    margin: -0.75rem -3rem 0 !important;
+    padding: 3.5rem 3rem 2rem !important;
+  }
+}
+@media (min-width: 1536px) {
+  :root[data-layout="fluid"]
+    main
+    [data-page-hero][class*="group/hero"][class*="-mx-8"] {
+    margin: -0.75rem -3.5rem 0 !important;
+    padding: 3.5rem 3.5rem 2rem !important;
+  }
+}
+/* The photo runs to the banner's foot; the scrim does the dissolving,
+   from nearly nothing at the top to the page's ground at the bottom. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero][class*="group/hero"]
+  > [aria-hidden="true"] {
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+:root[data-layout="fluid"]
+  main
+  [data-page-hero][class*="group/hero"]
+  > [aria-hidden="true"]
+  > div[class*="bg-linear-to-t"] {
+  background: linear-gradient(
+    to top,
+    var(--fe-bg) 0%,
+    rgb(var(--fe-bg-rgb) / 0.78) 22%,
+    rgb(var(--fe-bg-rgb) / 0.35) 55%,
+    rgb(var(--fe-bg-rgb) / 0.08) 100%
+  ) !important;
+}
+/* Name and portrait on one baseline at the foot. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero][class*="group/hero"]
+  > div[class*="items-center"] {
+  align-items: flex-end;
+}
+:root[data-layout="fluid"]
+  main
+  [data-page-hero][class*="group/hero"]
+  :is(img, div)[class*="w-48"] {
+  width: 8.5rem !important;
+  height: 8.5rem !important;
+}
+/* Over a photo the kicker and the counts take white, not the inks. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero][class*="group/hero"][class*="-mx-8"]
+  [class*="tracking-widest"][class*="uppercase"] {
+  color: rgb(255 255 255 / 0.72) !important;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
+}
+:root[data-layout="fluid"]
+  main
+  [data-page-hero][class*="group/hero"][class*="-mx-8"]
+  :is(div, p)[class*="text-sm"] {
+  color: rgb(255 255 255 / 0.8);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
+}
+:root[data-layout="fluid"] main [data-page-hero][class*="group/hero"] h1 {
+  font-size: clamp(3rem, 5vw, 5.25rem) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.04em !important;
+  line-height: 0.95 !important;
+}
+/* Ghost pills over a photo need a touch more ground. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero][class*="group/hero"]
+  button[class*="border"][class*="px-"] {
+  background-color: rgb(255 255 255 / 0.14) !important;
+  color: rgb(255 255 255 / 0.9) !important;
+}
+:root[data-layout="fluid"]
+  main
+  [data-page-hero][class*="group/hero"]
+  button[class*="border"][class*="px-"]:hover:not(:disabled) {
+  background-color: rgb(255 255 255 / 0.22) !important;
+  color: #fff !important;
+}
+/* The backdrop's own button, in the banner's corner, clear of the bar. */
+:root[data-layout="fluid"]
+  main
+  [data-page-hero][class*="group/hero"]
+  > button[class*="absolute"][class*="top-3"] {
+  top: 1rem !important;
+  inset-inline-end: 1.25rem !important;
+}
+
+/* ── Library tabs: text, the active one marked by the flow line ── */
+:root[data-layout="fluid"] main button[class*="border-b-2"] {
+  position: relative;
+  border: 0 !important;
+  padding-bottom: 1.125rem !important;
+  color: var(--fe-ink-3) !important;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] main button[class*="border-b-2"]:hover {
+  color: var(--fe-ink-2) !important;
+}
+:root[data-layout="fluid"]
+  main
+  button[class*="border-b-2"][class*="border-emerald-500"] {
+  color: var(--fe-ink) !important;
+  font-weight: 540;
+}
+:root[data-layout="fluid"]
+  main
+  button[class*="border-b-2"][class*="border-emerald-500"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0.25rem;
+  width: 2.5rem;
+  height: 0.625rem;
+  background-color: var(--fe-accent);
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+}
+:root[data-layout="fluid"]
+  main
+  div[class*="border-b"]:has(> div > button[class*="border-b-2"]) {
+  border-color: var(--fe-hairline) !important;
+}
+:root[data-layout="fluid"] main header[class*="border-b"] {
+  border-color: var(--fe-hairline) !important;
+}
+
+/* ── Grids: artists without a photo, genre and year cards ──────── */
+:root[data-layout="fluid"] main [class*="from-violet"] {
+  background-image: none !important;
+  background-color: var(--fe-surface-2) !important;
+  border-color: transparent !important;
+  box-shadow: inset 0 1px 0 var(--fe-edge) !important;
+}
+:root[data-layout="fluid"] main [class*="text-violet"] {
+  color: var(--fe-ink-3) !important;
+  font-weight: 500 !important;
+}
+:root[data-layout="fluid"]
+  main
+  button[class*="rounded-2xl"][class*="border"][class*="p-4"] {
+  border-color: transparent !important;
+  border-radius: 0.875rem !important;
+  background-color: var(--fe-surface) !important;
+  box-shadow: inset 0 1px 0 var(--fe-edge) !important;
+  transition: background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"]
+  main
+  button[class*="rounded-2xl"][class*="border"][class*="p-4"]:hover {
+  background-color: var(--fe-surface-2) !important;
+}
+
+/* ── Folder cards: a tone, a step up on hover, the tile in ink ── */
+:root[data-layout="fluid"] main [data-folder-card] {
+  background-color: var(--fe-surface) !important;
+  border-color: transparent !important;
+  box-shadow: inset 0 1px 0 var(--fe-edge) !important;
+  transition: background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] main [data-folder-card]:hover {
+  background-color: var(--fe-surface-2) !important;
+}
+:root[data-layout="fluid"]
+  main
+  [data-folder-card]
+  > div:first-child
+  > div:first-child {
+  background-color: var(--fe-tone-2) !important;
+  color: var(--fe-ink-2) !important;
+}
+
+/* ── Small labels and pills ────────────────────────────────────── */
+/* 10 px uppercase labels (table headers, section eyebrows): one
+   size up, settled weight, tertiary ink. White ones over artwork
+   keep their colour. */
+:root[data-layout="fluid"]
+  main
+  [class*="text-[10px]"][class*="uppercase"]:not([class*="text-white"]) {
+  font-size: 0.6875rem !important;
+  font-weight: 540 !important;
+  letter-spacing: 0.1em !important;
+  color: var(--fe-ink-3) !important;
+}
+/* Filter pills (history ranges): the accent fills the chosen one
+   with dark ink; the others are a hairline. */
+:root[data-layout="fluid"]
+  main
+  button[class*="rounded-full"][class*="text-xs"][class*="bg-emerald-500"] {
+  background-color: var(--fe-accent) !important;
+  color: var(--fe-accent-ink) !important;
+  font-weight: 540 !important;
+}
+:root[data-layout="fluid"]
+  main
+  button[class*="rounded-full"][class*="text-xs"][class*="bg-zinc-100"] {
+  background-color: transparent !important;
+  box-shadow: inset 0 0 0 1px var(--fe-hairline-strong);
+  color: var(--fe-ink-2) !important;
+}
+:root[data-layout="fluid"]
+  main
+  button[class*="rounded-full"][class*="text-xs"][class*="bg-zinc-100"]:hover {
+  background-color: var(--fe-tone-2) !important;
+  color: var(--fe-ink) !important;
+}
+/* The Hi-Res badge: no solid pill — a dark ground and the accent as
+   ink, over a cover or beside a title alike. */
+:root[data-layout="fluid"]
+  :is(
+    span,
+    div
+  )[class*="bg-emerald-500"][class*="text-[10px]"][class*="rounded"] {
+  background-color: rgb(11 11 14 / 0.78) !important;
+  color: var(--fe-accent) !important;
+  font-weight: 540 !important;
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--fe-accent) 35%, transparent);
+}
+
+/* ── Menus and popovers (portalled: no `main` here) ───────────── */
+/* A row that would fill with the accent on hover takes a tone instead;
+   the accent is kept for the chosen item's ink. */
+:root[data-layout="fluid"] [class*="hover:bg-emerald-500"]:hover {
+  background-color: var(--fe-tone-2) !important;
+  color: var(--fe-ink) !important;
+}
+:root[data-layout="fluid"]
+  [class*="hover:bg-emerald-500"][class*="text-emerald-500"]:hover {
+  color: var(--fe-accent) !important;
+}
+/* Every accent-filled button carries the accent's own ink, as the
+   CTAs do: speed presets, timer presets, confirms, badges. */
+:root[data-layout="fluid"] button[class*="bg-emerald-500 "],
+:root[data-layout="fluid"]
+  button[class*="bg-emerald-500"][class*="text-white"] {
+  background-color: var(--fe-accent) !important;
+  color: var(--fe-accent-ink) !important;
+}
+:root[data-layout="fluid"]
+  button[class*="hover:bg-emerald-600"]:hover:not(:disabled) {
+  background-color: var(--fe-accent) !important;
+  filter: brightness(1.06);
+}
+/* The chosen row of a settings list or the settings navigation: a
+   tone and the accent bar, as in the sidebar. */
+:root[data-layout="fluid"] main button[class*="bg-emerald-50 "] {
+  position: relative;
+  background-color: var(--fe-tone-1) !important;
+  color: var(--fe-ink) !important;
+}
+:root[data-layout="fluid"] main button[class*="bg-emerald-50 "]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 2px;
+  border-radius: 2px;
+  background-color: var(--fe-accent);
+}
+/* A settings page's "n modified · Reset": the count is a label in the
+   third ink with tabular figures, the reset a ghost pill — a secondary
+   action, so no accent. */
+:root[data-layout="fluid"] main .settings-modified-count,
+:root[data-layout="fluid"] main .settings-modified-dot {
+  color: var(--fe-ink-3) !important;
+  font-feature-settings: "tnum" 1;
+}
+:root[data-layout="fluid"] main button.settings-modified-reset {
+  background-color: var(--fe-tone-2) !important;
+  color: var(--fe-ink-2) !important;
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] main button.settings-modified-reset:hover {
+  background-color: var(--fe-tone-4) !important;
+  color: var(--fe-ink) !important;
+}
+
+/* ============================================================
+   The right-edge panel — one shell, three tabs (`FluidSidePanel`),
+   hosting the embedded forms of NowPlayingPanel, LyricsPanel and
+   QueuePanel. Same tone as the sidebar, a hairline for its edge.
+   ============================================================ */
+:root[data-layout="fluid"] .fe-panel {
+  color: var(--fe-ink-2);
+  background-color: var(--fe-surface);
+  box-shadow: -1px 0 0 var(--fe-hairline);
+}
+:root[data-layout="fluid"] .fe-panel :is(h2, h3) {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+}
+/* Tabs: text, the open one in full ink with the flow line under it. */
+:root[data-layout="fluid"] .fe-panel__tab {
+  position: relative;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--fe-ink-3);
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease);
+}
+/* Four tabs (WaveSync's, while a session runs) in the width of three: a
+   little tighter, and never on two lines. */
+:root[data-layout="fluid"] .fe-panel__tab {
+  white-space: nowrap;
+}
+:root[data-layout="fluid"] .fe-panel__tab.is-compact {
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+}
+:root[data-layout="fluid"] .fe-panel__tab:hover {
+  color: var(--fe-ink-2);
+  background-color: var(--fe-tone-1);
+}
+:root[data-layout="fluid"] .fe-panel__tab.is-active {
+  color: var(--fe-ink);
+  font-weight: 540;
+}
+:root[data-layout="fluid"] .fe-panel__tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1.75rem;
+  height: 0.5rem;
+  transform: translateX(-50%);
+  background-color: var(--fe-accent);
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+}
+/* Hairlines inside the bodies. */
+:root[data-layout="fluid"]
+  .fe-panel
+  :is([class*="border-t"], [class*="border-b"]) {
+  border-color: var(--fe-hairline) !important;
+}
+/* Small labels. */
+:root[data-layout="fluid"]
+  .fe-panel
+  [class*="text-[10px]"][class*="uppercase"] {
+  font-size: 0.6875rem !important;
+  font-weight: 540 !important;
+  letter-spacing: 0.1em !important;
+  color: var(--fe-ink-3) !important;
+}
+/* Links in the accent (open queue, read more): ink, accent on hover. */
+:root[data-layout="fluid"] .fe-panel button[class*="text-emerald-600"] {
+  color: var(--fe-ink-2) !important;
+  text-decoration: none !important;
+}
+:root[data-layout="fluid"] .fe-panel button[class*="text-emerald-600"]:hover {
+  color: var(--fe-accent) !important;
+}
+/* Rows (queue items, the rest of the album): a tone on hover. */
+:root[data-layout="fluid"]
+  .fe-panel
+  :is([class*="hover:bg-zinc-50"], [class*="hover:bg-zinc-100"]):hover {
+  background-color: var(--fe-tone-1) !important;
+}
+/* The queue's radio card: a tone, no coloured border. */
+:root[data-layout="fluid"] .fe-panel [class*="bg-emerald-50 "] {
+  background-color: var(--fe-tone-1) !important;
+  border-color: transparent !important;
+}
+
+/* ── Details: the cover edge to edge, the identity over it ──── */
+:root[data-layout="fluid"] .fe-panel__hero,
+:root[data-layout="fluid"] .fe-panel__hero [class*="rounded"] {
+  border-radius: 0 !important;
+}
+:root[data-layout="fluid"] .fe-panel__hero [class*="shadow"] {
+  box-shadow: none !important;
+}
+/* The identity over the scrim: the display face, white ink. */
+:root[data-layout="fluid"] .fe-panel__hero [class*="text-xl"] {
+  font-size: 1.5rem !important;
+  font-weight: 560 !important;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+:root[data-layout="fluid"] .fe-panel__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.625rem;
+  padding: 0 1rem;
+  border-radius: 9999px;
+  background-color: var(--fe-tone-2);
+  color: var(--fe-ink-2);
+  font-size: 0.875rem;
+  font-weight: 520;
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-panel__pill:hover:not(:disabled) {
+  background-color: var(--fe-tone-4);
+  color: var(--fe-ink);
+}
+:root[data-layout="fluid"] .fe-panel__pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* The lyrics glimpse: a quiet card that opens the Lyrics tab. */
+:root[data-layout="fluid"] .fe-panel__lyrics {
+  padding: 1rem 1.125rem;
+  border-radius: 0.875rem;
+  background-color: var(--fe-tone-1);
+  box-shadow: inset 0 1px 0 var(--fe-edge);
+  transition: background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] .fe-panel__lyrics:hover {
+  background-color: var(--fe-tone-3);
+}
+
+/* ── Lyrics: the sung line sharp and large, the others fading
+      with their distance from it ─────────────────────────────── */
+:root[data-layout="fluid"] .fe-panel ul > li > button {
+  font-size: 1.125rem !important;
+  line-height: 1.35 !important;
+  font-weight: 500;
+  color: var(--fe-ink-2) !important;
+  opacity: 0.5;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 2.4px currentColor;
+  transform: none !important;
+  /* Tailwind 4 writes `scale-[…]` as the `scale` property, which
+     `transform: none` leaves in place. */
+  scale: none !important;
+  /* The shadow changes in one step and the fill carries the fade: on
+     macOS an animated text-shadow leaves the line that just stopped being
+     sung with doubled, sliced glyphs once it settles (#1074). */
+  transition:
+    opacity 320ms var(--fe-ease),
+    -webkit-text-fill-color 320ms var(--fe-ease),
+    color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"]
+  .fe-panel
+  ul
+  > li:has(> button[class*="scale-[1.02]"])
+  > button {
+  font-size: 1.3125rem !important;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  color: var(--fe-ink) !important;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+:root[data-layout="fluid"]
+  .fe-panel
+  ul
+  > li:has(> button[class*="scale-[1.02]"])
+  + li
+  > button:not([class*="scale-[1.02]"]),
+:root[data-layout="fluid"]
+  .fe-panel
+  ul
+  > li:has(+ li > button[class*="scale-[1.02]"])
+  > button:not([class*="scale-[1.02]"]) {
+  opacity: 0.8;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 0.6px currentColor;
+}
+:root[data-layout="fluid"]
+  .fe-panel
+  ul
+  > li:has(> button[class*="scale-[1.02]"])
+  + li
+  + li
+  > button:not([class*="scale-[1.02]"]),
+:root[data-layout="fluid"]
+  .fe-panel
+  ul
+  > li:has(+ li + li > button[class*="scale-[1.02]"])
+  > button:not([class*="scale-[1.02]"]) {
+  opacity: 0.65;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 1.4px currentColor;
+}
+:root[data-layout="fluid"] .fe-panel ul > li > button:hover,
+:root[data-layout="fluid"]
+  .fe-panel
+  ul
+  > li
+  > button:focus-visible:not(:where([data-pointer-focus])) {
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+/* Browsing the lyrics away from the sung line (#1096): every line sharp
+   and legible, the sung one still the brightest. The fill comes back and
+   the shadow goes, as in the sharpening rules above. */
+:root[data-layout="fluid"] .fe-panel [data-lyrics-browsing] ul > li > button {
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+/* High contrast already keeps every line at full opacity. */
+:root[data-layout="fluid"]:not([data-contrast="high"])
+  .fe-panel
+  [data-lyrics-browsing]
+  ul
+  > li
+  > button:not([class*="scale-[1.02]"]):not(:hover) {
+  opacity: 0.75 !important;
+}
+/* The button back to the sung line, in the skin's ink. */
+:root[data-layout="fluid"] [data-lyrics-resume] {
+  font-family: var(--font-sans);
+  background-color: var(--fe-accent) !important;
+  color: var(--fe-accent-ink) !important;
+}
+:root[data-layout="fluid"] [data-lyrics-resume]:hover {
+  background-color: color-mix(in srgb, var(--fe-accent) 85%, white) !important;
+}
+/* Past lines keep their fade; the word being sung takes the accent. */
+:root[data-layout="fluid"] .fe-panel ul > li > button [class*="text-pink-500"] {
+  color: var(--fe-accent) !important;
+  /* The line's fill is transparent while it blurs and animates back to
+     opaque as it becomes the sung one; the word keeps its own, opaque
+     from the first frame of that transition. */
+  -webkit-text-fill-color: currentColor;
+}
+
+/* ============================================================
+   The immersive view — the same dark takeover, in this skin's voice:
+   the display face for the title, text tabs with the flow line, quiet
+   icon buttons, the progress as the wave, the lyrics fading with
+   their distance from the sung line.
+   ============================================================ */
+:root[data-layout="fluid"] [data-immersive] h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 2.4vw, 2.75rem) !important;
+  font-weight: 560 !important;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+:root[data-layout="fluid"] [data-immersive] h1 + div {
+  font-size: 1.0625rem;
+  color: rgb(255 255 255 / 0.72);
+}
+/* Tabs: no pill; text, the open one in white with the flow line. */
+:root[data-layout="fluid"] [data-immersive] [role="tablist"] {
+  padding: 0 !important;
+  gap: 0.25rem !important;
+  background-color: transparent !important;
+}
+:root[data-layout="fluid"] [data-immersive] [role="tab"] {
+  position: relative;
+  padding: 0.5rem 0.75rem 0.875rem !important;
+  border-radius: 0.625rem !important;
+  background-color: transparent !important;
+  color: rgb(255 255 255 / 0.6) !important;
+  font-weight: 500;
+  transition: color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-immersive] [role="tab"]:hover {
+  color: rgb(255 255 255 / 0.85) !important;
+}
+:root[data-layout="fluid"] [data-immersive] [role="tab"][aria-selected="true"] {
+  color: #fff !important;
+  font-weight: 540;
+}
+:root[data-layout="fluid"]
+  [data-immersive]
+  [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.125rem;
+  width: 1.75rem;
+  height: 0.5rem;
+  transform: translateX(-50%);
+  background-color: var(--fe-accent);
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+}
+/* Icon buttons: no disc behind them until hovered. */
+:root[data-layout="fluid"]
+  [data-immersive]
+  button[class*="p-2.5"][class*="rounded-full"] {
+  background-color: transparent !important;
+  color: rgb(255 255 255 / 0.7) !important;
+  transition:
+    color 180ms var(--fe-ease),
+    background-color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"]
+  [data-immersive]
+  button[class*="p-2.5"][class*="rounded-full"]:hover {
+  background-color: rgb(255 255 255 / 0.1) !important;
+  color: #fff !important;
+}
+:root[data-layout="fluid"]
+  [data-immersive]
+  button[class*="p-2.5"][class*="rounded-full"][class*="bg-white/25"] {
+  background-color: rgb(255 255 255 / 0.14) !important;
+  color: #fff !important;
+}
+/* Small labels in the queue tab. */
+:root[data-layout="fluid"]
+  [data-immersive]
+  [class*="text-[10px]"][class*="uppercase"] {
+  font-size: 0.6875rem !important;
+  font-weight: 540 !important;
+  letter-spacing: 0.1em !important;
+  color: rgb(255 255 255 / 0.55) !important;
+}
+/* The lyrics: settled weight, and a blur that grows with the distance
+   from the sung line (the column already fades them by opacity). */
+:root[data-layout="fluid"]
+  [data-immersive]
+  ul
+  > li
+  > button[class*="text-3xl"] {
+  font-family: var(--font-sans);
+  font-weight: 560 !important;
+  letter-spacing: -0.02em;
+  line-height: 1.2 !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 2.8px currentColor;
+  transform: none !important;
+  /* Tailwind 4 writes `scale-[…]` as the `scale` property, which
+     `transform: none` leaves in place. */
+  scale: none !important;
+  /* No text-shadow here either, as in the side panel (#1074). */
+  transition:
+    -webkit-text-fill-color 320ms var(--fe-ease),
+    color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"]
+  [data-immersive]
+  ul
+  > li:has(> button[class*="scale-[1.04]"])
+  > button {
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+:root[data-layout="fluid"]
+  [data-immersive]
+  ul
+  > li:has(> button[class*="scale-[1.04]"])
+  + li
+  > button:not([class*="scale-[1.04]"]),
+:root[data-layout="fluid"]
+  [data-immersive]
+  ul
+  > li:has(+ li > button[class*="scale-[1.04]"])
+  > button:not([class*="scale-[1.04]"]) {
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 0.8px currentColor;
+}
+:root[data-layout="fluid"]
+  [data-immersive]
+  ul
+  > li:has(> button[class*="scale-[1.04]"])
+  + li
+  + li
+  > button:not([class*="scale-[1.04]"]),
+:root[data-layout="fluid"]
+  [data-immersive]
+  ul
+  > li:has(+ li + li > button[class*="scale-[1.04]"])
+  > button:not([class*="scale-[1.04]"]) {
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 1.6px currentColor;
+}
+:root[data-layout="fluid"] [data-immersive] ul > li > button:hover,
+:root[data-layout="fluid"]
+  [data-immersive]
+  ul
+  > li
+  > button:focus-visible:not(:where([data-pointer-focus])) {
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+
+/* Browsing the lyrics away from the sung line (#1096): no blur. */
+:root[data-layout="fluid"]
+  [data-immersive]
+  [data-lyrics-browsing]
+  ul
+  > li
+  > button {
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+
+/* ── Track tables: a hairline under the header, rows parted by a
+      fainter one, the playing row marked by the accent's edge ──── */
+:root[data-layout="fluid"] [data-track-table] [class*="sticky"][class*="grid"] {
+  background-color: var(--fe-surface-0) !important;
+  border-color: var(--fe-hairline) !important;
+}
+:root[data-layout="fluid"] [data-track-table] [data-track-header] {
+  background-color: transparent !important;
+  color: var(--fe-ink-3);
+}
+:root[data-layout="fluid"] [data-track-row] {
+  border-color: var(--fe-tone-1) !important;
+}
+:root[data-layout="fluid"] [data-track-row][class*="bg-emerald-50 "] {
+  background-color: var(--fe-tone-1) !important;
+  box-shadow: inset 2px 0 0 var(--fe-accent);
+}
+:root[data-layout="fluid"] [data-track-row][class*="bg-emerald-50 "]:hover {
+  background-color: var(--fe-tone-3) !important;
+}
+
+/* ── Context menus: rounder, items as rows with their own corners ── */
+:root[data-layout="fluid"] [role="menu"] {
+  border-radius: 0.75rem !important;
+  padding: 0.375rem !important;
+}
+:root[data-layout="fluid"] [role="menu"] [role="menuitem"] {
+  border-radius: 0.5rem;
+  color: var(--fe-ink-2);
+}
+:root[data-layout="fluid"] [role="menu"] [role="menuitem"]:hover,
+:root[data-layout="fluid"]
+  [role="menu"]
+  [role="menuitem"]:focus-visible:not(:where([data-pointer-focus])) {
+  background-color: var(--fe-tone-2) !important;
+  color: var(--fe-ink);
+}
+:root[data-layout="fluid"] [role="menu"] [role="separator"] {
+  margin: 0.375rem 0.5rem !important;
+  background-color: var(--fe-hairline) !important;
+}
+
+/* ── Drop targets: play now, or add to the library ──────────
+   Two surfaces over the dimmed page while files are dragged over the
+   window. No dashed outline: the one under the pointer steps up a tone,
+   takes the accent's edge and the cover's light below it, and its title
+   carries the mark — the open item, as everywhere else. */
+:root[data-layout="fluid"] [data-drop-overlay] {
+  gap: 1.25rem;
+  padding: 2.25rem;
+  background-color: rgb(0 0 0 / 0.68);
+}
+:root[data-layout="fluid"] [data-drop-target] {
+  border: 0;
+  border-radius: 1.25rem;
+  background-color: var(--fe-surface);
+  box-shadow: inset 0 0 0 1px var(--fe-hairline);
+  transition:
+    background-color 180ms var(--fe-ease),
+    box-shadow 180ms var(--fe-ease),
+    transform 320ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-drop-ring] {
+  display: none;
+}
+:root[data-layout="fluid"] [data-drop-target][data-active] {
+  background-color: var(--fe-surface-2);
+  box-shadow:
+    inset 0 0 0 1.5px var(--fe-accent);
+  transform: translateY(-3px);
+}
+:root[data-layout="fluid"] [data-drop-icon] {
+  color: var(--fe-ink-3);
+  transition: color 180ms var(--fe-ease);
+}
+:root[data-layout="fluid"] [data-drop-target][data-active] [data-drop-icon] {
+  color: var(--fe-accent);
+}
+:root[data-layout="fluid"] [data-drop-title] {
+  position: relative;
+  padding-bottom: 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 1.625rem;
+  font-weight: 540;
+  letter-spacing: -0.022em;
+  color: var(--fe-ink);
+}
+:root[data-layout="fluid"] [data-drop-title]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 2.5rem;
+  height: 0.625rem;
+  translate: -50% 0;
+  background-color: var(--fe-accent);
+  opacity: 0;
+  transition: opacity 180ms var(--fe-ease);
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' fill='none'><path d='M0.5 5 C 5 0.5, 9 0.5, 13.5 5 S 22 9.5, 26.5 5 S 35 0.5, 39.5 5' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+}
+:root[data-layout="fluid"]
+  [data-drop-target][data-active]
+  [data-drop-title]::after {
+  opacity: 1;
+}
+:root[data-layout="fluid"] [data-drop-hint] {
+  font-size: 0.9375rem;
+  color: var(--fe-ink-2);
+}
+
+/* ── Reduced motion: no drift, no stagger, no lift ─────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-layout="fluid"] .fe-rise,
+  :root[data-layout="fluid"] .fe-canvas__aura,
+  :root[data-layout="fluid"] .fe-suggest__aura {
+    animation: none;
+  }
+  :root[data-layout="fluid"] .fe-spectrum__wave svg {
+    animation: none;
+  }
+  :root[data-layout="fluid"] .fe-horizon__fill,
+  :root[data-layout="fluid"] .fe-horizon__spill,
+  :root[data-layout="fluid"] .fe-horizon__head,
+  :root[data-layout="fluid"] .fe-tuner__needle,
+  :root[data-layout="fluid"] .fe-tuner__station,
+  :root[data-layout="fluid"] .fe-spectrum__seg,
+  :root[data-layout="fluid"] .fe-spectrum__detail,
+  :root[data-layout="fluid"] .fe-tile,
+  :root[data-layout="fluid"] .fe-cta,
+  :root[data-layout="fluid"] .fe-link::after,
+  :root[data-layout="fluid"] .fe-icon-btn,
+  :root[data-layout="fluid"] .fe-panel ul > li > button,
+  :root[data-layout="fluid"]
+    [data-immersive]
+    ul
+    > li
+    > button[class*="text-3xl"],
+  :root[data-layout="fluid"] [data-drop-target],
+  :root[data-layout="fluid"] [data-drop-icon],
+  :root[data-layout="fluid"] [data-drop-title]::after {
+    transition: none;
+  }
+  :root[data-layout="fluid"] .fe-tile-hover:hover .fe-tile,
+  :root[data-layout="fluid"]
+    .fe-tile-hover:focus-visible:not(:where([data-pointer-focus]))
+    .fe-tile,
+  :root[data-layout="fluid"] .fe-press:active,
+  :root[data-layout="fluid"] .fe-cta:hover,
+  :root[data-layout="fluid"] .fe-cta:active,
+  :root[data-layout="fluid"] main [data-page-hero] button:hover:not(:disabled),
+  :root[data-layout="fluid"] [data-drop-target][data-active] {
+    transform: none;
+  }
+}
+
+/* ── High contrast (#596): brighter inks, no cover light ───── */
+:root[data-layout="fluid"][data-contrast="high"] {
+  --fe-ink-2: #e6e3dc;
+  --fe-ink-3: #c9c6bd;
+  --fe-hairline: rgb(255 255 255 / 0.18);
+  --fe-hairline-strong: rgb(255 255 255 / 0.3);
+}
+:root[data-layout="fluid"][data-contrast="high"] body::before,
+:root[data-layout="fluid"][data-contrast="high"] .fe-canvas__aura,
+:root[data-layout="fluid"][data-contrast="high"] .fe-suggest__aura {
+  display: none;
+}
+/* No fading of the lines around the sung one: every line stays legible. */
+:root[data-layout="fluid"][data-contrast="high"] .fe-panel ul > li > button,
+:root[data-layout="fluid"][data-contrast="high"]
+  [data-immersive]
+  ul
+  > li
+  > button {
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+
+/* ── Reduced effects (`data-effects="reduced"`) ─────────────── */
+/* The lines around the sung one keep their fade and lose their blur: a
+   filter on text the karaoke repaints every frame is what a machine
+   without a GPU cannot afford. The mood band's waves stop drifting, and
+   the covers keep their edge without the long drop under them. */
+:root[data-layout="fluid"][data-effects="reduced"] .fe-panel ul > li > button,
+:root[data-layout="fluid"][data-effects="reduced"]
+  [data-immersive]
+  ul
+  > li
+  > button {
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+/* The atmosphere — the pools, the aurora, the wine light, the grain —
+   is fixed behind the page, which a compositor keeps still; without one
+   every frame of a scroll repaints it under the whole page (Lounge's
+   album grid at 8 fps with it, 18 without). The ground is drawn in its
+   own colour. */
+:root[data-layout="fluid"][data-effects="reduced"] body::before,
+:root[data-layout="fluid"][data-effects="reduced"] body::after {
+  display: none;
+}
+:root[data-layout="fluid"][data-effects="reduced"] .fe-spectrum__wave svg {
+  animation: none;
+}
+/* The horizon steps with the 4 Hz ticks instead of gliding between them:
+   the glide kept its three layers, the spill a gradient as tall as the
+   bar, moving every frame. */
+:root[data-layout="fluid"][data-effects="reduced"]
+  :is(.fe-horizon__fill, .fe-horizon__spill, .fe-horizon__head) {
+  transition: none;
+}
+/* Where the page repaints as it scrolls and the bar under its moving
+   progress, a shadow keeps its edge and loses its blur: a cover keeps
+   its material's hairline and the playing one its accent ring; the
+   primary actions, the open row's mark and the bar's light lose their
+   glow. */
+:root[data-layout="fluid"][data-effects="reduced"] .fe-tile,
+:root[data-layout="fluid"][data-effects="reduced"] .fe-hero-cover,
+:root[data-layout="fluid"][data-effects="reduced"] footer img,
+:root[data-layout="fluid"][data-effects="reduced"]
+  main
+  [data-page-hero]
+  :is([class*="w-44"], [class*="w-48"], [class*="w-40"])[class*="rounded"] {
+  box-shadow: 0 0 0 1px var(--fe-hairline) !important;
+}
+:root[data-layout="fluid"][data-effects="reduced"]
+  .fe-tile-hover[aria-current="true"]
+  .fe-tile {
+  box-shadow: 0 0 0 2px var(--fe-accent) !important;
+}
+:root[data-layout="fluid"][data-effects="reduced"]
+  :is(.fe-cta, .fe-tuner__cta, .aq-capsule__cta),
+:root[data-layout="fluid"][data-effects="reduced"] main [data-page-hero] button,
+:root[data-layout="fluid"][data-effects="reduced"]
+  footer
+  :is(.fe-horizon__fill, .fe-horizon__thumb),
+:root[data-layout="fluid"][data-effects="reduced"]
+  [data-nav-item][data-active]::before,
+:root[data-layout="fluid"][data-effects="reduced"]
+  [data-sidebar-row="playlist"][data-active]::before {
+  box-shadow: none !important;
+}
+
+/* The canvas tiers above are container queries on the page, not media
+   queries on the window: with the rail and the panel both open, a
+   1280 px window leaves the column too narrow for the two-column tier,
+   and the cover would cover the text. The query measures the page's
+   content box: 43 rem is a 1024 px window with the rail alone and the
+   2 rem gutters; 82 rem, a 1700 px one with the 3.5 rem gutters. */
+:root[data-layout="fluid"] main {
+  container-type: inline-size;
+}

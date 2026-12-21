@@ -1,0 +1,3120 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "back": "Back",
+    "save": "Save",
+    "close": "Close",
+    "confirm": "Confirm",
+    "open": "Open",
+    "optional": "(optional)",
+    "viewArtwork": "View artwork",
+    "loading": "Loading…",
+    "playing": "Playing",
+    "paused": "Paused"
+  },
+  "skinRecovery": {
+    "title": "Studio restored",
+    "message": "Keepraw Music started in safe mode after a possible skin problem. Studio is active so you can use the app again.",
+    "saveFailed": "Could not save it. Try again."
+  },
+  "rendering": {
+    "banner": {
+      "title": "Software rendering is on",
+      "message": "The interface did not appear during the previous startup. Keepraw Music disabled hardware acceleration to start again; rendering may be slower.",
+      "action": "See the details"
+    },
+    "card": {
+      "title": "Interface rendering",
+      "retryGpu": "Try the GPU again",
+      "restartToApply": "Applies at next startup",
+      "retryFailed": "Could not save it. Try again."
+    },
+    "mode": {
+      "gpu": "Hardware acceleration",
+      "software": "Software rendering"
+    },
+    "reason": {
+      "default": "default setting",
+      "forced": "set by KEEPRAW_RENDERER",
+      "previous-launch-never-painted": "the interface did not appear during the previous startup",
+      "remembered": "kept from the last successful start",
+      "software-did-not-help": "software rendering changed nothing, back to the default",
+      "software-unavailable": "this platform has no software rendering"
+    }
+  },
+  "onboarding": {
+    "defaultLibraryName": "Music",
+    "phase": {
+      "setup": "Getting started · {{current}}/{{total}}",
+      "compose": "Make Keepraw Music yours · {{current}}/{{total}}"
+    },
+    "actions": {
+      "close": "Close the tour",
+      "later": "Later",
+      "start": "Get started",
+      "folderLater": "Choose later",
+      "skipAll": "Skip all",
+      "skip": "Skip",
+      "continue": "Continue",
+      "back": "Back"
+    },
+    "welcome": {
+      "title": "Welcome to Keepraw Music",
+      "lede": "Your music, on your machine. Keepraw Music plays the files you already own: no subscription, and nothing leaves your computer without your say.",
+      "language": "Language",
+      "languageFallback": "Your system language isn't available yet: pick the one that suits you.",
+      "name": "Your first name or nickname",
+      "nameHint": "This profile's name, shown on Home.",
+      "namePlaceholder": "Your name",
+      "nameRequired": "Enter a name for this profile."
+    },
+    "photo": {
+      "title": "A picture for this profile",
+      "lede": "Optional: it replaces the initial in the sidebar and the profile menu. You can change or remove it later in Settings → General."
+    },
+    "folder": {
+      "title": "Where's your music?",
+      "lede": "Choose the folder that holds your albums. Keepraw Music starts reading it right away, in the background, while you carry on with the tour.",
+      "pick": "Choose a folder",
+      "drop": "or drop a folder or files onto the window",
+      "hint": "Dropped files are copied into the Keepraw Music folder inside your Music folder. You can add more folders later."
+    },
+    "scan": {
+      "preparing": "Preparing your library…",
+      "running": "Reading your music · {{current}} / {{total}}",
+      "done": "Library ready · +{{formatted}}",
+      "stopped": "Scan stopped · +{{formatted}}",
+      "failed": "The scan stopped"
+    },
+    "look": {
+      "title": "Your look",
+      "lede": "A skin changes the whole interface, a theme changes its colour. Everything applies at once, and lives in Settings → Appearance.",
+      "skin": "Skin",
+      "theme": "Theme",
+      "windows": "Windows"
+    },
+    "listening": {
+      "title": "Your listening",
+      "lede": "How tracks flow into each other and how they sound. Each card switches on in a click and can be fine-tuned in Settings → Audio.",
+      "crossfade": {
+        "title": "Crossfade",
+        "benefit": "Each track fades into the next over {{seconds}} seconds, with no silence in between."
+      },
+      "replaygain": {
+        "title": "Even volume",
+        "benefit": "ReplayGain brings every track to the same loudness, so you stop reaching for the volume."
+      }
+    },
+    "lyrics": {
+      "title": "Your lyrics",
+      "lede": "Keepraw Music finds synced lyrics online and lets you write your own. Choose where they're kept.",
+      "destination": "Where to save them"
+    },
+    "done": {
+      "title": "Your Keepraw Music is ready",
+      "lede": "Your library is in place. Enjoy the music!",
+      "ledeEmpty": "Add your music whenever you like: from Home, the library, or by dropping a folder onto the window.",
+      "ledeFailed": "The scan stopped. Start it again from the library: your settings are saved.",
+      "ledeScanning": "The scan carries on in the background: you can already play what it has found.",
+      "firstSteps": "On Home, \"First steps\" shows you what else Keepraw Music can do.",
+      "nothingYet": "No tracks yet: the scan hasn't found any so far.",
+      "library": "Go to the library",
+      "play": "Start playing",
+      "finish": "Finish",
+      "tourTitle": "Take a tour of the player bar?",
+      "tourBody": "A minute to find the lyrics, the queue, the mini-player and the rest, one icon at a time.",
+      "tourStart": "Take the tour",
+      "tourLater": "Later",
+      "settingsTitle": "There's much more to discover",
+      "settingsBody": "Equaliser, exclusive output, shortcuts, backups… Take a look around Settings.",
+      "settingsOpen": "Open Settings"
+    }
+  },
+  "sidebar": {
+    "nav": {
+      "home": "Home"
+    },
+    "sections": {
+      "open": "Open",
+      "library": "Library",
+      "playlists": "Playlists"
+    },
+    "open": {
+      "file": "File",
+      "folder": "Folder"
+    },
+    "library": {
+      "tracksCount_zero": "0 tracks",
+      "tracksCount_one": "{{count}} track",
+      "tracksCount_other": "{{count}} tracks",
+      "createLibraryAria": "Create a new library",
+      "none": "No libraries",
+      "popover": {
+        "label": "Library selection",
+        "header": "Libraries",
+        "countLine": "{{tracks}} · {{albums}}",
+        "tracks_zero": "0 tracks",
+        "tracks_one": "{{count}} track",
+        "tracks_other": "{{count}} tracks",
+        "albums_zero": "0 albums",
+        "albums_one": "{{count}} album",
+        "albums_other": "{{count}} albums",
+        "see": "See",
+        "new": "New"
+      },
+      "nav": {
+        "tracks": "Tracks",
+        "albums": "Albums",
+        "artists": "Artists",
+        "genres": "Genres",
+        "explorer": "Explorer"
+      }
+    },
+    "playlists": {
+      "createPlaylistAria": "Create a new playlist",
+      "liked": "Liked tracks",
+      "recent": "Recently played",
+      "emptySubtext_zero": "0 tracks",
+      "emptySubtext_one": "{{count}} track",
+      "emptySubtext_other": "{{count}} tracks",
+      "createSmartAria": "Create a smart playlist",
+      "importAria": "Import a playlist"
+    },
+    "myMusic": {
+      "title": "My music",
+      "addFolderAria": "Import a folder",
+      "tracks": "Tracks",
+      "albums": "Albums",
+      "artists": "Artists",
+      "genres": "Genres",
+      "years": "Years",
+      "folders": "Folders",
+      "playWithoutImportingAria": "Play without importing"
+    },
+    "playlistSection": {
+      "title": "Playlists"
+    },
+    "myLibrary": {
+      "playlistSubtext_zero": "0 tracks",
+      "playlistSubtext_one": "{{count}} track",
+      "playlistSubtext_other": "{{count}} tracks",
+      "playlistSubtextPending_zero": "0 tracks · not sent yet",
+      "playlistSubtextPending_one": "{{count}} track · not sent yet",
+      "playlistSubtextPending_other": "{{count}} tracks · not sent yet"
+    },
+    "pins": {
+      "title": "Pinned",
+      "pin": "Pin to sidebar",
+      "unpin": "Unpin",
+      "album": "Album",
+      "artist": "Artist"
+    }
+  },
+  "topbar": {
+    "search": {
+      "placeholder": "Search for a track, an artist, an album…",
+      "results_zero": "No results",
+      "results_one": "{{count}} result",
+      "results_other": "{{count}} results",
+      "empty": "No results match your search",
+      "recent": {
+        "title": "Recent searches",
+        "clear": "Clear",
+        "remove": "Remove “{{query}}” from recent searches"
+      },
+      "filters": {
+        "toggle": "Advanced filters",
+        "title": "Filters",
+        "close": "Close",
+        "reset": "Reset",
+        "hiRes": "Hi-Res",
+        "likedOnly": "Liked only",
+        "year": "Year (from → to)",
+        "durationMin": "Duration in minutes (from → to)",
+        "format": "Format",
+        "genres": "Genres"
+      },
+      "artists": "Artists",
+      "albums": "Albums",
+      "titles": "Tracks"
+    },
+    "theme": {
+      "enableLight": "Switch to light mode",
+      "enableDark": "Switch to dark mode"
+    },
+    "profile": {
+      "user": "User",
+      "changeProfile": "Change profile",
+      "settings": "Settings",
+      "about": "About",
+      "quit": "Quit app"
+    },
+    "showSidebar": "Show sidebar",
+    "hideSidebar": "Hide sidebar",
+    "collapseSidebar": "Collapse sidebar"
+  },
+  "home": {
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "night": "Good night"
+    },
+    "banner": {
+      "badge": "Ready to listen",
+      "subtitle": "Discover your favourite music and explore new sounds.",
+      "openFile": "Open a file",
+      "openFolder": "Open a folder",
+      "importFiles": "Import files",
+      "importFolder": "Import folder",
+      "browseLibrary": "Browse my library"
+    },
+    "stats": {
+      "library": "Library",
+      "liked": "Liked tracks",
+      "recent": "Recently played",
+      "playlists": "Playlists"
+    },
+    "recentlyPlayed": {
+      "title": "Recently played",
+      "emptyTitle": "Nothing played yet",
+      "emptyDescription": "Play a track to have it appear here. Your listening history builds up as you discover new music."
+    },
+    "recentlyAdded": {
+      "title": "Recently added"
+    },
+    "dailyMix": {
+      "title": "For you",
+      "regenerate": "Regenerate",
+      "regenerating": "Generating…",
+      "emptyTitle": "No Daily Mix yet",
+      "emptyDescription": "Listen to a few tracks then click Regenerate to create your personalised mixes.",
+      "label": "Daily Mix",
+      "trackCount_one": "{{count}} track",
+      "trackCount_other": "{{count}} tracks"
+    },
+    "onRepeat": {
+      "label": "On Repeat"
+    },
+    "artistMix": {
+      "label": "Artist mix",
+      "name": "{{name}} Mix",
+      "description": "{{name}} and artists like them"
+    },
+    "genreMix": {
+      "label": "Genre mix",
+      "name": "{{name}} Mix",
+      "description": "The best of {{name}} in your library"
+    },
+    "decadeMix": {
+      "label": "Decade mix",
+      "name": "The {{decade}}s",
+      "description": "Your music from the {{decade}}s"
+    },
+    "seeAll": "See all",
+    "fluid": {
+      "resumeKicker": "Pick up where you left off",
+      "resume": "Resume",
+      "pause": "Pause",
+      "play": "Play",
+      "openAlbum": "Open the album",
+      "upNext": "Up next",
+      "recentStrip": "Last played",
+      "remaining": "{{time}} left",
+      "radio": "Radio",
+      "moodStart": "Start the radio",
+      "tempo": "Tempo",
+      "featuredKicker": "You keep coming back to it",
+      "featuredCta": "Play again",
+      "yourMixes": "Your mixes",
+      "leadKicker": "Latest addition",
+      "liked_zero": "0 liked tracks",
+      "liked_one": "{{count}} liked track",
+      "liked_other": "{{count}} liked tracks",
+      "plays_zero": "0 plays",
+      "plays_one": "{{count}} play",
+      "plays_other": "{{count}} plays"
+    }
+  },
+  "library": {
+    "header": {
+      "addFolder": "Add a folder",
+      "subtext": {
+        "tracks_zero": "0 tracks",
+        "tracks_one": "{{count}} track",
+        "tracks_other": "{{count}} tracks",
+        "albums_zero": "0 albums",
+        "albums_one": "{{count}} album",
+        "albums_other": "{{count}} albums",
+        "artists_zero": "0 artists",
+        "artists_one": "{{count}} artist",
+        "artists_other": "{{count}} artists",
+        "genres_zero": "0 genres",
+        "genres_one": "{{count}} genre",
+        "genres_other": "{{count}} genres",
+        "years_zero": "0 years",
+        "years_one": "{{count}} year",
+        "years_other": "{{count}} years",
+        "folders_zero": "0 folders",
+        "folders_one": "{{count}} folder",
+        "folders_other": "{{count}} folders",
+        "playlists_zero": "0 playlists",
+        "playlists_one": "{{count}} playlist",
+        "playlists_other": "{{count}} playlists",
+        "quality_zero": "No lossless file",
+        "quality_one": "{{count}} lossless file",
+        "quality_other": "{{count}} lossless files"
+      }
+    },
+    "tabs": {
+      "tracks": "Tracks",
+      "albums": "Albums",
+      "artists": "Artists",
+      "genres": "Genres",
+      "years": "Years",
+      "folders": "Folders",
+      "playlists": "Playlists"
+    },
+    "empty": {
+      "tracks": {
+        "title": "Empty library",
+        "description": "Import audio files or a folder to populate your library."
+      },
+      "albums": {
+        "title": "No albums found",
+        "description": "Import audio files to automatically create albums."
+      },
+      "artists": {
+        "title": "No artists found",
+        "description": "Import some audio files to get started."
+      },
+      "genres": {
+        "title": "No genres found",
+        "description": "Import audio files to explore different genres."
+      },
+      "years": {
+        "title": "No years found",
+        "description": "Tracks appear here grouped by the year their tags give."
+      },
+      "folders": {
+        "title": "No folders imported",
+        "description": "Import a folder from the action bar to browse it here."
+      },
+      "sourceFiltered": {
+        "description": "Nothing from this source. Switch source above, or copy the server's catalogue from the settings."
+      }
+    },
+    "actions": {
+      "importFiles": "Import files",
+      "importFolder": "Import a folder",
+      "share": "Share (coming soon)",
+      "rescan": "Rescan the library",
+      "rescanning": "Rescan in progress…",
+      "changeArtwork": "Change the image (coming soon)",
+      "edit": "Edit the library",
+      "delete": "Delete the library",
+      "deleteConfirm": "Click again to confirm",
+      "importing": "Importing…",
+      "deepRescan": "Deep rescan (re-reads every file, slower)",
+      "deepRescanning": "Deep rescan in progress…"
+    },
+    "changeCover": "Change cover",
+    "searchDeezer": "Search Deezer",
+    "localFile": "Local file",
+    "fetchMissingCovers": "Retrieve all missing covers",
+    "fetchMissingCoversSubtitle": "Look up a cover on Deezer for every album that has none",
+    "fetchingCovers": "Fetching covers… ({{current}} / {{total}})",
+    "fetchCoversResult_one": "{{count}} cover retrieved",
+    "fetchCoversResult_other": "{{count}} covers retrieved",
+    "fetchCoversFailed": "Failed to retrieve covers",
+    "table": {
+      "number": "#",
+      "title": "Title",
+      "artist": "Artist",
+      "album": "Album",
+      "duration": "Duration",
+      "unknown": "—"
+    },
+    "rating": "Rating",
+    "noRating": "No rating",
+    "viewToggle": {
+      "label": "Display mode",
+      "list": "List",
+      "compact": "Compact"
+    },
+    "albumGrid": {
+      "trackCount_zero": "0 tracks",
+      "trackCount_one": "{{count}} track",
+      "trackCount_other": "{{count}} tracks"
+    },
+    "artistList": {
+      "trackCount_zero": "0 tracks",
+      "trackCount_one": "{{count}} track",
+      "trackCount_other": "{{count}} tracks",
+      "albumCount_zero": "0 albums",
+      "albumCount_one": "{{count}} album",
+      "albumCount_other": "{{count}} albums"
+    },
+    "genreList": {
+      "trackCount_zero": "0 tracks",
+      "trackCount_one": "{{count}} track",
+      "trackCount_other": "{{count}} tracks"
+    },
+    "yearList": {
+      "unknown": "Unknown year",
+      "decade": "{{decade}}s"
+    },
+    "folderList": {
+      "trackCount_zero": "0 tracks",
+      "trackCount_one": "{{count}} track",
+      "trackCount_other": "{{count}} tracks",
+      "lastScanned": "Scanned: {{date}}",
+      "neverScanned": "never",
+      "watched": "Monitored",
+      "watchOn": "Automatically monitor changes",
+      "watchOff": "Stop monitoring",
+      "deepRescan": "Deep rescan (re-reads every file, slower)",
+      "remove": "Remove folder from library",
+      "removeConfirm": "Click again to confirm",
+      "removeConfirmWithPlays_one": "Click again to confirm. {{count}} play will be kept and re-attached on the next scan.",
+      "removeConfirmWithPlays_other": "Click again to confirm. {{count}} plays will be kept and re-attached on the next scan."
+    },
+    "folderBrowser": {
+      "open": "Browse this folder",
+      "breadcrumb": "Folder path",
+      "roots": "All folders",
+      "up": "Parent folder",
+      "density": "Display density",
+      "densityGrid": "Grid",
+      "actions": "Folder actions",
+      "play": "Play folder",
+      "queue": "Add to queue",
+      "playNext": "Play next",
+      "newPlaylist": "New playlist",
+      "batchTag": "Batch edit tags",
+      "densityList": "List"
+    },
+    "skeletonAriaLabel": "Loading {{name}}…",
+    "playlistsGrid": {
+      "emptyTitle": "No playlists yet",
+      "emptyHint": "Playlists you create appear here as a grid.",
+      "meta_zero": "0 tracks · {{duration}}",
+      "meta_one": "{{count}} track · {{duration}}",
+      "meta_other": "{{count}} tracks · {{duration}}"
+    },
+    "source": {
+      "label": "Source",
+      "all": "All",
+      "local": "This device",
+      "remote": "Server"
+    },
+    "open": "Open {{name}}",
+    "columns": {
+      "choose": "Columns",
+      "shown": "Shown",
+      "available": "Available",
+      "fromYourFiles": "From your files",
+      "resetWidths": "Reset widths",
+      "resize": "Resize the {{column}} column",
+      "title": "Title",
+      "artist": "Artist",
+      "album": "Album",
+      "year": "Year",
+      "trackNumber": "Track no.",
+      "discNumber": "Disc no.",
+      "duration": "Length",
+      "rating": "Rating",
+      "bitrate": "Bitrate",
+      "sampleRate": "Sample rate",
+      "bitDepth": "Bit depth",
+      "channels": "Channels",
+      "codec": "Codec",
+      "musicalKey": "Key",
+      "fileSize": "Size",
+      "addedAt": "Added",
+      "filePath": "Path",
+      "moveUp": "Move the {{column}} column up",
+      "moveDown": "Move the {{column}} column down"
+    },
+    "trackOnUnreachableShare": "Network share unreachable, and this track is not cached",
+    "alphabetIndex": "Alphabetical index"
+  },
+  "liked": {
+    "badge": "Collection",
+    "title": "Liked tracks",
+    "count_zero": "0 tracks",
+    "count_one": "{{count}} track",
+    "count_other": "{{count}} tracks",
+    "emptyTitle": "No liked tracks",
+    "emptyDescription": "Tracks you like will appear here. Browse your library and like your favourite tracks.",
+    "playAll": "Play all",
+    "unlike": "Remove from Liked",
+    "like": "Add to Liked"
+  },
+  "history": {
+    "badge": "History",
+    "title": "Listening history",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "timeline": "Timeline",
+    "loadingMore": "Loading…",
+    "endReached": "Beginning of history",
+    "emptyTitle": "No plays yet",
+    "emptyDescription": "Play a track — it'll show up here as soon as it counts.",
+    "shownCount_one": "{{count}} play shown",
+    "shownCount_other": "{{count}} plays shown",
+    "plays_one": "{{count}} play",
+    "plays_other": "{{count}} plays",
+    "range": {
+      "all": "All",
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days",
+      "1y": "1 year"
+    }
+  },
+  "recent": {
+    "badge": "History",
+    "title": "Recently played",
+    "count_zero": "0 tracks",
+    "count_one": "{{count}} track",
+    "count_other": "{{count}} tracks",
+    "emptyTitle": "No recent tracks",
+    "emptyDescription": "Tracks you listen to will appear here automatically."
+  },
+  "about": {
+    "title": "About",
+    "hero": {
+      "subtitle": "Cross-platform HD music player",
+      "source": "Source code on GitHub",
+      "attribution": "Keepraw Music is based on WaveFlow (© InstaZDLL, GPL-3.0-only). Upstream source:"
+    },
+    "sections": {
+      "frameworkDesktop": "Desktop framework",
+      "frontend": "Frontend",
+      "backend": "Backend (Rust)",
+      "audio": "Audio",
+      "shortcuts": "Keyboard shortcuts",
+      "credits": "Credits"
+    },
+    "shortcuts": {
+      "playPause": "Play / Pause",
+      "previousTrack": "Previous track",
+      "nextTrack": "Next track",
+      "volume": "Volume",
+      "mute": "Mute",
+      "keys": {
+        "space": "Space"
+      }
+    },
+    "credits": {
+      "text": "Designed and developed with passion. Built using open-source technologies.",
+      "icons": "Icons by Lucide, Phosphor, Mynaui, and Iconify."
+    }
+  },
+  "player": {
+    "noTrack": "No track",
+    "inactive": "Inactive",
+    "controls": {
+      "play": "Play",
+      "pause": "Pause",
+      "previous": "Previous",
+      "next": "Next",
+      "shuffleOff": "Shuffle off",
+      "shuffleTracks": "Shuffle tracks",
+      "shuffleAlbums": "Shuffle albums",
+      "repeatOff": "Repeat off",
+      "repeatAll": "Repeat all",
+      "repeatOne": "Repeat one"
+    },
+    "volume": {
+      "label": "Volume",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "adjust": "Adjust volume ({{value}}%)"
+    },
+    "speed": {
+      "label": "Playback speed ({{value}})",
+      "title": "Playback speed",
+      "slider": "Speed slider",
+      "custom": "Custom speed",
+      "keepPitch": "Keep pitch",
+      "transpose": "Transpose",
+      "transposeDown": "Down one semitone",
+      "transposeUp": "Up one semitone",
+      "transposeReset": "Back to the original pitch",
+      "transposeNotForEpisodes": "Not applied to episodes"
+    },
+    "seek": "Seek",
+    "alert": {
+      "error": {
+        "device-lost": "The audio device was disconnected",
+        "track-failed": "This track could not be played",
+        "stream-failed": "This stream could not be opened",
+        "decoder-crashed": "The audio engine restarted",
+        "decoder-stopped": "The audio engine stopped after repeated errors",
+        "offline": "Offline mode is on",
+        "unknown": "Playback failed",
+        "files-failed": "Could not play these files",
+        "picker-failed": "Could not open the file picker",
+        "network-source-lost": "The connection to the network share was lost"
+      },
+      "notice": {
+        "exclusive-refused": "This device refuses exclusive mode: playing in shared mode",
+        "exclusive-refused-busy": "Another app is using this device in exclusive mode: playing in shared mode",
+        "exclusive-refused-not-allowed": "Windows does not allow exclusive mode on this device: playing in shared mode",
+        "exclusive-refused-format": "This device offers no format usable in exclusive mode: playing in shared mode",
+        "dop-refused": "This DAC refuses native DSD: converting to PCM",
+        "paused-device-lost": "Device disconnected: playback paused",
+        "unknown": "The audio output changed"
+      },
+      "dismiss": "Dismiss"
+    }
+  },
+  "queue": {
+    "awaitingFileMetadata": "Awaiting metadata…",
+    "title": "Play queue",
+    "inactive": "INACTIVE",
+    "count_zero": "0 tracks",
+    "count_one": "{{count}} track",
+    "count_other": "{{count}} tracks",
+    "emptyTitle": "Nothing to listen to",
+    "emptyDescription": "Play a track from your library to fill the queue.",
+    "nowPlaying": "Now playing",
+    "upNext_zero": "Up next",
+    "upNext_one": "Up next · {{count}} track",
+    "upNext_other": "Up next · {{count}} tracks",
+    "radio": {
+      "label": "Radio",
+      "basedOn": "Based on “{{title}}”"
+    },
+    "saveAsPlaylist": "Save as playlist",
+    "defaultPlaylistName": "Queue of {{date}}"
+  },
+  "deviceMenu": {
+    "activeLabel": "Active output",
+    "loading": "Searching for devices…",
+    "empty": "No output device available",
+    "systemDefault": "System default",
+    "pinnedUnavailable": "Pinned, unavailable",
+    "pinned": "Pinned",
+    "reopen": "Reopen this device",
+    "capabilities": {
+      "probing": "Reading capabilities…",
+      "unavailable": "Capabilities unavailable",
+      "details": "Device details",
+      "summary": "{{bits}} bit · {{rate}} kHz",
+      "channels": "Channels: {{value}}",
+      "minPeriod": "Minimum period: {{value}} frames",
+      "formats": "Formats",
+      "rates": "Sample rates",
+      "caveat": "What a driver declares and what it accepts in exclusive mode are two different questions.",
+      "source": {
+        "wasapiExclusive": "Tested against the driver in exclusive mode.",
+        "alsaHardware": "ALSA hardware parameters, with no conversion layer.",
+        "coreAudio": "What the device reports to the system.",
+        "unavailable": "Device busy or missing: nothing could be read."
+      },
+      "tier": {
+        "cd": "CD quality",
+        "hiRes": "Hi-Res",
+        "studio": "Studio",
+        "ultra": "Ultra Hi-Res"
+      }
+    }
+  },
+  "profiles": {
+    "select": {
+      "title": "Who's listening?",
+      "subtitle": "Select your profile to find your libraries and playlists",
+      "add": "Add",
+      "edit": "Edit",
+      "active": "Active profile",
+      "switchTo": "Switch"
+    },
+    "create": {
+      "title": "New profile",
+      "subtitle": "Create a profile to personalise your experience",
+      "nameLabel": "Profile name",
+      "namePlaceholder": "Enter a name…",
+      "colorLabel": "Profile colour",
+      "colorAria": "Colour {{color}}",
+      "submit": "Create profile"
+    },
+    "manage": {
+      "toggle": "Manage",
+      "done": "Done",
+      "title": "Manage profiles",
+      "subtitle": "Select a profile to remove. The active profile cannot be deleted from here.",
+      "activeLocked": "Active profile",
+      "deleteHint": "Click to delete",
+      "deleteAria": "Delete profile {{name}}"
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "subtitle": "This profile will be permanently removed.",
+      "warning": "All libraries, playlists and listening history for this profile will be lost. This action cannot be undone.",
+      "submit": "Delete profile",
+      "submitting": "Deleting…"
+    },
+    "picture": {
+      "title": "Profile picture",
+      "subtitle": "An image from your computer, cropped to a square. It replaces the initial wherever the profile appears.",
+      "choose": "Choose a picture",
+      "change": "Change picture",
+      "remove": "Remove",
+      "pickerTitle": "Choose a profile picture",
+      "formats": "PNG, JPEG, WebP or GIF, up to 20 MB. Only a cropped copy is kept.",
+      "errors": {
+        "tooLarge": "This image is too large: 20 MB and 50 megapixels at most.",
+        "unsupported": "This file is not a PNG, JPEG, WebP or GIF image.",
+        "unreadable": "This image is damaged or incomplete and can't be read.",
+        "failed": "The picture couldn't be saved.",
+        "removeFailed": "The picture couldn't be removed."
+      }
+    }
+  },
+  "libraryModal": {
+    "title": "Create a library",
+    "editTitle": "Edit the library",
+    "previewDefault": "Create a library",
+    "previewSubtitle": "0 tracks · Library",
+    "nameLabel": "Library name",
+    "namePlaceholder": "e.g. Rock, Jazz, Classical…",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "A short description…",
+    "submit": "Create a library",
+    "submitEdit": "Save"
+  },
+  "playlistDuration": {
+    "zero": "0 min",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} hr",
+    "hours_other": "{{count}} hr",
+    "hoursMinutes": "{{hours}} hr {{minutes}} min"
+  },
+  "playlistModal": {
+    "colorModeLabel": "Header colour",
+    "colorAuto": "From cover",
+    "colorManual": "Choose a colour",
+    "addCover": "Add a cover",
+    "coverUploadError": "The playlist was created, but its cover could not be saved. Try again or finish without it.",
+    "coverSaveError": "The cover could not be saved. Please try another image.",
+    "retryCover": "Retry saving cover",
+    "finishWithoutCover": "Finish without cover",
+    "createError": "Could not create the playlist. Please try again.",
+    "editError": "Could not save the playlist. Please try again.",
+    "title": "New playlist",
+    "editTitle": "Edit the playlist",
+    "previewDefault": "New playlist",
+    "previewSubtitle": "0 tracks · Playlist",
+    "previewSubtitleCount_one": "{{count}} track · Playlist",
+    "previewSubtitleCount_other": "{{count}} tracks · Playlist",
+    "previewSubtitleUncounted": "Playlist",
+    "nameLabel": "Name",
+    "namePlaceholder": "e.g. Chill Vibes, Workout Mix…",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "A short description…",
+    "colorLabel": "Colour",
+    "colorAria": "Colour {{color}}",
+    "iconLabel": "Icon",
+    "iconAria": "{{icon}} icon",
+    "submit": "Create",
+    "editSubmit": "Save",
+    "coverChoose": "Choose photo",
+    "coverMenu": "Cover options",
+    "coverChange": "Change photo",
+    "coverRemove": "Remove photo",
+    "coverAutoHint": "Auto cover — updates with the contents",
+    "coverManualHint": "Custom image",
+    "alsoOnServer": "Also create on {{server}}",
+    "alsoOnServerFallback": "the remote server"
+  },
+  "playlistView": {
+    "badge": "Playlist",
+    "trackCount_zero": "0 tracks",
+    "trackCount_one": "{{count}} track",
+    "trackCount_other": "{{count}} tracks",
+    "actions": {
+      "play": "Play",
+      "shuffle": "Shuffle",
+      "edit": "Edit the playlist",
+      "exportM3u": "Export as M3U",
+      "delete": "Delete the playlist",
+      "deleteConfirm": "Click again to confirm",
+      "share": "Share",
+      "reorder": "Reorder",
+      "removeFromPlaylist": "Remove from playlist",
+      "keepAsPlaylist": "Keep as playlist"
+    },
+    "export": {
+      "dialogTitle": "Export the playlist as M3U"
+    },
+    "emptyTitle": "This playlist is empty",
+    "emptyDescription": "Add tracks from your libraries using the + button on each row.",
+    "noneTitle": "No playlist selected",
+    "noneDescription": "Select a playlist from the sidebar to view it here.",
+    "notFoundTitle": "Playlist not found",
+    "notFoundDescription": "This playlist no longer exists in the active profile.",
+    "smartLabel": "Daily Mix",
+    "smartLabelCustom": "Smart playlist",
+    "placeholder": {
+      "missing": "Not in your library",
+      "remove": "Remove from the playlist",
+      "count_one": "{{count}} missing",
+      "count_other": "{{count}} missing"
+    }
+  },
+  "trackActions": {
+    "addToPlaylist": "Add to a playlist",
+    "noPlaylists": "No playlists. Create one below.",
+    "createPlaylist": "New playlist",
+    "playNext": "Play next",
+    "addToQueue": "Add to queue",
+    "like": "Add to Liked",
+    "unlike": "Remove from Liked",
+    "removeFromPlaylist": "Remove from this playlist",
+    "goToAlbum": "Go to album",
+    "goToArtist": "Go to artist",
+    "showInExplorer": "Show in Explorer",
+    "copyPath": "Copy file path",
+    "properties": "Properties",
+    "startRadio": "Start radio",
+    "rating": "Rating",
+    "ratingNone": "No rating",
+    "batchEdit": "Edit tags for {{count}} tracks…",
+    "addToPlaylistNamed": "Add to “{{name}}”",
+    "removeFromPlaylistNamed": "Remove from “{{name}}”",
+    "moods": "Moods",
+    "moodAddTo": "Add to",
+    "moodRemoveFrom": "Remove from",
+    "replaceFile": "Replace file…"
+  },
+  "batchTagEdit": {
+    "title": "Batch edit tags",
+    "subtitle": "{{count}} tracks selected",
+    "help": "Tick the fields you want propagated to every track. Unticked fields keep each track's own value.",
+    "submit": "Apply ({{count}} field(s))",
+    "fields": {
+      "artist": "Artist",
+      "album": "Album",
+      "year": "Year",
+      "genre": "Genre",
+      "albumArtist": "Album artist",
+      "composer": "Composer"
+    },
+    "placeholders": {
+      "artist": "e.g. Daft Punk, Justice",
+      "album": "Album name",
+      "year": "e.g. 2026",
+      "genre": "e.g. Electronic; Ambient",
+      "albumArtist": "e.g. Daft Punk",
+      "composer": "e.g. Maurice Ravel"
+    },
+    "result": {
+      "updated": "{{count}} track(s) updated",
+      "failed": "{{count}} failure(s):"
+    }
+  },
+  "trackProperties": {
+    "title": "Track properties",
+    "sections": {
+      "metadata": "Metadata",
+      "audio": "Audio",
+      "file": "File",
+      "credits": "Credits"
+    },
+    "year": "Year",
+    "duration": "Duration",
+    "codec": "Codec",
+    "bitDepth": "Bit depth",
+    "sampleRate": "Sample rate",
+    "channels": "Channels",
+    "bitrate": "Bitrate",
+    "key": "Key",
+    "fileSize": "Size",
+    "addedAt": "Added on",
+    "filePath": "Path",
+    "showInExplorer": "Show in Explorer",
+    "mono": "Mono",
+    "stereo": "Stereo",
+    "edit": "Edit",
+    "save": "Save",
+    "saving": "Saving…",
+    "saveFailed": "Couldn't save: {{reason}}",
+    "fileChanged": "The file was changed by another program since this window opened. Reload its values before saving, so those changes are not overwritten.",
+    "reloadFromFile": "Reload from file",
+    "stampUnavailable": "The file can't be read on disk: it may have been moved, deleted or made inaccessible. Saving stays disabled until it can be read.",
+    "fields": {
+      "title": "Title",
+      "artist": "Artist(s)",
+      "album": "Album",
+      "trackNumber": "Track #",
+      "discNumber": "Disc #",
+      "genre": "Genre",
+      "genrePlaceholder": "Pop; Rock; Jazz…",
+      "albumArtist": "Album artist",
+      "composer": "Composer"
+    },
+    "changeCover": "Change cover",
+    "suggestions": {
+      "library": "In your library",
+      "presets": "Common genres"
+    },
+    "bandwidth": "High frequencies",
+    "bandwidthFull": "Full band",
+    "bandwidthCutoff": "Stop at {{khz}} kHz",
+    "bandwidthFake": "Stop at {{khz}} kHz — likely made from a lossy file",
+    "creditRoles": {
+      "composer": "Composer",
+      "lyricist": "Lyrics",
+      "writer": "Writer",
+      "arranger": "Arranger",
+      "orchestrator": "Orchestration",
+      "conductor": "Conductor",
+      "producer": "Producer",
+      "mix": "Mix",
+      "engineer": "Engineer",
+      "remixer": "Remix",
+      "vocal": "Vocals",
+      "instrument": "Instruments",
+      "performer": "Performer"
+    }
+  },
+  "selection": {
+    "toolbarLabel": "Selection actions",
+    "count_zero": "0 selected",
+    "count_one": "{{count}} selected",
+    "count_other": "{{count}} selected",
+    "play": "Play",
+    "addToQueue": "Add to queue",
+    "playNext": "Play next",
+    "addToPlaylist": "Add to a playlist",
+    "removeFromPlaylist": "Remove from playlist",
+    "clear": "Deselect",
+    "selectRow": "Select “{{title}}”"
+  },
+  "albumDetail": {
+    "badge": "Album",
+    "playAll": "Play all",
+    "shuffle": "Shuffle",
+    "trackCount_zero": "0 tracks",
+    "trackCount_one": "{{count}} track",
+    "trackCount_other": "{{count}} tracks",
+    "discHeader": "Disc {{number}}",
+    "releaseDate": "Release date",
+    "emptyTitle": "Album not found",
+    "emptyDescription": "This album is no longer available in the active profile.",
+    "emptyTracksTitle": "No tracks",
+    "emptyTracksDescription": "This album does not contain any available tracks.",
+    "fetchTags": "Fetch tags",
+    "missingTracks": "Missing tracks: {{list}}",
+    "missingDiscTracks": "Disc {{disc}} — missing tracks: {{list}}",
+    "missingDiscs": "Missing discs: {{list}}"
+  },
+  "artistDetail": {
+    "badge": "Artist",
+    "playAll": "Play all",
+    "shuffle": "Shuffle",
+    "discography": "Discography",
+    "allTracks": "All tracks",
+    "trackCount_zero": "0 tracks",
+    "trackCount_one": "{{count}} track",
+    "trackCount_other": "{{count}} tracks",
+    "albumCount_zero": "0 albums",
+    "albumCount_one": "{{count}} album",
+    "albumCount_other": "{{count}} albums",
+    "albumTrackCount_zero": "0 tracks",
+    "albumTrackCount_one": "{{count}} track",
+    "albumTrackCount_other": "{{count}} tracks",
+    "emptyTitle": "Artist not found",
+    "emptyDescription": "This artist is no longer listed in the active profile.",
+    "bio": {
+      "title": "Biography",
+      "show": "Show",
+      "hide": "Hide"
+    },
+    "editMetadata": "Edit info",
+    "facts": {
+      "title": "About",
+      "activeRange": "{{begin}}–{{end}}",
+      "activeSince": "since {{begin}}"
+    }
+  },
+  "artistImagePicker": {
+    "title": "Change artist image",
+    "editAria": "Change artist photo",
+    "removeAction": "Remove image",
+    "fansCount_one": "{{display}} fan",
+    "fansCount_other": "{{display}} fans"
+  },
+  "artistBackdropPicker": {
+    "title": "Change artist banner",
+    "fileHint": "A wide image works best: it is cropped to a banner.",
+    "removeAction": "Use the automatic banner"
+  },
+  "genreDetail": {
+    "badge": "Genre",
+    "playAll": "Play all",
+    "shuffle": "Shuffle",
+    "trackCount_zero": "0 tracks",
+    "trackCount_one": "{{count}} track",
+    "trackCount_other": "{{count}} tracks",
+    "emptyTitle": "Genre not found",
+    "emptyDescription": "This genre no longer exists in the active profile.",
+    "emptyTracksTitle": "No tracks",
+    "emptyTracksDescription": "This genre contains no available tracks."
+  },
+  "yearDetail": {
+    "badge": "Year",
+    "emptyTitle": "Year not found",
+    "emptyDescription": "This year no longer has tracks in the active profile.",
+    "emptyTracksTitle": "No tracks",
+    "emptyTracksDescription": "No available track carries this year."
+  },
+  "genreImagePicker": {
+    "title": "Change genre image",
+    "subtitle": "Choose a local image file (JPG, PNG or WEBP) to use as this genre's picture.",
+    "editAria": "Change genre image",
+    "pickFile": "Choose an image file",
+    "removeAction": "Remove image"
+  },
+  "nowPlaying": {
+    "title": "Now playing",
+    "empty": "No track playing",
+    "aboutArtist": "About the artist",
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "noBio": "No biography available. Try another biography source in the settings.",
+    "nextInQueue": "Next in queue",
+    "openQueue": "Open queue",
+    "lyrics": {
+      "title": "Lyrics",
+      "comingSoon": "Coming soon"
+    },
+    "startRadio": "Start radio",
+    "share": {
+      "open": "Share",
+      "save": "Save as PNG",
+      "copy": "Copy image",
+      "eyebrow": "Now playing",
+      "footer": "on {{app}}"
+    },
+    "restOfAlbum": "Rest of the album",
+    "moreTracks_one": "+{{count}} track",
+    "moreTracks_other": "+{{count}} tracks",
+    "fluid": {
+      "details": "Details",
+      "fromAlbum": "Playing from the album",
+      "artist": "Artist",
+      "openLyrics": "See the lyrics"
+    }
+  },
+  "playerBar": {
+    "lyrics": "Lyrics",
+    "nowPlaying": "Show now playing",
+    "queue": "Queue",
+    "miniPlayer": "Mini-player (always on top)",
+    "previous": "Previous track",
+    "next": "Next track",
+    "openFullscreen": "Immersive view",
+    "devices": "Output devices",
+    "moreActions": "More actions",
+    "abLoop": "A-B loop",
+    "eqPreset": "Equaliser",
+    "eq": {
+      "bypass": "Enable EQ"
+    },
+    "toggleNowPlayingPanel": "Show / hide Now Playing",
+    "pipeline": {
+      "title": "From your file to your ears",
+      "openHint": "Show the full audio pipeline",
+      "bitPerfect": "Bit-perfect",
+      "loading": "Loading…",
+      "bits": "{{value}}-bit",
+      "kind": {
+        "lossless": "Lossless",
+        "lossy": "Lossy",
+        "dsd": "DSD",
+        "fakeLossless": "Probably fake lossless"
+      },
+      "channels": {
+        "mono": "Mono",
+        "stereo": "Stereo",
+        "other": "{{value}} channels"
+      },
+      "file": {
+        "title": "Your file",
+        "lossless": "Everything that was recorded is there: nothing was removed to save space.",
+        "lossy": "Compressed to take less space: details the ear barely notices were removed.",
+        "dsd": "The SACD format: the sound is described by a very fast one-bit stream.",
+        "fakeLossless": "The analysis found highs that stop like an MP3's: this file was probably made from a lossy one, and holds no more than it did."
+      },
+      "stage": {
+        "none": {
+          "title": "No processing",
+          "body": "Keepraw Music sends the sound exactly as it comes out of the file."
+        },
+        "dop": {
+          "title": "Native DSD",
+          "body": "The DSD goes out as it is: your converter decodes it itself."
+        },
+        "dsdToPcm": {
+          "title": "DSD converted",
+          "body": "Your output can't take DSD as it is: Keepraw Music converts it to a format the output reads, with no audible loss."
+        },
+        "resample": {
+          "title": "Rate adapted",
+          "body": "Your file is at {{source}}, your output runs at {{output}}: Keepraw Music converts from one to the other, with no audible loss."
+        },
+        "downmix": {
+          "title": "Channels combined",
+          "body": "Your file is in {{source}}, your output in {{output}}: Keepraw Music mixes the channels together so nothing is missing."
+        },
+        "eq": {
+          "title": "Equaliser",
+          "body": "Bass, mids and treble are shaped by your settings."
+        },
+        "replayGain": {
+          "title": "Levelled volume (ReplayGain)",
+          "body": "The volume is adjusted so tracks sound as loud as one another."
+        },
+        "normalize": {
+          "title": "Normalisation",
+          "body": "Tracks that are too loud are turned down to keep an even level."
+        },
+        "mono": {
+          "title": "Mono",
+          "body": "Left and right are mixed into a single signal: the stereo effect is gone."
+        },
+        "balance": {
+          "title": "Balance",
+          "bodyLeft": "The sound leans to the left.",
+          "bodyRight": "The sound leans to the right."
+        },
+        "width": {
+          "title": "Stereo width",
+          "bodyNarrower": "Left and right are drawn together: the sound stage is narrower.",
+          "bodyWider": "Left and right are spread apart: the sound stage is wider."
+        },
+        "volume": {
+          "title": "Volume",
+          "body": "Keepraw Music turns the sound down to {{value}} % before sending it."
+        },
+        "speed": {
+          "title": "Speed",
+          "body": "The track plays at {{value}}× its original speed."
+        },
+        "pitch": {
+          "title": "Pitch",
+          "bodyUp": "The track plays higher than the original.",
+          "bodyDown": "The track plays lower than the original.",
+          "figures": "Transposed {{value}}"
+        }
+      },
+      "impact": {
+        "none": "Doesn't change the sound",
+        "inaudible": "No audible loss",
+        "level": "Only the volume changes",
+        "changes": "Changes the sound"
+      },
+      "verdict": {
+        "bitPerfect": "The sound reaches your output exactly as it is in the file.",
+        "shared": "Keepraw Music changes nothing; your system still mixes the sound with other apps'."
+      },
+      "output": {
+        "title": "Output",
+        "shared": "Shared mode: your system mixes Keepraw Music with the computer's other sounds. Ideal for everyday use.",
+        "exclusive": "Exclusive mode: Keepraw Music has the output to itself, and no other sound is mixed in.",
+        "dop": "Exclusive mode: Keepraw Music has the output to itself and sends it the DSD as it is.",
+        "exclusiveRefused": "The output refused exclusive mode: Keepraw Music plays in shared mode."
+      }
+    },
+    "outputMode": {
+      "exclusive": "Exclusive",
+      "dop": "Native DSD",
+      "exclusiveRefused": "Exclusive refused"
+    },
+    "quality": {
+      "converted": "Adapted to the output",
+      "details": "Details"
+    }
+  },
+  "miniPlayer": {
+    "idle": "No track playing",
+    "maximize": "Restore main window",
+    "like": "Like",
+    "pin": "Always on top",
+    "close": "Close mini-player",
+    "upNext": {
+      "toggle": "Up next queue",
+      "title": "Up next · {{count}}",
+      "empty": "Nothing else in the queue"
+    },
+    "lyrics": {
+      "empty": "No lyrics for this track"
+    },
+    "dragHandle": "Drag to move · Double-click to restore size and position",
+    "pinWayland": "Always on top: ignored on Wayland. Turn on \"Run through XWayland\" in Settings → Appearance → Windows."
+  },
+  "window": {
+    "minimize": "Minimise",
+    "maximize": "Maximise",
+    "restore": "Restore"
+  },
+  "sleepTimer": {
+    "title": "Sleep timer",
+    "endOfTrack": "At end of current track",
+    "endOfTrackBadge": "EOT",
+    "cancel": "Cancel",
+    "start": "OK",
+    "customPlaceholder": "Min.",
+    "customAriaLabel": "Custom duration in minutes",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min"
+  },
+  "lyrics": {
+    "title": "Lyrics",
+    "loading": "Searching for lyrics…",
+    "noTrack": "No track playing",
+    "notFound": "No lyrics found for this track. You can import a .lrc file.",
+    "fetchError": "Couldn’t read lyrics.",
+    "importTitle": "Import an .lrc file",
+    "actions": {
+      "import": "Import an .lrc file",
+      "refetch": "Search again",
+      "clear": "Clear lyrics",
+      "fullscreen": "Fullscreen",
+      "edit": "Edit lyrics",
+      "cycleLocalization": "Change the additional lyrics text",
+      "backToPlayback": "Back to playback"
+    },
+    "localization": {
+      "off": "No additional lyrics text",
+      "romanization": "Showing romanisation",
+      "translation": "Showing translation"
+    },
+    "source": {
+      "embedded": "Lyrics embedded in file",
+      "lrc_file": "Imported .lrc file",
+      "api": "Online source",
+      "manual": "Manual entry"
+    },
+    "format": {
+      "lrc": "Synchronised",
+      "enhanced_lrc": "Word-by-word synchronised",
+      "ttml": "TTML word-by-word",
+      "plain": "Unsynchronised"
+    },
+    "toast": {
+      "tagWriteSkipped": "TTML kept in the database only (not written to the audio tag)"
+    },
+    "share": {
+      "open": "Share an excerpt",
+      "title": "Share a lyrics excerpt",
+      "hint": "Pick up to {{max}} lines.",
+      "counter": "{{selected}} / {{max}}",
+      "empty": "Pick a line to preview the card.",
+      "previewAlt": "Card preview",
+      "linesLabel": "Lyrics lines",
+      "eyebrow": "Lyrics"
+    }
+  },
+  "duplicates": {
+    "title": "Duplicates detected",
+    "summary": "{{groups}} groups · {{duplicates}} duplicates to remove",
+    "scanning": "Scanning…",
+    "empty": "No duplicates",
+    "emptyHint": "Your library is clean.",
+    "rescan": "Rescan",
+    "trashOthers_zero": "Nothing to move",
+    "trashOthers_one": "Move {{count}} duplicate to the trash",
+    "trashOthers_other": "Move {{count}} duplicates to the trash",
+    "keepAria": "Keep {{title}}",
+    "confirmTitle": "Move these files to the trash?",
+    "confirmBody": "These copies will go to your system's trash, where you can still restore them. The copy you kept in each group stays where it is.",
+    "confirmAction": "Move to the trash",
+    "trashed": "Moved to the trash: {{count}}",
+    "notTrashed": "Not moved: {{count}}",
+    "reasonPlaying": "it is playing",
+    "reasonRowKept": "moved to the trash, but still listed until the next scan ({{message}})",
+    "reasonKeptCopyGone": "the copy you kept is missing or no longer identical, so this one stays",
+    "reasonMissing": "the file is not there (deleted, or on a drive that is not connected); the next scan updates the library"
+  },
+  "dragDrop": {
+    "play": {
+      "title": "Play now",
+      "hint": "Without adding it to the library"
+    },
+    "import": {
+      "title": "Add to the library",
+      "hint": "Copied into the Keepraw Music folder inside your Music folder"
+    }
+  },
+  "abLoop": {
+    "setA": "A-B loop: set point A at the current position",
+    "setB": "A-B loop: set point B (A = {{a}})",
+    "armed": "A-B loop active: {{a}} → {{b}} (click to clear)"
+  },
+  "smartPlaylistEditor": {
+    "createTitle": "New smart playlist",
+    "editTitle": "Edit smart playlist",
+    "create": "Create",
+    "nameRequired": "Name is required",
+    "fields": {
+      "name": "Name",
+      "description": "Description",
+      "title": "Title contains",
+      "artist": "Artist contains",
+      "album": "Album contains",
+      "year": "Year",
+      "bpm": "BPM",
+      "durationMin": "Duration in minutes",
+      "hiRes": "Hi-Res only",
+      "liked": "Liked tracks only",
+      "formats": "Formats",
+      "genres": "Genres",
+      "sort": "Sort by",
+      "limit": "Max tracks",
+      "minRating": "Minimum rating"
+    },
+    "placeholders": {
+      "name": "My 2024 favourites",
+      "description": "Optional",
+      "noLimit": "Unlimited"
+    },
+    "sections": {
+      "match": "Match",
+      "ranges": "Ranges",
+      "attributes": "Attributes",
+      "output": "Sort & limit"
+    },
+    "sortOptions": {
+      "addedDesc": "Recently added",
+      "addedAsc": "Oldest added",
+      "yearDesc": "Year (descending)",
+      "yearAsc": "Year (ascending)",
+      "titleAsc": "Title (A → Z)",
+      "artistAsc": "Artist (A → Z)",
+      "random": "Random"
+    },
+    "tree": {
+      "sectionTitle": "Rules",
+      "sectionHint": "Combine conditions with AND / OR / NOT. Click AND or OR to flip the group operator.",
+      "and": "AND",
+      "or": "OR",
+      "not": "NOT",
+      "toggleOpHint": "Toggle AND ↔ OR",
+      "matchAllEmpty": "(entire library)",
+      "matchNoneEmpty": "(no tracks)",
+      "childCount_zero": "empty",
+      "childCount_one": "{{count}} condition",
+      "childCount_other": "{{count}} conditions",
+      "notHint": "Excludes anything matching the child",
+      "deleteNode": "Delete",
+      "addCondition": "Condition",
+      "addGroupAnd": "AND group",
+      "addGroupOr": "OR group",
+      "addNot": "NOT",
+      "contains": "Contains…",
+      "pickGenre": "Pick a genre…",
+      "pathPlaceholder": "Folder or path…",
+      "bits": "{{value}}-bit",
+      "pickTag": "Pick a tag…",
+      "days_one": "day",
+      "days_other": "days"
+    },
+    "predicates": {
+      "titleContains": "Title contains",
+      "artistContains": "Artist contains",
+      "albumContains": "Album contains",
+      "genreIs": "Genre =",
+      "yearMin": "Year ≥",
+      "yearMax": "Year ≤",
+      "bpmMin": "BPM ≥",
+      "bpmMax": "BPM ≤",
+      "durationMinMs": "Duration (ms) ≥",
+      "durationMaxMs": "Duration (ms) ≤",
+      "format": "Format =",
+      "hiRes": "Hi-Res",
+      "liked": "Liked",
+      "ratingMin": "Rating ≥",
+      "pathContains": "Path contains",
+      "discNumberIs": "Disc =",
+      "addedInLastDays": "Added within",
+      "sampleRateMin": "Sample rate ≥",
+      "bitDepthMin": "Bit depth ≥",
+      "playCountMin": "Plays ≥",
+      "playCountMax": "Plays ≤",
+      "playedInLastDays": "Played within",
+      "tagPresent": "Has tag",
+      "tagContains": "Tag contains",
+      "fakeLossless": "Probably fake lossless"
+    },
+    "counting": "Counting…",
+    "matchCountLimited": "{{kept}} kept of {{total}} matching",
+    "templates": {
+      "label": "Template",
+      "placeholder": "Start from a template…",
+      "recentlyAdded": "Recently added",
+      "neverPlayed": "Never played",
+      "favourites": "Favourites",
+      "forgotten": "Forgotten",
+      "hiRes": "Hi-Res",
+      "upTempo": "Up-tempo"
+    },
+    "predicateGroups": {
+      "text": "Text",
+      "library": "Library",
+      "audio": "Audio",
+      "history": "Plays",
+      "tags": "Tags"
+    },
+    "matchCount_one": "{{count}} track matches",
+    "matchCount_other": "{{count}} tracks match"
+  },
+  "lyricsEditor": {
+    "title": "Lyrics editor",
+    "exportToFile": "Save to file…",
+    "exportToFileHint": "Exports the lyrics in the chosen format (.ttml, .lrc or .txt) wherever you like, without touching the audio file",
+    "exportedToFile": "Exported to {{path}}",
+    "destinationLabel": "Default lyrics destination",
+    "destination": {
+      "tag": {
+        "label": "Embedded tag",
+        "hint": "Writes USLT/©lyr in the audio file, readable by other players."
+      },
+      "sidecar": {
+        "label": "Sidecar file",
+        "hint": "Writes a .lrc / .txt / .ttml next to the audio file. Audio file tags untouched."
+      },
+      "db_only": {
+        "label": "Keepraw Music database only",
+        "hint": "Stays in Keepraw Music's database. No files or tags are touched."
+      }
+    },
+    "stepsLabel": "Editor steps",
+    "steps": {
+      "edit": "Edit",
+      "sync": "Sync",
+      "preview": "Preview"
+    },
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Shift+Z)",
+    "otherTrackPlaying": "The track playing is not the one whose lyrics you are editing: syncing and the preview follow the player.",
+    "formatLabel": "Format",
+    "format": {
+      "ttml": "TTML",
+      "enhanced_lrc": "Enhanced LRC",
+      "lrc": "LRC",
+      "plain": "Plain text"
+    },
+    "lrcTranslations": "Translations as doubled lines",
+    "discard": {
+      "question": "Close without saving your changes?",
+      "keep": "Keep editing",
+      "confirm": "Discard and close"
+    },
+    "unsynced": {
+      "line": "{{format}}: line {{line}} has no timestamp",
+      "word": "{{format}}: word {{word}} of line {{line}} has no timestamp",
+      "show": "Show me"
+    },
+    "transport": {
+      "back": "Back 2 s",
+      "forward": "Forward 2 s",
+      "speed": "Playback speed"
+    },
+    "edit": {
+      "lines": "Lines · {{n}}",
+      "viewLabel": "Line view",
+      "view": {
+        "lines": "Lines",
+        "text": "Text"
+      },
+      "meta": {
+        "title": "Title",
+        "artist": "Artist",
+        "album": "Album",
+        "language": "Language",
+        "languagePlaceholder": "en, ja, pt-BR…"
+      },
+      "singers": "Singers",
+      "singersHint": "One voice. Add singers for a duet.",
+      "singerName": "Singer name",
+      "singerKind": "Solo or together",
+      "kind": {
+        "person": "solo",
+        "group": "together"
+      },
+      "removeSinger": "Remove this singer",
+      "addSinger": "Add singer",
+      "textPlaceholder": "Paste the lyrics here, with each lyric line on a separate line.\nBlank lines are ignored.",
+      "useText": "Use these lines",
+      "useTextKeepsTiming": "Lines you did not change keep their timing.",
+      "addLine": "Add a line",
+      "details": "Line details",
+      "linePlaceholder": "Line text",
+      "lineLabel": "Line {{n}}",
+      "badge": {
+        "background": "backing",
+        "translation": "transl.",
+        "romanization": "rom."
+      },
+      "mergeNext": "Merge with the next line",
+      "removeLine": "Delete line",
+      "singer": "Singer",
+      "lead": "Lead",
+      "part": "Section",
+      "partPlaceholder": "Verse, Chorus…",
+      "background": "Backing vocals",
+      "backgroundPlaceholder": "(sung over this line)",
+      "translation": "Translation",
+      "translationLang": "lang",
+      "romanization": "Romanisation"
+    },
+    "sync": {
+      "modeLabel": "Sync",
+      "mode": {
+        "line": "Line by line",
+        "word": "Word by word"
+      },
+      "reaction": "Reaction offset",
+      "reactionHint": "Every tap is moved this much earlier, to make up for the time between hearing and pressing.",
+      "shift": "Shift all",
+      "shiftHint": "Moves every time in the document, for a file that is consistently early or late.",
+      "shiftEarlier": "Move everything {{ms}} ms earlier",
+      "shiftLater": "Move everything {{ms}} ms later",
+      "progressLines": "Lines synced: {{done}} / {{total}}",
+      "progressWords": "Words synced: {{done}} / {{total}}",
+      "keyNames": {
+        "space": "Space",
+        "enter": "Enter"
+      },
+      "keys": {
+        "space": {
+          "line": "start the next line",
+          "word": "start the next word"
+        },
+        "enter": {
+          "line": "end the line just sung",
+          "word": "end the word just sung"
+        },
+        "backspace": "undo the last tap",
+        "play": "play / pause",
+        "seek": "2 s back / forward",
+        "line": "pick a line"
+      },
+      "empty": "No lyrics yet. Type or paste them in the Edit step.",
+      "emptyLine": "empty line",
+      "notTimed": "Not timed yet",
+      "nudgeEarlier": "{{ms}} ms earlier",
+      "nudgeLater": "{{ms}} ms later",
+      "playFromHere": "Play from here"
+    },
+    "preview": {
+      "hiddenLines": "Lines not synced yet, hidden here: {{n}}",
+      "writing": "Preparing the preview…",
+      "nothingSynced": "Sync a few lines in the Sync step to see them play here."
+    }
+  },
+  "sort": {
+    "title": "Title",
+    "artist": "Artist",
+    "album": "Album",
+    "duration": "Duration",
+    "year": "Year",
+    "addedAt": "Recently added",
+    "rating": "Rating",
+    "customOrder": "Custom order",
+    "recentlyAdded": "Recently added",
+    "menuTitle": "Sort by",
+    "name": "Name",
+    "albumsCount": "Number of albums",
+    "tracksCount": "Number of tracks",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "filename": "Filename",
+    "updatedAt": "Recently updated"
+  },
+  "settings": {
+    "title": "Settings",
+    "sections": {
+      "general": "General",
+      "library": "Library",
+      "playback": "Playback",
+      "appearance": "Appearance",
+      "storage": "Storage & data",
+      "data": "Data",
+      "shortcuts": "Keyboard shortcuts",
+      "diagnostics": "Diagnostics"
+    },
+    "shortcuts": {
+      "subtitle": "Click a shortcut then press the key combination you want. Backspace to clear, Escape to cancel.",
+      "captureHint": "Press a key…",
+      "reset": "Reset all",
+      "unbind": "Unbind",
+      "unbound": "None",
+      "actions": {
+        "togglePlayback": "Play / Pause",
+        "next": "Next track",
+        "previous": "Previous track",
+        "volumeUp": "Volume up",
+        "volumeDown": "Volume down",
+        "toggleMute": "Mute / Unmute",
+        "toggleShuffle": "Shuffle",
+        "cycleRepeat": "Cycle repeat mode",
+        "toggleQueue": "Toggle queue panel",
+        "toggleNowPlaying": "Toggle now-playing panel",
+        "toggleLyrics": "Toggle lyrics panel",
+        "toggleLike": "Like / Unlike current track",
+        "focusSearch": "Focus search",
+        "toggleFullscreen": "Full screen",
+        "openFiles": "Play files without importing them",
+        "openFolder": "Play a folder without importing it"
+      }
+    },
+    "integrations": {
+      "notifications": {
+        "title": "Track-change notifications",
+        "subtitle": "Show a system toast at the start of every track (title + artist). Off by default."
+      }
+    },
+    "crossfade": {
+      "title": "Crossfade",
+      "subtitle": "Seamless transitions between tracks"
+    },
+    "normalize": {
+      "title": "Normalise volume",
+      "subtitle": "Lower the volume of tracks that are too loud to keep a consistent level"
+    },
+    "replayGain": {
+      "title": "Apply ReplayGain",
+      "subtitle": "Use the file's ReplayGain, or the analysed one, to even out perceived loudness",
+      "preamp": {
+        "title": "Pre-amp",
+        "subtitle": "Added to every track's gain — the ReplayGain reference is quieter than most systems"
+      },
+      "fallback": {
+        "title": "Default gain",
+        "subtitle": "Applied to tracks with no ReplayGain that were never analysed"
+      },
+      "preventClipping": {
+        "title": "Prevent clipping",
+        "subtitle": "Hold the gain back to the headroom the track's peak leaves"
+      },
+      "mode": {
+        "title": "Gain to apply",
+        "auto": "Automatic",
+        "track": "Per track",
+        "album": "Per album",
+        "autoHint": "Album gain while a record plays through, track gain otherwise",
+        "trackHint": "Levels every track against every other one",
+        "albumHint": "One gain per record, preserving its internal level differences"
+      },
+      "decibels": "{{value}} dB"
+    },
+    "generatorAlbumMode": {
+      "title": "Build sessions from whole albums",
+      "subtitle": "Mood radio and Daily Mix pick albums and play them in order, instead of scattered tracks"
+    },
+    "exclusive": {
+      "title": "Exclusive output",
+      "subtitle": "Takes the device for this app alone instead of sharing it with the system mixer. Falls back to shared mode if the device refuses.",
+      "fallback": "The device doesn't accept exclusive mode. Falling back to shared mode.",
+      "fallbackBusy": "Another app already uses this device in exclusive mode. Close it, then play again.",
+      "fallbackNotAllowed": "Windows forbids exclusive mode on this device. Turn on “Allow applications to take exclusive control of this device” in its advanced properties (Sound settings).",
+      "fallbackFormat": "The device offers no format usable in exclusive mode. Back to shared mode.",
+      "hardwareVolume": "The system volume no longer applies: the device plays at its own hardware level. If it's too quiet, raise that level in the system mixer."
+    },
+    "matchSourceRate": {
+      "title": "Match each track's sample rate",
+      "subtitle": "In exclusive output, reopens the device at each track's rate: avoids resampling when the device accepts it, at the cost of a gap at every rate change"
+    },
+    "mono": {
+      "title": "Mono audio",
+      "subtitle": "Mixes the left and right channels into a single signal"
+    },
+    "pauseOnDeviceLoss": {
+      "title": "Pause when the output device disconnects",
+      "subtitle": "When the audio output goes away, playback pauses instead of moving to another device"
+    },
+    "keepAwake": {
+      "title": "Keep the computer awake while playing",
+      "subtitle": "The computer won't go to sleep on its own while music plays. Closing the lid or choosing Sleep still works."
+    },
+    "language": {
+      "title": "Language",
+      "subtitle": "Interface language"
+    },
+    "autoStart": {
+      "title": "Launch at startup",
+      "subtitle": "Automatically launch Keepraw Music when the system starts up"
+    },
+    "scanOnStart": {
+      "title": "Scan at startup",
+      "subtitle": "Automatically rescan libraries on startup"
+    },
+    "sortIgnoreArticles": {
+      "title": "Ignore articles when sorting",
+      "subtitle": "Files “The Beatles” under B and “Les Rita Mitsouko” under R, in artists and albums."
+    },
+    "singleClickPlay": {
+      "title": "Single-click playback",
+      "subtitle": "Click a track to start playback (otherwise double-click)"
+    },
+    "showSleepTimer": {
+      "title": "Pin sleep timer in the bar",
+      "subtitle": "When off, the timer stays available from the “…” menu"
+    },
+    "showAbLoop": {
+      "title": "Pin A-B loop in the bar",
+      "subtitle": "When off, A-B loop stays available from the “…” menu"
+    },
+    "duplicates": {
+      "title": "Detect duplicates",
+      "subtitle": "Find byte-identical files (same blake3) in your library",
+      "action": "Search"
+    },
+    "rescan": {
+      "title": "Rescan the library",
+      "subtitle": "Review all folders and import new files",
+      "action": "Rescan"
+    },
+    "artistImages": {
+      "title": "Artist images",
+      "subtitle": "Download the artist images from Deezer",
+      "action": "Retrieve",
+      "progress": "{{current}}/{{total}} processed"
+    },
+    "localArtistImages": {
+      "title": "Local artist images",
+      "subtitle": "Look for an artist.jpg (or a .jpg named after the artist) next to your music and use it as the artist photo.",
+      "action": "Scan",
+      "done": "{{linked}} of {{considered}} artists linked to a local image"
+    },
+    "profileIo": {
+      "title": "Profile backup",
+      "subtitle": "Export or import a full profile (playlists, likes, stats, EQ, shortcuts) as a single .keepraw file.",
+      "export": {
+        "action": "Export",
+        "dialogTitle": "Export Keepraw Music profile",
+        "done": "Profile exported successfully.",
+        "busy": "Exporting… A large library can take a few minutes.",
+        "failed": "Export failed. See the logs for details."
+      },
+      "import": {
+        "action": "Import",
+        "dialogTitle": "Import Keepraw Music profile",
+        "done": "Profile imported as “{{name}}”. Switch to it from the profile selector.",
+        "busy": "Importing… A large library can take a few minutes.",
+        "failed": "Import failed. The file may be corrupt or incompatible."
+      },
+      "preview": {
+        "title": "Import “{{name}}”?",
+        "titleUnknown": "Import a profile",
+        "origin": "Exported on {{date}} with Keepraw Music {{version}}.",
+        "loading": "Reading the archive…",
+        "unreadable": "This file can't be read: it's damaged or isn't a Keepraw Music profile archive.",
+        "failed": "The archive couldn't be read. See the logs for details.",
+        "newer": "This archive comes from a newer version of Keepraw Music. Update Keepraw Music to import it.",
+        "differentBuild": "This archive comes from another version of Keepraw Music whose database differs from this one: it can't be imported.",
+        "unsupported": "This archive's format is no longer supported.",
+        "schema": "Database version: {{archive}} (this app: {{local}}).",
+        "schemaUnknown": "Database version unknown (this app: {{local}}).",
+        "asNewProfile": "It's imported as a new profile: your current profiles are left as they are.",
+        "cancel": "Cancel",
+        "import": "Import",
+        "rows": {
+          "tracks": "Tracks",
+          "playlists": "Playlists",
+          "smartPlaylists": "Smart playlists",
+          "likedTracks": "Liked tracks",
+          "plays": "Plays",
+          "libraryFolders": "Library folders",
+          "settings": "Settings",
+          "covers": "Custom covers",
+          "coverCache": "Cached covers",
+          "size": "Size"
+        }
+      }
+    },
+    "dataFolder": {
+      "title": "Data folder",
+      "subtitle": "Open the folder containing the database and the covers",
+      "action": "Open"
+    },
+    "openDataFolder": "Open the data folder",
+    "regenerateThumbnails": "Regenerate thumbnails",
+    "regenerateThumbnailsSubtitle": "Rebuild the missing 1x/2x variants for all covers",
+    "regenerateThumbnailsAction": "Regenerate",
+    "regenerateThumbnailsDone_one": "{{count}} thumbnail regenerated",
+    "regenerateThumbnailsDone_other": "{{count}} thumbnails regenerated",
+    "pruneAlbumCovers": "Prune unused Deezer album covers",
+    "pruneAlbumCoversSubtitle": "Delete cached Deezer album covers for albums that already have their own artwork (never shown)",
+    "pruneAlbumCoversAction": "Prune",
+    "pruneAlbumCoversDone_one": "Deleted {{count}} file · freed {{mb}} MB",
+    "pruneAlbumCoversDone_other": "Deleted {{count}} files · freed {{mb}} MB",
+    "pruneAlbumCoversFailed": "Cover cleanup failed",
+    "reset": {
+      "title": "Reset the app",
+      "subtitle": "Delete all data and restore to factory settings",
+      "action": "Reset",
+      "confirm": {
+        "title": "Reset the entire app?",
+        "warning": "This deletes every profile, library, playlist, rating, listening history and cached cover. The app will restart into a clean onboarding. This cannot be undone.",
+        "typeToConfirm": "Type RESET to confirm",
+        "error": "Failed to reset. Close any external program holding a Keepraw Music file (an open music player, file explorer in the data folder) and try again.",
+        "cancel": "Cancel",
+        "confirmButton": "Reset and restart"
+      }
+    },
+    "diagnostics": {
+      "title": "Application log",
+      "subtitle": "To report a bug, open the logs folder or copy recent logs and paste them into a ticket.",
+      "timesNote": "Times in the logs are local, with their offset from UTC. Each file covers one UTC day.",
+      "openFolder": "Open folder",
+      "copyLogs": "Copy logs",
+      "copied": "Logs copied",
+      "copyFailed": "Unable to copy logs"
+    },
+    "syncStatus": {
+      "title": "Sync status",
+      "loading": "Checking…",
+      "subtitleEmpty": "No entities to compare",
+      "subtitleAllInSync": "Everything is in sync",
+      "subtitleOutOfSync": "{{outOfSync}} of {{total}} out of sync",
+      "refresh": "Refresh",
+      "resyncNow": "Resync now",
+      "inSync": "In sync",
+      "outOfSync": "Out of sync",
+      "error": "Error: {{message}}",
+      "reasonGeneric": "Skipped ({{reason}})",
+      "reason": {
+        "offline": "Offline mode is active",
+        "sync_mode_local": "Profile is in Local mode",
+        "not_configured": "Server is not configured",
+        "profile_canonical_id_missing": "Initial sync pending"
+      },
+      "backfillAlreadyRunning": "A sync pass is already running",
+      "backfillSkipped": "Sync skipped ({{reason}})",
+      "backfillSummary": "{{pushed}} pushed · {{pulled}} pulled · {{lww}} merged · {{failed}} failed",
+      "col": {
+        "entity": "Entity",
+        "state": "State",
+        "missingLocally": "Missing locally",
+        "missingRemotely": "Missing remotely",
+        "divergent": "Divergent"
+      },
+      "backfillError": "Failed: {{message}}",
+      "autoToggleTitle": "Auto sync",
+      "autoToggleSubtitle": "Runs a pass on boot and when switching to Hybrid mode",
+      "cadenceTitle": "Background cadence",
+      "cadenceSubtitle": "Time between automatic sync passes",
+      "cadence": {
+        "every15Min": "Every 15 minutes",
+        "every30Min": "Every 30 minutes",
+        "every1Hour": "Every hour",
+        "every6Hours": "Every 6 hours",
+        "every12Hours": "Every 12 hours",
+        "every24Hours": "Once a day"
+      },
+      "lastSyncNever": "Never synced",
+      "lastSyncJustNow": "Just now",
+      "lastSyncMinutesAgo": "{{count}} min ago",
+      "lastSyncHoursAgo": "{{count}} h ago",
+      "lastSyncDaysAgo": "{{count}} d ago",
+      "drilldown": {
+        "loading": "Loading details…",
+        "error": "Error: {{message}}",
+        "empty": "No details to show",
+        "missingLocally": "Missing locally",
+        "missingRemotely": "Missing remotely",
+        "divergent": "Divergent",
+        "moreNotShown": "+ {{count}} more not shown"
+      }
+    },
+    "smartCrossfade": {
+      "title": "Smart crossfade",
+      "subtitle": "Automatically skip the fade between two tracks from the same album (great for concept records and live sets)"
+    },
+    "gapless": {
+      "title": "Gapless playback",
+      "subtitle": "Chain consecutive tracks with no micro-silence (great for live and concept albums)"
+    },
+    "equalizer": {
+      "title": "Equaliser",
+      "subtitle": "Six peaking bands, ±12 dB. Drag the dots to shape the curve.",
+      "presets": "Presets",
+      "reset": "Reset",
+      "preset": {
+        "custom": "Custom",
+        "flat": "Flat",
+        "acoustic": "Acoustic",
+        "bass_booster": "Bass booster",
+        "bass_reducer": "Bass reducer",
+        "classical": "Classical",
+        "dance": "Dance",
+        "deep": "Deep",
+        "electronic": "Electronic",
+        "hip_hop": "Hip-Hop",
+        "jazz": "Jazz",
+        "latin": "Latin",
+        "loudness": "Loudness",
+        "lounge": "Lounge",
+        "piano": "Piano",
+        "pop": "Pop",
+        "rnb": "R&B",
+        "rock": "Rock",
+        "small_speakers": "Small speakers",
+        "spoken_word": "Spoken word",
+        "treble_booster": "Treble booster"
+      }
+    },
+    "uiZoom": {
+      "title": "UI zoom",
+      "subtitle": "Scale the whole interface (Ctrl+= / Ctrl+- / Ctrl+0 also work)",
+      "decreaseAria": "Zoom out",
+      "increaseAria": "Zoom in",
+      "resetAria": "Reset zoom to 100%"
+    },
+    "categoryNavLabel": "Settings categories",
+    "appearance": {
+      "theme": {
+        "title": "Theme",
+        "subtitle": "Pick a vibe — switching themes re-tints the entire app instantly."
+      },
+      "mode": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "themes": {
+        "default": "Emerald Light",
+        "defaultDark": "Emerald",
+        "oled": "OLED",
+        "midnight": "Midnight",
+        "sunset": "Sunset",
+        "lavender": "Lavender",
+        "crimson": "Crimson",
+        "ocean": "Ocean",
+        "neon": "Neon",
+        "midnightLight": "Midnight Light",
+        "sunsetLight": "Sunset Light",
+        "lavenderLight": "Lavender Light",
+        "crimsonLight": "Crimson Light",
+        "oceanLight": "Ocean Light"
+      },
+      "skin": {
+        "title": "Skin",
+        "subtitle": "Changes density, surface materials, typography and motion — not just colours."
+      },
+      "skins": {
+        "studio": {
+          "label": "Studio",
+          "description": "Dense interface, soft shadows, clean sans-serif type."
+        },
+        "fluid": {
+          "label": "Fluid",
+          "description": "Spacious layout with a compact control rail and the playing cover’s colours."
+        }
+      },
+      "accent": {
+        "title": "Accent colour",
+        "subtitle": "The colour of buttons, sliders and selections. It sits on top of the chosen theme, which keeps its backgrounds and its mode.",
+        "mode": {
+          "theme": "From theme",
+          "custom": "Custom",
+          "cover": "Cover"
+        },
+        "other": "Other colour",
+        "coverNote": "The accent takes the dominant colour of the playing track's cover. With no cover, or a cover without colour, the theme's accent stays.",
+        "colors": {
+          "red": "Red",
+          "orange": "Orange",
+          "amber": "Amber",
+          "lime": "Lime",
+          "green": "Green",
+          "teal": "Teal",
+          "sky": "Sky",
+          "blue": "Blue",
+          "violet": "Violet",
+          "pink": "Pink"
+        }
+      }
+    },
+    "playerBarLayout": {
+      "title": "Player bar layout",
+      "subtitle": "Choose which buttons appear in the bar and what clicking the cover thumbnail does. The preview updates live.",
+      "preview": "Preview",
+      "previewEmpty": "No buttons — the bar will only show the cover and the playback controls.",
+      "buttons": {
+        "abLoop": "A-B loop",
+        "sleepTimer": "Sleep timer",
+        "eqPreset": "Equaliser (presets)",
+        "lyrics": "Lyrics",
+        "queue": "Queue",
+        "device": "Audio output",
+        "miniPlayer": "Mini-player",
+        "immersive": "Immersive view",
+        "audioQualityFooter": "Audio quality strip"
+      },
+      "coverAction": {
+        "title": "When the cover is clicked",
+        "immersive": {
+          "label": "Open the immersive view",
+          "description": "Default — opens the full-screen Now Playing card with the cover blown up."
+        },
+        "nowPlaying": {
+          "label": "Show the Now Playing panel",
+          "description": "Opens or closes the right-edge panel with the cover and lyrics."
+        },
+        "none": {
+          "label": "Do nothing",
+          "description": "Disable the click entirely — handy if you keep triggering it by accident."
+        }
+      }
+    },
+    "hiResBadge": {
+      "title": "Hi-Res / DSD / Lossless badges",
+      "subtitle": "Show the “Hi-Res 24-bit”, “DSD128” or “Lossless” (CD quality) pill next to qualifying tracks and under the artist name in the player bar. On by default."
+    },
+    "serverAccount": {
+      "title": "Keepraw Music server account",
+      "subtitle": "Link this profile to your keepraw-music-server instance to enable multi-device sync and browser playback.",
+      "signedIn": "Signed in",
+      "urlLabel": "Server URL",
+      "urlPlaceholder": "https://github.com/zzvw/Keepraw-Music",
+      "urlSave": "Save",
+      "tokenLabel": "JWT token",
+      "tokenHint": "Sign in to the server in your browser, copy the JWT Better Auth issues, then paste it here.",
+      "tokenPlaceholder": "Paste the JWT (three dot-separated segments)",
+      "tokenSave": "Save",
+      "openLogin": "Open login",
+      "signOut": "Sign out",
+      "webUrlLabel": "Keepraw Music Web URL",
+      "webUrlPlaceholder": "https://github.com/zzvw/Keepraw-Music",
+      "signInWithBrowser": "Sign in with browser",
+      "signInWithBrowserHint": "Opens Keepraw Music Web in your browser; you sign in there, and the app captures the JWT automatically via a local handshake.",
+      "loginInProgress": "Waiting for the browser…",
+      "modeLabel": "Sync mode",
+      "modes": {
+        "hybrid": {
+          "label": "Hybrid (default)",
+          "description": "Your changes stay local but are also queued to be sent to the server."
+        },
+        "local": {
+          "label": "Local only",
+          "description": "No changes are sent to the server, even when signed in. Useful for a profile you want to keep private."
+        }
+      }
+    },
+    "fullscreenLyricsCentering": {
+      "title": "Centre synced lyrics in fullscreen",
+      "subtitle": "Align time-coded lyrics to the centre of the fullscreen overlay, matching the plain text view."
+    },
+    "lyricsEstimateWords": {
+      "title": "Estimated word-by-word karaoke",
+      "subtitle": "On line-synced lyrics, highlights the words from an estimate of how long each is sung. Display only: nothing is saved."
+    },
+    "lyricsHeldNotes": {
+      "title": "Animate held notes",
+      "subtitle": "In the immersive view, a word held for a long time lights up letter by letter while it is sung."
+    },
+    "lyricsExpressiveMotion": {
+      "title": "Expressive lyrics motion",
+      "subtitle": "Each line glides to its place, the ones below the sung line a beat later, and each word rises as it is sung. May stutter or make lines shake on some machines, especially on macOS and Linux."
+    },
+    "lyricsHighlightColor": {
+      "title": "Sung line colour",
+      "subtitle": "For full-screen lyrics and the mini-player. White until you pick one; the floating lyrics window keeps its own colours.",
+      "colors": {
+        "default": "White (default)",
+        "rose": "Rose",
+        "peach": "Peach",
+        "vanilla": "Vanilla",
+        "mint": "Mint",
+        "aqua": "Aqua",
+        "sky": "Sky",
+        "lavender": "Lavender",
+        "lilac": "Lilac",
+        "rainbow": "Rainbow, one colour per line"
+      }
+    },
+    "lyricsDestination": {
+      "title": "Saved-lyrics destination",
+      "subtitle": "Where lyrics land on disk — the ones you write and the ones Keepraw Music fetches. You can still choose differently for each edit, from the editor's footer."
+    },
+    "dsdPrecision": {
+      "title": "DSD precision",
+      "subtitle": "Sharpness of the DSD → PCM conversion filter. Only affects DSD files (.dsf / .dff); more taps = sharper transition band at a higher CPU cost.",
+      "standard": "Standard",
+      "high": "High",
+      "max": "Maximum",
+      "tapsValue": "Taps: {{value}}"
+    },
+    "immersiveView": {
+      "title": "Immersive view",
+      "mergedLyrics": {
+        "title": "Lyrics side column",
+        "subtitle": "Show lyrics next to the cover so you can switch tracks while reading. Falls back to a single column on narrow windows."
+      },
+      "hideEmptyLyrics": {
+        "title": "Hide the column when there are no lyrics",
+        "subtitle": "Closes the lyrics column when a track has none, so the now-playing side takes the full width. Only with the lyrics side column."
+      },
+      "nativeFullscreen": {
+        "title": "Native fullscreen",
+        "subtitle": "Fill the whole screen on open and restore your window on close. Turn off to keep an in-window overlay (useful on multi-monitor setups)."
+      },
+      "theaterMode": {
+        "title": "Theatre mode",
+        "subtitle": "Turns the immersive view into a display to read from across the room: larger, full screen, with the tracklist beside the cover. The controls and the pointer hide after a few seconds, and the screen stays on while music plays."
+      }
+    },
+    "scrollTitles": {
+      "title": "Scroll long titles",
+      "subtitle": "Long titles scroll instead of being truncated (player bar + immersive view)."
+    },
+    "artistHero": {
+      "title": "Artist banner",
+      "subtitle": "Shows a wide image behind the artist page header (TheAudioDB fanart, otherwise the blurred photo)."
+    },
+    "detailRatingColumn": {
+      "title": "Rating column on albums and playlists",
+      "subtitle": "Adds the stars between the artist and the duration in an album's or a playlist's track list, to rate a track without the right-click menu."
+    },
+    "windowBounds": {
+      "title": "Window position",
+      "subtitle": "Forget the saved window size and position. The next launch opens at the default.",
+      "reset": "Reset",
+      "done": "Reset done",
+      "error": "Reset failed. Please try again."
+    },
+    "miniPlayerBounds": {
+      "title": "Mini-player position",
+      "subtitle": "Put the mini-player back to its original size, in the bottom-right corner of the screen. Applies right away; double-clicking its handle does the same."
+    },
+    "windowChrome": {
+      "title": "Window frame",
+      "subtitle": "Choose who draws the bar at the top of the window: your desktop or Keepraw Music.",
+      "options": {
+        "system": {
+          "label": "System",
+          "hint": "The frame your desktop draws for every app."
+        },
+        "adwaita": {
+          "label": "GNOME",
+          "hint": "Your desktop's frame, styled like current GNOME apps and in Keepraw Music's colours."
+        },
+        "app": {
+          "label": "Keepraw Music",
+          "hint": "Keepraw Music draws it, and the window buttons sit in its own bar."
+        }
+      },
+      "needsXwayland": "On this Wayland session the compositor always draws the window's frame, so Keepraw Music cannot replace it with its own bar. Turn on XWayland to get this choice."
+    },
+    "dsdDop": {
+      "title": "Native DSD (DoP)",
+      "subtitle": "Send the DSD stream as-is to the DAC via DoP (DSD over PCM) instead of converting it to PCM — bit-perfect native decoding. Requires an exclusive output (WASAPI on Windows, hardware ALSA on Linux, CoreAudio hog mode on macOS) and a DoP-capable DAC; falls back to DSD → PCM otherwise."
+    },
+    "remoteTranscode": {
+      "title": "Transcode the remote source",
+      "subtitle": "Ask the server to re-encode its tracks before sending them. Saves bandwidth, costs audio quality.",
+      "off": "Original",
+      "offHint": "The file as it is on the server. No loss.",
+      "opus": "Opus",
+      "opusHint": "Best quality per kilobyte. Modern codec.",
+      "mp3": "MP3",
+      "mp3Hint": "Larger for the same quality. Maximum compatibility.",
+      "bitrateLabel": "Bitrate",
+      "kbps": "{{rate}} kbps",
+      "activeNotice": "Remote tracks are re-encoded, so they play below their original quality. Local files are never transcoded.",
+      "unsupported": "This server was built without FFmpeg and cannot transcode. Remote tracks always arrive in their original format."
+    },
+    "contrast": {
+      "title": "Contrast",
+      "subtitle": "Lifts contrast across the whole interface at once: legible secondary text, no background blur, unmistakable keyboard focus.",
+      "modes": {
+        "auto": {
+          "label": "Automatic",
+          "description": "Follows the system contrast setting."
+        },
+        "normal": {
+          "label": "Normal",
+          "description": "The default, more nuanced palette."
+        },
+        "high": {
+          "label": "High",
+          "description": "Raised contrast, whichever theme and skin are active."
+        }
+      }
+    },
+    "effects": {
+      "title": "Visual effects",
+      "subtitle": "Blurs, glass, glows and ambient animations. In Reduced mode, every surface is drawn flat, so the interface stays smooth on a machine without graphics acceleration.",
+      "modes": {
+        "auto": {
+          "label": "Automatic",
+          "full": "Full on this machine; reduced when the interface is drawn without a GPU.",
+          "reduced": "Reduced on this machine: the interface is drawn without a GPU here."
+        },
+        "full": {
+          "label": "Full",
+          "description": "Every effect of the skin, even without a GPU."
+        },
+        "reduced": {
+          "label": "Reduced",
+          "description": "No blur, glass, glow or ambient animation; the layout and the colours stay."
+        }
+      }
+    },
+    "cacheLocation": {
+      "title": "Cache location",
+      "subtitle": "Cached artwork. All of it is rebuildable, so moving it loses nothing. Databases and the files you picked by hand stay where they are.",
+      "pickTitle": "Choose the cache folder",
+      "choose": "Move…",
+      "reset": "Back to default",
+      "size": "{{size}} in use",
+      "copying": "Copying… the original is only removed on the next launch.",
+      "fellBack": "The configured location is unreachable ({{path}}), so the caches are using the default one for this session. Your choice has been kept.",
+      "restartNeeded": "Copy finished. Restart to use the new location.",
+      "restartNow": "Restart"
+    },
+    "organization": {
+      "search": "Search settings…",
+      "clear": "Clear search",
+      "noResults": "No settings found. Try another term.",
+      "searchResults": "Search results",
+      "categories": {
+        "general": "General",
+        "library": "Library",
+        "playback": "Audio",
+        "appearance": "Appearance",
+        "media": "Lyrics",
+        "shortcuts": "Keyboard shortcuts",
+        "data": "Storage and backups",
+        "diagnostics": "Maintenance"
+      },
+      "descriptions": {
+        "general": "Language, startup and how playback behaves.",
+        "library": "Scanning, music analysis, artwork, biographies and radio.",
+        "playback": "Audio output, track transitions, volume and equaliser.",
+        "appearance": "Skin, theme, readability and windows.",
+        "media": "Where lyrics come from, how they show, and on the desktop.",
+        "shortcuts": "Choose keyboard shortcuts for your everyday actions.",
+        "data": "Manage saved profiles, folders and cached media.",
+        "diagnostics": "Updates, troubleshooting and application reset."
+      },
+      "groups": {
+        "profile": "Profile",
+        "language": "Language",
+        "startup": "Startup and notifications",
+        "scanning": "Import and scanning",
+        "transitions": "Track transitions",
+        "listening": "Listening behaviour",
+        "volume": "Volume",
+        "equalizer": "Equaliser",
+        "output": "Audio output",
+        "theme": "Theme and colours",
+        "player": "Player bar",
+        "immersive": "Immersive view",
+        "pages": "Library pages",
+        "artwork": "Covers and artist images",
+        "biographies": "Artist biographies",
+        "lyrics": "Finding lyrics",
+        "connectivity": "Connectivity",
+        "services": "Connected services",
+        "remote": "Remote server",
+        "network": "Network sharing",
+        "keyboard": "Keyboard shortcuts",
+        "backups": "Profile backups",
+        "storage": "Folders and caches",
+        "cleanup": "Artwork maintenance",
+        "diagnostics": "Diagnostics",
+        "reset": "Reset application",
+        "desktopLyrics": "Desktop lyrics",
+        "stereo": "Stereo image",
+        "outputAdvanced": "Advanced output",
+        "skin": "Skin",
+        "display": "Readability",
+        "window": "Windows",
+        "lyricsDisplay": "Showing lyrics",
+        "diskUsage": "Disk space",
+        "globalShortcuts": "Global shortcuts",
+        "understanding": "Understanding audio"
+      },
+      "navHints": {
+        "general": "Language, startup, playback",
+        "appearance": "Skin, theme, windows",
+        "playback": "Output, volume, equaliser",
+        "media": "Sources, display, desktop",
+        "library": "Scanning, analysis, artwork",
+        "shortcuts": "Keyboard and media keys",
+        "data": "Backups, folders, caches",
+        "diagnostics": "Updates, logs, reset"
+      },
+      "groupHints": {
+        "profile": "How it shows up in the app",
+        "language": "Applies right away, no restart",
+        "startup": "What happens when Keepraw Music opens and closes",
+        "listening": "How tracks start and what plays next",
+        "skin": "The layout and material of the interface",
+        "theme": "Interface colours and the accent",
+        "display": "Contrast, visual effects and interface size",
+        "player": "Buttons and badges of the bottom bar",
+        "window": "Size, position and frame of the windows",
+        "immersive": "Full-screen cover art, with lyrics",
+        "pages": "What the artist, statistics and home pages show",
+        "output": "How the sound reaches the device",
+        "transitions": "Between two tracks: gapless or crossfaded",
+        "volume": "Even loudness from one track to the next",
+        "equalizer": "Shape the frequency response",
+        "stereo": "Balance and width of the stereo image",
+        "outputAdvanced": "Sample rate and mono",
+        "lyrics": "Sources, translation and where they are saved",
+        "lyricsDisplay": "Karaoke, centring and the colour of the sung line",
+        "desktopLyrics": "A line of lyrics over your windows",
+        "scanning": "Find new files and duplicates",
+        "artwork": "Missing album covers and artist photos",
+        "biographies": "Where artist texts come from",
+        "connectivity": "Cut off all internet access",
+        "services": "Last.fm, ListenBrainz and Discord",
+        "remote": "Your Keepraw Music server and its library",
+        "network": "DLNA and MPD on your local network",
+        "keyboard": "Shortcuts for everyday actions",
+        "backups": "Export, import and back up your profiles",
+        "storage": "Where Keepraw Music keeps its data and caches",
+        "cleanup": "Cached thumbnails and covers",
+        "diagnostics": "Logs and rendering",
+        "reset": "Start over with a fresh app",
+        "diskUsage": "What Keepraw Music keeps on this computer",
+        "globalShortcuts": "From any application",
+        "understanding": "The words of sound, in a few sentences"
+      }
+    },
+    "desktopLyrics": {
+      "subtitle": "A floating window above your other apps that shows the line being sung.",
+      "waylandNote": "On Wayland, the window is kept neither above other apps nor where you place it. For that, turn on \"Run through XWayland\" in Settings → Appearance → Windows.",
+      "previewSung": "Lyrics that follow",
+      "previewUnsung": "the song",
+      "fontSize": "Text size",
+      "background": "Background",
+      "textColor": "Text colour",
+      "highlightColor": "Sung colour",
+      "outline": "Outline",
+      "outlineNone": "None",
+      "showTranslation": "Show translation",
+      "reset": "Reset appearance",
+      "showNextLine": "Show next line",
+      "showProgress": "Show progress bar",
+      "hideOnPause": "Hide while paused"
+    },
+    "testTone": {
+      "title": "Test the output",
+      "subtitle": "Plays a beep on the left, then on the right, then on both sides, at the output's real format. A track in progress is set aside and comes back with Play.",
+      "play": "Play test tone",
+      "playing": "Playing…",
+      "left": "Left",
+      "right": "Right",
+      "both": "Both",
+      "center": "Centre",
+      "lfe": "Subwoofer",
+      "backLeft": "Back left",
+      "backRight": "Back right",
+      "backCenter": "Back centre",
+      "sideLeft": "Side left",
+      "sideRight": "Side right",
+      "mono": "Mono",
+      "stereo": "Stereo",
+      "channels": "{{count}} channels",
+      "exclusive": "Exclusive",
+      "shared": "Shared",
+      "sharedNote": "In shared mode, the system mixer then converts this to the device's own format.",
+      "monoNote": "Mono output is on: every beep comes out of both sides.",
+      "surroundNote": "Surround output: each speaker beeps in turn, the subwoofer with a low tone.",
+      "swapped": "Did the left beep come out on the right? The channels are swapped: check the plug or the system's speaker setup.",
+      "interrupted": "Test interrupted.",
+      "failed": "Couldn't play the test tone: {{message}}",
+      "format": {
+        "f32": "32-bit float",
+        "s32": "32-bit",
+        "s24": "24-bit",
+        "s24In32": "24-bit (32-bit container)",
+        "s16": "16-bit",
+        "dop": "DoP",
+        "unknown": "unknown format"
+      }
+    },
+    "xwayland": {
+      "title": "Run through XWayland",
+      "subtitle": "On Wayland, the compositor ignores \"always on top\" and decides alone where windows go. Through XWayland, the mini-player and the desktop lyrics stay on top and where you put them; text can be slightly less crisp with fractional scaling.",
+      "nextStart": "Takes effect the next time Keepraw Music starts.",
+      "active": "On: Keepraw Music is running through XWayland.",
+      "setByUser": "Set by the GDK_BACKEND variable in your environment."
+    },
+    "modified": {
+      "count_one": "{{count}} modified",
+      "count_other": "{{count}} modified",
+      "reset": "Reset",
+      "resetAria": "Reset the modified settings: {{category}}",
+      "dialog": {
+        "title": "Reset “{{category}}”?",
+        "body_one": "This setting goes back to its default value:",
+        "body_other": "These {{count}} settings go back to their default values:",
+        "untouched": "Accounts, library folders and backups are not affected.",
+        "cancel": "Cancel",
+        "confirm": "Reset",
+        "failed_one": "{{count}} setting could not be reset.",
+        "failed_other": "{{count}} settings could not be reset."
+      }
+    },
+    "autoplay": {
+      "title": "Autoplay",
+      "subtitle": "When the queue ends with repeat off, add related tracks from your library and keep playing"
+    },
+    "stereoImage": {
+      "balance": {
+        "title": "Balance",
+        "subtitle": "Turns the opposite channel down; the side you move towards is never boosted",
+        "center": "Centre",
+        "left": "L {{value}}%",
+        "right": "R {{value}}%",
+        "reset": "Centre the balance"
+      },
+      "width": {
+        "title": "Stereo width",
+        "subtitle": "From mono (0%) to widened (200%); 100% leaves the sound as it is",
+        "mono": "Mono",
+        "value": "{{value}}%",
+        "reset": "Reset the width to 100%"
+      }
+    },
+    "outputMode": {
+      "title": "Output mode",
+      "subtitle": "Share the device with the system, or keep it for Keepraw Music.",
+      "shared": {
+        "label": "Shared output",
+        "hint": "Sound goes through the system mixer, alongside other apps. Best for everyday listening."
+      }
+    },
+    "diskUsage": {
+      "total": "Keepraw Music uses {{size}} on this computer.",
+      "measuring": "Measuring…",
+      "refresh": "Measure again",
+      "failed": "Disk space could not be measured.",
+      "rebuildableTitle": "Rebuilds itself",
+      "rebuildableHint": "Emptying loses nothing: these files are fetched again when needed.",
+      "keptTitle": "Your data",
+      "keptHint": "Nothing here rebuilds itself: each item is managed from its own section.",
+      "empty": "Empty",
+      "confirmEmpty": "Confirm",
+      "emptyLabel": "Empty: {{item}}",
+      "items": {
+        "artwork": {
+          "label": "Library covers",
+          "description": "Album covers of this profile and their thumbnails. Unused covers are removed under “{{section}}”."
+        },
+        "metadataArtwork": {
+          "label": "Downloaded pictures",
+          "description": "Artist photos and covers fetched online, shared by every profile."
+        },
+        "remoteArtwork": {
+          "label": "Server covers",
+          "description": "Thumbnails from your server, downloaded again when needed."
+        },
+        "remoteStream": {
+          "label": "Cached server tracks",
+          "description": "Kept after playing, downloaded again the next time they play."
+        },
+        "remoteDownloads": {
+          "label": "Offline server tracks",
+          "description": "The ones you chose to keep offline. Removed from the track or the album."
+        },
+        "databases": {
+          "label": "Databases",
+          "description": "Library, playlists, history and settings of every profile."
+        },
+        "databaseSnapshots": {
+          "label": "Copies before upgrades",
+          "description": "Taken before each database upgrade; only the latest are kept."
+        },
+        "logs": {
+          "label": "Logs",
+          "description": "Diagnostic logs from the last few days."
+        }
+      },
+      "confirmEmptyLabel": "Confirm emptying: {{item}}",
+      "emptyFailed": "Emptying did not finish: a file may still be in use. Try again later.",
+      "atLeast": "at least {{size}}",
+      "incomplete": "A folder could not be read whole: the real size is larger."
+    },
+    "globalShortcuts": {
+      "subtitle": "Control playback from any application, even while Keepraw Music is in the background. None is active until you set one.",
+      "captureHelp": "Combine Ctrl, Alt or the Windows / Cmd key with a key, or use F13 to F24 on their own. If nothing happens when you press a combination, another application already holds it.",
+      "clearAll": "Clear all",
+      "backend": {
+        "portal": "On Wayland, your desktop confirms each change in a window of its own and may assign a different combination: the one it chose is shown under the action.",
+        "unavailable": "Not available in this Wayland session: the desktop does not offer the global shortcuts portal. Your keyboard's media keys still work."
+      },
+      "states": {
+        "taken": "Already used by another application.",
+        "refused": "The system refused this combination (reserved or already taken).",
+        "dismissed": "Not confirmed in your desktop's window.",
+        "unavailable": "Not available in this session.",
+        "invalid": {
+          "empty": "Press a key along with the modifiers.",
+          "unsupportedKey": "This key cannot be used for a global shortcut.",
+          "needsModifier": "Add Ctrl, Alt or the Windows / Cmd key: only F13 to F24 work on their own."
+        }
+      },
+      "rejected": "{{combo}} was not kept: {{reason}}",
+      "assigned": "Assigned by your desktop: {{trigger}}",
+      "waitingForDesktop": "Confirm on your desktop…",
+      "registering": "Registering…"
+    },
+    "onboardingReplay": {
+      "title": "Discovery tour",
+      "subtitle": "Go through the getting-started screens and the suggested settings again.",
+      "action": "Start again"
+    },
+    "playerTourReplay": {
+      "title": "Player bar tour",
+      "subtitle": "Go over what each icon of the player bar does.",
+      "action": "Start"
+    },
+    "networkLibrary": {
+      "title": "Network shares (WebDAV, SMB)",
+      "subtitle": "Read a share directly, without the system mounting it. Keepraw Music only reads: files there are never changed.",
+      "add": "Add a share",
+      "addConfirm": "Add and scan",
+      "cancel": "Cancel",
+      "test": "Test the connection",
+      "save": "Save",
+      "kind": "Share type",
+      "kinds": {
+        "webdav": "WebDAV",
+        "smb": "SMB"
+      },
+      "name": "Name (optional)",
+      "address": "Address",
+      "addressHint": {
+        "webdav": "https://nas.local/dav",
+        "smb": "nas.local or 192.168.1.10"
+      },
+      "folder": "Folder on the share (optional)",
+      "username": "User name",
+      "password": "Password",
+      "passwordNotice": "The password is kept in clear in the profile's database, like Keepraw Music's other credentials, and never goes into a profile export or a backup. A read-only account is the better choice.",
+      "plainHttpWarning": "I accept sending this password and my music unencrypted: with http://, anyone on this network can read them.",
+      "plainHttpBadge": "Unencrypted connection (http://)",
+      "passwordMissing": "The password has to be entered again: it does not travel with an imported profile or a restored backup.",
+      "changePassword": "Change the password",
+      "remove": "Remove",
+      "removeConfirm": "Remove this share and its tracks?",
+      "state": {
+        "online": "Connected",
+        "unknown": "Not checked yet",
+        "unreachable": "Unreachable",
+        "auth_failed": "Access refused"
+      },
+      "failure": {
+        "offline": "Offline mode is on.",
+        "unreachable": "No answer at this address.",
+        "handshake": "This server closed the connection during the handshake. Keepraw Music speaks SMB 2 and newer: a server limited to SMB 1 does exactly this.",
+        "tls": "This server's certificate is refused. Keepraw Music always checks certificates: it takes a valid one, or http:// on a network you trust.",
+        "auth": "User name or password refused.",
+        "session-refused": "This server refused the session without judging the password. This account may not be allowed in, or the server requires encryption this connection cannot use.",
+        "not-found": "This share or folder does not exist.",
+        "protocol": "This server does not answer like a share.",
+        "plain-http": "An http:// address needs your agreement below."
+      },
+      "testOk_one": "Connected: {{count}} item in this folder.",
+      "testOk_other": "Connected: {{count}} items in this folder.",
+      "cacheLimit": "Limit (GB)",
+      "cacheClear": "Clear the cache",
+      "share": "Share name",
+      "cacheUsed_one": "Local cache: {{size}}, {{count}} track",
+      "cacheUsed_other": "Local cache: {{size}}, {{count}} tracks"
+    },
+    "understandingAudio": {
+      "sampleRate": {
+        "term": "Sample rate",
+        "body": "How many times per second the sound is measured. 44.1 kHz, CD quality, already covers everything the ear can hear; 96 or 192 kHz are mostly for the studio."
+      },
+      "bitDepth": {
+        "term": "Bit depth",
+        "body": "How precise each measurement is. 16-bit, CD quality, is plenty for listening; 24-bit leaves more headroom for recording and mixing."
+      },
+      "lossless": {
+        "term": "Lossless or lossy",
+        "body": "A lossless file (FLAC, WAV, ALAC…) keeps the whole recording. A lossy file (MP3, AAC, Opus…) drops what the ear barely notices to be much smaller; at a good bitrate, the difference is rarely heard."
+      },
+      "resampling": {
+        "term": "Resampling",
+        "body": "When your output doesn't run at the file's rate, Keepraw Music converts one to the other. Done well, it's inaudible."
+      },
+      "replayGain": {
+        "term": "ReplayGain",
+        "body": "A measure of each track's loudness, read from the file or worked out by Keepraw Music. When it's on, you no longer have to adjust the volume from one track to the next, and nothing else about the sound changes."
+      },
+      "exclusive": {
+        "term": "Exclusive mode",
+        "body": "Usually, your system mixes the sounds of every app. In exclusive mode, Keepraw Music reserves the output: the system no longer touches the sound, but other apps can't be heard on it."
+      },
+      "stripShown": "The quality strip under the player applies these words to the current track: hover over it to see what Keepraw Music does with it.",
+      "stripHidden": "The quality strip applies these words to the current track. Show it under the player, then hover over it to see what Keepraw Music does with it.",
+      "showStrip": "Show the quality strip"
+    },
+    "similar": {
+      "label": "Custom similar artists",
+      "placeholder": "Search an artist from your library…",
+      "remove": "Remove {{name}}",
+      "help": "Pick artists from your library. Empty = online list.",
+      "limitReached": "Limit reached ({{max}} artists)."
+    },
+    "split": {
+      "label": "Split this artist",
+      "help": "This name looks like several artists joined by commas. Split it to link the tracks to the individual artists — existing entries are reused.",
+      "action": "Split into separate artists"
+    }
+  },
+  "immersive": {
+    "togglePanel": "Show / hide panel",
+    "panelTabs": "Panel tabs",
+    "theater": "Theatre mode",
+    "tracklist": {
+      "tab": "Tracklist",
+      "position": "Track {{current}} of {{total}}"
+    }
+  },
+  "tasks": {
+    "barLabel": "Running tasks",
+    "cancel": "Stop {{task}}",
+    "stopping": "Stopping…",
+    "collapse": "Collapse",
+    "more_one": "{{count}} more task",
+    "more_other": "{{count}} more tasks",
+    "kinds": {
+      "library_scan": "Library scan",
+      "catalogue_mirror": "Catalogue copy",
+      "reconcile": "Reconciliation",
+      "upload": "Upload",
+      "thumbnails": "Thumbnails",
+      "drop_import": "Copying to the library",
+      "cache_move": "Moving the caches",
+      "release_radar": "Release Radar",
+      "tag_workshop": "Tag workshop",
+      "reconcile_bulk": "Copying across server links",
+      "server_push": "Sending changes to the server",
+      "server_copy": "Copying the next track from the server"
+    }
+  },
+  "smartRuleSummary": {
+    "everything": "the whole library",
+    "nothing": "no tracks",
+    "and": " and ",
+    "or": " or ",
+    "not": "except {{inner}}",
+    "limit": "at most {{value}}",
+    "sort": {
+      "addedDesc": "newest additions first",
+      "addedAsc": "oldest additions first",
+      "yearDesc": "newest releases first",
+      "yearAsc": "oldest releases first",
+      "titleAsc": "by title",
+      "artistAsc": "by artist",
+      "random": "at random"
+    },
+    "predicates": {
+      "titleContains": "title contains “{{value}}”",
+      "artistContains": "artist contains “{{value}}”",
+      "albumContains": "album contains “{{value}}”",
+      "pathContains": "path contains “{{value}}”",
+      "genreIs": "genre {{value}}",
+      "yearMin": "year ≥ {{value}}",
+      "yearMax": "year ≤ {{value}}",
+      "discNumberIs": "disc {{value}}",
+      "liked": "liked",
+      "ratingMin": "rated ≥ {{value}}",
+      "format": "{{value}} format",
+      "hiRes": "hi-res",
+      "sampleRateMin": "≥ {{value}} kHz",
+      "bitDepthMin": "≥ {{value}}-bit",
+      "bpmMin": "BPM ≥ {{value}}",
+      "bpmMax": "BPM ≤ {{value}}",
+      "durationMinMs": "duration ≥ {{value}}",
+      "durationMaxMs": "duration ≤ {{value}}",
+      "neverPlayed": "never played",
+      "tagPresent": "has the {{key}} tag",
+      "tagContains": "{{key}} tag contains “{{value}}”",
+      "playCountMin_one": "played at least {{count}} time",
+      "playCountMin_other": "played at least {{count}} times",
+      "playCountMax_one": "played at most {{count}} time",
+      "playCountMax_other": "played at most {{count}} times",
+      "playedInLastDays_one": "played in the last {{count}} day",
+      "playedInLastDays_other": "played in the last {{count}} days",
+      "addedInLastDays_one": "added in the last {{count}} day",
+      "addedInLastDays_other": "added in the last {{count}} days",
+      "fakeLossless": "probably fake lossless"
+    }
+  },
+  "queueToast": {
+    "playNext_one": "{{count}} track plays next",
+    "playNext_other": "{{count}} tracks play next",
+    "added_one": "{{count}} track added to the queue",
+    "added_other": "{{count}} tracks added to the queue"
+  },
+  "ratingNotice": {
+    "notInFile": "Rating saved in Keepraw Music only: it could not be written to the file."
+  },
+  "writeFailed": {
+    "like": "Liked tracks not updated. Try again in a moment.",
+    "playlist": "Tracks not added to the playlist. Try again in a moment."
+  },
+  "moodCuration": {
+    "open": "Edit moods",
+    "title": "Edit moods",
+    "subtitle": "Tracks added to a mood or removed from one by hand. To change a track, right-click it and choose Moods.",
+    "added": "Added by hand",
+    "removed": "Removed by hand",
+    "empty": "No changes made by hand for this mood.",
+    "undo": "Undo",
+    "undoTrack": "Undo the change for {{title}}"
+  },
+  "keyNames": {
+    "major": "{{note}} major",
+    "minor": "{{note}} minor",
+    "majorNotes": "C,D♭,D,E♭,E,F,F♯,G,A♭,A,B♭,B",
+    "minorNotes": "C,C♯,D,E♭,E,F,F♯,G,G♯,A,B♭,B"
+  },
+  "replaceFile": {
+    "title": "Replace the file",
+    "pickTitle": "Choose the better copy",
+    "checking": "Checking the file…",
+    "current": "Current file",
+    "replacement": "New file",
+    "target": "Will be saved as",
+    "keeps": "The track keeps its plays, likes and playlists. The current file goes to your system's trash.",
+    "confirm": "Replace",
+    "replacing": "Replacing…",
+    "done": "Replaced. The old file is in the trash.",
+    "keptAside": "Replaced, but the old file could not go to the trash. It is kept at {{path}}.",
+    "bits": "{{value}}-bit",
+    "refusals": {
+      "playing": "This track is playing. Stop it first.",
+      "sameFile": "That is the track's own file.",
+      "notAudio": "This file is not audio the player can read.",
+      "durationMismatch": "The lengths differ ({{current}} against {{replacement}}): probably another recording or another edit.",
+      "targetTaken": "Another file already has the name {{path}}."
+    },
+    "adopts": "This file is already in the library as a track of its own. That entry is removed, with its short history, and this track takes its file."
+  },
+  "openToPlay": {
+    "files": "Play files…",
+    "folder": "Play a folder…",
+    "filesTitle": "Choose the files to play",
+    "folderTitle": "Choose the folder to play",
+    "filterName": "Audio files"
+  },
+  "importNotice": {
+    "dropped": {
+      "title": "Added to the library",
+      "titleNothing": "Nothing new to add",
+      "copied": "Files copied: {{n}}",
+      "alreadyCopied": "Already copied before: {{n}}",
+      "inLibrary": "Already in the library, skipped: {{n}}",
+      "refused": "Folders refused because they contain a library folder: {{n}}",
+      "errors": "Failed copies: {{n}}",
+      "truncated": "Limit reached: drop the rest in several goes.",
+      "cancelled": "Copy stopped; what was already copied has been added."
+    },
+    "overlap": {
+      "title": "Folder already covered",
+      "same": "This folder is already in the library: {{folder}}",
+      "inside": "This folder is already in the library, inside {{folder}}.",
+      "contains": "This folder contains {{folder}}, which is already in the library. Add its other subfolders instead."
+    },
+    "unreachable": {
+      "title": "Library folder out of reach",
+      "body": "It is missing or cannot be read, perhaps a drive that is unplugged. Its tracks stay in the library, unchanged."
+    }
+  },
+  "playlistImport": {
+    "title": "Import a playlist",
+    "help": "Tracks you already have are added. The others keep their place, greyed out, and are filled in when they turn up in your library.",
+    "fromFile": "From a file",
+    "fromFileHint": "M3U, CSV or JSON",
+    "fileDialogTitle": "Import a playlist file",
+    "working": "Importing…",
+    "result": {
+      "imported_zero": "No tracks added",
+      "imported_one": "{{count}} track added",
+      "imported_other": "{{count}} tracks added",
+      "placeholders_one": "{{count}} track waiting",
+      "placeholders_other": "{{count}} tracks waiting",
+      "duplicates_one": "{{count}} repeat skipped",
+      "duplicates_other": "{{count}} repeats skipped"
+    },
+    "errors": {
+      "unsupported": "This file is not a playlist Keepraw Music can read (M3U, CSV or JSON).",
+      "unreadable": "The file could not be read.",
+      "noTitleColumn": "The CSV has no title column. Its first line must name the columns, with at least a title.",
+      "empty": "The playlist has no entries."
+    }
+  },
+  "viewError": {
+    "title": "This page couldn't be shown",
+    "description": "Something stopped it from loading. The rest of the app still works.",
+    "retry": "Retry"
+  },
+  "tagWorkshop": {
+    "title": "Tag workshop",
+    "eyebrow": "Tags",
+    "emptyHint": "Open a selection of tracks, an album or a folder in the workshop from its menu.",
+    "openFromMenu": "Edit in the tag workshop",
+    "summary_one": "{{count}} file · {{changed}} with changes",
+    "summary_other": "{{count}} files · {{changed}} with changes",
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
+    "stop": "Stop ({{current}}/{{total}})",
+    "discard": "Discard changes",
+    "preview_one": "Preview {{count}} file",
+    "preview_other": "Preview {{count}} files",
+    "tools": {
+      "fill": "Fill a column",
+      "replace": "Find and replace",
+      "case": "Case",
+      "number": "Number tracks",
+      "match": "MusicBrainz"
+    },
+    "groups": {
+      "tags": "Tags",
+      "numbers": "Numbers",
+      "ids": "MusicBrainz IDs"
+    },
+    "appliesToSelection_one": "Applies to the selected file.",
+    "appliesToSelection_other": "Applies to the {{count}} selected files.",
+    "appliesToAll_one": "Applies to the only file. Tick rows to narrow it down.",
+    "appliesToAll_other": "Applies to all {{count}} files. Tick rows to narrow it down.",
+    "noFiles": "No file to edit here.",
+    "selectAll": "Select all",
+    "file": "File",
+    "field": "Field",
+    "allTextFields": "All text fields",
+    "fields": {
+      "title": "Title",
+      "artist": "Artists",
+      "album": "Album",
+      "album_artist": "Album artist",
+      "year": "Year",
+      "track_number": "Track",
+      "track_total": "Tracks",
+      "disc_number": "Disc",
+      "disc_total": "Discs",
+      "genre": "Genres",
+      "composer": "Composer",
+      "mb_release_id": "Release ID",
+      "mb_release_group_id": "Release group ID",
+      "mb_recording_id": "Recording ID",
+      "mb_release_track_id": "Release track ID",
+      "mb_artist_id": "Artist IDs",
+      "mb_album_artist_id": "Album artist IDs"
+    },
+    "defaultLabel_one": "{{count}} file edited",
+    "defaultLabel_other": "{{count}} files edited",
+    "fillPlaceholder": "Value (empty clears the field)",
+    "fillApply": "Fill",
+    "find": "Find",
+    "replaceWith": "Replace with",
+    "replaceApply": "Replace",
+    "regex": "Regular expression",
+    "caseSensitive": "Match case",
+    "badRegex": "Invalid expression: {{error}}",
+    "caseMode": "Case",
+    "cases": {
+      "title": "Title Case",
+      "sentence": "Sentence case",
+      "upper": "UPPER CASE",
+      "lower": "lower case"
+    },
+    "caseApply": "Apply",
+    "numberFrom": "Start at",
+    "numberPerDisc": "Restart on each disc",
+    "numberTotals": "Set the track totals",
+    "numberApply": "Number in table order",
+    "releasePlaceholder": "MusicBrainz release link or ID (optional)",
+    "matchSearch": "Find the release",
+    "matchHint": "Without a link, the release the files' tags name is used, otherwise the best one a search finds. The table only changes when you use the proposal, and nothing is written before the preview.",
+    "matchNone": "No release on MusicBrainz fits these files.",
+    "releaseTracks_one": "{{count}} track",
+    "releaseTracks_other": "{{count}} tracks",
+    "verdicts": {
+      "confident": "Sure match · {{score}} %",
+      "doubtful": "To check · {{score}} %",
+      "no_match": "No match"
+    },
+    "matchPaired_one": "{{paired}} of {{count}} file paired with a track",
+    "matchPaired_other": "{{paired}} of {{count}} files paired with a track",
+    "matchFromTags": "release named by the files",
+    "matchUse": "Use these tags in the table",
+    "reportWritten_one": "{{count}} file written",
+    "reportWritten_other": "{{count}} files written",
+    "reportUnchanged_one": "{{count}} already up to date",
+    "reportUnchanged_other": "{{count}} already up to date",
+    "reportCovers_one": "{{count}} cover added",
+    "reportCovers_other": "{{count}} covers added",
+    "reportCancelled": "stopped before the end",
+    "problems": {
+      "changed_since": "changed since the preview or the batch, left as it is",
+      "missing": "file not found",
+      "interrupted": "write never confirmed, left as it is",
+      "invalid": "a value cannot be written",
+      "database_stale": "file updated, but the library is not yet: it reads the file again on the folder's next scan"
+    },
+    "moreProblems_one": "and {{count}} more",
+    "moreProblems_other": "and {{count}} more",
+    "batches": "Written batches",
+    "batchesHint": "Each batch keeps the old value of every field it wrote. Undoing it puts them back in each file that has not changed since; any other file is reported and left alone.",
+    "undoRestored_one": "{{count}} file restored",
+    "undoRestored_other": "{{count}} files restored",
+    "noBatches": "Nothing written from the workshop yet.",
+    "batchFiles_one": "{{count}} file",
+    "batchFiles_other": "{{count}} files",
+    "batchUndone_one": "{{count}} restored",
+    "batchUndone_other": "{{count}} restored",
+    "batchFailed_one": "{{count}} refused",
+    "batchFailed_other": "{{count}} refused",
+    "batchIsUndone": "Undone",
+    "undoConfirm": "Click again to undo",
+    "undo": "Undo this batch",
+    "previewTitle": "Changes before writing",
+    "previewNothing": "These edits change nothing in the files.",
+    "previewSummary_one": "{{count}} file, {{fields}} fields to write",
+    "previewSummary_other": "{{count}} files, {{fields}} fields to write",
+    "previewBlocked_one": "{{count}} file has a value that cannot be written: fix it in the table first.",
+    "previewBlocked_other": "{{count}} files have a value that cannot be written: fix them in the table first.",
+    "invalid": {
+      "not_a_number": "{{field}}: not a number",
+      "out_of_range": "{{field}}: out of range",
+      "not_an_identifier": "{{field}}: not a MusicBrainz identifier"
+    },
+    "empty": "(empty)",
+    "becomes": "becomes",
+    "removed": "(removed)",
+    "batchLabel": "Name",
+    "coverFill": "Add the Cover Art Archive cover to albums that have none",
+    "write_one": "Write {{count}} file",
+    "write_other": "Write {{count}} files",
+    "otherProfile": "This workshop was opened in another profile. Open it again from this one.",
+    "truncated": "Only the first {{shown}} of {{total}} files are open: narrow the selection to edit the rest."
+  },
+  "firstSteps": {
+    "kicker": "First steps",
+    "title": "What Keepraw Music can do",
+    "progress": "Discovered: {{done}} / {{total}}",
+    "hide": "Hide first steps",
+    "done": "(done)",
+    "items": {
+      "immersive": {
+        "title": "Immersive view",
+        "hint": "The cover up large, the lyrics beside it."
+      },
+      "miniPlayer": {
+        "title": "Mini-player",
+        "hint": "A small window that stays on top."
+      },
+      "desktopLyrics": {
+        "title": "Desktop lyrics",
+        "hint": "Lyrics floating above your windows."
+      },
+      "smartPlaylist": {
+        "title": "Smart playlist",
+        "hint": "Set a few rules and it fills itself."
+      },
+      "tagWorkshop": {
+        "title": "Tag workshop",
+        "hint": "Fix a whole album's tags in one go."
+      }
+    }
+  },
+  "tips": {
+    "dismiss": "Close the tip",
+    "tagWorkshop": {
+      "title": "Going further: the tag workshop",
+      "body": "Find and replace, numbering, MusicBrainz matching and undo, across a whole selection.",
+      "action": "Open this selection in the workshop"
+    }
+  },
+  "playerTour": {
+    "label": "Player bar tour",
+    "counter": "{{current}} / {{total}}",
+    "next": "Next",
+    "finish": "Done",
+    "skip": "Skip",
+    "items": {
+      "cover": {
+        "title": "Cover",
+        "body": "A click opens the immersive view or the Details panel, depending on your setting."
+      },
+      "like": {
+        "title": "Like",
+        "body": "Adds the playing track to your liked songs."
+      },
+      "abLoop": {
+        "title": "A-B loop",
+        "body": "Repeats a passage of the track between two points."
+      },
+      "sleepTimer": {
+        "title": "Sleep timer",
+        "body": "Stops playback after a while or at the end of the track."
+      },
+      "eqPreset": {
+        "title": "Equaliser",
+        "body": "Switches equaliser preset in a click."
+      },
+      "lyrics": {
+        "title": "Lyrics",
+        "body": "Shows the playing track's synced lyrics."
+      },
+      "queue": {
+        "title": "Queue",
+        "body": "What plays next: reorder it, add to it or clear it."
+      },
+      "device": {
+        "title": "Audio output",
+        "body": "Choose the sound card, headphones or DAC used for playback."
+      },
+      "more": {
+        "title": "More actions",
+        "body": "Speed, desktop lyrics, sleep timer and other quick settings."
+      },
+      "volume": {
+        "title": "Volume",
+        "body": "Set the volume; a click on the icon mutes it."
+      },
+      "miniPlayer": {
+        "title": "Mini-player",
+        "body": "A small window that stays on top while you do something else."
+      },
+      "immersive": {
+        "title": "Immersive view",
+        "body": "The cover up large and the lyrics, full screen."
+      }
+    }
+  },
+  "errors": {
+    "offline_server_sign_in": "Offline mode is on: turn it off to sign in to the server.",
+    "offline_server": "Offline mode is on: turn it off to reach the server.",
+    "unsupported_image": "This image is not a JPEG, PNG or WebP file.",
+    "image_file_empty": "This image file is empty.",
+    "file_too_large": "This file is too large (maximum {{max}}).",
+    "network_track_not_cached": "This track is on a network share and is not cached on this computer yet.",
+    "generated_playlist_cover": "This playlist is generated by Keepraw Music and keeps its own cover.",
+    "reconciliation_bulk_running": "A copy across the links is already running.",
+    "reconciliation_profile_changed": "Another profile became active: nothing was copied.",
+    "reconciliation_binding_changed": "Another server account signed in: the copy stopped, and what was already copied stays.",
+    "reconciliation_link_profile_changed": "Another profile became active: nothing was changed.",
+    "remote_account_changed": "Another server account signed in meanwhile: the operation stopped."
+  }
+}

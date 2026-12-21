@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Keepraw Music is offered for
+  each audio format it plays and made the default for none: Tauri's own
+  `bundle.fileAssociations` would advertise each extension's default class,
+  which is not desired here.
+
+  The MSI installs per user, so everything goes under HKCU. Windows
+  Installer removes these values on uninstall and leaves the keys other
+  players share. `[!Path]` is the main executable (`File Id="Path"` in
+  Tauri's main.wxs), and the fragment is compiled on its own, so it defines
+  Win64 the way main.wxs does.
+
+  WiX compiles this file as it is: unlike main.wxs, a fragment does not go
+  through the bundler's template, so the names are written out. They are the
+  product name, the publisher (`bundle.publisher`, the manufacturer) and the
+  main binary, `keepraw-music.exe` (the Cargo binary, not the product name); a
+  change to any of them in tauri.conf.json has to be made here too.
+
+-->
+<?if $(sys.BUILDARCH)="x86"?>
+    <?define Win64 = "no" ?>
+<?else?>
+    <?define Win64 = "yes" ?>
+<?endif?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="INSTALLDIR">
+            <Component Id="KeeprawOpenWith" Guid="E6B6910B-A990-405F-AC59-68F7E827808C" Win64="$(var.Win64)">
+                <RegistryKey Root="HKCU" Key="Software\Classes\KeeprawMusic.Audio">
+                    <RegistryValue Type="string" Value="Keepraw Music audio file" KeyPath="yes" />
+                    <RegistryValue Key="DefaultIcon" Type="string" Value="&quot;[!Path]&quot;,0" />
+                    <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                </RegistryKey>
+                <RegistryKey Root="HKCU" Key="Software\Classes\Applications\keepraw-music.exe">
+                    <RegistryValue Name="FriendlyAppName" Type="string" Value="Keepraw Music" />
+                    <RegistryValue Key="DefaultIcon" Type="string" Value="&quot;[!Path]&quot;,0" />
+                    <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                    <RegistryValue Key="SupportedTypes" Name=".mp3" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".flac" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".wav" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".aiff" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".aif" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".ogg" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".oga" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".opus" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".m4a" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".aac" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".wv" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".ape" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".dsf" Type="string" Value="" />
+                    <RegistryValue Key="SupportedTypes" Name=".dff" Type="string" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKCU" Key="Software\Keepraw\Keepraw Music\Capabilities">
+                    <RegistryValue Name="ApplicationName" Type="string" Value="Keepraw Music" />
+                    <RegistryValue Name="ApplicationDescription" Type="string" Value="Local-first music player" />
+                    <RegistryValue Key="FileAssociations" Name=".mp3" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".flac" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".wav" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".aiff" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".aif" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".ogg" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".oga" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".opus" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".m4a" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".aac" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".wv" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".ape" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".dsf" Type="string" Value="KeeprawMusic.Audio" />
+                    <RegistryValue Key="FileAssociations" Name=".dff" Type="string" Value="KeeprawMusic.Audio" />
+                </RegistryKey>
+                <RegistryValue Root="HKCU" Key="Software\RegisteredApplications" Name="Keepraw Music" Type="string" Value="Software\Keepraw\Keepraw Music\Capabilities" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.mp3\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.flac\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.wav\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.aiff\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.aif\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.ogg\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.oga\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.opus\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.m4a\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.aac\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.wv\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.ape\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.dsf\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+                <RegistryValue Root="HKCU" Key="Software\Classes\.dff\OpenWithProgids" Name="KeeprawMusic.Audio" Type="string" Value="" />
+            </Component>
+        </DirectoryRef>
+    </Fragment>
+</Wix>

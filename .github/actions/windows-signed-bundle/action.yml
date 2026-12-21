@@ -1,0 +1,179 @@
+name: Build and sign the Windows MSI
+description: Builds and signs the executable, then bundles and signs the per-user MSI.
+
+inputs:
+  version:
+    description: The release version without the leading v, e.g. 2.0.0 or 2.0.0-beta.1
+    required: true
+  signpath-api-token:
+    description: SignPath API token (secret SIGNPATH_API_TOKEN)
+    required: false
+  signpath-organization-id:
+    description: SignPath organization id (variable SIGNPATH_ORGANIZATION_ID)
+    required: false
+  signpath-project-slug:
+    description: SignPath project slug (variable SIGNPATH_PROJECT_SLUG)
+    required: false
+  signpath-signing-policy-slug:
+    description: SignPath signing policy slug, test-signing or release-signing (variable SIGNPATH_SIGNING_POLICY_SLUG)
+    required: false
+  wait-timeout-seconds:
+    description: How long one signing request may wait for its manual approval
+    required: false
+    default: "9000"
+
+runs:
+  using: composite
+  steps:
+    - name: Require the SignPath configuration
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.signpath-api-token }}
+        ORG: ${{ inputs.signpath-organization-id }}
+        PROJECT: ${{ inputs.signpath-project-slug }}
+        POLICY: ${{ inputs.signpath-signing-policy-slug }}
+      # A Windows release is signed or it is not published: with anything
+      # missing the job stops here, before the build, instead of shipping
+      # an unsigned installer for Smart App Control to block.
+      run: |
+        missing=""
+        [ -n "$TOKEN" ] || missing="$missing secret SIGNPATH_API_TOKEN"
+        [ -n "$ORG" ] || missing="$missing variable SIGNPATH_ORGANIZATION_ID"
+        [ -n "$PROJECT" ] || missing="$missing variable SIGNPATH_PROJECT_SLUG"
+        [ -n "$POLICY" ] || missing="$missing variable SIGNPATH_SIGNING_POLICY_SLUG"
+        if [ -n "$missing" ]; then
+          echo "::error::Windows signing is not configured, missing:$missing (see docs/RELEASING.md, SignPath)"
+          exit 1
+        fi
+        echo "SignPath policy: $POLICY"
+
+    - name: Require a Tauri CLI that can bundle without patching the executable
+      shell: bash
+      # `tauri bundle --no-binary-patching` (CLI 2.12.0) is what keeps the
+      # signed executable intact. A tag from a branch that pins an older CLI
+      # would otherwise fail halfway, after the build; say so first.
+      run: |
+        if ! bun run tauri bundle --help 2>&1 | grep -q -- '--no-binary-patching'; then
+          echo "::error::this tag's @tauri-apps/cli ($(bun run tauri --version 2>&1 | tail -1)) has no 'tauri bundle --no-binary-patching' (needs 2.12.0 or newer): update it on the branch before releasing Windows from it"
+          exit 1
+        fi
+
+    - name: Build the executable (no bundle)
+      shell: bash
+      # `bun run tauri` goes through scripts/tauri.mjs, which adds the
+      # --config path the workspace layout needs. No signCommand anywhere:
+      # the executable leaves here unsigned and comes back from SignPath.
+      run: bun run tauri build --no-bundle
+
+    - name: Stage the first signing request
+      id: stage-app
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force signing/app | Out-Null
+        Copy-Item src-tauri/target/release/keepraw-music.exe signing/app/keepraw-music.exe
+        # SignPath refuses a file whose product name or version differs from
+        # the configuration, so the version it is told is the one the file
+        # carries; the build must still agree with the tag on the numeric part.
+        $pv = (Get-Item signing/app/keepraw-music.exe).VersionInfo.ProductVersion
+        # Numeric segments compared one by one, so 1.9.80 is not 1.9.8; a
+        # pre-release or build suffix on either side is ignored, and a
+        # fourth segment is fine when it is zero (2.0.1 is 2.0.1.0).
+        $want = (($env:RELEASE_VERSION -split '[-+]')[0]).Split('.')
+        $have = (($pv -split '[-+]')[0]).Split('.')
+        $same = $pv -and $have.Count -ge $want.Count
+        for ($i = 0; $same -and $i -lt $have.Count; $i++) {
+          $expected = if ($i -lt $want.Count) { $want[$i] } else { '0' }
+          if ($have[$i] -ne $expected) { $same = $false }
+        }
+        if (-not $same) {
+          throw "keepraw-music.exe carries product version '$pv', expected $env:RELEASE_VERSION"
+        }
+        "version=$pv" >> $env:GITHUB_OUTPUT
+        Get-ChildItem signing/app | Format-Table Name, Length
+      env:
+        RELEASE_VERSION: ${{ inputs.version }}
+
+    - name: Upload the unsigned executable
+      id: upload-app
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: windows-app-unsigned
+        overwrite: true
+        path: signing/app
+        retention-days: 1
+        if-no-files-found: error
+
+    - name: Sign the executable (SignPath request 1 of 2)
+      id: sign-app
+      uses: signpath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092 # v3.0
+      with:
+        api-token: ${{ inputs.signpath-api-token }}
+        organization-id: ${{ inputs.signpath-organization-id }}
+        project-slug: ${{ inputs.signpath-project-slug }}
+        signing-policy-slug: ${{ inputs.signpath-signing-policy-slug }}
+        artifact-configuration-slug: app
+        github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
+        parameters: |
+          version: "${{ steps.stage-app.outputs.version }}"
+        wait-for-completion: true
+        wait-for-completion-timeout-in-seconds: ${{ inputs.wait-timeout-seconds }}
+        output-artifact-directory: signing/app-signed
+
+    - name: Bundle the signed executable and stage the MSI
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        Copy-Item -Force signing/app-signed/keepraw-music.exe src-tauri/target/release/keepraw-music.exe
+        bun run tauri bundle --bundles msi --no-binary-patching
+        if ($LASTEXITCODE -ne 0) { throw "MSI bundle failed with $LASTEXITCODE" }
+        $msi = @(Get-ChildItem src-tauri/target/release/bundle/msi/*.msi)
+        if ($msi.Count -ne 1) { throw "Expected exactly one MSI, got $($msi.Count)" }
+        New-Item -ItemType Directory -Force signing/installers | Out-Null
+        Copy-Item $msi[0].FullName signing/installers/
+
+    - name: Upload the unsigned installers
+      id: upload-installers
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: windows-installers-unsigned
+        overwrite: true
+        path: signing/installers
+        retention-days: 1
+        if-no-files-found: error
+
+    - name: Sign the installers (SignPath request 2 of 2)
+      id: sign-installers
+      uses: signpath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092 # v3.0
+      with:
+        api-token: ${{ inputs.signpath-api-token }}
+        organization-id: ${{ inputs.signpath-organization-id }}
+        project-slug: ${{ inputs.signpath-project-slug }}
+        signing-policy-slug: ${{ inputs.signpath-signing-policy-slug }}
+        artifact-configuration-slug: installers
+        github-artifact-id: ${{ steps.upload-installers.outputs.artifact-id }}
+        wait-for-completion: true
+        wait-for-completion-timeout-in-seconds: ${{ inputs.wait-timeout-seconds }}
+        output-artifact-directory: signing/installers-signed
+
+    - name: Restore the signed MSI and verify Authenticode
+      shell: pwsh
+      env:
+        POLICY: ${{ inputs.signpath-signing-policy-slug }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $msi = @(Get-ChildItem signing/installers-signed/*.msi)
+        if ($msi.Count -ne 1) { throw "Expected exactly one signed MSI, got $($msi.Count)" }
+        $dest = "src-tauri/target/release/bundle/msi/$($msi[0].Name)"
+        Copy-Item -Force $msi[0].FullName $dest
+        $files = @($dest, 'src-tauri/target/release/keepraw-music.exe')
+        $bad = @()
+        foreach ($f in $files) {
+          $sig = Get-AuthenticodeSignature -LiteralPath $f
+          $subject = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { '-' }
+          $thumb = if ($sig.SignerCertificate) { $sig.SignerCertificate.Thumbprint } else { '-' }
+          Write-Host "[verify] $([IO.Path]::GetFileName($f)): $($sig.Status) | $subject | $thumb"
+          if ($sig.Status -notin 'Valid', 'UnknownError' -or -not $sig.SignerCertificate) { $bad += "$f has no usable signature ($($sig.Status))" }
+          elseif ($env:POLICY -eq 'release-signing' -and $sig.Status -ne 'Valid') { $bad += "$f is signed but Windows does not accept it ($($sig.Status))" }
+        }
+        if ($bad.Count -gt 0) { throw ($bad -join '; ') }

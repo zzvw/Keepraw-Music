@@ -1,0 +1,237 @@
+import { useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { Heart } from "lucide-react";
+import { Artwork } from "../common/Artwork";
+import { AlbumLink } from "../common/AlbumLink";
+import { NowPlayingTitleLink } from "./NowPlayingTitleLink";
+import { ArtistLink } from "../common/ArtistLink";
+import { MarqueeText } from "../common/MarqueeText";
+import { PlaybackControls } from "./PlaybackControls";
+import { ProgressBar } from "./ProgressBar";
+import { VolumeControl } from "./VolumeControl";
+import { usePlayer } from "../../hooks/usePlayer";
+import { useSkin } from "../../hooks/useSkin";
+import { usePlayerTrackContextMenu } from "../../hooks/usePlayerTrackContextMenu";
+import { isStreamTrack } from "../../lib/playerSources";
+
+interface ImmersiveNowPlayingProps {
+  /** Dismisses the immersive view (used after an artist navigation). */
+  onClose: () => void;
+  onNavigateToArtist: (artistId: number) => void;
+  /** Opens the track's album from the title and the album line, then
+   *  closes the view, as an artist link does. */
+  onNavigateToAlbum: (albumId: number) => void;
+  isLiked: boolean;
+  onToggleLike: () => void;
+  /** The panel is docked below (portrait window, #1077): the column has
+   *  only part of the height, and its parent is a size container. */
+  stacked?: boolean;
+}
+
+/** The cover's cap. `42vh` assumes the column has the whole height; docked
+ *  above the panel it has 55 % of it, and the cover alone would push the
+ *  title and the transport out of a 900 × 1200 window. Stacked, the cover
+ *  also leaves the column 26.5rem — the metadata, the transport, the gaps
+ *  and the padding (about 24.5rem, measured), plus some air — and never
+ *  shrinks under 6rem. */
+const COVER_CAP = "max-w-[min(42vh,24rem)]";
+const STACKED_COVER_CAP =
+  "max-w-[min(42vh,24rem,max(6rem,calc(100cqh-26.5rem)))]";
+/** Stacked, the view's floating buttons sit over this column's top (their
+ *  bar is `py-6` around 42px buttons, 66px down to their bottom edge): a
+ *  short column centred the cover up under them, its corner behind the
+ *  first button on a 600 px window. `pt-20` keeps the cover below them. */
+const PADDING_Y = "py-10";
+const STACKED_PADDING_Y = "pt-20 pb-10";
+
+/**
+ * Left column of the immersive view (issue #328): the cover hero, track
+ * metadata, progress bar, and transport controls.
+ * Lifted from the old `FullscreenNowPlaying` body minus its top bar —
+ * the orchestrator (`ImmersiveView`) owns the shared close / share /
+ * lyrics-toggle chrome so it isn't duplicated per column.
+ *
+ * Fills its flex parent at full height and centres the hero, with the
+ * transport pinned to the bottom, so the column reads the same whether
+ * it shares the screen with the lyrics column or stands alone.
+ */
+export function ImmersiveNowPlaying({
+  onClose,
+  onNavigateToArtist,
+  onNavigateToAlbum,
+  isLiked,
+  onToggleLike,
+  stacked = false,
+}: ImmersiveNowPlayingProps) {
+  const { t } = useTranslation();
+  // The Fluid skin draws the progress as its wave, as in the player bar.
+  const { skin } = useSkin();
+  const { currentTrack } = usePlayer();
+  // Right-click the title to reach the same track menu the list views have
+  // (Show in Explorer, Properties, queue ops…) — mail reporter request.
+  // Only for a real library track: radio (negative sentinel id) and any
+  // streamed track with no local file have nothing the file-oriented
+  // actions can act on, so require a real `file_path`.
+  const trackMenu = usePlayerTrackContextMenu();
+  const menuTrack =
+    currentTrack && !isStreamTrack(currentTrack) && !!currentTrack.file_path
+      ? currentTrack
+      : null;
+  // Live radio: favorite the STATION (★) instead of liking a track (♥) —
+  // a radio session has a negative sentinel id with no library row to
+  // like. Mirrors the PlayerBar / mini-player treatment.
+
+  const title = currentTrack?.title ?? t("player.noTrack");
+  const album = currentTrack?.album_title;
+  const albumId = currentTrack?.album_id ?? null;
+  const titleLinkRef = useRef<HTMLButtonElement>(null);
+  const openAlbum = (id: number) => {
+    onNavigateToAlbum(id);
+    onClose();
+  };
+
+  return (
+    // Whole stack (cover → metadata → transport) is centred together as
+    // one group so the column never reads as "cover floating at top,
+    // controls stranded at the bottom". The cover is sized so the full
+    // stack still fits a 1080p viewport at 125 % DPI (see #54).
+    <div
+      className={`h-full flex flex-col items-center justify-center text-white px-8 ${
+        stacked ? STACKED_PADDING_Y : PADDING_Y
+      } gap-7 min-h-0`}
+    >
+      {trackMenu.render()}
+      <div
+        className={`relative w-full ${stacked ? STACKED_COVER_CAP : COVER_CAP} aspect-square shrink-0`}
+      >
+        <Artwork
+          path={currentTrack?.artwork_path ?? null}
+          path1x={currentTrack?.artwork_path_1x ?? null}
+          path2x={currentTrack?.artwork_path_2x ?? null}
+          size="2x"
+          className="w-full h-full shadow-2xl"
+          iconSize={96}
+          alt={title}
+          rounded="2xl"
+        />
+      </div>
+
+      {/* Track info — title + clickable artist + album. */}
+      <div className="text-center max-w-2xl w-full shrink-0">
+        {/* Long titles scroll instead of being cut by an ellipsis. The
+            `pb-1` + `leading-tight` on the marquee container give
+            descenders (g / y / p) room so the `overflow: hidden` (needed
+            for both truncate + the marquee) doesn't clip them. */}
+        {/* The title carries the track menu here — there is no row to
+            right-click in this view. Focusable (and announced via
+            `aria-haspopup`) only when a menu is actually available, so
+            the Menu key / Shift+F10 reach it without a mouse (issue
+            #436). Deliberately NOT `role="button"`: it opens a menu but
+            it is still the heading, and Enter/Space are left alone. When
+            the title also opens the album, that link is a button inside
+            the heading: the button is then the one tab stop, Enter opens
+            the album, and the Menu key pressed on it still opens the
+            track menu. */}
+        <h1
+          className="text-3xl md:text-4xl font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded"
+          tabIndex={menuTrack && albumId == null ? 0 : undefined}
+          aria-haspopup={menuTrack ? "menu" : undefined}
+          onContextMenu={
+            menuTrack ? (e) => trackMenu.open(e, menuTrack) : undefined
+          }
+          onKeyDown={
+            menuTrack
+              ? (e) => {
+                  if (
+                    e.target !== e.currentTarget &&
+                    e.target !== titleLinkRef.current
+                  )
+                    return;
+                  trackMenu.openFromKeyboard(e, menuTrack);
+                }
+              : undefined
+          }
+        >
+          <NowPlayingTitleLink
+            albumId={albumId}
+            onNavigate={openAlbum}
+            buttonRef={titleLinkRef}
+            className="mx-auto"
+          >
+            <MarqueeText text={title} className="leading-tight pb-1" />
+          </NowPlayingTitleLink>
+        </h1>
+        <div className="mt-2 text-lg text-white/80 flex items-center justify-center gap-3 flex-wrap">
+          {currentTrack?.artist_name && (
+            <ArtistLink
+              name={currentTrack.artist_name}
+              artistIds={currentTrack.artist_ids}
+              onNavigate={(id) => {
+                onNavigateToArtist(id);
+                onClose();
+              }}
+            />
+          )}
+          {album && (
+            <>
+              <span className="text-white/40">·</span>
+              <AlbumLink
+                title={album}
+                albumId={albumId}
+                onNavigate={openAlbum}
+                className="truncate"
+              />
+            </>
+          )}
+        </div>
+        {/* Live radio: the station identity under the now-playing song
+            (title/artist above carry the ICY song). */}
+      </div>
+
+      {/* Progress and transport controls. */}
+      <div className="w-full max-w-2xl shrink-0">
+        <div className="fullscreen-now-playing-controls">
+          <ProgressBar
+            variant={
+              skin.layout === "fluid" && skin.fluid?.progress === "edge"
+                ? "edge"
+                : "bar"
+            }
+          />
+          {/* Chrome in the theater view: hidden while idle. */}
+          <div
+            data-theater-chrome
+            className="flex items-center justify-between gap-6 mt-2"
+          >
+            {/* Left cluster — like / station favorite. */}
+            <div className="flex-1 min-w-0 flex justify-start items-center gap-1">
+              {currentTrack && !isStreamTrack(currentTrack) ? (
+                // `!isStreamTrack` guards the hydration race + idle tail: a
+                // radio or remote-queue sentinel track (negative id) must
+                // never show a ♥ like (no library row), even before
+                // `currentRadioStation` arrives.
+                <button
+                  type="button"
+                  onClick={onToggleLike}
+                  aria-label={isLiked ? t("liked.unlike") : t("liked.like")}
+                  aria-pressed={isLiked}
+                  className={`p-2 rounded-full transition-colors ${
+                    isLiked
+                      ? "text-pink-400 hover:text-pink-300"
+                      : "text-white/60 hover:text-pink-400"
+                  }`}
+                >
+                  <Heart size={20} className={isLiked ? "fill-current" : ""} />
+                </button>
+              ) : null}
+            </div>
+            <PlaybackControls />
+            <div className="flex-1 min-w-0 flex justify-end">
+              <VolumeControl />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/app"]
+
+# The actual package definitions live in `crates/core/Cargo.toml` and
+# `crates/app/Cargo.toml`. The workspace root is virtual: it owns the
+# lockfile, the patched dependency list, and (eventually) the shared
+# `[workspace.dependencies]` table.
+#
+# See `docs/architecture/crates.md` for the split rationale (RFC-001 §5).
+
+# These two decode on the audio path and are far too slow unoptimised to play in
+# a debug build: one Monkey's Audio frame at Insane takes 55 s, against 1 to 2 s
+# optimised, with the track silent meanwhile.
+#
+# ape-decoder also needs overflow checks off, as a release build has them. Its
+# neural filter adds with 32-bit wrap-around, like the C++ it comes from, and a
+# checked add panics on a loud 24-bit passage. The result is the right one: every
+# frame's CRC passes, and the output matches the reference byte for byte.
+[profile.dev.package.ape-decoder]
+opt-level = 3
+overflow-checks = false
+
+[profile.dev.package.wavicle]
+opt-level = 3

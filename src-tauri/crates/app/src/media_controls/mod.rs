@@ -1,0 +1,577 @@
+//! OS-level media controls: SMTC on Windows and
+//! MediaRemoteCommandCenter on macOS through `souvlaki`, MPRIS on Linux
+//! through our own object (`mpris`) — souvlaki's has no `Shuffle` or
+//! `LoopStatus`, so KDE's media widget greyed out both buttons. The
+//! handle exposed via Tauri state is a thin `crossbeam-channel` wrapper
+//! around a dedicated thread that owns the platform [`Backend`]
+//! (souvlaki's `MediaControls` is `!Send` on Windows).
+//!
+//! Update flow:
+//! - `commands::player::emit_track_changed` pushes new metadata.
+//! - `audio::decoder::transition_state` pushes playback state changes.
+//! - `commands::player::player_seek` pushes the new position so the
+//!   OS overlay's progress bar resyncs immediately.
+//! - `commands::player::emit_options_changed` — which every change of
+//!   shuffle or repeat already goes through, whichever surface made it —
+//!   and `player_get_state` (launch, profile switch) push the shuffle and
+//!   repeat modes in force.
+//! - While playing, the controls thread re-reads the engine's position
+//!   every second ([`POSITION_REFRESH`]): MPRIS `Position` is otherwise
+//!   frozen at the last pushed value (#807).
+//!
+//! Event flow (OS keys / overlay buttons):
+//! - The platform callback runs on its own thread (souvlaki's, zbus's
+//!   executor, or the SMTC event thread). Each request is translated into a [`ControlEvent`] and
+//!   handed to [`crate::player_actions`], which does the queue/database
+//!   side on Tauri's tokio runtime.
+//!
+//! Shuffle and repeat, per platform:
+//! - Linux: `Shuffle` and `LoopStatus`, read and written. Repeat maps one
+//!   to one (off ↔ `None`, all ↔ `Playlist`, one ↔ `Track`). Shuffle is a
+//!   boolean on the bus: on reads as either grouping (tracks or whole
+//!   albums), and turning it on picks the grouping the listener last
+//!   chose, as the player's own button does.
+//! - Windows: `ShuffleEnabled` and `AutoRepeatMode` on the SMTC session,
+//!   which souvlaki leaves alone, set and watched by `smtc` on the very
+//!   session object souvlaki drives. Repeat maps one to one (off ↔ `None`,
+//!   all ↔ `List`, one ↔ `Track`).
+//! - macOS: shuffle only — souvlaki publishes `changeShuffleModeCommand`
+//!   but no repeat command.
+//!
+//! Windows passes local artwork to SMTC through souvlaki's file-backed
+//! stream; Linux and macOS use file URLs.
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use crossbeam_channel::{unbounded, RecvTimeoutError, Sender};
+use tauri::{AppHandle, Manager};
+
+use crate::audio::{AudioEngine, PlayerState};
+use crate::queue::RepeatMode;
+
+#[cfg(target_os = "windows")]
+mod smtc;
+
+/// What the OS overlay asked of the player, whichever platform said it.
+#[derive(Debug, Clone, PartialEq)]
+enum ControlEvent {
+    Play,
+    Pause,
+    Toggle,
+    Stop,
+    Next,
+    Previous,
+    SetPosition(Duration),
+    /// A relative move, in milliseconds, negative for backwards.
+    SeekBy(i64),
+    SetShuffle(bool),
+    /// Asked by MPRIS and SMTC; souvlaki has no repeat command on macOS.
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    SetRepeat(RepeatMode),
+}
+
+/// How often the controls thread re-publishes the position while playing.
+///
+/// The MPRIS object answers `Position` with the last value it was handed
+/// and never advances it, and we hand it one only on a state change or a
+/// seek.
+/// `playerctl position`, and every lyrics client built on it, read the
+/// track's start for the whole track (#807). Once a second is the cadence
+/// of the clients that poll it, and each publish is one D-Bus signal.
+const POSITION_REFRESH: Duration = Duration::from_secs(1);
+
+/// Cached metadata held inside the controls thread so we can re-emit on
+/// every state transition (souvlaki forgets metadata between some
+/// playback updates on Windows otherwise).
+#[derive(Default)]
+struct CachedMetadata {
+    title: String,
+    artist: Option<String>,
+    album: Option<String>,
+    cover_url: Option<String>,
+    duration_ms: i64,
+}
+
+/// `*mut c_void` (the Win32 HWND we hand to souvlaki) is `!Send`. The
+/// pointer is only ever consumed by souvlaki on the dedicated controls
+/// thread and the native SMTC host outlives that thread (it shuts down with
+/// the app), so shipping it across the spawn boundary inside this
+/// transparent wrapper is safe.
+struct HwndCarrier(Option<*mut std::ffi::c_void>);
+unsafe impl Send for HwndCarrier {}
+
+impl HwndCarrier {
+    fn into_inner(self) -> Option<*mut std::ffi::c_void> {
+        self.0
+    }
+}
+
+/// Update message sent to the controls thread.
+enum Msg {
+    /// The card's new track, numbered in the order it was sent.
+    Metadata(u64, CachedMetadata),
+    /// A cover that came late for the track sent as `after`: applied only
+    /// while the card still shows that one, never another with the same
+    /// title.
+    Cover {
+        after: u64,
+        meta: CachedMetadata,
+    },
+    Playback {
+        state: PlayerState,
+        position_ms: u64,
+    },
+    Options {
+        shuffle: bool,
+        repeat: RepeatMode,
+    },
+}
+
+/// Handle exposed via `tauri::State`. Cheap to clone.
+pub struct MediaControlsHandle {
+    tx: Sender<Msg>,
+    /// The number of the last metadata sent, taken and sent under this
+    /// lock so that the numbers reach the thread in order.
+    sent: Arc<std::sync::Mutex<u64>>,
+}
+
+impl MediaControlsHandle {
+    pub fn update_metadata(
+        &self,
+        title: String,
+        artist: Option<String>,
+        album: Option<String>,
+        cover_path: Option<String>,
+        duration_ms: i64,
+    ) -> u64 {
+        let cover_url = build_cover_url(cover_path.as_deref());
+        let mut sent = self
+            .sent
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        *sent += 1;
+        let _ = self.tx.send(Msg::Metadata(
+            *sent,
+            CachedMetadata {
+                title,
+                artist,
+                album,
+                cover_url,
+                duration_ms,
+            },
+        ));
+        *sent
+    }
+
+    /// The cover of the track whose metadata was sent as `after` (what
+    /// [`Self::update_metadata`] returned), which came after it: shown only
+    /// if the card still shows that very one, never over the next.
+    pub fn update_cover(
+        &self,
+        after: u64,
+        title: String,
+        artist: Option<String>,
+        album: Option<String>,
+        cover_path: Option<String>,
+        duration_ms: i64,
+    ) {
+        let cover_url = build_cover_url(cover_path.as_deref());
+        let _ = self.tx.send(Msg::Cover {
+            after,
+            meta: CachedMetadata {
+                title,
+                artist,
+                album,
+                cover_url,
+                duration_ms,
+            },
+        });
+    }
+
+    pub fn update_playback(&self, state: PlayerState, position_ms: u64) {
+        let _ = self.tx.send(Msg::Playback { state, position_ms });
+    }
+
+    /// The shuffle and repeat modes in force. `shuffle` is whether it is
+    /// on at all: no platform tells tracks from albums.
+    pub fn update_options(&self, shuffle: bool, repeat: RepeatMode) {
+        let _ = self.tx.send(Msg::Options { shuffle, repeat });
+    }
+}
+
+/// The platform's media controls, as the controls thread drives them.
+struct Backend {
+    controls: souvlaki::MediaControls,
+    /// Shuffle and repeat on the same SMTC session. `None` when the
+    /// session would not take the handlers: the rest of the overlay still
+    /// works without them.
+    #[cfg(target_os = "windows")]
+    options: Option<smtc::Options>,
+}
+
+type BackendError = souvlaki::Error;
+
+impl Backend {
+    fn start(hwnd: Option<*mut std::ffi::c_void>, app: AppHandle) -> Option<Self> {
+        let config = souvlaki::PlatformConfig {
+            dbus_name: "keepraw-music",
+            display_name: "Keepraw Music",
+            hwnd,
+        };
+        let mut controls = match souvlaki::MediaControls::new(config) {
+            Ok(c) => c,
+            Err(err) => {
+                tracing::warn!(?err, "media_controls: init failed");
+                return None;
+            }
+        };
+        let souvlaki_app = app.clone();
+        if let Err(err) = controls.attach(move |event: souvlaki::MediaControlEvent| {
+            if let Some(event) = from_souvlaki(event) {
+                handle_event(event, souvlaki_app.clone());
+            }
+        }) {
+            tracing::warn!(?err, "media_controls: attach failed");
+            return None;
+        }
+        #[cfg(target_os = "windows")]
+        let options = hwnd.and_then(|hwnd| {
+            let handler = move |request| {
+                let event = match request {
+                    smtc::Request::Shuffle(on) => ControlEvent::SetShuffle(on),
+                    smtc::Request::Repeat(mode) => ControlEvent::SetRepeat(mode),
+                };
+                handle_event(event, app.clone());
+            };
+            smtc::Options::attach(hwnd, handler)
+                .inspect_err(|err| tracing::warn!(%err, "media_controls: shuffle / repeat"))
+                .ok()
+        });
+        #[cfg(not(target_os = "windows"))]
+        let _ = app;
+        Some(Self {
+            controls,
+            #[cfg(target_os = "windows")]
+            options,
+        })
+    }
+
+    fn set_metadata(&mut self, cached: &CachedMetadata) {
+        let duration =
+            (cached.duration_ms > 0).then(|| Duration::from_millis(cached.duration_ms as u64));
+        let meta = souvlaki::MediaMetadata {
+            title: Some(&cached.title),
+            artist: cached.artist.as_deref(),
+            album: cached.album.as_deref(),
+            cover_url: cached.cover_url.as_deref(),
+            duration,
+        };
+        #[cfg(target_os = "windows")]
+        let result = self.controls.set_metadata(meta.clone()).or_else(|err| {
+            if meta.cover_url.is_none() {
+                return Err(err);
+            }
+            tracing::warn!(?err, "media_controls: set local artwork");
+            self.controls.set_metadata(souvlaki::MediaMetadata {
+                cover_url: None,
+                ..meta
+            })
+        });
+        #[cfg(not(target_os = "windows"))]
+        let result = self.controls.set_metadata(meta);
+        if let Err(err) = result {
+            tracing::warn!(?err, "media_controls: set_metadata");
+        }
+    }
+
+    fn set_playback(&mut self, state: PlayerState, position_ms: u64) -> Result<(), BackendError> {
+        use souvlaki::{MediaPlayback, MediaPosition};
+        let progress = Some(MediaPosition(Duration::from_millis(position_ms)));
+        let pb = match state {
+            PlayerState::Playing => MediaPlayback::Playing { progress },
+            PlayerState::Paused => MediaPlayback::Paused { progress },
+            // Idle / Loading / Ended → Stopped. Loading is a brief
+            // transition; the next Playing event lands within ~50 ms.
+            _ => MediaPlayback::Stopped,
+        };
+        self.controls.set_playback(pb)
+    }
+
+    fn set_options(&mut self, shuffle: bool, repeat: RepeatMode) {
+        #[cfg(target_os = "windows")]
+        if let Some(options) = &self.options {
+            if let Err(err) = options.set(shuffle, repeat) {
+                tracing::warn!(%err, "media_controls: set_options");
+            }
+        }
+    }
+}
+
+/// souvlaki's events in our vocabulary. `None` for what the player does
+/// not handle (volume, raise, quit, open URI).
+fn from_souvlaki(event: souvlaki::MediaControlEvent) -> Option<ControlEvent> {
+    use souvlaki::{MediaControlEvent as E, MediaPosition, SeekDirection};
+    let signed = |direction: SeekDirection, ms: i64| match direction {
+        SeekDirection::Forward => ms,
+        SeekDirection::Backward => -ms,
+    };
+    Some(match event {
+        E::Play => ControlEvent::Play,
+        E::Pause => ControlEvent::Pause,
+        E::Toggle => ControlEvent::Toggle,
+        E::Stop => ControlEvent::Stop,
+        E::Next => ControlEvent::Next,
+        E::Previous => ControlEvent::Previous,
+        E::SetPosition(MediaPosition(d)) => ControlEvent::SetPosition(d),
+        E::Seek(direction) => ControlEvent::SeekBy(signed(direction, 5_000)),
+        E::SeekBy(direction, d) => ControlEvent::SeekBy(signed(
+            direction,
+            i64::try_from(d.as_millis()).unwrap_or(i64::MAX),
+        )),
+        // Emitted on macOS only, once `set_options` has published a state;
+        // Windows' shuffle and repeat come through `smtc`.
+        E::SetShuffle(on) => ControlEvent::SetShuffle(on),
+        _ => return None,
+    })
+}
+
+/// Re-publish the live position, read from the engine rather than
+/// extrapolated here: the engine's clock already accounts for the playback
+/// speed, a seek and a crossfade hand-off.
+fn refresh_position(controls: &mut Backend, app: &AppHandle) {
+    let Some(engine) = app.try_state::<Arc<AudioEngine>>() else {
+        return;
+    };
+    let shared = engine.shared();
+    // The state message for a pause may still be in flight: never publish
+    // a Playing the engine has already left.
+    if shared.state() != PlayerState::Playing {
+        return;
+    }
+    if let Err(err) = controls.set_playback(PlayerState::Playing, shared.current_position_ms()) {
+        tracing::debug!(?err, "media_controls: position refresh");
+    }
+}
+
+fn build_cover_url(path: Option<&str>) -> Option<String> {
+    let path = path?;
+
+    #[cfg(target_os = "windows")]
+    {
+        // Souvlaki strips this prefix and passes the rest to GetFileFromPathAsync.
+        Some(format!("file://{path}"))
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        url::Url::from_file_path(path).ok().map(|u| u.to_string())
+    }
+}
+
+/// Initialize the OS media controls. Returns `None` if the platform
+/// integration fails to initialize — playback continues to work, the
+/// app just doesn't appear in the OS overlay.
+///
+/// On Windows call from the event-loop thread, which owns the SMTC host.
+pub fn init(app: AppHandle) -> Option<MediaControlsHandle> {
+    #[cfg(target_os = "windows")]
+    let hwnd_carrier = {
+        use windows::core::w;
+        use windows::Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, WS_EX_TOOLWINDOW, WS_POPUP,
+        };
+
+        // SMTC is tied to an HWND. The main window may be destroyed while
+        // listening, so host the session on an invisible native window.
+        match unsafe {
+            CreateWindowExW(
+                WS_EX_TOOLWINDOW,
+                w!("STATIC"),
+                w!("Keepraw Music"),
+                WS_POPUP,
+                0,
+                0,
+                0,
+                0,
+                None,
+                None,
+                None,
+                None,
+            )
+        } {
+            Ok(h) => HwndCarrier(Some(h.0 as *mut _)),
+            Err(err) => {
+                tracing::warn!(%err, "media_controls: HWND lookup failed");
+                return None;
+            }
+        }
+    };
+
+    #[cfg(not(target_os = "windows"))]
+    let hwnd_carrier = HwndCarrier(None);
+
+    let (tx, rx) = unbounded::<Msg>();
+    let event_app = app.clone();
+    let event_app_for_ticks = app.clone();
+
+    let spawn = std::thread::Builder::new()
+        .name("keepraw-music-media-controls".into())
+        .spawn(move || {
+            // Consume the whole carrier (`self`-taking method) so the
+            // closure captures it as a single Send unit instead of
+            // partial-capturing the !Send inner pointer.
+            let hwnd = hwnd_carrier.into_inner();
+            let Some(mut controls) = Backend::start(hwnd, event_app) else {
+                return;
+            };
+
+            let tick_app = event_app_for_ticks;
+            // Whether the last state handed over was Playing: a paused or
+            // stopped position does not move, so it needs no refresh.
+            let mut playing = false;
+            // The number of the metadata the card shows, for a cover that
+            // comes late.
+            let mut shown: u64 = 0;
+            loop {
+                let msg = if playing {
+                    match rx.recv_timeout(POSITION_REFRESH) {
+                        Ok(msg) => msg,
+                        Err(RecvTimeoutError::Timeout) => {
+                            refresh_position(&mut controls, &tick_app);
+                            continue;
+                        }
+                        Err(RecvTimeoutError::Disconnected) => break,
+                    }
+                } else {
+                    match rx.recv() {
+                        Ok(msg) => msg,
+                        Err(_) => break,
+                    }
+                };
+                match msg {
+                    Msg::Metadata(number, meta) => {
+                        controls.set_metadata(&meta);
+                        shown = number;
+                    }
+                    Msg::Cover { after, meta } => {
+                        if after == shown {
+                            controls.set_metadata(&meta);
+                        }
+                    }
+                    Msg::Playback { state, position_ms } => {
+                        playing = state == PlayerState::Playing;
+                        if let Err(err) = controls.set_playback(state, position_ms) {
+                            tracing::warn!(?err, "media_controls: set_playback");
+                        }
+                    }
+                    Msg::Options { shuffle, repeat } => controls.set_options(shuffle, repeat),
+                }
+            }
+        });
+
+    match spawn {
+        Ok(_join) => Some(MediaControlsHandle {
+            tx,
+            sent: Arc::default(),
+        }),
+        Err(err) => {
+            tracing::warn!(%err, "media_controls: failed to spawn thread");
+            None
+        }
+    }
+}
+
+/// Translate an overlay request into the equivalent player command. Runs
+/// on the platform's callback thread, so anything that touches the per-
+/// profile DB pool is dispatched onto Tauri's tokio runtime.
+fn handle_event(event: ControlEvent, app: AppHandle) {
+    match event {
+        // Both go through `player_actions`: a bare `AudioCmd::Resume` is
+        // dropped by the decoder when no track is open, which left Play
+        // dead on the overlay after a launch and at the end of the queue
+        // (#609). `play` resumes or loads the resume point and never
+        // pauses; `toggle_play_pause` is the rule the tray follows.
+        ControlEvent::Play => crate::player_actions::play(&app, "media_controls"),
+        // The open music video's, when there is one (#1073).
+        ControlEvent::Pause => crate::player_actions::pause(&app),
+        ControlEvent::Toggle => crate::player_actions::toggle_play_pause(&app, "media_controls"),
+        // An open music video closes with it (#1073).
+        ControlEvent::Stop => crate::player_actions::stop(&app),
+        ControlEvent::Next => spawn_next(app),
+        ControlEvent::Previous => spawn_previous(app),
+        ControlEvent::SetPosition(d) => spawn_seek(app, d.as_millis() as u64),
+        ControlEvent::SeekBy(delta_ms) => seek_relative(&app, delta_ms),
+        // Saved first, then published back to the overlay by
+        // `emit_options_changed`, the way a click in the player is: the
+        // overlay shows the new mode only once it is the mode in force.
+        ControlEvent::SetShuffle(on) => {
+            tauri::async_runtime::spawn(async move {
+                if let Err(err) = crate::player_actions::set_shuffle(&app, on).await {
+                    tracing::warn!(%err, "media_controls: shuffle not changed");
+                }
+            });
+        }
+        ControlEvent::SetRepeat(mode) => {
+            tauri::async_runtime::spawn(async move {
+                if let Err(err) = crate::player_actions::set_repeat(&app, mode).await {
+                    tracing::warn!(%err, "media_controls: repeat not changed");
+                }
+            });
+        }
+    }
+}
+
+fn seek_relative(app: &AppHandle, delta_ms: i64) {
+    let engine = app.state::<Arc<AudioEngine>>();
+    let cur = engine.position_ms();
+    let new_ms = if delta_ms >= 0 {
+        cur.saturating_add(delta_ms.unsigned_abs())
+    } else {
+        cur.saturating_sub(delta_ms.unsigned_abs())
+    };
+    spawn_seek(app.clone(), new_ms);
+}
+
+/// A seek from the overlay, through [`crate::player_actions::seek`]: on a
+/// WaveSync guest it goes to the host like the player's own.
+fn spawn_seek(app: AppHandle, ms: u64) {
+    tauri::async_runtime::spawn(async move {
+        if let Err(err) = crate::player_actions::seek(&app, ms).await {
+            tracing::debug!(%err, "media_controls: seek not carried out");
+        }
+    });
+}
+
+/// Queue advance for the OS overlay.
+///
+/// Thin wrappers over [`crate::player_actions`], which the tray menu
+/// and the MPD server share: the sequence (advance, emit
+/// `player:track-changed`, emit `player:queue-changed`, hand the track
+/// to the decoder) used to be copy-pasted here and in `lib.rs`, and the
+/// two had already drifted. The platform calls us from its own thread,
+/// so the async work is spawned onto Tauri's runtime.
+fn spawn_next(app: AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        crate::player_actions::next(&app, "media_controls").await;
+    });
+}
+
+/// Same Spotify rule (seek to 0 past 3 s, otherwise jump back a track),
+/// implemented once in [`crate::player_actions::previous`].
+fn spawn_previous(app: AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        crate::player_actions::previous(&app, "media_controls").await;
+    });
+}
+
+#[cfg(all(test, target_os = "windows"))]
+#[test]
+fn windows_cover_passes_the_unescaped_local_path_to_souvlaki() {
+    let path = r"C:\Music Library\封面 #1.jpg";
+    assert_eq!(
+        build_cover_url(Some(path)).as_deref(),
+        Some(r"file://C:\Music Library\封面 #1.jpg")
+    );
+    assert_eq!(build_cover_url(None), None);
+}

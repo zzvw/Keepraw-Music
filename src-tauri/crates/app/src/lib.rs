@@ -1,0 +1,423 @@
+//! Keepraw Music Tauri backend entry point.
+//!
+//! Sets up tracing, resolves filesystem paths, opens the global `app.db`
+//! (running any pending migrations) and exposes the initial set of Tauri
+//! commands to the frontend.
+
+mod adwaita_frame;
+mod audio;
+mod autoplay;
+mod backup_prompt;
+mod commands;
+mod db;
+mod display_backend;
+mod drop_import;
+mod error;
+mod external_open;
+mod external_playback;
+mod global_shortcuts;
+mod launch_args;
+mod logging;
+mod media_controls;
+mod metadata_artwork;
+mod notifications;
+mod paths;
+mod player_actions;
+mod power;
+mod queue;
+mod remote_playback;
+mod render_mode;
+mod skin_recovery;
+mod sleep_timer;
+mod smart_playlists;
+mod startup;
+mod state;
+#[cfg(target_os = "windows")]
+mod taskbar_buttons;
+mod tasks;
+// Multi-device sync v1 (Phase 1.f, RFC-003) was retired in the RFC-005
+// cutover — the server no longer speaks its protocol. `mod sync` is now
+// permanently `sync_stub.rs`, a no-op surface matching the old public
+// API so the ~70 emit call sites in
+// `commands/{library,playlist,track,scan,duplicates}` compile unchanged.
+// See `sync_stub.rs` for the short-circuit semantics.
+#[path = "sync_stub.rs"]
+mod sync;
+mod thumbnails;
+mod trash;
+mod watcher;
+mod webview_memory;
+#[cfg(target_os = "windows")]
+mod window_caption;
+
+use tauri::WebviewUrl;
+
+use state::AppState;
+
+use startup::{preflight_render_mode, preflight_schema_guard};
+
+/// The configuration, assets and policy `tauri.conf.json` compiles into
+/// the binary: the base, the platform file next to it, then whatever the
+/// CLI passed in `TAURI_CONFIG`. A function of its own so a test can read
+/// what was compiled in.
+fn context() -> tauri::Context<tauri::Wry> {
+    tauri::generate_context!()
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    // A copy of this binary started only to ask whether to migrate
+    // without a backup shows that dialog and exits here, before it can
+    // touch a file or a toolkit (see `backup_prompt`).
+    backup_prompt::answer_if_asked();
+
+    // Initialize structured logging. `RUST_LOG` overrides the default
+    // filter. The returned value must be held until the process exits —
+    // dropping it flushes and closes the file early, losing the tail of
+    // the log right when a crash report is most useful. It covers the
+    // ordinary return and an unwinding panic; the paths that leave
+    // through `std::process::exit` call `logging::flush` themselves,
+    // because `exit` runs no destructors at all.
+    // Resolved up front because the pre-flights below need the bundle
+    // identifier to find the app-data root — `tauri.conf.json` stays
+    // its single source of truth — and because everything this call
+    // does is compile-time work anyway.
+    let mut context = context();
+
+    // Before logging, and that ordering is the point: choosing a
+    // renderer sets process-wide environment variables (#595), and
+    // `init_tracing` starts `tracing_appender`'s worker thread. Mutating
+    // the environment while another thread may be reading it is a race
+    // this can simply avoid by going first. Nothing here logs; what it
+    // decided is reported a few lines down.
+    preflight_render_mode(&context.config().identifier);
+
+    let _log_guard = logging::init_tracing();
+    render_mode::log_decision();
+
+    // Start the first-render clock before anything else, so the timings
+    // logged when the frontend reports ready are measured from the process
+    // start rather than from whichever half touched the gate first (#626).
+    commands::ready::mark_launch();
+
+    // Refuse a database written by a newer build BEFORE the event loop
+    // exists. This is the only startup failure with a remedy the user
+    // can act on, and the only place it can be *said* on all three
+    // platforms — see `report_fatal_and_exit` for why "inside `setup`"
+    // is not that place (issues #526, #529). The same pass takes the
+    // pre-migration copies, for the same reason: when one fails, the
+    // user is asked whether to go on without it.
+    preflight_schema_guard(&context.config().identifier);
+
+    let safe_mode = std::env::args_os().any(|arg| arg == "--safe-mode");
+    let skin_recovery = match paths::AppPaths::root_for_identifier(&context.config().identifier) {
+        Ok(root) => skin_recovery::preflight(root, safe_mode),
+        Err(err) => {
+            tracing::warn!(%err, "skin recovery unavailable");
+            if safe_mode {
+                skin_recovery::RecoveryReason::Manual
+            } else {
+                skin_recovery::RecoveryReason::None
+            }
+        }
+    };
+    // What the first paint has to know before any script can ask: the
+    // skin recovery, and whether this launch draws without the GPU, which
+    // the interface's automatic effects level reads to draw its surfaces
+    // flat (`src/lib/effects.ts`).
+    let software =
+        render_mode::current().is_some_and(|d| d.mode == render_mode::RenderMode::Software);
+    let mut query = Vec::new();
+    if skin_recovery.is_active() {
+        query.push("safe-mode=1");
+        tracing::warn!(reason = ?skin_recovery, "Studio skin recovery selected");
+    }
+    if software {
+        query.push("renderer=software");
+    }
+    if let Some(main) = context
+        .config_mut()
+        .app
+        .windows
+        .iter_mut()
+        .find(|w| w.label == "main")
+    {
+        #[cfg(not(debug_assertions))]
+        {
+            main.devtools = Some(false);
+        }
+        if !query.is_empty() {
+            main.url = WebviewUrl::App(format!("index.html?{}", query.join("&")).into());
+        }
+    }
+
+    // `mut` is only consumed when the updater plugin is wired in (release
+    // builds); the lint would fire in debug otherwise.
+    #[allow(unused_mut)]
+    let mut builder = tauri::Builder::default()
+        // Single-instance MUST be the first plugin so a second launch
+        // exits cleanly before any heavy init (pool open, audio engine,
+        // watchers) runs in the duplicate process.
+        .plugin(tauri_plugin_single_instance::init(startup::on_second_instance))
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init());
+
+    // System-wide shortcuts. The plugin is left out where it cannot work —
+    // a Wayland session, which goes through the portal instead — because
+    // there it would accept every combination and deliver none.
+    let global_shortcut_backend = global_shortcuts::initial_backend();
+    if global_shortcut_backend == global_shortcuts::Backend::Native {
+        builder = builder.plugin(tauri_plugin_global_shortcut::Builder::new().build());
+    }
+
+    builder
+        .setup(move |app| startup::setup(app, global_shortcut_backend))
+        .invoke_handler(tauri::generate_handler![
+            commands::ready::app_ready,
+            skin_recovery::record_skin,
+            skin_recovery::complete_recovery,
+            commands::renderer::renderer_status,
+            commands::display_backend::display_backend_status,
+            commands::display_backend::display_backend_set_xwayland,
+            commands::renderer::renderer_retry_gpu,
+            commands::app_info::get_app_info,
+            commands::app_info::get_sqlite_version,
+            commands::app_info::open_data_folder,
+            commands::app_info::open_external_url,
+            commands::diagnostics::get_log_dir,
+            commands::diagnostics::open_log_folder,
+            commands::diagnostics::read_recent_logs,
+            commands::profile::list_profiles,
+            commands::profile::get_active_profile,
+            commands::profile::create_profile,
+            commands::profile::rename_profile,
+            commands::profile_avatar::set_profile_avatar,
+            commands::profile_avatar::clear_profile_avatar,
+            commands::profile::switch_profile,
+            commands::profile::deactivate_profile,
+            commands::profile::delete_profile,
+            commands::profile::get_profile_setting,
+            commands::profile::set_profile_setting,
+            commands::profile_io::export_profile,
+            commands::profile_io::import_profile,
+            commands::profile_io::preview_profile_archive,
+            commands::library::list_libraries,
+            commands::library::create_library,
+            commands::library::update_library,
+            commands::library::delete_library,
+            commands::library::rescan_library,
+            commands::library::add_folder_to_library,
+            commands::library::list_library_folders,
+            commands::library::set_folder_watched,
+            commands::library::remove_folder_from_library,
+            commands::library::count_folder_play_events,
+            commands::library::import_dropped,
+            commands::duplicates::find_duplicates,
+            commands::duplicates::move_tracks_to_trash,
+            commands::replace::check_track_replacement,
+            commands::replace::replace_track_file,
+            commands::playlist::list_playlists,
+            commands::playlist::get_playlist,
+            commands::playlist::create_playlist,
+            commands::playlist::update_playlist,
+            commands::playlist::delete_playlist,
+            commands::playlist::list_playlist_tracks,
+            commands::playlist::list_playlists_containing_track,
+            commands::playlist::add_track_to_playlist,
+            commands::playlist::add_tracks_to_playlist,
+            commands::playlist::remove_track_from_playlist,
+            commands::playlist::reorder_playlist_track,
+            commands::playlist::add_source_to_playlist,
+            commands::playlist::export_playlist_m3u,
+            commands::playlist_import::import_playlist_file,
+            commands::playlist_import::list_playlist_placeholders,
+            commands::playlist_import::remove_playlist_placeholder,
+            commands::playlist_cover::set_playlist_cover_from_file,
+            commands::playlist_cover::preview_playlist_cover_from_file,
+            commands::playlist_cover::regenerate_playlist_auto_cover,
+            commands::playlist_cover::clear_playlist_cover,
+            commands::smart_playlists::create_custom_smart_playlist,
+            commands::smart_playlists::update_custom_smart_playlist,
+            commands::smart_playlists::regenerate_custom_smart_playlist,
+            commands::smart_playlists::get_custom_smart_playlist_rules,
+            commands::smart_playlists::count_custom_smart_playlist,
+            commands::scan::scan_folder,
+            commands::scan::take_unreachable_folders,
+            commands::scan::rescan_local_artist_images,
+            commands::deezer::set_artist_artwork_from_file,
+            commands::deezer::clear_artist_artwork,
+            commands::deezer::set_artist_background_from_file,
+            commands::deezer::clear_artist_background,
+            commands::track::list_tracks,
+            commands::track::get_track,
+            commands::track::get_track_genres,
+            commands::track::get_track_artists,
+            commands::track::get_track_credits,
+            commands::track::search_tracks,
+            commands::track::search_tracks_advanced,
+            commands::edit::update_track_tags,
+            commands::edit::update_tracks_batch,
+            commands::edit::get_track_file_stamp,
+            commands::edit::reread_track_folder,
+            commands::edit::update_track_cover,
+            commands::track::toggle_like_track,
+            commands::track::list_liked_track_ids,
+            commands::track::list_liked_tracks,
+            commands::track::set_track_rating,
+            commands::browse::list_albums,
+            commands::browse::list_library_albums,
+            commands::browse::list_library_artists,
+            commands::browse::list_library_tracks,
+            commands::browse::list_artists,
+            commands::browse::search_albums,
+            commands::browse::search_artists,
+            commands::browse::list_genres,
+            commands::browse::list_folders,
+            commands::browse::browse_folders,
+            commands::browse::list_folder_tracks,
+            commands::browse::folder_track_ids,
+            commands::browse::list_recent_plays,
+            commands::browse::list_play_history,
+            commands::browse::play_history_months,
+            commands::browse::get_profile_stats,
+            commands::browse::get_album_detail,
+            commands::browse::get_artist_detail,
+            commands::browse::get_genre_detail,
+            commands::years::list_years,
+            commands::years::get_year_detail,
+            commands::browse::set_genre_artwork_from_file,
+            commands::browse::clear_genre_artwork,
+            commands::artist_overrides::get_artist_overrides,
+            commands::artist_overrides::set_artist_metadata_overrides,
+            commands::artist_split::split_artist,
+            commands::deezer::set_album_artwork_from_file,
+            commands::radio::start_radio,
+            commands::global_shortcuts::global_shortcuts_status,
+            commands::global_shortcuts::global_shortcuts_set,
+            commands::global_shortcuts::global_shortcuts_suspend,
+            commands::global_shortcuts::global_shortcuts_clear,
+            commands::disk_usage::disk_usage,
+            commands::integration::get_notifications_track_change,
+            commands::integration::set_notifications_track_change,
+            commands::sleep_timer::sleep_timer_get,
+            commands::sleep_timer::sleep_timer_set_duration,
+            commands::sleep_timer::sleep_timer_set_end_of_track,
+            commands::sleep_timer::sleep_timer_cancel,
+            commands::preferences::get_sort_ignore_articles,
+            commands::preferences::set_sort_ignore_articles,
+            commands::preferences::get_auto_start,
+            commands::preferences::set_auto_start,
+            commands::preferences::get_ui_zoom,
+            commands::preferences::set_ui_zoom,
+            commands::preferences::get_window_chrome,
+            commands::preferences::open_caption_system_menu,
+            commands::preferences::set_window_chrome,
+            commands::preferences::set_window_frame_colors,
+            commands::preferences::get_main_window_bounds,
+            commands::preferences::set_main_window_bounds,
+            commands::preferences::clear_main_window_bounds,
+            commands::preferences::remember_main_navigation,
+            commands::taskbar::set_taskbar_labels,
+            commands::lyrics::get_lyrics,
+            commands::lyrics::fetch_lyrics,
+            commands::lyrics::fetch_file_lyrics,
+            commands::lyrics::refetch_lyrics,
+            commands::lyrics::import_lrc_file,
+            commands::lyrics::save_lyrics,
+            commands::lyrics::export_lyrics_to_path,
+            commands::lyrics::read_lyrics_document,
+            commands::lyrics::write_lyrics_document,
+            commands::lyrics::clear_lyrics,
+            commands::lyrics::get_lyrics_default_destination,
+            commands::lyrics::set_lyrics_default_destination,
+            commands::player::player_get_state,
+            commands::player::player_pause,
+            commands::player::player_set_ab_loop,
+            commands::player::player_clear_ab_loop,
+            commands::player::player_get_ab_loop,
+            commands::player::player_resume,
+            commands::player::player_stop,
+            commands::player::player_play_test_tone,
+            commands::player::player_seek,
+            commands::player::player_set_volume,
+            commands::player::player_play_tracks,
+            commands::player::player_play_paths,
+            commands::player::player_get_external_queue,
+            commands::player::player_external_jump,
+            commands::player::get_current_radio_metadata,
+            commands::player::player_add_to_queue,
+            commands::player::player_play_next,
+            commands::player::player_reorder_queue,
+            commands::player::player_next,
+            commands::player::player_previous,
+            commands::player::player_toggle_shuffle,
+            commands::player::player_set_shuffle_mode,
+            commands::player::player_cycle_repeat,
+            commands::player::player_resume_last,
+            commands::player::player_get_queue,
+            commands::player::player_jump_to_index,
+            commands::player::player_set_normalize,
+            commands::player::player_set_mono,
+            commands::player::player_set_balance,
+            commands::player::player_set_stereo_width,
+            commands::player::player_set_crossfade,
+            commands::player::player_set_gapless,
+            commands::player::player_set_speed,
+            commands::player::player_get_speed,
+            commands::player::player_set_keep_pitch,
+            commands::player::player_get_keep_pitch,
+            commands::player::player_set_pitch_semitones,
+            commands::player::player_get_pitch_semitones,
+            commands::player::player_set_smart_crossfade,
+            commands::player::player_get_smart_crossfade,
+            commands::player::player_set_replaygain,
+            commands::player::player_set_replaygain_options,
+            commands::player::player_set_replaygain_mode,
+            commands::player::player_set_dsd_precision,
+            commands::player::player_set_dsd_dop,
+            commands::player::player_get_eq,
+            commands::player::player_set_eq_enabled,
+            commands::player::player_set_eq_band,
+            commands::player::player_set_eq_preset,
+            commands::player::player_get_audio_settings,
+            commands::player::player_list_output_devices,
+            commands::player::player_set_output_device,
+            commands::player::player_reopen_output_device,
+            commands::player::player_set_exclusive_output,
+            commands::player::player_get_exclusive_output,
+            commands::player::player_get_exclusive_output_state,
+            commands::player::player_set_pause_on_device_loss,
+            commands::player::player_set_keep_awake,
+            commands::player::player_hold_display,
+            commands::player::player_probe_output_device,
+            commands::player::player_set_match_source_rate,
+            commands::tag_workshop::tag_workshop_open,
+            commands::tag_workshop::tag_workshop_preview,
+            commands::tag_workshop::tag_workshop_apply,
+            commands::tag_workshop::tag_workshop_batches,
+            commands::tag_workshop::tag_workshop_batch_files,
+            commands::tag_workshop::tag_workshop_undo,
+            commands::track_tags::list_track_tag_keys,
+            commands::track_tags::list_track_tag_values,
+            commands::tasks::list_tasks,
+            commands::tasks::cancel_task,
+            commands::storage::get_cache_location,
+            commands::storage::set_cache_location,
+            commands::storage::restart_for_cache_move,
+            commands::maintenance::regenerate_thumbnails,
+            commands::maintenance::prune_cached_album_covers,
+            commands::maintenance::reset_app,
+            commands::share_image::save_share_image,
+            commands::sidebar_pins::list_sidebar_pins,
+            commands::sidebar_pins::set_sidebar_pin,
+        ])
+        .on_window_event(startup::on_window_event)
+        .build(context)
+        .expect("error while building tauri application")
+        .run(startup::on_run_event);
+}

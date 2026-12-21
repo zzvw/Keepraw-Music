@@ -1,0 +1,99 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Keepraw Music",
+  "version": "1.0.0",
+  "identifier": "com.keepraw.music",
+  "build": {
+    "beforeDevCommand": "bun run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "bun run build",
+    "frontendDist": "../../../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Keepraw Music",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 380,
+        "minHeight": 330,
+        "center": true,
+        "visible": false,
+        "backgroundColor": "#121212",
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --disable-background-networking --disable-component-update --no-pings --disable-domain-reliability"
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self'",
+        "connect-src": [
+          "ipc:",
+          "http://ipc.localhost"
+        ],
+        "img-src": [
+          "'self'",
+          "asset:",
+          "http://asset.localhost",
+          "data:",
+          "blob:"
+        ],
+        "media-src": "'none'",
+        "font-src": "'self'",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'",
+        "frame-src": "'none'"
+      },
+      "assetProtocol": {
+        "enable": true,
+        "scope": {
+          "allow": [
+            "$APPDATA/keepraw-music/profiles/**",
+            "$APPLOCALDATA/keepraw-music/profiles/**",
+            "$APPDATA/keepraw-music/metadata_artwork/**",
+            "$APPLOCALDATA/keepraw-music/metadata_artwork/**"
+          ],
+          "deny": [
+            "$APPDATA/keepraw-music/profiles/**/data.db*",
+            "$APPLOCALDATA/keepraw-music/profiles/**/data.db*"
+          ]
+        }
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi"],
+    "createUpdaterArtifacts": false,
+    "publisher": "Keepraw",
+    "copyright": "Copyright © 2026 InstaZDLL and Keepraw. Licensed under GPL-3.0-only.",
+    "category": "Music",
+    "shortDescription": "Local-first music player with Hi-Res audio and word-synced lyrics.",
+    "longDescription": "Keepraw Music is an offline desktop music player for Windows. It scans your music folders, organizes tracks by album, artist and genre, and plays them through a real-time audio engine. It supports local cover art, local lyrics, playlists and tag editing, with no account or streaming service.",
+    "homepage": "https://github.com/zzvw/Keepraw-Music",
+    "licenseFile": "../../../LICENSE",
+    "icon": [
+      "icons/32x32.png",
+      "icons/64x64.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": { "type": "skip" },
+      "wix": {
+        "template": "windows/per-user.wxs",
+        "upgradeCode": "2630f405-6cf3-5112-bd62-e5116ef67fae",
+        "fragmentPaths": [
+          "windows/open-with.wxs"
+        ],
+        "componentRefs": [
+          "KeeprawOpenWith"
+        ]
+      }
+    }
+  }
+}

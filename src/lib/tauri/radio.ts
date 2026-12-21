@@ -1,0 +1,14 @@
+import { invoke } from "./invoke";
+
+/**
+ * Build a Spotify-style radio queue seeded by the given track.
+ * Returns ~40 ordered track IDs: the seed first, a handful of other
+ * tracks by the seed's primary artist, then tracks from similar
+ * artists that have been played together locally.
+ *
+ * Hand the result to `playerPlayTracks("radio", null, ids, 0)` to
+ * play it immediately.
+ */
+export function startRadio(seedTrackId: number): Promise<number[]> {
+  return invoke<number[]>("start_radio", { seedTrackId });
+}
