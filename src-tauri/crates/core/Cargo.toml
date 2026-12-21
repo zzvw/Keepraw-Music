@@ -1,6 +1,6 @@
 [package]
 name = "keepraw-music-core"
-version = "1.0.0"
+version = "2.0.2"
 description = "Keepraw Music library scanning, local metadata, audio decoding, and playlist logic."
 authors = ["Keepraw <49091395+keepraw@users.noreply.github.com>"]
 edition = "2021"
